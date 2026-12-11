@@ -5,7 +5,7 @@
 
 | # | Milestone | Goal | Status |
 |---|---|---|---|
-| M0 | Environment & project setup | A C++ UE 5.9 project that compiles, opens and is under version control | **In progress**: skeleton + git done; blocked on compiler install |
+| M0 | Environment & project setup | A C++ UE 5.9 project that compiles, opens and is under version control | **In progress**: compiles; editor open not yet verified |
 | M1 | Movement foundation | A responsive third-person character in a measured gray-box gym | Planned |
 | M2 | Traversal I | Vault, mantle, ledge hang, shimmy, climb up | Planned |
 | M3 | Combat I | Sword, light combo, dodge with i-frames, training dummy | Planned |
@@ -32,7 +32,7 @@
 4. C++ feature folders and `Content/Vaultborn/` folders get created with their first files in M1 (Git does not store empty folders).
 
 **Acceptance criteria**
-- [ ] Project builds from VS Code / command line (Development Editor, Win64) with no errors.
+- [x] Project builds from the command line (Development Editor, Win64) with no errors (2026-12-11, MSVC 14.44.35230, SDK 10.0.26100).
 - [ ] Editor opens the project and the mannequin assets load.
 - [x] Git repository initialised; LFS tracks binary assets; `Binaries/Intermediate/Saved/DDC` ignored.
 - [ ] DDC confirmed to be writing to D:.

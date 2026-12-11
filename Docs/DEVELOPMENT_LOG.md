@@ -4,6 +4,27 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-11 — Visual Studio 2022 installed; first successful C++ build
+
+**Done**
+- Installed Visual Studio Community 2022 17.14 (`17.14.37930.15`) with winget, with user approval, to `D:\VisualStudio\2022\Community`.
+  - Components: Game dev with C++, Desktop C++, VC tools, Windows 11 SDK 10.0.26100, .NET 4.8 targeting pack, Unreal IDE support. Package cache disabled (`--nocache`).
+  - The Windows SDK and VS shared components live on C: (the shared path was already fixed by the existing VS 2019 Build Tools).
+- Generated VS Code project files with UBT. This replaced the temporary `.vscode/c_cpp_properties.json` with UBT's compile-commands setup.
+- Built `VaultbornEditor Win64 Development`.
+
+**Verified**
+- The MSVC folder is named `14.44.35207`, but `cl.exe` reports **19.44.35230**. UBT confirmed it is using the "Visual Studio 14.44.35230 toolchain", which is above the banned range (≤ 14.44.35210).
+- Build result: **Succeeded**, producing `Binaries/Win64/UnrealEditor-Vaultborn.dll`. The only warning came from the engine's own Fab plugin, not our code.
+- VS Code reports no diagnostics for `Vaultborn.h`.
+- Note: only ~1.3 GB of RAM was free during the build, so UBT limited itself to 1 parallel action (~3.5 min). Closing other apps speeds builds up.
+
+**Not yet done / untested**
+- Opening the project in the Unreal editor (first open compiles shaders).
+- DDC redirect (`UE-LocalDataCachePath`) not set yet.
+
+---
+
 ## 2026-12-11 — Oathsplitter blockout (Blender) + VS Code IntelliSense
 
 **Done**
