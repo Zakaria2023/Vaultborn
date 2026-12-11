@@ -1,0 +1,40 @@
+# --- Unreal Engine generated folders (rebuilt automatically, never commit) ---
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Build/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# --- IDE / generated project files ---
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.code-workspace
+compile_commands.json
+
+# --- Compiled / build artefacts ---
+*.pdb
+*.obj
+*.dll
+*.exe
+*.lib
+*.exp
+*.ilk
+
+# --- OS junk ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- Local tooling / secrets ---
+.env
+.claude/settings.local.json
