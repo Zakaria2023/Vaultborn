@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-11 — Oathsplitter blockout (Blender) + VS Code IntelliSense
+
+**Done**
+- `Tools/Blender/build_oathsplitter_blockout.py`: generates Ren's sword headlessly in Blender 5.3.1. It does not touch the user's open Blender window.
+- The user asked for a Bleach-like sword style, so v0.2 is an anime-katana design: two katanas that lock side by side (Sword mode) or split (Twin mode). No specific anime sword was copied.
+- Outputs in `Art/Weapons/Oathsplitter/`: `SM_Oathsplitter_Spine.fbx`, `SM_Oathsplitter_Edge.fbx` (each 592 verts, sockets `BladeBase`/`BladeTip`), `Oathsplitter_Blockout.blend`, preview PNG.
+- `.vscode/c_cpp_properties.json` (local, git-ignored): temporary IntelliSense include paths to Unreal headers so VS Code can resolve `CoreMinimal.h` before project files can be generated.
+
+**Verified**
+- The script ran without errors; the preview render was inspected (labels, silhouettes, ember groove, edge band visible).
+
+**Not yet done / untested**
+- FBX import into Unreal (blocked: editor can't open the C++ project until VS 2022 is installed).
+- The IntelliSense config is a hand-written approximation. Whether it clears every red underline is unconfirmed.
+
+---
+
 ## 2026-12-11 — Creative direction + M0 project skeleton
 
 At the user's request, the dev team made all creative decisions and started the first step.

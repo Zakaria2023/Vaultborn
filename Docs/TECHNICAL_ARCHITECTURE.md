@@ -74,8 +74,11 @@ Vaultborn/                      (project root; rename from d:\work\prince-of-per
 │     ├─ UI/  Audio/  VFX/  Materials/
 │     └─ Core/                  Game mode / controller Blueprints
 ├─ Content/<ThirdPartyPacks>/   Fab packs stay in their own folders, untouched
+├─ Art/                         Source art (.blend, .fbx, previews), LFS-tracked; imported into Content/ from here
+│  └─ Weapons/Oathsplitter/
 ├─ Docs/                        These documents
 ├─ Tools/                       Our helper scripts (only when needed)
+│  └─ Blender/                  Scripted asset generators (run headless: blender -b --python ...)
 ├─ .gitignore  .gitattributes   (created in Milestone 0)
 ```
 

@@ -112,7 +112,7 @@ Explore & traverse  →  Spatial / timing puzzle  →  Combat arena
 
 | Weapon | Role | Notes |
 |---|---|---|
-| **Oathsplitter** (sword) | Main melee weapon | A heavy single-edged blade that **splits into two blades**. *Sword mode* is slower and heavier with launchers; *Twin mode* is fast with air combos. Switch mid-combo. |
+| **Oathsplitter** (sword) | Main melee weapon | **Anime-katana style** (style reference from the user: Bleach; original design, no specific anime sword copied). Two oversized katanas that **lock together side by side**. *Sword mode:* one wide curved two-handed blade; slower, heavy hits, launchers. *Twin mode:* dual katanas; fast, air combos. Switch mid-combo. Look: dark blade, pale cutting edge, glowing ember groove, dark-gold oval guard, black cord-wrapped grip, ember cord tassel. Blockout: `Art/Weapons/Oathsplitter/`. |
 | **Hookblade** (chain) | Traversal **and** combat | A bladed hook on an ember chain. *Traversal:* swing from hook-points, zip to ledges. *Combat:* pull small enemies to you, or zip to big ones. |
 | Later unlocks | Variety | One additional weapon per act (designed later). |
 
