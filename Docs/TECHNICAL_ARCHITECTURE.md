@@ -221,3 +221,5 @@ A single `UActionStateComponent` decides which "action" controls the character (
 | D-007 | Behavior Trees + attack-token subsystem for enemy AI | Proposed |
 | D-008 | Motion Matching locomotion, evaluated via Epic's Game Animation Sample | Proposed — to verify in M1 |
 | D-009 | Git + Git LFS; DDC redirected to D: via `UE-LocalDataCachePath` | Proposed |
+| D-010 | Editor-only Python (PythonScriptPlugin, Beta) + EditorScriptingUtilities to build/import content reproducibly from `Tools/Unreal/*.py` | Accepted (2026-12-11) |
+| D-011 | Dodge implemented inside the movement component (`CalcVelocity`), not with `LaunchCharacter` (which forces Falling mode) | Accepted (2026-12-11) |

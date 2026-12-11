@@ -4,6 +4,60 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-11: M1 movement character, parkour gym, story v0.3
+
+**Done**
+- **C++ (Source/Vaultborn):**
+  - `AVBCharacter`:
+    - spring-arm camera with lag and sprint FOV;
+    - mannequin placeholder mesh + `ABP_Unarmed`;
+    - Enhanced Input bindings;
+    - coyote time (0.15 s) through the engine's own `CanJumpWhileFalling()` hook;
+    - jump buffer (0.15 s);
+    - dodge buffer;
+    - `vb.Debug.Movement` overlay.
+  - `UVBCharacterMovementComponent`:
+    - sprint 760 / run 500 / slow walk 230 cm/s;
+    - JumpZ 620 with GravityScale 1.5 (about 131 cm apex);
+    - ground dodge implemented in `CalcVelocity` (1250 to 500 cm/s ease-out over 0.3 s, about 225 cm, 0.15 s cooldown). It stays in walking mode, so it follows slopes and ends cleanly at ledges.
+  - `AVBGameMode` set as the global default game mode.
+- **Plugins:** enabled `PythonScriptPlugin` + `EditorScriptingUtilities`, Editor only (D-010).
+- **`Tools/Unreal/build_parkour_gym.py`:**
+  - imports the 13 kit FBX files into `/Game/Vaultborn/Environment/GothicBlockout` and sets complex-as-simple collision;
+  - builds `/Game/Vaultborn/Maps/L_ParkourGym`:
+    - 1 m jump walls;
+    - stairs;
+    - 2 m rooftop blocks with 1.5 / 2.5 / 3.5 / 5.5 m (sprint) gaps;
+    - 25 cm balance beam;
+    - coyote drop;
+    - crystal dodge arena;
+    - two-storey gothic facades with cornices;
+    - cathedral end wall;
+    - gas lamps with warm lights;
+    - moon, sky atmosphere, real-time sky light, volumetric fog, fixed-exposure post process;
+    - in-world labels.
+  - Re-running it only replaces actors tagged `VBGym`.
+- **Story rewrite (user request):** GDD v0.3 "Forty Sparks":
+  - an overpowered hero with a tragic childhood: the Wheel, forty children, Wick = the 39 lost sparks;
+  - progression = breaking six Seals;
+  - content rules §5.5: **no sex scenes or sexual content**.
+
+**Verified**
+- `VaultbornEditor` build succeeded.
+- The gym script ran in the editor with no Python errors. The log confirmed all 13 meshes with the expected bounds. Blender +Y arrives as Unreal −Y, which the script detects and handles.
+- The level was saved.
+- Scene-capture renders were inspected. Street, lamps, low walls, stairs and labels are visible in `VBGym_Start`; crystal arena and cathedral front in `VBGym_Arena`. The stairs climb the right way.
+  - The first rooftop camera sat inside a roof (black image); it was moved.
+  - The editor viewport screenshot (`HighResShot`) produced no file while the editor window was in the background, so the script now uses SceneCapture2D.
+
+**Not yet done / untested**
+- Movement feel is not play-tested by a human yet; tuning values are first guesses.
+- The dodge has no animation (glides).
+- Only the mouse, keyboard and code paths were compiled. Gamepad was not tested on hardware.
+- The editor's `-ExecutePythonScript` quits after the script finishes; use `-ExecCmds="py <script>"` to keep the editor open.
+
+---
+
 ## 2026-12-11 — Editor opens; gothic environment direction + blockout kit
 
 **Done**

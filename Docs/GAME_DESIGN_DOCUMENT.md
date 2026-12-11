@@ -1,6 +1,6 @@
 # Game Design Document
 
-> Status: **Draft v0.2**. Last updated: 2026-12-11.
+> Status: **Draft v0.3** (story rewrite). Last updated: 2026-12-11.
 > Internal codename: **Vaultborn** (D-001). Public title: TBD (checked against existing games and trademarks before announcing).
 > Creative direction decided by the dev team (Claude) at the user's request on 2026-12-11. Everything here is **original**; genre references describe *feel*, not content we copy.
 
@@ -34,7 +34,7 @@ Aurelith is a colossal **gothic cathedral-city** carved into the walls of a bott
 
 *Direction change (2026-12-11, user request):* the environment mood follows modern gothic character-action games: a grand European gothic city at night, rain-wet, invaded by something monstrous. Original take: the invader is the Hollow's **violet obsidian crystal growth**, spreading through streets and walls (no demon trees, no copied city).
 
-Twenty years ago the city's ruler tried to force open the sky to reach the power beyond it. The sky **cracked**. Through the **Rift**, a violet-black scar across the heavens, poured the **Hollow**: creatures of obsidian glass bound together by living shadow. Now the city is half-ruined, half-overgrown, partly frozen mid-collapse, and crawling with Hollow.
+Fifteen years ago the sky **cracked**. The official story says the Castellan tried to force open the heavens to reach the power beyond them. That story is a lie (see §5). Through the **Rift**, a violet-black scar across the heavens, poured the **Hollow**: creatures of obsidian glass bound together by living shadow. Now the city is half-ruined, half-overgrown, partly frozen mid-collapse, and crawling with Hollow.
 
 **Why this world works for the game:** a vertical city is a natural parkour playground. Collapsed architecture creates traversal puzzles, and the story's journey (bottom → top) *is* the level progression.
 
@@ -55,40 +55,104 @@ Twenty years ago the city's ruler tried to force open the sky to reach the power
 
 ### Protagonist — **Ren Ashvale**
 
-- **Who:** 24 years old. Found as a baby inside a sealed vault at the bottom of the city (the "Vaultborn"), raised by the Castellan. Half-human: his heart was replaced with an ancient relic engine, the **Ember Core**, which keeps him alive and lets him absorb kinetic energy.
-- **Personality:** cocky, quick with a joke, theatrical in a fight. He hides grief and a fear that he is "not really human" behind the swagger. Grows from showing off to fighting for something.
+- **Who:** 24 years old. The most powerful being in Aurelith, and he knows it. His heart is an ancient relic engine, the **Ember Core**, which turns every bit of motion around him into raw power. Unlike every other Core ever built, **his has no ceiling.**
+- **What he believes:** he was a foundling discovered in a sealed vault after the Cataclysm and raised by the Castellan. Hence the nickname "the Vaultborn".
+- **What actually happened:** see §5. He was one of forty children used to hold the sky shut, and the only one who survived.
+- **Overpowered by design:** Ren is not weak and does not "become strong". From the first minute he can level a street of Hollow. He is held back by six **Seals**, limiters riveted into his chest. Isska made them, and Ren asked for them. Without the Seals, his power would collapse the terraces of the city and kill the people living on them. **Progression = breaking Seals, not gaining power** (§12).
+- **Personality:** loud, cocky, theatrical in a fight, never short of a joke. Underneath:
+  - **He cannot stand still.** He taps, hums, paces and sleeps on rooftops. Stillness makes his chest go cold and floods him with panic. He does not know why.
+  - When he is overwhelmed, he counts to **forty** under his breath. He does not know why that either.
+  - The jokes are armour. He grows from "nothing can touch me" to "I can finally stop running".
 - **Look:**
-  - charcoal-black asymmetric longcoat with **ember-orange lining** that glows brighter as Surge fills;
+  - a charcoal-black asymmetric longcoat with an **ember-orange lining** that glows brighter as Surge fills;
   - dark, messy hair with one streak of ash-grey;
-  - fingerless gloves, wrapped forearms;
+  - fingerless gloves and wrapped forearms;
   - light leather armour built for climbing;
-  - a faint glowing seam over his chest where the Ember Core sits.
+  - a glowing seam over his chest, crossed by **six dark iron Seals**, which break one by one as the game goes on.
 - **Silhouette goal:** instantly readable from behind (the camera's view). The long coat tail and the glowing orange lining are his signature.
 
 ### Companion voice — **Wick**
 
-The consciousness living inside the Ember Core, a tiny, sarcastic ember-spirit voice only Ren can hear. Ancient, tired, secretly protective. Wick delivers tutorials, hints and banter without stopping gameplay, and appears as a small floating flame during story moments.
+A sarcastic ember-spirit voice inside the Core that only Ren can hear. Wick is ancient-sounding, tired and secretly protective. Wick delivers tutorials, hints and banter without stopping gameplay, and appears as a small floating flame during story moments. Ren assumes Wick is the Core's original spirit, centuries old.
+
+**The truth (Act 3 reveal):** Wick is not one voice but **thirty-nine**: the last sparks of the other children who died on the Wheel, carried in Ren's Core ever since. Clues are planted all game:
+- Wick is bad at "ancient history" but knows children's rhymes;
+- Wick says "we" when tired;
+- Wick panics when Ren stands still too long.
+After the reveal, Wick's voice splits into many young voices in key moments.
 
 ### Antagonist — **Castellan Orren Vey**
 
-Ren's adoptive father and mentor, the man who sealed baby Ren in the vault and later raised him. Orren believes the Rift can be *finished*: fully opened, it would make Aurelith's people immortal. He needs the Ember Core to do it. He is calm, loving, utterly convinced, and the final boss at the top of the Gilded Crown.
+Ren's adoptive father and the city's former ruler. Calm, gentle, devoted to Aurelith, and the man who built **the Wheel**. Fifteen years ago, Orren chose forty orphans over a city of a hundred thousand people. When the Wheel broke, he took the blame for the Cataclysm to protect a nine-year-old boy, then raised that boy with real love and real guilt.
+
+Now the Rift is widening, and Orren has a plan: **build a new Wheel with new children.** He is not a madman. He is a father who believes the arithmetic, which is what makes him the final boss.
 
 ### Supporting
 
-- **Isska Marrow:** a sharp-tongued scavenger and engineer who maps safe routes through the ruins. She runs the hub and the upgrade shop, and is Ren's rival-turned-friend.
-- **The Hollow Choir:** the hive voice of the Hollow, heard as whispers near the Rift.
+- **Isska Marrow:** a sharp-tongued scavenger and engineer who maps safe routes through the ruins. She runs the hub and the upgrade shop, and **built Ren's Seals**. Her younger brother **Pell** was taken to the Kindling program and never came home. She has spent fifteen years looking for what happened to him, without knowing Ren carries part of the answer. Rival, then friend, then the closest thing Ren has to a sister.
+- **The Hollow Choir:** the hive voice of the Hollow, heard as whispers near the Rift. The Hollow are drawn to Ren's Core like moths: it is the brightest thing in the city.
 
----
+## 5. Story: "Forty Sparks"
 
-## 5. Story outline (three acts)
+### 5.1 The hidden past (what really happened)
 
-1. **Awakening (Districts 1–2).** The Undervault seal breaks; Ren is attacked by Hollow and discovers the Ember Core can absorb momentum. Wick wakes up. Ren learns the Castellan has vanished upward.
-2. **Ascent (Districts 3–5).** Climbing through the city, Ren meets Isska, fights Hollow champions, and uncovers the truth: Orren caused the Cataclysm, and Ren's Core was built to be the key that finishes the Rift.
-3. **The Crown (District 6).** Ren confronts Orren at the top. The final choice is to give up the Core (and his life) to seal the Rift, or to find another way, set up by Wick's sacrifice.
+Fifteen years ago, the Rift first opened as a hairline crack in the sky. Castellan Orren found that it could be held shut by **motion**. Living Ember Cores, kept constantly moving, push back against it.
 
-Tone: **stylish and fun on the surface, with real heart underneath.** Target rating roughly Teen (stylised violence, no gore: Hollow shatter into glass and embers).
+- **The Kindling program:** in secret, Orren took **forty orphans** from the Undervault orphanages and fitted each child with a small Ember Core.
+- **The Wheel:** a vast iron wheel in the deepest vault. The children had to **run inside it**, in shifts, every night.
+- **The rule:** a Core that stops moving goes cold, and a cold Core stops its child's heart. So the children were never allowed to stop.
+- **Ren's childhood:** Ren ran from age five to age nine. He was fast, so the others were rotated off while he kept going. He sang the counting rhyme ("one spark, two spark… forty sparks, home") so the younger ones could keep pace.
+- **The night of the Cataclysm:** a little girl collapsed and her Core went cold. Nine-year-old Ren jammed the Wheel with his own body to stop it, so she could rest.
+  - **The Wheel broke. The sky cracked open.** The Hollow poured in.
+  - In the collapse, thirty-nine Cores went dark. Their last sparks flowed into the only Core still burning, Ren's. **That is why his Core has no ceiling.** He is carrying forty hearts.
+- **The cover-up:** Orren found the boy in the sealed Wheel chamber and buried the program. He publicly took the blame ("the Castellan tried to open the sky"). Then he raised Ren as his son. Trauma and the Core sealed away Ren's memories of age five to nine.
 
----
+**What the player knows vs. what Ren knows:**
+- the player learns this piece by piece through **Ember Echoes**, playable memories (§5.3);
+- Ren, at first, remembers nothing.
+
+### 5.2 Three acts
+
+1. **Act 1: Unstoppable (Districts 1–2).**
+   - **Prologue:** the Undervault seal breaks, and the game opens with a power fantasy. Ren, with all six Seals on, casually wipes out a Hollow horde.
+   - **The problem:** the Rift is widening, and the Castellan has vanished upward with the old Kindling files.
+   - Isska explains the Seals.
+   - **First Ember Echo:** a child running in the dark, counting. Ren dismisses it as a nightmare.
+2. **Act 2: The Wheel Remembers (Districts 3–5).**
+   - Climbing the city, Ren breaks Seals and grows more frighteningly strong. The Echoes grow clearer: the Wheel, the rhyme, a little girl's face.
+   - **The midpoint gut-punch:** Ren and Isska find the Kindling ledger. Forty names. Pell's is one of them, and so is Ren's.
+   - Ren realises he caused the Cataclysm, and that Orren has been protecting him.
+   - Isska leaves him. Ren stops making jokes.
+3. **Act 3: Forty Sparks (District 6).**
+   - **Orren's plan is revealed:** in the Gilded Crown, Orren is building **a new Wheel**, and has gathered new orphans "to save everyone".
+   - Isska returns: she would rather fight beside Ren than lose another child to a wheel.
+   - **Wick's truth is revealed:** the thirty-nine children speak with their own voices for the first time. Pell is among them.
+   - **Final battle:** Ren against Orren, who is wearing a prototype Core, at the top of the Crown. **All Seals broken: Ren at full, terrifying power.**
+   - **The ending choice:**
+     - **"Home" (true ending):** Ren lets the thirty-nine sparks go. They become a ring of fire that stitches the sky shut: the children running one last time, freely, and then resting. Ren loses most of his power, and for the first time in his life he **stands still** and is not afraid. Orren lives to face the city.
+     - **"Keep running" (bitter ending):** Ren keeps the power and holds the Rift alone, forever moving, a god who can never rest.
+
+### 5.3 Ember Echoes (childhood memory levels)
+
+- Short playable memories where you control **nine-year-old Ren**. He is weak, cannot fight and cannot stop moving: if he stands still, the screen frosts over and you restart.
+- They are the opposite of the overpowered adult gameplay, and that contrast is the point.
+- **Content:** they show fear, exhaustion, kindness between the children, and loss **by implication** (a cold, empty running lane; a dropped scarf). They never show violence against children.
+
+### 5.4 Themes
+
+- Power that comes from pain is still pain.
+- Running away from the past and running to survive look the same from outside.
+- Love can be real and still have done terrible harm (Orren).
+- The game's core mechanic, **momentum is power**, *is* Ren's trauma. When the game finally lets him stop, the player feels it.
+
+### 5.5 Content rules (user decision, 2026-12-11)
+
+- **No sex scenes, no nudity, no sexual content, and no sexualised camera work or costumes**, for any character. Relationships are family, friendship and rivalry. There is no romance subplot.
+- **Child characters:** their suffering is shown through implication, emotion and environment, never graphic. No child is ever shown being hurt on screen.
+- **Violence:** stylised. Hollow shatter into glass and embers. No gore.
+- **Target rating:** about Teen / PEGI 12–16, depending on the final presentation of the Echo scenes.
+
+Tone: **stylish and fun on the surface, with real heart underneath.** Ren jokes because he is hurting. The game does both.
 
 ## 6. Core loop
 
@@ -199,6 +263,7 @@ AI groups take turns attacking (attack tokens) so fights stay readable.
 
 ## 12. Progression
 
+- **The Seals (main progression):** Ren starts overpowered but limited by six Seals. Each district climax breaks one Seal and unleashes a new tier of power: new Surge Arts, a bigger Overdrive, and new traversal abilities such as the air-dash and hook-zip. With all Seals broken, Act 3 plays as a full power fantasy against the strongest Hollow. Enemies scale in number and cunning, not in sponginess. The challenge comes from style, timing and crowds, not from Ren being weak.
 - Moves and Surge Arts are bought with **Embers** (dropped by Hollow, found in exploration) at Isska's hub.
 - New traversal abilities (hook-swing, wall-run upgrades) open earlier areas' hidden routes, which reward exploration.
 - Health and Surge capacity upgrades are hidden in hard-to-reach places.
@@ -211,7 +276,7 @@ AI groups take turns attacking (attack tokens) so fights stay readable.
 |---|---|---|
 | Character capsule | Ø 84 cm × 192 cm | UE 5.9 template default (radius 42, half-height 96) |
 | Max step (walk up) | 45 cm | CharacterMovementComponent default |
-| Standing jump apex | ~128 cm | Template JumpZVelocity 500, gravity 980 cm/s²; to be tuned |
+| Standing jump apex | ~131 cm | M1: JumpZVelocity 620, GravityScale 1.5 (snappier fall); to be tuned |
 | Vault (low obstacle) | 50–110 cm high | Kit: `LowWall_Vault_100` (100 cm) |
 | Mantle (climb onto) | 110–230 cm | Kit: `Block_Mantle_200` |
 | Ledge hang (jump to grab) | 230–300 cm above feet | Window sills at 100 cm, cornice ledges every 400 cm |

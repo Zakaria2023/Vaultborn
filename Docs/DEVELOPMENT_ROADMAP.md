@@ -5,8 +5,8 @@
 
 | # | Milestone | Goal | Status |
 |---|---|---|---|
-| M0 | Environment & project setup | A C++ UE 5.9 project that compiles, opens and is under version control | **In progress**: compiles; editor open not yet verified |
-| M1 | Movement foundation | A responsive third-person character in a measured gray-box gym | Planned |
+| M0 | Environment & project setup | A C++ UE 5.9 project that compiles, opens and is under version control | **Done** (except optional DDC move to D:) |
+| M1 | Movement foundation | A responsive third-person character in a measured gray-box gym | **In progress**: C++ character compiles, gym level built; feel not yet play-tested |
 | M2 | Traversal I | Vault, mantle, ledge hang, shimmy, climb up | Planned |
 | M3 | Combat I | Sword, light combo, dodge with i-frames, training dummy | Planned |
 | M4 | Enemy AI I | One grunt enemy, lock-on, attack tokens | Planned |
@@ -25,11 +25,8 @@
 - [x] Build rules validated by Unreal Build Tool.
 - [x] Git + Git LFS initialised, first commit.
 
-**Remaining** (instructions in `TODO.md`)
-1. Free disk space, then install Visual Studio 2022 17.14 + MSVC 14.44 + Windows SDK 10.0.26100.
-2. Set `UE-LocalDataCachePath` to D: (needs approval).
-3. Compile `VaultbornEditor`, open the project in the editor.
-4. C++ feature folders and `Content/Vaultborn/` folders get created with their first files in M1 (Git does not store empty folders).
+**Remaining (optional)**
+- Set `UE-LocalDataCachePath` to D: (needs approval).
 
 **Acceptance criteria**
 - [x] Project builds from the command line (Development Editor, Win64) with no errors (2026-12-11, MSVC 14.44.35230, SDK 10.0.26100).
@@ -50,6 +47,14 @@
 - Locomotion animation: evaluate Epic's Game Animation Sample (Motion Matching). Fallback: state machine + Blend Space.
 - **Movement gym map** (gray-box): measured blocks and markings for jump heights, gaps, stairs, slopes, so level design metrics can be recorded.
 - Debug: on-screen speed/state display behind a console variable.
+
+**Progress (2026-12-11)**
+- [x] `AVBCharacter`, `AVBPlayerController`, `UVBCharacterMovementComponent`, `UVBInputConfig`, `AVBGameMode` written and compiled (0 errors, 0 warnings in our code).
+- [x] Default input built in C++ (keyboard/mouse + gamepad), no editor setup needed.
+- [x] Sprint (toggle, auto-off), slow walk, jump with coyote time + jump buffer, ground dodge (eased dash, cooldown, buffered), sprint FOV, `vb.Debug.Movement 1` overlay.
+- [x] Gothic kit imported (collision: complex-as-simple); `L_ParkourGym` built by `Tools/Unreal/build_parkour_gym.py` (course, night lighting, labels) and set as the startup map.
+- [ ] Play-test and tune. The dodge has **no animation yet** (the character glides): placeholder until M3.
+- [ ] Anim instance base class and Motion Matching evaluation: still to do.
 
 **Acceptance criteria**
 - [ ] Character starts/stops/turns responsively with both keyboard and gamepad.
