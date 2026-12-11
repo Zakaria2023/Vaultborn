@@ -7,10 +7,10 @@
 |---|---|---|---|
 | M0 | Environment & project setup | A C++ UE 5.9 project that compiles, opens and is under version control | **Done** (except optional DDC move to D:) |
 | M1 | Movement foundation | A responsive third-person character in a measured gray-box gym | **In progress**: C++ character compiles, gym level built; feel not yet play-tested |
-| M2 | Traversal I | Vault, mantle, ledge hang, shimmy, climb up | Planned |
+| M2 | Traversal I | Vault, mantle, ledge hang, shimmy, climb up | **Mechanics working** (autopilot-tested); animations missing |
 | M3 | Combat I | Sword, light combo, dodge with i-frames, training dummy | Planned |
 | M4 | Enemy AI I | One grunt enemy, lock-on, attack tokens | Planned |
-| M5 | Traversal II | Wall-run, wall-jump, beams, poles, slide | Planned |
+| M5 | Traversal II | Wall-run, wall-jump, beams, poles, slide | Wall run, run up wall and wall jump **started early** (user request) |
 | M6 | Combat II | Launcher, aerial combos, parry, style rank | Planned |
 | M7 | Vertical slice | One polished section: traversal + puzzle + combat arena + UI + audio | Planned |
 

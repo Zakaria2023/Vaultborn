@@ -223,3 +223,5 @@ A single `UActionStateComponent` decides which "action" controls the character (
 | D-009 | Git + Git LFS; DDC redirected to D: via `UE-LocalDataCachePath` | Proposed |
 | D-010 | Editor-only Python (PythonScriptPlugin, Beta) + EditorScriptingUtilities to build/import content reproducibly from `Tools/Unreal/*.py` | Accepted (2026-12-11) |
 | D-011 | Dodge implemented inside the movement component (`CalcVelocity`), not with `LaunchCharacter` (which forces Falling mode) | Accepted (2026-12-11) |
+| D-012 | Traversal = CMC custom movement modes (Traversal, Hang, WallRun, WallClimb) + trace-based ledge detection (no level tagging). Scripted capsule paths now; Motion Warping will align animations to the same targets later | Accepted (2026-12-11) |
+| D-013 | Git LFS without `lockable` for `.uasset/.umap` (solo project: lockable makes files read-only and breaks saving). Re-enable when collaborators join | Accepted (2026-12-11) |

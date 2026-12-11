@@ -16,6 +16,7 @@
 #include "Animation/AnimInstance.h"
 #include "Movement/VBCharacterMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
+#include "UnrealClient.h"
 #include "Vaultborn.h"
 
 namespace VBCharacterCVars
@@ -26,6 +27,22 @@ namespace VBCharacterCVars
 		DebugMovement,
 		TEXT("1 = show the player's movement state on screen (speed, mode, sprint, dodge, coyote time)."),
 		ECVF_Cheat);
+
+	static int32 AutoRun = 0;
+	static FAutoConsoleVariableRef CVarAutoRun(
+		TEXT("vb.Debug.AutoRun"),
+		AutoRun,
+		TEXT("Developer test pilot. 1 = run the course (jump when blocked, climb up after hanging).\n")
+		TEXT("2 = run at the left-hand wall at an angle and jump (wall run). 3 = run straight at the left-hand wall and jump (run up, grab).\n")
+		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall (Saved/Screenshots)."),
+		ECVF_Cheat);
+
+	static int32 LogPerf = 0;
+	static FAutoConsoleVariableRef CVarLogPerf(
+		TEXT("vb.Debug.LogPerf"),
+		LogPerf,
+		TEXT("1 = write the average frame rate to the log every 2 seconds."),
+		ECVF_Default);
 }
 
 AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
@@ -42,11 +59,14 @@ AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
-	CameraBoom->TargetArmLength = 380.f;
-	CameraBoom->SocketOffset = FVector(0.f, 40.f, 60.f);   // slightly over the right shoulder
+	// Character-action framing: hero centred, camera a little above and behind, whole body
+	// in view so attacks and traversal read clearly. Only a hint of positional lag.
+	CameraBoom->TargetArmLength = 420.f;
+	CameraBoom->SocketOffset = FVector(0.f, 0.f, 80.f);
 	CameraBoom->bUsePawnControlRotation = true;
 	CameraBoom->bEnableCameraLag = true;
-	CameraBoom->CameraLagSpeed = 12.f;
+	CameraBoom->CameraLagSpeed = 22.f;
+	CameraBoom->bEnableCameraRotationLag = false;
 
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
@@ -132,6 +152,23 @@ void AVBCharacter::Input_Look(const FInputActionValue& Value)
 
 void AVBCharacter::Input_JumpStarted(const FInputActionValue& Value)
 {
+	UVBCharacterMovementComponent* Move = GetVBMovement();
+
+	// Parkour first: climb up from a hang, or vault / climb onto what is in front of us.
+	if (Move->IsHanging())
+	{
+		Move->TryClimbUp();
+		return;
+	}
+	if (Move->TryWallJump())
+	{
+		return;
+	}
+	if (Move->IsTraversing() || Move->TryGroundTraversal())
+	{
+		return;
+	}
+
 	JumpPressedTime = GetWorldTime();
 	Jump();
 }
@@ -159,6 +196,12 @@ void AVBCharacter::Input_SlowWalkCompleted(const FInputActionValue& Value)
 
 void AVBCharacter::Input_Dodge(const FInputActionValue& Value)
 {
+	// While hanging, the dodge button lets go of the ledge.
+	if (GetVBMovement()->IsHanging())
+	{
+		GetVBMovement()->DropFromLedge();
+		return;
+	}
 	DodgePressedTime = GetWorldTime();
 	TryDodge();
 }
@@ -250,9 +293,30 @@ void AVBCharacter::Tick(float DeltaSeconds)
 	const float TargetFOV = Move->IsSprinting() ? SprintFOV : DefaultFOV;
 	FollowCamera->SetFieldOfView(FMath::FInterpTo(FollowCamera->FieldOfView, TargetFOV, DeltaSeconds, FOVInterpSpeed));
 
+#if !UE_BUILD_SHIPPING
+	if (VBCharacterCVars::AutoRun != 0)
+	{
+		TickAutoRun(DeltaSeconds);
+	}
+#endif
+
+	// Smoothed frame rate for the debug overlay and the perf log.
+	if (DeltaSeconds > 0.f)
+	{
+		AverageFPS = FMath::Lerp(AverageFPS, 1.f / DeltaSeconds, 0.05f);
+	}
 	if (VBCharacterCVars::DebugMovement != 0)
 	{
 		DrawMovementDebug();
+	}
+	if (VBCharacterCVars::LogPerf != 0)
+	{
+		PerfLogTimer += DeltaSeconds;
+		if (PerfLogTimer >= 2.f)
+		{
+			PerfLogTimer = 0.f;
+			UE_LOG(LogVaultborn, Display, TEXT("Perf: %.1f FPS (%.1f ms)"), AverageFPS, 1000.f / FMath::Max(AverageFPS, 1.f));
+		}
 	}
 }
 
@@ -266,13 +330,113 @@ void AVBCharacter::DrawMovementDebug() const
 	const UVBCharacterMovementComponent* Move = GetVBMovement();
 	const bool bCoyote = Move->IsFalling() && CanJumpWhileFalling();
 	const FString Text = FString::Printf(
-		TEXT("Speed %.0f cm/s | Mode %s | Sprint %s | Dodge %s | Coyote %s | Jumps %d"),
+		TEXT("Speed %.0f cm/s | Mode %s | Sprint %s | Dodge %s | Coyote %s | Jumps %d | FPS %.0f"),
 		Move->Velocity.Size2D(),
-		*Move->GetMovementName(),
+		Move->IsHanging() ? TEXT("Hang") : Move->IsTraversing() ? TEXT("Traversal") : Move->IsWallRunning() ? TEXT("WallRun")
+			: Move->IsWallClimbing() ? TEXT("WallClimb") : *Move->GetMovementName(),
 		Move->IsSprinting() ? TEXT("on") : TEXT("off"),
 		Move->IsDodging() ? TEXT("ACTIVE") : (Move->CanDodge() ? TEXT("ready") : TEXT("cooldown")),
 		bCoyote ? TEXT("open") : TEXT("-"),
-		JumpCurrentCount);
+		JumpCurrentCount,
+		AverageFPS);
 
 	GEngine->AddOnScreenDebugMessage(static_cast<uint64>(GetUniqueID()), 0.f, FColor::Orange, Text);
 }
+
+#if !UE_BUILD_SHIPPING
+void AVBCharacter::AutoRunScreenshot(const TCHAR* Name, uint8 Bit)
+{
+	if ((AutoRunShotsTaken & Bit) == 0)
+	{
+		AutoRunShotsTaken |= Bit;
+		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("VBAuto_%s"), Name), false, false);
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot VBAuto_%s"), Name);
+	}
+}
+
+void AVBCharacter::TickAutoRun(float DeltaSeconds)
+{
+	UVBCharacterMovementComponent* Move = GetVBMovement();
+	if (!Controller)
+	{
+		return;
+	}
+	const int32 Mode = VBCharacterCVars::AutoRun;
+	if (AutoRunDirection.IsNearlyZero())
+	{
+		const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
+		const FVector Right = FVector::CrossProduct(FVector::UpVector, Fwd);
+		// Modes 2/3 use the left-hand facade: the right side has practice blocks in the way.
+		AutoRunDirection = Mode == 2 ? (Fwd * 0.9f - Right * 0.42f).GetSafeNormal()   // ~25 degrees toward the left wall
+			: Mode == 3 ? -Right
+			: Fwd;
+	}
+
+	AutoRunTimer += DeltaSeconds;
+	if (Move->IsHanging())
+	{
+		AutoRunScreenshot(TEXT("Hang"), 1);
+		if (AutoRunTimer > 0.8f)
+		{
+			AutoRunTimer = 0.f;
+			if (!Move->TryClimbUp() && Mode == 3)
+			{
+				Move->DropFromLedge();   // no room on top of a cornice: let go
+			}
+		}
+		return;
+	}
+	if (Move->IsWallRunning() && AutoRunTimer > 0.15f)
+	{
+		AutoRunScreenshot(TEXT("WallRun"), 2);
+	}
+	if (Move->IsWallClimbing() && AutoRunTimer > 0.25f)
+	{
+		AutoRunScreenshot(TEXT("WallClimb"), 4);
+	}
+	if (Move->MovementMode == MOVE_Custom)
+	{
+		bAutoRunDidTraversal = true;
+		return;   // let traversal finish
+	}
+	// Wall tests (2/3) are one-shot: once the move is done and we are back on the ground, stand still.
+	if (Mode >= 2 && bAutoRunDidTraversal && Move->IsMovingOnGround())
+	{
+		return;
+	}
+
+	AddMovementInput(AutoRunDirection, 1.f);
+
+	if (!Move->IsMovingOnGround())
+	{
+		if (Mode == 1)
+		{
+			AutoRunTimer = 0.f;
+		}
+		return;
+	}
+
+	// Modes 2/3: jump once a wall is close ahead. Mode 1: jump when blocked for a moment.
+	bool bJump = false;
+	if (Mode >= 2)
+	{
+		FHitResult Hit;
+		const FVector Start = GetActorLocation();
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(VBAutoRun), false, this);
+		bJump = GetWorld()->LineTraceSingleByChannel(Hit, Start, Start + AutoRunDirection * (Mode == 2 ? 260.f : 110.f), ECC_Visibility, Params);
+	}
+	else
+	{
+		bJump = Move->Velocity.Size2D() < 100.f && AutoRunTimer > 0.25f;
+		if (Move->Velocity.Size2D() >= 100.f)
+		{
+			AutoRunTimer = 0.f;
+		}
+	}
+	if (bJump)
+	{
+		AutoRunTimer = 0.f;
+		Input_JumpStarted(FInputActionValue());
+	}
+}
+#endif

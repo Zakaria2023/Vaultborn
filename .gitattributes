@@ -1,9 +1,10 @@
 # Text files: normalise line endings
 * text=auto
 
-# Unreal assets and maps (binary, can't be merged) -> Git LFS, lockable for team work
-*.uasset filter=lfs diff=lfs merge=lfs -text lockable
-*.umap   filter=lfs diff=lfs merge=lfs -text lockable
+# Unreal assets and maps (binary, can't be merged) -> Git LFS.
+# Not "lockable": that keeps files read-only until locked, which only helps teams (re-enable with collaborators).
+*.uasset filter=lfs diff=lfs merge=lfs -text
+*.umap   filter=lfs diff=lfs merge=lfs -text
 
 # Source art & media -> Git LFS
 *.fbx    filter=lfs diff=lfs merge=lfs -text

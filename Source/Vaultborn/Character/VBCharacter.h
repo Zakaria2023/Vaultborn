@@ -1,8 +1,9 @@
 // Vaultborn - the player character (Ren).
 //
 // C++ owns movement rules and input handling; Blueprints (a child BP) own the look:
-// mesh, animation blueprint, camera tuning, effects. M1 scope: run, sprint, slow walk,
-// jump (with coyote time and jump buffering) and a ground dodge.
+// mesh, animation blueprint, camera tuning, effects. Scope so far: run, sprint, slow walk,
+// jump (coyote time + buffering), ground dodge, and parkour through the movement component
+// (vault, climb onto, ledge hang, shimmy, climb up, drop).
 
 #pragma once
 
@@ -64,7 +65,7 @@ protected:
 
 	/** Camera field of view while sprinting (a small widen sells speed). */
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Camera", meta = (ClampMin = "5", ClampMax = "170"))
-	float SprintFOV = 98.f;
+	float SprintFOV = 100.f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Camera", meta = (ClampMin = "0"))
 	float FOVInterpSpeed = 6.f;
@@ -89,4 +90,16 @@ private:
 	float JumpPressedTime = -1000.f;
 	float DodgePressedTime = -1000.f;
 	bool bSprintToggled = false;
+	float AverageFPS = 60.f;
+	float PerfLogTimer = 0.f;
+
+#if !UE_BUILD_SHIPPING
+	/** Developer test pilot (vb.Debug.AutoRun). */
+	void TickAutoRun(float DeltaSeconds);
+	void AutoRunScreenshot(const TCHAR* Name, uint8 Bit);
+	FVector AutoRunDirection = FVector::ZeroVector;
+	float AutoRunTimer = 0.f;
+	uint8 AutoRunShotsTaken = 0;
+	bool bAutoRunDidTraversal = false;
+#endif
 };

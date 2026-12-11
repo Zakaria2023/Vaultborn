@@ -112,14 +112,14 @@ def rotate_xy(x, y, yaw_deg):
     return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
 
 
-def rotated_min(box, yaw):
+def rotated_min(box, yaw, scale=(1, 1, 1)):
     xs, ys = [], []
-    for x in (box.min.x, box.max.x):
-        for y in (box.min.y, box.max.y):
+    for x in (box.min.x * scale[0], box.max.x * scale[0]):
+        for y in (box.min.y * scale[1], box.max.y * scale[1]):
             rx, ry = rotate_xy(x, y, yaw)
             xs.append(rx)
             ys.append(ry)
-    return min(xs), min(ys), box.min.z
+    return min(xs), min(ys), min(box.min.z * scale[2], box.max.z * scale[2])
 
 
 def tag(actor, label, folder):
@@ -138,7 +138,7 @@ def spawn_mesh(mesh, location, yaw=0.0, scale=(1, 1, 1), label=None, folder="Cou
 def place_min(mesh, corner, yaw=0.0, ref=None, **kw):
     """Place a mesh so its rotated bounding box starts at `corner` (x, y, z).
     `ref` = use another mesh's bounds (e.g. all wall variants share the plain wall's footprint)."""
-    mx, my, mz = rotated_min((ref or mesh).get_bounding_box(), yaw)
+    mx, my, mz = rotated_min((ref or mesh).get_bounding_box(), yaw, kw.get("scale", (1, 1, 1)))
     return spawn_mesh(mesh, (corner[0] - mx, corner[1] - my, corner[2] - mz), yaw, **kw)
 
 
@@ -165,6 +165,8 @@ def point_light(location, color, intensity_cd, radius, label, folder="Lighting")
     comp.set_light_color(color)
     comp.set_attenuation_radius(radius)
     comp.set_editor_property("source_radius", 6.0)
+    # Many small shadowed lights are expensive on a laptop GPU; the moon casts the shadows.
+    comp.set_editor_property("cast_shadows", False)
     return tag(actor, label, folder)
 
 
@@ -206,12 +208,18 @@ def build_course(m):
         for ix in range(-2, 17):
             x0 = ix * 400
             for storey in range(2):
-                kind = "SM_GB_Wall_Window_400" if (storey == 1 or ix % 3 == 0) else "SM_GB_Wall_400"
+                # Ground floor stays plain from X -800 to 4800: that stretch is for wall running
+                # (window holes would end a run) and running up to the 4 m cornice.
+                ground_window = ix % 3 == 1 and not (-2 <= ix <= 11)
+                kind = "SM_GB_Wall_Window_400" if (storey == 1 or ground_window) else "SM_GB_Wall_400"
                 y0 = y_face if side > 0 else y_face - 50
                 place_min(m[kind], (x0, y0, storey * 400), yaw, ref=m["SM_GB_Wall_400"], folder="Facades")
                 ledge_y = y_face - 35 if side > 0 else y_face
                 place_min(m["SM_GB_Ledge_400"], (x0, ledge_y, storey * 400 + 375), yaw, folder="Facades")
-            if ix % 2 == 0:
+            # Buttresses stick out 60 cm and would stop a wall run: none on the left-hand
+            # wall-run stretch (X -800..4800).
+            wall_run_zone = side < 0 and -2 <= ix <= 11
+            if ix % 2 == 0 and not wall_run_zone:
                 bx = x0 + 200
                 by = y_face - 30 if side > 0 else y_face + 30
                 spawn_mesh(m["SM_GB_Buttress_1200"], (bx, by, 0), 0, (1, 1, 0.75), folder="Facades")
@@ -248,15 +256,22 @@ def build_course(m):
     # 4) balance beam (25 cm wide, 4 m long) to a last block, then a drop (test coyote time)
     place_min(m["SM_GB_Beam_400"], (beam_start, -12.5, 175), label="Beam_Balance", folder="Course")
     place_min(m["SM_GB_Block_Mantle_200"], (beam_start + 400, -100, 0), label="Block_End", folder="Course")
-    # 5) mantle test blocks beside the course (climbing comes in M2)
-    place_min(m["SM_GB_Block_Mantle_200"], (1300, 300, 0), label="Block_MantleTest_M2", folder="Course")
-    place_min(m["SM_GB_LowWall_Vault_100"], (1000, 300, 0), yaw_wide, label="LowWall_VaultTest_M2", folder="Course")
+    # 5) a 3 m wall on the lane: too tall to climb straight onto, so jump and grab the edge
+    block = m["SM_GB_Block_Mantle_200"]
+    place_min(block, (beam_start + 750, -100, 0), scale=(1, 1, 1.5), label="Block_Hang_300", folder="Course")
+    # side practice (+Y): vault wall and climb-onto block
+    place_min(block, (1300, 300, 0), label="Block_ClimbOnto_200", folder="Practice")
+    place_min(m["SM_GB_LowWall_Vault_100"], (1000, 300, 0), yaw_wide, label="LowWall_Vault_100", folder="Practice")
+    # side practice (-Y): hang heights 2.6 / 3.0 / 3.4 m and a 6 m ledge to shimmy along
+    for i, z_scale in enumerate((1.3, 1.5, 1.7)):
+        place_min(block, (1800 + i * 600, -560, 0), scale=(1, 1, z_scale), label=f"Block_Hang_{int(z_scale * 200)}", folder="Practice")
+    place_min(block, (3700, -560, 0), scale=(3, 1, 1.6), label="Block_Shimmy_320", folder="Practice")
 
     # ---- dodge arena: crystals to weave between
     for i, (cx, cy) in enumerate([(5600, -350), (5900, 250), (6200, -150), (6400, 450), (5500, 380), (6300, -600)]):
         s = 0.8 + 0.15 * (i % 3)
         spawn_mesh(m["SM_GB_RiftCrystal_Cluster"], (cx, cy, 0), i * 47.0, (s, s, s), label="RiftCrystal", folder="Arena")
-        point_light((cx, cy, 120), unreal.LinearColor(0.55, 0.25, 1.0, 1.0), 25.0, 700, "CrystalGlow")
+        point_light((cx, cy, 120), unreal.LinearColor(0.55, 0.25, 1.0, 1.0), 25.0, 700, "CrystalGlow", "Arena")
 
     # ---- gas lamps along both sides of the lane, each with a warm light at its head
     lamp_box = m["SM_GB_GasLamp_300"].get_bounding_box()
@@ -272,15 +287,22 @@ def build_course(m):
             point_light((lx + hx, ly + hy, 255), unreal.LinearColor(1.0, 0.62, 0.3, 1.0), 45.0, 1400, "LampLight", "Lamps")
 
     # ---- labels (face the player, who looks toward +X)
-    label_text("VAULTBORN  -  PARKOUR GYM (M1)", (150, 0, 330), size=46)
-    label_text("1  Jump the low walls  (Space / A)", (420, 0, 200))
+    label_text("VAULTBORN  -  PARKOUR GYM", (150, 0, 330), size=46)
+    label_text("1  Run into the low walls to vault them", (420, 0, 200))
     label_text("2  Stairs up", (1250, 0, 280))
-    label_text("3  Gaps: 1.5 m  2.5 m  3.5 m", (2050, 0, 360))
+    label_text("3  Gaps: 1.5 m  2.5 m  3.5 m  (fall short? you grab the edge)", (2050, 0, 360), size=30)
     label_text("4  5.5 m gap: SPRINT first (Ctrl / L3)", (3700, 0, 380))
     label_text("5  Balance beam, then run off the edge and jump late (coyote time)", (beam_start, 0, 380), size=30)
-    label_text("6  Dodge between the crystals (Shift / B)", (5400, 0, 260))
-    label_text("Mantle / vault tests - climbing arrives in M2", (1200, 400, 300), size=26,
+    label_text("6  3 m wall: jump, grab the edge, Space to climb up", (beam_start + 700, 0, 420), size=30)
+    label_text("7  Dodge between the crystals (Shift / B)", (5600, 0, 260))
+    label_text("Practice: vault the low wall, Space at the block to climb on", (1150, 400, 300), size=24,
                color=unreal.Color(170, 170, 190, 255))
+    label_text("Practice: jump and grab 2.6 / 3.0 / 3.4 m ledges. Hanging: A/D shimmy, Space climb, Shift drop",
+               (2700, -460, 420), size=24, color=unreal.Color(170, 170, 190, 255))
+    label_text("WALL RUN: run along a wall, jump toward it at an angle. Space again = wall jump",
+               (900, -620, 330), size=24, color=unreal.Color(255, 150, 90, 255))
+    label_text("RUN UP: run straight at the wall + Space, grab the 4 m cornice",
+               (900, 620, 330), size=24, color=unreal.Color(255, 150, 90, 255))
     return beam_start
 
 

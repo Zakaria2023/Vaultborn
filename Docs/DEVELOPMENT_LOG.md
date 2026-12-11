@@ -4,6 +4,55 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-11: Parkour (vault, climb onto, hang, shimmy, wall run, run up wall), speed and performance
+
+**Feedback from the user:** the character felt slow and laggy, could not climb boxes or hang from them, should run on walls like the classic acrobatic games, and the jump animation looks bad.
+
+**Done**
+- **Speed:**
+  - run 500→600 cm/s, sprint 760→950, acceleration 4000, turn rate 1080°/s, dodge 1400;
+  - camera lag reduced (lag speed 22, no rotation lag);
+  - camera centred behind the hero, as in character-action games (`SocketOffset (0,0,80)`, arm 420).
+- **Lag:** gym point lights no longer cast shadows (22 shadowed lights were the main GPU cost); only the moon does.
+- **Traversal** (`Movement/VBLedgeDetection`, `VBTraversalTypes`, custom modes in `UVBCharacterMovementComponent`; D-012):
+  - **Ground (Space):**
+    - vault a thin obstacle up to 130 cm (also automatic when running into it);
+    - climb onto a ledge up to 230 cm;
+    - run up a tall wall.
+  - **Air:**
+    - auto-grab ledges up to 245 cm above the feet and hang;
+    - low ledges are climbed straight onto;
+    - jumping along a wall at an angle starts a **wall run**;
+    - jumping head-on starts a **run up the wall** that auto-grabs a ledge in reach.
+  - **Hang:** A/D shimmy (follows the ledge, stops at its end), Space climb up (if there is room), Shift/B drop.
+  - **Wall run / run up:** Space = wall jump (chain to another wall).
+- **Debug:**
+  - `vb.Debug.Traversal 1` draws the detection traces;
+  - `vb.Debug.LogPerf 1` logs FPS;
+  - `vb.Debug.AutoRun 1/2/3` is a test pilot (course / wall run / run up + grab) that screenshots each move.
+- **Gym additions:**
+  - a 3 m grab wall on the course;
+  - hang practice blocks at 2.6 / 3.0 / 3.4 m;
+  - a 6 m shimmy ledge;
+  - plain, buttress-free walls for wall running;
+  - signs.
+- `.gitattributes`: removed `lockable` (D-013). It kept `.uasset/.umap` read-only, which made level saves fail.
+
+**Verified (standalone game, 1280×720, autopilot)**
+- Course: vault ×2, climb onto (94, 95, 198, 111 cm), grab ledge + climb up, run up wall.
+- Wall run along the left facade at 700 cm/s.
+- Run up the facade, then grab the 4 m cornice (243 cm above the feet).
+- 70–86 FPS at 720p, with some dips to about 40.
+- Screenshots: `Saved/Screenshots/WindowsEditor/VBAuto_*.png`.
+
+**Not yet done / known issues**
+- **No traversal animations:** the mannequin stands upright while hanging, wall running and climbing. Next step: Epic's free Game Animation Sample (needs the user's Epic account to download).
+- The jump animation is the template's basic one.
+- Shimmy is untested by the autopilot.
+- Performance in the editor at full resolution was not measured; the user reported lag there.
+
+---
+
 ## 2026-12-11: M1 movement character, parkour gym, story v0.3
 
 **Done**

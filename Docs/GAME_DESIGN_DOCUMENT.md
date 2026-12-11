@@ -277,6 +277,9 @@ AI groups take turns attacking (attack tokens) so fights stay readable.
 | Character capsule | Ø 84 cm × 192 cm | UE 5.9 template default (radius 42, half-height 96) |
 | Max step (walk up) | 45 cm | CharacterMovementComponent default |
 | Standing jump apex | ~131 cm | M1: JumpZVelocity 620, GravityScale 1.5 (snappier fall); to be tuned |
+| Run / sprint speed | 600 / 950 cm/s | Raised after first play-test ("too slow") |
+| Vault / climb-onto / grab | ≤130 cm thin / ≤230 cm / ledge ≤245 cm above feet in the air | Run up a wall adds about 2 m of reach (grabs a 4 m cornice) |
+| Wall run | 700 cm/s, about 1.1 s, rising arc | Jump along a wall at an angle; Space = wall jump |
 | Vault (low obstacle) | 50–110 cm high | Kit: `LowWall_Vault_100` (100 cm) |
 | Mantle (climb onto) | 110–230 cm | Kit: `Block_Mantle_200` |
 | Ledge hang (jump to grab) | 230–300 cm above feet | Window sills at 100 cm, cornice ledges every 400 cm |
