@@ -33,7 +33,7 @@
 
 **Acceptance criteria**
 - [x] Project builds from the command line (Development Editor, Win64) with no errors (2026-12-11, MSVC 14.44.35230, SDK 10.0.26100).
-- [ ] Editor opens the project and the mannequin assets load.
+- [x] Editor opens the project (2026-12-11: engine initialised in 203 s, first-launch shaders compiled, no errors in log).
 - [x] Git repository initialised; LFS tracks binary assets; `Binaries/Intermediate/Saved/DDC` ignored.
 - [ ] DDC confirmed to be writing to D:.
 

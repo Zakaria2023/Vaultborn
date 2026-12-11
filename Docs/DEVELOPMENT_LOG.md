@@ -4,6 +4,21 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-11 — Editor opens; gothic environment direction + blockout kit
+
+**Done**
+- Launched UnrealEditor with `Vaultborn.uproject`. Log: "Engine is initialized" after 203 s, shaders compiled, no errors. The editor added AndroidFileServer defaults to `DefaultEngine.ini` (automatic, harmless).
+- The user asked for a DMC5-like environment and Prince-of-Persia-like parkour. The world became a **gothic cathedral-city at night**, with the Hollow's violet crystals as the invader (original take). GDD §3, §11 and §13 updated with parkour metrics.
+- `Tools/Blender/build_gothic_blockout_kit.py` builds 13 gray-box kit pieces to those metrics, exports FBX to `Art/Environment/GothicBlockout/`, and renders a night concept street.
+
+**Verified**
+- All 13 FBX pieces exported with the expected dimensions (e.g. walls 400×50×400 cm, ledge 35 cm deep, beam 25 cm, vault wall 100 cm, mantle block 200 cm). The concept render was inspected.
+
+**Not yet done / untested**
+- Kit not yet imported into Unreal; no playable level yet (needs the M1 character first).
+
+---
+
 ## 2026-12-11 — Visual Studio 2022 installed; first successful C++ build
 
 **Done**

@@ -30,7 +30,9 @@ A third-person action-adventure in which **acrobatic traversal** and **stylish s
 
 ## 3. World — Aurelith, the Terraced City
 
-Aurelith is a colossal city carved into the walls of a bottomless canyon: terrace upon terrace of sun-bleached marble, verdigris bronze aqueducts, bell towers, hanging gardens and gilded domes, all stacked vertically. Its rulers lived at the top, in the **Gilded Crown**; its secrets were buried at the bottom, in the **Undervaults**.
+Aurelith is a colossal **gothic cathedral-city** carved into the walls of a bottomless canyon. Street upon street of dark stone row-houses with pointed-arch windows, flying buttresses, spires, iron bridges and gaslit alleys are stacked vertically toward a vast cathedral at the top. Its rulers lived at the top, in the **Gilded Crown** (the golden cathedral); its secrets were buried at the bottom, in the **Undervaults**.
+
+*Direction change (2026-12-11, user request):* the environment mood follows modern gothic character-action games: a grand European gothic city at night, rain-wet, invaded by something monstrous. Original take: the invader is the Hollow's **violet obsidian crystal growth**, spreading through streets and walls (no demon trees, no copied city).
 
 Twenty years ago the city's ruler tried to force open the sky to reach the power beyond it. The sky **cracked**. Through the **Rift**, a violet-black scar across the heavens, poured the **Hollow**: creatures of obsidian glass bound together by living shadow. Now the city is half-ruined, half-overgrown, partly frozen mid-collapse, and crawling with Hollow.
 
@@ -185,12 +187,14 @@ AI groups take turns attacking (attack tokens) so fights stay readable.
 ## 11. Art direction
 
 - **Palette:**
-  - City: warm marble, sand stone, verdigris teal bronze, gold leaf.
-  - Rift and Hollow: deep violet-black with magenta-white glow.
+  - City: cold blue-grey wet stone, black iron, slate roofs; warm **amber gaslight** pools.
+  - Rift and Hollow: deep violet-black with violet-white crystal glow.
   - Hero: charcoal with **ember orange**.
-- **Readability rule:** orange = Ren and player-relevant things (hook-points glow faint orange); violet = danger.
-- **Mood:** golden-hour light from above, getting brighter as the player climbs. The Undervaults are dark and lit by Ren's own glow; the Crown is blinding gold under a cracked violet sky.
-- **Architecture:** an original blend of Mediterranean terraces, Byzantine domes and Gothic vertical towers, with bronze machinery, overgrown with vines and frozen mid-collapse.
+  - Gilded Crown: gold and amber, the warmest place in the game.
+- **Readability rule:** orange = Ren and player-relevant things (hook-points and grabbable ledges get a faint warm edge); violet = danger.
+- **Mood:** night, rain, fog, wet reflective streets, moonlight from above, violet Rift glow in the sky. The Undervaults are pitch dark and lit by Ren's glow; the Crown is blinding gold under the cracked violet sky.
+- **Architecture:** original gothic: pointed arches, cornices and window sills (natural grab ledges), buttresses and pinnacles (climbable), beams and iron bridges across streets (balance routes), rose windows, stepped gables. Hollow crystals erupt through the stone.
+- **Concept blockout:** `Art/Environment/GothicBlockout/Concept_GothicStreet_Night.png`.
 - **Production plan:** Epic's mannequin as a placeholder (M1–M6). Final characters made from a purchased/Fab base mesh or MetaHuman, customised in Blender (M7). Environment built from modular Fab kits matching the palette, plus our own hero props.
 
 ## 12. Progression
@@ -199,9 +203,30 @@ AI groups take turns attacking (attack tokens) so fights stay readable.
 - New traversal abilities (hook-swing, wall-run upgrades) open earlier areas' hidden routes, which reward exploration.
 - Health and Surge capacity upgrades are hidden in hard-to-reach places.
 
-## 13. Level design metrics
+## 13. Level design metrics (parkour)
 
-To be **measured** in the Milestone 1 movement gym (capsule size, walk/run speeds, jump height and distance, max step height) and extended in Milestone 2 (vault height, mantle height, ledge grab reach). All level geometry is built to these metrics.
+**Initial targets**, used to build the gothic blockout kit. They are confirmed or tuned by playtesting in the M1/M2 gyms. 1 m = 100 Unreal units.
+
+| Metric | Value | Source / note |
+|---|---|---|
+| Character capsule | Ø 84 cm × 192 cm | UE 5.9 template default (radius 42, half-height 96) |
+| Max step (walk up) | 45 cm | CharacterMovementComponent default |
+| Standing jump apex | ~128 cm | Template JumpZVelocity 500, gravity 980 cm/s²; to be tuned |
+| Vault (low obstacle) | 50–110 cm high | Kit: `LowWall_Vault_100` (100 cm) |
+| Mantle (climb onto) | 110–230 cm | Kit: `Block_Mantle_200` |
+| Ledge hang (jump to grab) | 230–300 cm above feet | Window sills at 100 cm, cornice ledges every 400 cm |
+| Grabbable ledge depth | ≥ 20 cm (kit uses 35 cm cornices, 18 cm sills) | |
+| Storey height / grid | 400 cm | Kit module |
+| Wall-run wall | ≥ 300 cm tall, 400–1200 cm long | Facade modules |
+| Wall-jump corridor | 300–450 cm wide | |
+| Balance beam | 20–30 cm wide (kit: 25 cm) | Kit: `Beam_400`, spans streets |
+| Street width | 800 cm | Concept street |
+
+## 13.1 Parkour feel goals
+
+- Every gothic element has a traversal purpose: sills and cornices = ledges, buttresses = climb routes, beams = balance/swing, rooftops = run routes, broken walls = vault/mantle.
+- Routes read from a distance: warm-edged ledges and lit windows guide the eye upward.
+- Chains of at least 5 traversal moves without touching the street, ending in a combat arena or a vista.
 
 ## 14. Out of scope (for now)
 
