@@ -285,6 +285,27 @@ FVector UVBCharacterMovementComponent::GetHangLocation(const FVBLedge& Ledge) co
 	return Location;
 }
 
+float UVBCharacterMovementComponent::GetWallRunSide() const
+{
+	if (!IsWallRunning())
+	{
+		return 0.f;
+	}
+	// Right of the run direction (UE is left-handed: Up x Forward = Right).
+	const FVector Right = FVector::CrossProduct(FVector::UpVector, WallRunDirection);
+	return FVector::DotProduct(-WallNormal, Right) >= 0.f ? 1.f : -1.f;
+}
+
+float UVBCharacterMovementComponent::GetShimmyAmount() const
+{
+	if (!IsHanging() || !UpdatedComponent || ShimmySpeed <= 0.f)
+	{
+		return 0.f;
+	}
+	const FVector Right = UpdatedComponent->GetRightVector();
+	return FMath::Clamp(FVector::DotProduct(Velocity, Right) / ShimmySpeed, -1.f, 1.f);
+}
+
 void UVBCharacterMovementComponent::StartVault(const FVBLedge& Ledge)
 {
 	UE_LOG(LogVaultborn, Log, TEXT("Traversal: vault (height %.0f cm)"), Ledge.Height);
@@ -295,7 +316,7 @@ void UVBCharacterMovementComponent::StartVault(const FVBLedge& Ledge)
 	const FVector OverFar = FVector(Land.X, Land.Y, OverEdge.Z) + Ledge.WallNormal * 30.f;
 
 	const float ExitSpeed = FMath::Max(Velocity.Size2D(), 450.f);
-	StartScriptedMove({ Start, OverEdge, OverFar, Land }, 0.42f, -Ledge.WallNormal, MOVE_Falling, -Ledge.WallNormal * ExitSpeed);
+	StartScriptedMove(EVBTraversalAction::Vault, { Start, OverEdge, OverFar, Land }, 0.42f, -Ledge.WallNormal, MOVE_Falling, -Ledge.WallNormal * ExitSpeed);
 }
 
 void UVBCharacterMovementComponent::StartMantle(const FVBLedge& Ledge, float Duration)
@@ -308,7 +329,7 @@ void UVBCharacterMovementComponent::StartMantle(const FVBLedge& Ledge, float Dur
 	const FVector Up = FVector(AtWall.X, AtWall.Y, Ledge.TopPoint.Z + HalfHeight + 5.f);
 	const FVector OnTop = FVector(Ledge.WallPoint.X, Ledge.WallPoint.Y, Ledge.TopPoint.Z + HalfHeight + 2.f) - Ledge.WallNormal * (Radius + 12.f);
 
-	StartScriptedMove({ Start, FVector(AtWall.X, AtWall.Y, Start.Z), Up, OnTop }, Duration, -Ledge.WallNormal, MOVE_Walking, FVector::ZeroVector);
+	StartScriptedMove(EVBTraversalAction::Mantle, { Start, FVector(AtWall.X, AtWall.Y, Start.Z), Up, OnTop }, Duration, -Ledge.WallNormal, MOVE_Walking, FVector::ZeroVector);
 }
 
 void UVBCharacterMovementComponent::StartHang(const FVBLedge& Ledge)
@@ -322,7 +343,7 @@ void UVBCharacterMovementComponent::StartHang(const FVBLedge& Ledge)
 
 	UE_LOG(LogVaultborn, Log, TEXT("Traversal: grab ledge (height %.0f cm above feet)"), Ledge.Height);
 	// Short pull into the hang so it doesn't pop.
-	StartScriptedMove({ UpdatedComponent->GetComponentLocation(), HangLocation }, 0.12f, -Ledge.WallNormal, MOVE_Custom, FVector::ZeroVector);
+	StartScriptedMove(EVBTraversalAction::GrabLedge, { UpdatedComponent->GetComponentLocation(), HangLocation }, 0.12f, -Ledge.WallNormal, MOVE_Custom, FVector::ZeroVector);
 	// MOVE_Custom as the end mode means "continue into Hang" (see PhysTraversal).
 }
 
@@ -340,7 +361,7 @@ bool UVBCharacterMovementComponent::TryClimbUp()
 		- CurrentLedge.WallNormal * (Radius + 12.f);
 
 	UE_LOG(LogVaultborn, Log, TEXT("Traversal: climb up from hang"));
-	StartScriptedMove({ Start, Up, OnTop }, 0.5f, -CurrentLedge.WallNormal, MOVE_Walking, FVector::ZeroVector);
+	StartScriptedMove(EVBTraversalAction::ClimbUp, { Start, Up, OnTop }, 0.5f, -CurrentLedge.WallNormal, MOVE_Walking, FVector::ZeroVector);
 	return true;
 }
 
@@ -355,8 +376,9 @@ void UVBCharacterMovementComponent::DropFromLedge()
 	SetMovementMode(MOVE_Falling);
 }
 
-void UVBCharacterMovementComponent::StartScriptedMove(TArray<FVector> Points, float Duration, const FVector& FaceDirection, EMovementMode EndMode, const FVector& ExitVelocity)
+void UVBCharacterMovementComponent::StartScriptedMove(EVBTraversalAction Action, TArray<FVector> Points, float Duration, const FVector& FaceDirection, EMovementMode EndMode, const FVector& ExitVelocity)
 {
+	TraversalAction = Action;
 	PathPoints = MoveTemp(Points);
 	PathCumulative.Reset();
 	float Total = 0.f;

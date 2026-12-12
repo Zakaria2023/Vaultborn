@@ -20,6 +20,21 @@ enum class EVBCustomMovementMode : uint8
 	WallClimb,
 };
 
+/** Which scripted move is running while in EVBCustomMovementMode::Traversal. The animation blueprint picks its clip from this. */
+UENUM(BlueprintType)
+enum class EVBTraversalAction : uint8
+{
+	None,
+	/** Over a low, thin obstacle without stopping. */
+	Vault,
+	/** Climbing onto something from the ground (or from the air, if it is low). */
+	Mantle,
+	/** The short pull from the air into a ledge hang. */
+	GrabLedge,
+	/** From a hang up onto the ledge. */
+	ClimbUp,
+};
+
 /** A ledge found in front of the character. */
 USTRUCT(BlueprintType)
 struct FVBLedge

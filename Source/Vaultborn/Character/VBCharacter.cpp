@@ -14,6 +14,7 @@
 #include "HAL/IConsoleManager.h"
 #include "InputActionValue.h"
 #include "Animation/AnimInstance.h"
+#include "Animation/AnimSequenceBase.h"
 #include "Movement/VBCharacterMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UnrealClient.h"
@@ -34,7 +35,8 @@ namespace VBCharacterCVars
 		AutoRun,
 		TEXT("Developer test pilot. 1 = run the course (jump when blocked, climb up after hanging).\n")
 		TEXT("2 = run at the left-hand wall at an angle and jump (wall run). 3 = run straight at the left-hand wall and jump (run up, grab).\n")
-		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall (Saved/Screenshots)."),
+		TEXT("4 = run forward and dodge once (dash animation).\n")
+		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall / dodges (Saved/Screenshots)."),
 		ECVF_Cheat);
 
 	static int32 LogPerf = 0;
@@ -87,6 +89,40 @@ AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
 	if (MannequinAnim.Succeeded())
 	{
 		Body->SetAnimInstanceClass(MannequinAnim.Class);
+	}
+
+	// Template one-shot clips that fit our moves (placeholders until the traversal set, ANIMATION_REGISTRY AN-001/002).
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> DashAnim(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Dash"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> WallJumpClip(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_WallJump"));
+	DodgeAnim = DashAnim.Object;
+	WallJumpAnim = WallJumpClip.Object;
+}
+
+void AVBCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Our movement component moves the capsule for every action (dodge, traversal; decision D-012).
+	// Clips that carry root motion (e.g. MM_Dash) must not fight it, so root motion is extracted
+	// (the mesh stays on the capsule) but not applied. Revisit when Motion Warping arrives.
+	if (UAnimInstance* Anim = GetMesh()->GetAnimInstance())
+	{
+		Anim->SetRootMotionMode(ERootMotionMode::IgnoreRootMotion);
+	}
+}
+
+void AVBCharacter::PlayActionAnim(UAnimSequenceBase* Anim, float TargetDuration)
+{
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	if (!Anim || !AnimInstance)
+	{
+		return;
+	}
+	const float Length = Anim->GetPlayLength();
+	const float PlayRate = (TargetDuration > 0.f && Length > 0.f) ? Length / TargetDuration : 1.f;
+	if (!AnimInstance->PlaySlotAnimationAsDynamicMontage(Anim, ActionSlotName, 0.05f, 0.15f, PlayRate))
+	{
+		UE_LOG(LogVaultborn, Warning, TEXT("%s: could not play %s on slot %s."), *GetNameSafe(this), *GetNameSafe(Anim), *ActionSlotName.ToString());
 	}
 }
 
@@ -162,6 +198,7 @@ void AVBCharacter::Input_JumpStarted(const FInputActionValue& Value)
 	}
 	if (Move->TryWallJump())
 	{
+		PlayActionAnim(WallJumpAnim, 0.f);
 		return;
 	}
 	if (Move->IsTraversing() || Move->TryGroundTraversal())
@@ -216,7 +253,8 @@ bool AVBCharacter::TryDodge()
 
 	// Dodge toward the stick / WASD direction; with no input, hop backwards (keeps facing forward).
 	FVector Direction = GetLastMovementInputVector();
-	if (Direction.IsNearlyZero())
+	const bool bHasInput = !Direction.IsNearlyZero();
+	if (!bHasInput)
 	{
 		Direction = -GetActorForwardVector();
 	}
@@ -224,6 +262,11 @@ bool AVBCharacter::TryDodge()
 	if (Move->StartDodge(Direction))
 	{
 		DodgePressedTime = -1000.f;   // consumed
+		if (bHasInput)
+		{
+			// The forward dash clip; the backward hop has no clip yet.
+			PlayActionAnim(DodgeAnim, Move->DodgeDuration + 0.2f);
+		}
 		return true;
 	}
 	return false;
@@ -394,6 +437,10 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	{
 		AutoRunScreenshot(TEXT("WallClimb"), 4);
 	}
+	if (Mode == 4 && Move->IsDodging() && AutoRunTimer > 0.12f)
+	{
+		AutoRunScreenshot(TEXT("Dodge"), 8);
+	}
 	if (Move->MovementMode == MOVE_Custom)
 	{
 		bAutoRunDidTraversal = true;
@@ -402,6 +449,17 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	// Wall tests (2/3) are one-shot: once the move is done and we are back on the ground, stand still.
 	if (Mode >= 2 && bAutoRunDidTraversal && Move->IsMovingOnGround())
 	{
+		return;
+	}
+	// Mode 4 is one-shot too: stop once the dodge is over.
+	if (Mode == 4 && (AutoRunShotsTaken & 8) != 0 && !Move->IsDodging())
+	{
+		return;
+	}
+	// Mode 4: stand still while the first (long, loading) frames pass, so the screenshot is clean.
+	if (Mode == 4 && GetWorldTime() < 2.5f)
+	{
+		AutoRunTimer = 0.f;
 		return;
 	}
 
@@ -418,7 +476,15 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 
 	// Modes 2/3: jump once a wall is close ahead. Mode 1: jump when blocked for a moment.
 	bool bJump = false;
-	if (Mode >= 2)
+	if (Mode == 4)
+	{
+		if (!Move->IsDodging() && (AutoRunShotsTaken & 8) == 0 && AutoRunTimer > 0.6f && TryDodge())
+		{
+			AutoRunTimer = 0.f;
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: dodge"));
+		}
+	}
+	else if (Mode >= 2)
 	{
 		FHitResult Hit;
 		const FVector Start = GetActorLocation();

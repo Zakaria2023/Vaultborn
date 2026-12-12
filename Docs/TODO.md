@@ -1,6 +1,6 @@
 # TODO
 
-> Last updated: 2026-12-11. Owner: **You** = needs you, **Claude** = I can do it (with your approval where noted).
+> Last updated: 2026-12-12. Owner: **You** = needs you, **Claude** = I can do it (with your approval where noted).
 
 ## Done
 
@@ -15,15 +15,23 @@
   - Gothic kit imported.
   - `L_ParkourGym` built, set as the startup map.
 
-## Now: download the free animation pack (You, about 15 minutes plus download time)
+## Now: review the plan (You)
 
-The parkour **moves** work, but the mannequin has no animations for them yet (he stands upright while hanging or wall running). Epic's free **Game Animation Sample** has over 500 motion-capture animations for this exact mannequin, including vaults, climbing onto ledges, jumps and landings.
+Read and answer in chat:
+1. **World:** Persian-inspired dark fantasy kingdom, gothic rainy mood kept, story kept (`ART_DIRECTION.md`). OK?
+2. **Sword style:** A keep the anime katanas, B curved sabres (recommended), C hybrid (`CHARACTER_DESIGN.md` §9).
+3. **First build milestone:** P7a traversal animations (recommended), or something else from `DEVELOPMENT_ROADMAP.md`.
 
-1. Open the **Epic Games Launcher**, then go to **Unreal Engine → Fab** (or open fab.com in a browser and sign in).
-2. Search for **Game Animation Sample**. It's free and made by Epic Games. Click **Add to My Library**.
-3. In the Launcher, go to **Unreal Engine → Library → Fab Library**, find **Game Animation Sample** and click **Create Project**.
-4. Choose engine version **5.9** if it's offered (otherwise the newest one listed). For the folder, type **`D:\work\GameAnimationSample`**. Click **Create**. It's a multi-GB download; D: has about 37 GB free.
-5. Tell Claude when it's finished. Claude then copies the animations into Vaultborn and connects them to the parkour moves.
+- [x] Game Animation Sample downloaded (2026-12-12) and 14 clips imported into Vaultborn.
+
+## Next download: Mixamo (You, about 15 minutes)
+
+Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge hang or shimmy**.
+
+1. https://www.mixamo.com, sign in with a free Adobe account.
+2. Download **Hanging Idle**, **Braced Hang Shimmy**, **Braced Hang To Crouch**, **Freehang Climb**, and **Wall Run** if it exists.
+3. Settings: **FBX Binary**, **With Skin**, **30 fps**, tick **In Place** when offered.
+4. Save to `D:\work\prince-of-persia\Art\Animations\Mixamo\` and tell Claude.
 
 ## Play-test (You, any time)
 
@@ -51,7 +59,8 @@ The parkour **moves** work, but the mannequin has no animations for them yet (he
 
 - [ ] Bring in the Game Animation Sample animations (after you download it). Animation Blueprint states for jump, land, vault, mantle, hang, shimmy, wall run and run up wall. Use Motion Warping to line the animations up with the ledges the code finds.
 - [ ] Tune movement from your feedback.
-- [ ] Dodge animation.
+- [x] Dodge plays the template dash clip (forward dodges); wall jump plays the template wall-jump clip.
+- [ ] Backward-hop dodge clip.
 - [ ] M3: sword combat (Oathsplitter light combo, dodge i-frames, training dummy).
 
 ## Realistic graphics (You + Claude)

@@ -1,18 +1,38 @@
 # Development Roadmap
 
-> Status: **Draft v0.1**. Last updated: 2026-12-11.
-> A milestone is complete only when every acceptance criterion has been **tested in the editor**.
+> Status: **Draft v0.2** (re-planned around the user's master directive). Last updated: 2026-12-12.
+> A milestone is complete only when every acceptance criterion has been **tested in the editor or the standalone game**. After each milestone: build, check for errors, test, update the docs, and report what is done and what remains.
 
-| # | Milestone | Goal | Status |
+## Phases (user directive §10) and where we stand
+
+| Phase | Goal | Status |
+|---|---|---|
+| P1 | Art direction and world design | **Draft written**: `ART_DIRECTION.md`. Waiting for user confirmation. |
+| P2 | Protagonist character specification | **Draft written**: `CHARACTER_DESIGN.md`. Sword style to be chosen by the user. |
+| P3 | Environment asset requirements and modular architecture | **Draft written**: `ART_DIRECTION.md` §4–6. |
+| P4 | Basic character movement | **Mostly done** (M1 below): run, sprint, walk, jump, coyote time, dodge. Remaining: double jump, GASP landings, feel play-test. |
+| P5 | Wall running and wall jumping | **Mechanics done** (autopilot-tested). Remaining: wall-to-wall, lean and animations, camera mode. |
+| P6 | Climbing and ledges | **Mechanics done**: grab, hang, shimmy, climb up, drop, run up a wall. Remaining: free climb, corners, ledge jumps, slide, balance. |
+| P7 | Parkour animations and camera | **Started**: 14 GASP clips imported, dodge/wall-jump clips in use. Next: clip-driven traversal (D-015), camera modes. |
+| P8 | Traversal test environment | Gothic gray-box gym exists. To rebuild as a Persian-kit gray-box gym with multiple routes. |
+| P9 | Final visual assets | Megascans + Fab kits + MetaHuman Ren (user choices and logins needed). |
+| P10 | Polish, optimise, test | 60 FPS at 1080p High on the dev laptop; scalability menu. |
+| C1–C3 | Combat track (old M3/M4/M6): sword combo, enemy AI, advanced combat | After P7, interleaved with P8–P9. |
+
+## Next milestones (small and verifiable)
+
+| # | Milestone | Done when | You (user) |
 |---|---|---|---|
-| M0 | Environment & project setup | A C++ UE 5.9 project that compiles, opens and is under version control | **Done** (except optional DDC move to D:) |
-| M1 | Movement foundation | A responsive third-person character in a measured gray-box gym | **In progress**: C++ character compiles, gym level built; feel not yet play-tested |
-| M2 | Traversal I | Vault, mantle, ledge hang, shimmy, climb up | **Mechanics working** (autopilot-tested); animations missing |
-| M3 | Combat I | Sword, light combo, dodge with i-frames, training dummy | Planned |
-| M4 | Enemy AI I | One grunt enemy, lock-on, attack tokens | Planned |
-| M5 | Traversal II | Wall-run, wall-jump, beams, poles, slide | Wall run, run up wall and wall jump **started early** (user request) |
-| M6 | Combat II | Launcher, aerial combos, parry, style rank | Planned |
-| M7 | Vertical slice | One polished section: traversal + puzzle + combat arena + UI + audio | Planned |
+| **P7a** | Traversal animations: vault, climb onto (1 m and 2.5 m), grab ledge with hang pose, climb up, using the imported GASP clips (D-015) | Each move plays its animation with hands on the ledge, no visible teleport or wall clipping; autopilot screenshots + your play-test | Play-test with `PlayVaultborn.bat` and say what looks wrong |
+| P7b | Wall-run presentation: lean toward the wall, run cycle, wall-run camera mode | Wall run reads clearly from the camera; the wall never blocks the view | Play-test |
+| P7c | Jump and landing animations from GASP (start, fall, light/heavy/roll landing) | No floaty jumps; a hard landing after high falls | Play-test |
+| P6a | Hang animations from Mixamo (hang idle, shimmy, climb) | Hanging and shimmying are animated | Download the Mixamo clips (TODO.md) |
+| P5a | Wall-to-wall jumps and wall-run exits | Chain wall run → jump → wall run in a corridor | Play-test |
+| P4a | Double jump (Ember Step), as a toggle until Seals exist | Second jump in the air with its own animation | Play-test |
+| P6b | Slide under obstacles, beam balance | Both work in the gym | Play-test |
+| P8a | Persian-kit gray-box: Blender blockout kit (A, G, T kits) + new traversal gym with multiple routes and a hidden area | Every move has a test spot; routes measured to GDD §13 | Play-test |
+| P2a | Ren proxy blockout + silhouette renders (Blender) | Five silhouette checks rendered | Approve the shapes |
+| P9a | MetaHuman Ren (face and body) | Ren body replaces the mannequin in game | Use MetaHuman Creator with Claude's step-by-step guide |
 
 ---
 
@@ -67,13 +87,6 @@
 
 ---
 
-## M2–M7 — outline
+## Older outline (kept for history)
 
-Detailed scope and acceptance criteria will be written when each milestone starts, based on what we learn from the previous one.
-
-- **M2 Traversal I:** `UTraversalComponent` ledge/obstacle detection, Motion Warping, `LedgeHang` custom movement mode, shimmy, climb-up, drop. Gym extended with traversal metrics.
-- **M3 Combat I:** weapon attach, `UCombatComponent`, combo Data Assets, AnimNotifyStates (hit/combo/cancel/i-frame windows), swept hit detection, `UHealthComponent`, hit-stop, training dummy.
-- **M4 Enemy AI I:** AI controller, Behavior Tree, perception, attack-token subsystem, hit reactions, death, lock-on camera.
-- **M5 Traversal II:** wall-run, wall-jump, beam balance, pole swing, slide (custom movement modes).
-- **M6 Combat II:** launcher, aerial combo, air dodge, parry, finishers, style meter UI.
-- **M7 Vertical slice:** original character model, environment art pass, one puzzle, one arena, HUD, menus, audio, save/checkpoint, performance pass.
+The old milestones map to the phases as M1 → P4, M2 → P6, M5 → P5/P6, M3/M4/M6 → combat track C1–C3, M7 → P9/P10.

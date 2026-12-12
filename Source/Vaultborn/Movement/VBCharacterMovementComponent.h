@@ -160,6 +160,28 @@ public:
 
 	const FVBLedge& GetCurrentLedge() const { return CurrentLedge; }
 
+	// ---------------------------------------------------------------- State for animation
+
+	/** The scripted move in progress (None when not in Traversal mode). */
+	UFUNCTION(BlueprintPure, Category = "Vaultborn|Traversal")
+	EVBTraversalAction GetTraversalAction() const { return IsTraversing() ? TraversalAction : EVBTraversalAction::None; }
+
+	/** 0..1 progress of the scripted move in progress. */
+	UFUNCTION(BlueprintPure, Category = "Vaultborn|Traversal")
+	float GetTraversalProgress() const { return IsTraversing() && PathDuration > 0.f ? FMath::Clamp(PathElapsed / PathDuration, 0.f, 1.f) : 0.f; }
+
+	/** Length of the scripted move in progress (s); animation play rate is matched to it. */
+	UFUNCTION(BlueprintPure, Category = "Vaultborn|Traversal")
+	float GetTraversalDuration() const { return IsTraversing() ? PathDuration : 0.f; }
+
+	/** While wall running: +1 = wall on the right, -1 = wall on the left, 0 = not wall running. */
+	UFUNCTION(BlueprintPure, Category = "Vaultborn|WallRun")
+	float GetWallRunSide() const;
+
+	/** While hanging: -1..1 sideways shimmy speed (+ = to the character's right). */
+	UFUNCTION(BlueprintPure, Category = "Vaultborn|Traversal")
+	float GetShimmyAmount() const;
+
 	virtual float GetMaxSpeed() const override;
 	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
 
@@ -182,7 +204,7 @@ private:
 	void StartMantle(const FVBLedge& Ledge, float Duration);
 	void StartHang(const FVBLedge& Ledge);
 	FVector GetHangLocation(const FVBLedge& Ledge) const;
-	void StartScriptedMove(TArray<FVector> Points, float Duration, const FVector& FaceDirection, EMovementMode EndMode, const FVector& ExitVelocity);
+	void StartScriptedMove(EVBTraversalAction Action, TArray<FVector> Points, float Duration, const FVector& FaceDirection, EMovementMode EndMode, const FVector& ExitVelocity);
 	void PhysTraversal(float DeltaTime);
 	void PhysHang(float DeltaTime);
 
@@ -206,6 +228,7 @@ private:
 	FVBLedge CurrentLedge;
 
 	// Scripted move (vault / mantle / climb up)
+	EVBTraversalAction TraversalAction = EVBTraversalAction::None;
 	TArray<FVector> PathPoints;
 	TArray<float> PathCumulative;
 	float PathDuration = 0.f;

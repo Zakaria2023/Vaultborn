@@ -120,11 +120,37 @@ Rule of thumb: **if it is logic that must be correct, fast or reused → C++. If
 
 ## 4. Core systems (proposal)
 
-### 4.1 Character & movement
-- `AVBCharacter` (C++, derived from `ACharacter`) → `BP_PlayerCharacter` (Blueprint child).
-- `UVBCharacterMovementComponent` derived from `UCharacterMovementComponent`, adding **custom movement modes** (`MOVE_Custom` + `PhysCustom`) for: Climb, LedgeHang, WallRun, Balance (beam), PoleSwing.
-- `UTraversalComponent`: shape traces that detect ledges, walls, vaultable obstacles and report a traversal candidate. Movement execution uses **Motion Warping** to align animations to the exact ledge/obstacle.
-- **Rejected for now: the Mover plugin** — flagged *Experimental* in this 5.9 install. CharacterMovementComponent is mature, well-documented and beginner-friendly. Revisit if Mover becomes stable.
+### 4.1 Character & movement — parkour system architecture (v2, 2026-12-12)
+
+The traversal system has five layers. Each layer only talks to the one below it, so any layer can be improved without rewriting the others.
+
+| Layer | What it does | Where (today) | Status |
+|---|---|---|---|
+| **1. Input & intent** | Turns buttons into *intent* ("jump pressed while moving at a wall"), with coyote time and buffering | `AVBCharacter` input handlers | Done |
+| **2. Detection** | Traces the world and describes what is there: ledge (top point, wall point, wall normal, height, thin or deep, room on top), wall to run or climb, floor, gap | `VBLedgeDetection` (namespace, pure functions) + `UVBCharacterMovementComponent::TraceWall` | Done for ledges and walls. Planned: climbable-surface tag, corners, gaps, slide clearance |
+| **3. Decision** | Picks **one** action from intent + speed + detection. Example: thin and ≤130 cm → vault; room on top and ≤230 cm → climb onto; airborne and ≤245 cm → grab ledge; tall wall ahead → run up; wall at an angle → wall run | `TryGroundTraversal`, `TryAutoVault`, `TryAirGrab`, `TryStartWallRunInAir` | Done; becomes a data table when the action count grows |
+| **4. Execution** | Moves the capsule for each action as a **custom movement mode**: `Traversal` (scripted path), `Hang`, `WallRun`, `WallClimb`. Planned: `Climb` (free climb), `Slide`, `Balance`, `Swing`. Every path is **validated before it starts** (capsule-fit tests at hang and stand points), so the character never visibly teleports into geometry | `UVBCharacterMovementComponent` (`PhysCustom` dispatch) | Done for the current modes |
+| **5. Presentation** | Animation matched to the path (D-015), mesh offsets so hands meet the ledge, camera framing per mode | `UVBAnimInstance` (state), `AVBCharacter` (one-shot clips), camera (§4.6) | In progress |
+
+Rules:
+- **Traversal and combat stay separate.** Traversal lives in the movement component; combat will live in `UCombatComponent` (§4.4). They meet only through the action-state arbitration (§4.2), e.g. "wall-run attack" is a combat action allowed while the traversal state is WallRun.
+- **All tuning is data.** Speeds, heights, reach distances, durations and clip windows are `UPROPERTY(EditDefaultsOnly)` values (or Data Assets later), tuned without recompiling.
+- **No level tagging needed for basic parkour.** Ledges are found by traces. Tags are only added for exceptions: "not climbable" and "free-climb surface".
+- **Rejected for now: the Mover plugin.** It is flagged *Experimental* in this 5.9 install. CharacterMovementComponent is mature, well-documented and beginner-friendly. Revisit if Mover becomes stable.
+
+#### 4.1.1 Feature coverage (user directive §5)
+| Group | Feature | Status |
+|---|---|---|
+| A. Basic | Idle, walk, run, sprint, jump, landing, falling, directional movement | Done (mechanics); template animations, GASP landings to integrate |
+| A. Basic | **Double jump** | Planned. In the story it is an Ember Step air-jump unlocked by breaking a Seal (GDD §12). |
+| B. Wall running | Horizontal, left/right, detection, duration, speed, wall jump, consistent distance and orientation | **Done** (autopilot-tested) |
+| B. Wall running | Wall-to-wall transitions, exit animations, run animations, lean | Planned (P5) |
+| C. Wall climbing | Run up a wall, ledge detection at the top, pull-up, exit | **Done** (mechanics) |
+| C. Wall climbing | Free climbing on marked surfaces (stamina/duration) | Planned (P6) |
+| D. Ledges | Detection, grab, hang, shimmy, climb up, drop | **Done** (mechanics) |
+| D. Ledges | Corner transitions, jump from a ledge (up/sideways/back) | Planned (P6) |
+| E. Advanced | Vault, wall jump, running jump, gap jumps, platform transitions | Done (mechanics) |
+| E. Advanced | Slide under obstacles, beam balance, pole swing, hook-swing, environmental interaction (levers, plates) | Planned (P6–P8) |
 
 ### 4.2 Action-state arbitration
 A single `UActionStateComponent` decides which "action" controls the character (Locomotion, Traversal, Attack, Dodge, HitReact, Death) using **Gameplay Tags** (e.g. `State.Attacking`, `State.Invulnerable`) and explicit cancel rules. This is what prevents "spaghetti booleans" (`bIsAttacking && !bIsClimbing && …`) and makes input feel responsive: every action declares *when it can be cancelled and into what*.
@@ -147,10 +173,23 @@ A single `UActionStateComponent` decides which "action" controls the character (
 - Locomotion: **Motion Matching** (`PoseSearch` + `Chooser`, both verified present, not flagged beta/experimental) — the approach used in Epic's free **Game Animation Sample**. Plan: evaluate that sample in Milestone 1 as our locomotion base (check 5.9 compatibility and disk size first). Fallback: classic state machine + Blend Spaces with Mixamo clips.
 - Attacks, dodges, traversal actions: **Animation Montages**, root motion where the animation defines the movement.
 - Retargeting to our own character later with IK Rig / IK Retargeter.
+- **Traversal animation (D-015):** each traversal action has a clip window (start range, end time, clip height). When an action starts, the capsule path is built from the **clip's own root motion**, stretched so the clip's "arrive on top" moment lands on the real ledge (a lightweight form of motion warping), and the clip plays on the montage slot from the matching start time. Hands and feet stay in sync with the ledge without a full Motion Warping setup. The Motion Warping component replaces this later if needed.
+- **Foot IK** on slopes and stairs and **hand IK** on ledges: Control Rig / Full Body IK (plugins enabled), in the polish phase.
+- **Distance matching** for starts, stops and landings comes with Motion Matching locomotion (Game Animation Sample) in phase P7.
 
 ### 4.6 Camera
-- Spring arm + `AVBPlayerCameraManager` for lock-on framing, traversal framing and combat camera behaviour.
-- **Rejected for now: the Gameplay Cameras plugin** — *Experimental* in this install.
+- Spring arm (collision probe on, so it never clips through walls) + `AVBPlayerCameraManager` (planned) that blends between **camera modes**. Each mode is a small set of values (arm length, height offset, side offset, FOV, lag, pitch limits), blended over ~0.3 s:
+
+| Mode | When | Framing |
+|---|---|---|
+| Explore | Default on foot | 420 cm arm, centred, FOV 90 (sprint 100) |
+| Wall run | `WallRun` | Shifts **away from the wall** so the wall never blocks the view; slight roll toward the run; looks ahead along the run |
+| Climb / hang | `Hang`, `Climb`, `WallClimb` | Pulls back and up, frames the next ledges above and sideways |
+| Combat | Enemies nearby | Wider FOV, frames Ren and the nearest threats |
+| Lock-on | Lock-on button | Keeps Ren and the target in frame, orbit around the pair |
+
+- Smooth **auto-assist**: when the player isn't touching the camera, it drifts toward the movement direction (never during manual control).
+- **Rejected for now: the Gameplay Cameras plugin.** It is *Experimental* in this install.
 
 ### 4.7 AI
 - `AAIController` subclasses + **Behavior Trees**, Blackboards, AI Perception, EQS (verified present).
@@ -225,3 +264,6 @@ A single `UActionStateComponent` decides which "action" controls the character (
 | D-011 | Dodge implemented inside the movement component (`CalcVelocity`), not with `LaunchCharacter` (which forces Falling mode) | Accepted (2026-12-11) |
 | D-012 | Traversal = CMC custom movement modes (Traversal, Hang, WallRun, WallClimb) + trace-based ledge detection (no level tagging). Scripted capsule paths now; Motion Warping will align animations to the same targets later | Accepted (2026-12-11) |
 | D-013 | Git LFS without `lockable` for `.uasset/.umap` (solo project: lockable makes files read-only and breaks saving). Re-enable when collaborators join | Accepted (2026-12-11) |
+| D-014 | `UVBAnimInstance` (C++) publishes body state (Ground/Air/Traversal/Hang/WallRun/WallClimb), traversal action + 0..1 progress, shimmy amount and wall-run side; the Animation Blueprint only picks clips. One-shot clips play as dynamic montages on `DefaultSlot`. Root motion mode = **IgnoreRootMotion** for now: the movement component moves the capsule (D-012), and clips with root motion (MM_Dash) must not fight it. Revisit with Motion Warping | Accepted (2026-12-12) |
+| D-015 | Traversal animation = clip-root-driven paths: the capsule follows the traversal clip's own root motion, stretched so the clip's "arrive on top" moment meets the detected ledge; the clip plays from the matching start time. Clips come from Epic's Game Animation Sample, retargeted to the UE5 mannequin offline (`Tools/Unreal/gasp_export_anims.py`) and imported as FBX (`import_gasp_anims.py`), so the project only holds the clips it uses | Accepted (2026-12-12), implemented in P7a |
+| D-016 | World direction: Persian-inspired dark fantasy kingdom (user directive 2026-12-12) replacing the European-gothic city; story unchanged. Hero pipeline: MetaHuman Creator (in-engine) + custom costume; animations stay on the UE5 mannequin skeleton and are retargeted | Accepted (2026-12-12, user) |

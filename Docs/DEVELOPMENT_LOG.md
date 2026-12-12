@@ -4,6 +4,31 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-12: Animations from the Game Animation Sample, master plan (art direction, character, parkour architecture)
+
+**Requests from the user:** get real animations (the user downloaded Epic's Game Animation Sample through the Launcher); then a master directive asking for a complete plan first: visual direction, Persian-inspired world, protagonist spec, environment asset list, parkour architecture, animation requirements, roadmap.
+
+**Done**
+- **Dodge and wall-jump animations:** the dodge plays the template `MM_Dash` clip (forward dodges), the wall jump plays `MM_WallJump`. Root motion is ignored (D-014) so the C++ dodge keeps control. Verified in the standalone game with autopilot mode `vb.Debug.AutoRun 4` (no playback warning; mesh stays on the capsule). The wall-jump clip is **not** play-tested yet.
+- **`UVBAnimInstance`** (C++): body state, traversal action and progress, shimmy amount, wall-run side for a future Animation Blueprint. Compiles; **not used yet** (no Animation Blueprint is parented to it).
+- **Movement component:** `EVBTraversalAction` (Vault / Mantle / GrabLedge / ClimbUp) recorded for each scripted move, plus getters.
+- **Game Animation Sample pipeline:**
+  - `Tools/Unreal/gasp_export_anims.py` retargets 14 clips (UEFN → UE5 mannequin, with the sample's own retargeter) and exports FBX to `Art/Animations/GASP/`. It saves nothing into the sample project.
+  - `Tools/Unreal/import_gasp_anims.py` imports them to `/Game/Vaultborn/Animations/GASP` (14/14 OK).
+  - The sample's montage warp windows and the clips' root curves were measured. These numbers drive the clip-root-driven traversal design (D-015).
+- **VS Code IntelliSense errors** ("cannot open CoreMinimal.h") fixed by regenerating the VS Code project files (the compile database listed only 1 of 8 source files).
+- **Plan documents:** new `ART_DIRECTION.md` and `CHARACTER_DESIGN.md`; updated GDD v0.4 (Persian-inspired kingdom, 10 locations), TECHNICAL_ARCHITECTURE (5-layer parkour architecture, feature coverage table, camera modes, D-015, D-016), ANIMATION_REGISTRY (required animation set), ROADMAP v0.2 (phases P1–P10, small milestones), ASSET_REGISTRY (A-005).
+
+**Decided / proposed**
+- D-014 accepted (anim instance state, IgnoreRootMotion).
+- D-015 and D-016 proposed: waiting for the user's confirmation. Traversal clip wiring is **paused** until the plan is approved (the directive asked for the plan first).
+
+**Not done / untested**
+- The imported GASP clips are not yet played by any gameplay code.
+- No concept art, no MetaHuman, no Persian blockout kit yet: these are specifications only.
+
+---
+
 ## 2026-12-11: Parkour (vault, climb onto, hang, shimmy, wall run, run up wall), speed and performance
 
 **Feedback from the user:** the character felt slow and laggy, could not climb boxes or hang from them, should run on walls like the classic acrobatic games, and the jump animation looks bad.

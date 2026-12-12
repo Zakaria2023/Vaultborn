@@ -1,0 +1,170 @@
+{
+  "M_Neutral_Traversal_Vault_1_0_run_F_Lfoot": {
+    "use": "vault (running)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Traversal/Vault/M_Neutral_Traversal_Vault_1_0_run_F_Lfoot",
+    "length_s": 3.033,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1165.6,
+      -1542.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Traversal_Vault_1_0_stand_F_Lfoot": {
+    "use": "vault (standing)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Traversal/Vault/M_Neutral_Traversal_Vault_1_0_stand_F_Lfoot",
+    "length_s": 2.567,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      771.3,
+      -1562.8
+    ],
+    "exported": true
+  },
+  "M_Neutral_Traversal_Hurdle_1_0_run_F_Lfoot": {
+    "use": "hurdle a low wall (running)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Traversal/Hurdle/M_Neutral_Traversal_Hurdle_1_0_run_F_Lfoot",
+    "length_s": 2.7,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1520.6,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Traversal_Mantle_1_0_run_F_Lfoot": {
+    "use": "climb onto ~1 m (running)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Traversal/Mantle/M_Neutral_Traversal_Mantle_1_0_run_F_Lfoot",
+    "length_s": 2.233,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1153.6,
+      103.3
+    ],
+    "exported": true
+  },
+  "M_Neutral_Traversal_Mantle_1_0_stand_F_Lfoot": {
+    "use": "climb onto ~1 m (standing)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Traversal/Mantle/M_Neutral_Traversal_Mantle_1_0_stand_F_Lfoot",
+    "length_s": 2.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      121.9,
+      103.3
+    ],
+    "exported": true
+  },
+  "M_Neutral_Traversal_Climb_Start_2_5_run_F_Lfoot": {
+    "use": "climb onto ~2.5 m (running)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Traversal/Climb/M_Neutral_Traversal_Climb_Start_2_5_run_F_Lfoot",
+    "length_s": 4.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      451.7,
+      258.3
+    ],
+    "exported": true
+  },
+  "M_Neutral_Traversal_Climb_Start_2_5_stand_F_Lfoot": {
+    "use": "climb onto ~2.5 m (standing)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Traversal/Climb/M_Neutral_Traversal_Climb_Start_2_5_stand_F_Lfoot",
+    "length_s": 3.333,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      129.1,
+      258.3
+    ],
+    "exported": true
+  },
+  "M_Neutral_Traversal_Catch_Cliff_high_stand": {
+    "use": "catch a high edge",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Traversal/Catch/Cliff/M_Neutral_Traversal_Catch_Cliff_high_stand",
+    "length_s": 5.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      522.1,
+      -1011.2
+    ],
+    "exported": true
+  },
+  "M_Neutral_Jump_F_Start_Run_Lfoot": {
+    "use": "jump take-off (running)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Start_Run_Lfoot",
+    "length_s": 2.533,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1308.2,
+      -1587.5
+    ],
+    "exported": true
+  },
+  "M_Neutral_Jump_F_Start_Stand_Lfoot": {
+    "use": "jump take-off (standing)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Start_Stand_Lfoot",
+    "length_s": 2.5,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      0.0,
+      -647.6
+    ],
+    "exported": true
+  },
+  "M_Neutral_Jump_Loop_Fall": {
+    "use": "falling loop",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_Loop_Fall",
+    "length_s": 3.333,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      0.0,
+      -3082.1
+    ],
+    "exported": true
+  },
+  "M_Neutral_Jump_F_Land_Run_Light_Lfoot": {
+    "use": "land (running)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Run_Light_Lfoot",
+    "length_s": 2.2,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1288.5,
+      -489.7
+    ],
+    "exported": true
+  },
+  "M_Neutral_Jump_F_Land_Stand_Light_Lfoot": {
+    "use": "land (standing)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Stand_Light_Lfoot",
+    "length_s": 2.767,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      173.7,
+      -489.7
+    ],
+    "exported": true
+  },
+  "M_Neutral_Jump_F_Land_Roll_Lfoot": {
+    "use": "land with a roll (high fall)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Roll_Lfoot",
+    "length_s": 3.367,
+    "root_motion": false,
+    "root_travel_cm": [
+      0.0,
+      1841.8,
+      -794.0
+    ],
+    "exported": true
+  }
+}

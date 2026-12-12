@@ -11,6 +11,7 @@
 #include "GameFramework/Character.h"
 #include "VBCharacter.generated.h"
 
+class UAnimSequenceBase;
 class UCameraComponent;
 class USpringArmComponent;
 class UVBCharacterMovementComponent;
@@ -33,6 +34,7 @@ public:
 	UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 	virtual void Landed(const FHitResult& Hit) override;
 	virtual void OnMovementModeChanged(EMovementMode PrevMovementMode, uint8 PreviousCustomMode = 0) override;
@@ -70,6 +72,20 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Camera", meta = (ClampMin = "0"))
 	float FOVInterpSpeed = 6.f;
 
+	// --- One-shot action animations (played on the anim blueprint's montage slot) ---
+
+	/** Played on a dodge with stick input (the character faces the dodge direction). */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Animation")
+	TObjectPtr<UAnimSequenceBase> DodgeAnim;
+
+	/** Played when jumping off a wall. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Animation")
+	TObjectPtr<UAnimSequenceBase> WallJumpAnim;
+
+	/** Montage slot in the animation blueprint that one-shot actions play on. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Animation")
+	FName ActionSlotName = TEXT("DefaultSlot");
+
 private:
 	// Input handlers
 	void Input_Move(const FInputActionValue& Value);
@@ -82,6 +98,8 @@ private:
 	void Input_Dodge(const FInputActionValue& Value);
 
 	bool TryDodge();
+	/** Plays Anim once on ActionSlotName, sped up or slowed so it lasts TargetDuration seconds (<= 0: natural speed). */
+	void PlayActionAnim(UAnimSequenceBase* Anim, float TargetDuration);
 	float GetWorldTime() const;
 	void DrawMovementDebug() const;
 

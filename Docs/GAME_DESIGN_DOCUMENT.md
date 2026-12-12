@@ -1,6 +1,6 @@
 # Game Design Document
 
-> Status: **Draft v0.3** (story rewrite). Last updated: 2026-12-11.
+> Status: **Draft v0.4** (world moved to a Persian-inspired kingdom; approved by the user 2026-12-12). Last updated: 2026-12-12.
 > Internal codename: **Vaultborn** (D-001). Public title: TBD (checked against existing games and trademarks before announcing).
 > Creative direction decided by the dev team (Claude) at the user's request on 2026-12-11. Everything here is **original**; genre references describe *feel*, not content we copy.
 
@@ -14,7 +14,9 @@ A third-person action-adventure in which **acrobatic traversal** and **stylish s
 
 **Genre references (feel only):** acrobatic action-adventure for traversal, environmental puzzles and cinematic tone; character-action games for combo depth, aerial combat, dodge/parry timing, style ranking and a confident, wise-cracking hero.
 
-**We do not use:** names, characters, story, weapons, music, art, level layouts or recognisable visual identity from existing games. Specifically avoided: red longcoats and white hair, demonic arms, twin-brother rivals, sand/time/dagger themes, Persian palaces.
+**We do not use:** names, characters, story, weapons, music, art, level layouts or recognisable visual identity from existing games. Specifically avoided: red longcoats and white hair, demonic arms, twin-brother rivals, time-rewind/sand/dagger themes, a "prince" hero, those games' place names.
+
+*Change 2026-12-12 (user directive):* the world is now a **Persian-inspired dark fantasy kingdom**. Persian architecture is a real culture's heritage, not any game's property; we use it respectfully and fictionally (`ART_DIRECTION.md` §1.3) and keep every element above out.
 
 ---
 
@@ -28,26 +30,30 @@ A third-person action-adventure in which **acrobatic traversal** and **stylish s
 
 ---
 
-## 3. World — Aurelith, the Terraced City
+## 3. World — the Kingdom of Aurelith
 
-Aurelith is a colossal **gothic cathedral-city** carved into the walls of a bottomless canyon. Street upon street of dark stone row-houses with pointed-arch windows, flying buttresses, spires, iron bridges and gaslit alleys are stacked vertically toward a vast cathedral at the top. Its rulers lived at the top, in the **Gilded Crown** (the golden cathedral); its secrets were buried at the bottom, in the **Undervaults**.
+**Full world and art direction: `ART_DIRECTION.md`.** Summary:
 
-*Direction change (2026-12-11, user request):* the environment mood follows modern gothic character-action games: a grand European gothic city at night, rain-wet, invaded by something monstrous. Original take: the invader is the Hollow's **violet obsidian crystal growth**, spreading through streets and walls (no demon trees, no copied city).
+Aurelith is an ancient **Persian-inspired highland kingdom** built into the walls of a vast canyon at the edge of a salt desert: water-temples in the deep, bazaars and gardens on the terraces, the **Gilded Crown** palace-citadel on the rim. Fifteen years ago the sky **cracked**. The official story says the Castellan tried to force open the heavens; that story is a lie (see §5). Through the **Rift**, a violet-black scar across the heavens, poured the **Hollow**: creatures of obsidian glass bound together by living shadow. Violet crystal grows through the stone; half the kingdom is abandoned and the rest is under siege.
 
-Fifteen years ago the sky **cracked**. The official story says the Castellan tried to force open the heavens to reach the power beyond them. That story is a lie (see §5). Through the **Rift**, a violet-black scar across the heavens, poured the **Hollow**: creatures of obsidian glass bound together by living shadow. Now the city is half-ruined, half-overgrown, partly frozen mid-collapse, and crawling with Hollow.
+*Direction history:* v0.2–0.3 used a European gothic cathedral-city (2026-12-11). The user's master directive (2026-12-12) moved the architecture to Persian-inspired; the dark, rainy, cinematic mood of modern character-action games stays.
 
-**Why this world works for the game:** a vertical city is a natural parkour playground. Collapsed architecture creates traversal puzzles, and the story's journey (bottom → top) *is* the level progression.
+**Why this world works for the game:** the canyon makes everything vertical, so parkour is the natural way through it, and the journey from the deep temples to the royal palace *is* the story's arc and the level order.
 
-### Districts (level order, bottom to top)
+### Locations (level order, bottom to top)
 
-| # | District | Traversal theme | Combat theme |
+| # | Location | Traversal theme | Combat theme |
 |---|---|---|---|
-| 1 | **The Undervaults** | Tutorial: vault, mantle, ledges | Shardlings; learn combos & dodge |
-| 2 | **The Cistern Ward** | Water channels, pipes, beams | Shield-bearers; guard breaks |
-| 3 | **The Bell District** | Wall-runs between towers, timed bell mechanisms | Ranged enemies; keep moving |
-| 4 | **The Hanging Gardens** | Vines, swinging, hook-points | Agile stalkers; reactions |
-| 5 | **The Aqueduct Span** | Long momentum runs over the abyss | Heavies on narrow ground; parry |
-| 6 | **The Gilded Crown** | Everything combined, collapsing architecture | Final boss |
+| 1 | **The Undervaults** (forgotten temples) | Tutorial: vault, climb onto, ledges | Shardlings; learn combos & dodge |
+| 2 | **The Cistern Ward** (underground chambers) | Beams over water, pipes, chains | Shield-bearers; guard breaks |
+| 3 | **Old Varesh** (abandoned city) | Rooftop runs, awnings, gap jumps | Street ambushes |
+| 4 | **The Windcatcher Spires** (towers) | Wall-runs between towers, wall-jump shafts | Ranged enemies; keep moving |
+| 5 | **The Great Span** (ancient bridges) | Long momentum runs, balance, swings | Heavies on narrow ground; parry |
+| 6 | **The Ironveil Bastion** (stone fortress) | Scaffold climbs, rampart runs | Courtyard arenas; first major boss |
+| 7 | **The Salt Fortress** (desert fortress) | Sand slides, crumbling walls (the one daylight level) | Hollow in daylight |
+| 8 | **The Walled Gardens** (royal gardens) | Trellis climbs, pergola beams | Agile stalkers |
+| 9 | **The Wheelworks** (ancient machines) | Moving platforms, timing puzzles | Trap gauntlets; Act 3 reveal |
+| 10 | **The Gilded Crown** (royal palace) | Everything combined, collapsing palace | Final boss |
 
 ---
 
@@ -63,13 +69,8 @@ Fifteen years ago the sky **cracked**. The official story says the Castellan tri
   - **He cannot stand still.** He taps, hums, paces and sleeps on rooftops. Stillness makes his chest go cold and floods him with panic. He does not know why.
   - When he is overwhelmed, he counts to **forty** under his breath. He does not know why that either.
   - The jokes are armour. He grows from "nothing can touch me" to "I can finally stop running".
-- **Look:**
-  - a charcoal-black asymmetric longcoat with an **ember-orange lining** that glows brighter as Surge fills;
-  - dark, messy hair with one streak of ash-grey;
-  - fingerless gloves and wrapped forearms;
-  - light leather armour built for climbing;
-  - a glowing seam over his chest, crossed by **six dark iron Seals**, which break one by one as the game goes on.
-- **Silhouette goal:** instantly readable from behind (the camera's view). The long coat tail and the glowing orange lining are his signature.
+- **Look (full spec: `CHARACTER_DESIGN.md`):** a short charcoal split coat with an **ember-orange lining** that glows brighter as Surge fills; a laced leather cuirass over a glowing chest seam crossed by **six dark iron Seals** (they break one by one as the game goes on); dark messy hair with one ash-grey streak; vambrace, wrapped forearm, fingerless climbing gloves, embroidered sash, utility belt, soft-soled climbing boots. Practical for parkour: nothing below the knee, nothing blocking the arms.
+- **Silhouette goal:** instantly readable from behind (the camera's view). The split coat tails, the sword on the back and the orange lining are his signature.
 
 ### Companion voice — **Wick**
 
@@ -178,7 +179,7 @@ Explore & traverse  →  Spatial / timing puzzle  →  Combat arena
 
 | Weapon | Role | Notes |
 |---|---|---|
-| **Oathsplitter** (sword) | Main melee weapon | **Anime-katana style** (style reference from the user: Bleach; original design, no specific anime sword copied). Two oversized katanas that **lock together side by side**. *Sword mode:* one wide curved two-handed blade; slower, heavy hits, launchers. *Twin mode:* dual katanas; fast, air combos. Switch mid-combo. Look: dark blade, pale cutting edge, glowing ember groove, dark-gold oval guard, black cord-wrapped grip, ember cord tassel. Blockout: `Art/Weapons/Oathsplitter/`. |
+| **Oathsplitter** (sword) | Main melee weapon | **Two deeply curved sabres** (Persian-sabre-inspired curve, our own profile; user choice 2026-12-12, replacing the earlier anime-katana style) that **lock together side by side**. *Sword mode:* one wide curved two-handed blade; slower, heavy hits, launchers. *Twin mode:* dual sabres; fast, air combos. Switch mid-combo. Look: dark blade, pale cutting edge, glowing ember groove, dark-gold oval guard, black cord-wrapped grip, ember cord tassel. Blockout: `Art/Weapons/Oathsplitter/`. |
 | **Hookblade** (chain) | Traversal **and** combat | A bladed hook on an ember chain. *Traversal:* swing from hook-points, zip to ledges. *Combat:* pull small enemies to you, or zip to big ones. |
 | Later unlocks | Variety | One additional weapon per act (designed later). |
 
@@ -250,16 +251,12 @@ AI groups take turns attacking (attack tokens) so fights stay readable.
 
 ## 11. Art direction
 
-- **Palette:**
-  - City: cold blue-grey wet stone, black iron, slate roofs; warm **amber gaslight** pools.
-  - Rift and Hollow: deep violet-black with violet-white crystal glow.
-  - Hero: charcoal with **ember orange**.
-  - Gilded Crown: gold and amber, the warmest place in the game.
-- **Readability rule:** orange = Ren and player-relevant things (hook-points and grabbable ledges get a faint warm edge); violet = danger.
-- **Mood:** night, rain, fog, wet reflective streets, moonlight from above, violet Rift glow in the sky. The Undervaults are pitch dark and lit by Ren's glow; the Crown is blinding gold under the cracked violet sky.
-- **Architecture:** original gothic: pointed arches, cornices and window sills (natural grab ledges), buttresses and pinnacles (climbable), beams and iron bridges across streets (balance routes), rose windows, stepped gables. Hollow crystals erupt through the stone.
-- **Concept blockout:** `Art/Environment/GothicBlockout/Concept_GothicStreet_Night.png`.
-- **Production plan:** Epic's mannequin as a placeholder (M1–M6). Final characters made from a purchased/Fab base mesh or MetaHuman, customised in Blender (M7). Environment built from modular Fab kits matching the palette, plus our own hero props.
+**Full direction: `ART_DIRECTION.md`** (visual pillars, lighting, colour language, ten locations, modular kits, rendering budget). Key rules:
+- Realistic, cinematic, dark fantasy; Persian-inspired stone, gold and turquoise under a violet Rift sky.
+- **Orange = Ren and usable things** (grabbable ledges get a faint warm edge); **violet = danger**.
+- Every location has its own palette, light and architectural language.
+- **Production plan:** mannequin placeholder now; Ren built with MetaHuman Creator + a custom costume (`CHARACTER_DESIGN.md` §11); environments from our own Blender blockouts, then Megascans and Fab kits.
+- *Earlier concept (gothic, superseded):* `Art/Environment/GothicBlockout/Concept_GothicStreet_Night.png`.
 
 ## 12. Progression
 
@@ -270,7 +267,7 @@ AI groups take turns attacking (attack tokens) so fights stay readable.
 
 ## 13. Level design metrics (parkour)
 
-**Initial targets**, used to build the gothic blockout kit. They are confirmed or tuned by playtesting in the M1/M2 gyms. 1 m = 100 Unreal units.
+**Initial targets**, used to build the blockout kits (gothic kit now; the Persian kit uses the same metrics). They are confirmed or tuned by playtesting in the M1/M2 gyms. 1 m = 100 Unreal units.
 
 | Metric | Value | Source / note |
 |---|---|---|
@@ -292,7 +289,7 @@ AI groups take turns attacking (attack tokens) so fights stay readable.
 
 ## 13.1 Parkour feel goals
 
-- Every gothic element has a traversal purpose: sills and cornices = ledges, buttresses = climb routes, beams = balance/swing, rooftops = run routes, broken walls = vault/mantle.
+- Every architectural element has a traversal purpose: sills, cornices and muqarnas = ledges, lattice screens and trellises = climb routes, beams = balance/swing, flat roofs = run routes, broken walls = vault/mantle, windcatcher towers = wall-runs.
 - Routes read from a distance: warm-edged ledges and lit windows guide the eye upward.
 - Chains of at least 5 traversal moves without touching the street, ending in a combat arena or a vista.
 
