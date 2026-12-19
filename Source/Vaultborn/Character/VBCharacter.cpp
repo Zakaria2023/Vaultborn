@@ -15,6 +15,12 @@
 #include "InputActionValue.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimSequenceBase.h"
+#include "AnimationRuntime.h"
+#include "Character/VBAttachmentSet.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
+#include "ReferenceSkeleton.h"
 #include "Movement/VBCharacterMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UnrealClient.h"
@@ -37,6 +43,7 @@ namespace VBCharacterCVars
 		TEXT("2 = run at the left-hand wall at an angle and jump (wall run). 3 = run straight at the left-hand wall and jump (run up, grab).\n")
 		TEXT("4 = run forward and dodge once (dash animation).\n")
 		TEXT("5 = sprint test on the open lane: jog, hold sprint, release, stop (also measures foot sliding).\n")
+		TEXT("6 = look test: stand still, screenshots of the hero from the front, the side and the back.\n")
 		TEXT("Every mode stands still for the first 2.5 seconds (loading hitches), then starts.\n")
 		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall / dodges (Saved/Screenshots)."),
 		ECVF_Cheat);
@@ -102,6 +109,11 @@ AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
 		Body->SetAnimInstanceClass(MannequinAnim.Class);
 	}
 
+	// Ren's look for now: a costume blockout and the sabres on the back, as rigid pieces on the mannequin
+	// (built by Tools/Blender/build_ren_blockout.py, imported by Tools/Unreal/import_ren_blockout.py).
+	static ConstructorHelpers::FObjectFinder<UVBAttachmentSet> RenBlockout(TEXT("/Game/Vaultborn/Characters/Ren/DA_Ren_Blockout"));
+	Costume = RenBlockout.Object;
+
 	// Template one-shot clips that fit our moves (placeholders until the traversal set, ANIMATION_REGISTRY AN-001/002).
 	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> DashAnim(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Dash"));
 	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> WallJumpClip(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_WallJump"));
@@ -152,6 +164,8 @@ void AVBCharacter::BeginPlay()
 	BaseMeshLocation = GetMesh()->GetRelativeLocation();
 	BaseMeshRotation = GetMesh()->GetRelativeRotation().Quaternion();
 
+	ApplyCostume();
+
 	// The sprint camera blends from whatever the boom is set to (constructor or a child Blueprint).
 	DefaultArmLength = CameraBoom->TargetArmLength;
 	DefaultCameraLagSpeed = CameraBoom->CameraLagSpeed;
@@ -163,6 +177,47 @@ void AVBCharacter::BeginPlay()
 	{
 		Anim->SetRootMotionMode(ERootMotionMode::IgnoreRootMotion);
 	}
+}
+
+void AVBCharacter::ApplyCostume()
+{
+	USkeletalMeshComponent* Body = GetMesh();
+	const USkeletalMesh* BodyMesh = Body->GetSkeletalMeshAsset();
+	if (!Costume || !BodyMesh)
+	{
+		return;
+	}
+	const FReferenceSkeleton& RefSkeleton = BodyMesh->GetRefSkeleton();
+	for (const FVBAttachment& Piece : Costume->Pieces)
+	{
+		const int32 BoneIndex = RefSkeleton.FindBoneIndex(Piece.Bone);
+		if (!Piece.Mesh || BoneIndex == INDEX_NONE)
+		{
+			UE_LOG(LogVaultborn, Warning, TEXT("%s: costume piece %s skipped (no mesh, or no bone %s)."),
+				*GetNameSafe(this), *GetNameSafe(Piece.Mesh), *Piece.Bone.ToString());
+			continue;
+		}
+		// The piece was modelled where it sits on the body in the reference pose; undoing the bone's
+		// reference transform puts it there, and from then on it follows the bone.
+		const FTransform BoneRef = FAnimationRuntime::GetComponentSpaceTransformRefPose(RefSkeleton, BoneIndex);
+		UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this);
+		Part->SetStaticMesh(Piece.Mesh);
+		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Part->SetGenerateOverlapEvents(false);
+		Part->SetCanEverAffectNavigation(false);
+		Part->SetupAttachment(Body, Piece.Bone);
+		Part->SetRelativeTransform(FTransform::Identity.GetRelativeTransform(BoneRef));
+		Part->RegisterComponent();
+		CostumeComponents.Add(Part);
+	}
+	if (Costume->BodyMaterial)
+	{
+		for (int32 Slot = 0; Slot < Body->GetNumMaterials(); ++Slot)
+		{
+			Body->SetMaterial(Slot, Costume->BodyMaterial);
+		}
+	}
+	UE_LOG(LogVaultborn, Log, TEXT("%s: costume %s applied (%d pieces)."), *GetNameSafe(this), *GetNameSafe(Costume), CostumeComponents.Num());
 }
 
 void AVBCharacter::PlayActionAnim(UAnimSequenceBase* Anim, float TargetDuration)
@@ -555,6 +610,11 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 		TickAutoSprintTest();
 		return;
 	}
+	if (Mode == 6)
+	{
+		TickAutoLookTest();
+		return;
+	}
 	if (AutoRunDirection.IsNearlyZero())
 	{
 		const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
@@ -727,6 +787,24 @@ void AVBCharacter::TickAutoSprintTest()
 	if (Phase == 2 && T > 5.8f)
 	{
 		AutoRunScreenshot(TEXT("Jog"), 256);
+	}
+}
+
+void AVBCharacter::TickAutoLookTest()
+{
+	// From world time 3 s: one second each looking at the hero's front, left side and back (he faces +X at the start).
+	static const TCHAR* Names[] = { TEXT("Look_Front"), TEXT("Look_Side"), TEXT("Look_Back") };
+	static const float Yaws[] = { 180.f, -90.f, 0.f };
+	const float T = GetWorldTime() - 3.f;
+	const int32 View = FMath::FloorToInt32(T);
+	if (T < 0.f || View > 2)
+	{
+		return;
+	}
+	Controller->SetControlRotation(FRotator(-6.f, GetActorRotation().Yaw + Yaws[View], 0.f));
+	if (T - View > 0.6f)
+	{
+		AutoRunScreenshot(Names[View], static_cast<uint16>(2048 << View));
 	}
 }
 

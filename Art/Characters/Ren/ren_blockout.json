@@ -1,0 +1,64 @@
+{
+ "pieces": [
+  {
+   "mesh": "SM_Ren_Hair",
+   "bone": "head"
+  },
+  {
+   "mesh": "SM_Ren_TorsoUpper",
+   "bone": "spine_05"
+  },
+  {
+   "mesh": "SM_Ren_TorsoLower",
+   "bone": "spine_03"
+  },
+  {
+   "mesh": "SM_Ren_Hips",
+   "bone": "pelvis"
+  },
+  {
+   "mesh": "SM_Ren_SleeveL",
+   "bone": "upperarm_l"
+  },
+  {
+   "mesh": "SM_Ren_SleeveR",
+   "bone": "upperarm_r"
+  },
+  {
+   "mesh": "SM_Ren_VambraceL",
+   "bone": "lowerarm_l"
+  },
+  {
+   "mesh": "SM_Ren_WrapR",
+   "bone": "lowerarm_r"
+  },
+  {
+   "mesh": "SM_Ren_BootL",
+   "bone": "calf_l"
+  },
+  {
+   "mesh": "SM_Ren_FootL",
+   "bone": "foot_l"
+  },
+  {
+   "mesh": "SM_Ren_ToeL",
+   "bone": "ball_l"
+  },
+  {
+   "mesh": "SM_Ren_BootR",
+   "bone": "calf_r"
+  },
+  {
+   "mesh": "SM_Ren_FootR",
+   "bone": "foot_r"
+  },
+  {
+   "mesh": "SM_Ren_ToeR",
+   "bone": "ball_r"
+  },
+  {
+   "mesh": "SM_Ren_SabresOnBack",
+   "bone": "spine_05"
+  }
+ ]
+}

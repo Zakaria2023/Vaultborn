@@ -14,6 +14,8 @@
 class UAnimSequenceBase;
 class UCameraComponent;
 class USpringArmComponent;
+class UStaticMeshComponent;
+class UVBAttachmentSet;
 class UVBCharacterMovementComponent;
 struct FInputActionValue;
 
@@ -99,6 +101,15 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|WallRun", meta = (ClampMin = "0"))
 	float WallRunRollInterpSpeed = 12.f;
 
+	// --- Look ---
+
+	/**
+	 * Rigid pieces worn on the body: the costume blockout and the sabres on the back. Each piece follows one bone.
+	 * A placeholder until Ren's real, skinned mesh exists (Docs/CHARACTER_DESIGN.md section 11).
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Look")
+	TObjectPtr<UVBAttachmentSet> Costume;
+
 	// --- One-shot action animations (played on the anim blueprint's montage slot) ---
 
 	/** Played on a dodge with stick input (the character faces the dodge direction). */
@@ -132,6 +143,11 @@ private:
 	void PlayActionAnim(UAnimSequenceBase* Anim, float TargetDuration);
 	float GetWorldTime() const;
 	void DrawMovementDebug() const;
+	/** Creates the Costume's pieces and attaches them to their bones. */
+	void ApplyCostume();
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMeshComponent>> CostumeComponents;
+
 	/** Moves and leans the mesh inside the capsule: in toward a ledge while hanging, leaning off the wall in a wall run or a run up a wall. */
 	void UpdateMeshOffset(float DeltaSeconds);
 
@@ -164,6 +180,8 @@ private:
 	void AutoRunScreenshot(const TCHAR* Name, uint16 Bit);
 	/** AutoRun 5: jog, hold sprint, release, stop - along the open lane. */
 	void TickAutoSprintTest();
+	/** AutoRun 6: stand still while the camera looks at the hero from the front, the side and the back. */
+	void TickAutoLookTest();
 	/** vb.Debug.FootSlide: how fast planted feet slide over the ground and how far the legs swing, logged twice a second. */
 	void MeasureFootSlide(float DeltaSeconds);
 	/** Logs the body lean and how far the feet, hips and head are from the wall that lies along ToWall. */
