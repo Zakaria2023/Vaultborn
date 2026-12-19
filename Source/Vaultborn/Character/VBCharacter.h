@@ -67,10 +67,37 @@ protected:
 
 	/** Camera field of view while sprinting (a small widen sells speed). */
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Camera", meta = (ClampMin = "5", ClampMax = "170"))
-	float SprintFOV = 100.f;
+	float SprintFOV = 97.f;
 
+	/** Extra camera distance while sprinting (cm), so the hero stays framed at speed. */
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Camera", meta = (ClampMin = "0"))
-	float FOVInterpSpeed = 6.f;
+	float SprintArmLengthOffset = 35.f;
+
+	/** Camera lag speed while sprinting (lower = the camera trails a little more). Normal value: the boom's CameraLagSpeed. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Camera", meta = (ClampMin = "0"))
+	float SprintCameraLagSpeed = 14.f;
+
+	/** How fast the camera blends into and out of its sprint settings (FOV, distance, lag). */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Camera", meta = (ClampMin = "0"))
+	float FOVInterpSpeed = 4.f;
+
+	// --- Wall run / run up a wall: body lean (the mesh only; the capsule stays upright) ---
+
+	/** How far the body leans away from the wall during a wall run (degrees). The feet go to the wall, the head out over the drop. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|WallRun", meta = (ClampMin = "0", ClampMax = "60"))
+	float WallRunBodyRoll = 30.f;
+
+	/** How far the body leans back off the wall while running up it (degrees), so the feet run on the wall. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|WallRun", meta = (ClampMin = "0", ClampMax = "80"))
+	float WallClimbBodyPitch = 50.f;
+
+	/** How far short of the wall surface the middle of each foot stays (cm): about half a foot's width. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|WallRun", meta = (ClampMin = "0"))
+	float WallRunFootInset = 6.f;
+
+	/** How fast the body leans when a wall run or a run up a wall starts, and straightens when it ends. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|WallRun", meta = (ClampMin = "0"))
+	float WallRunRollInterpSpeed = 12.f;
 
 	// --- One-shot action animations (played on the anim blueprint's montage slot) ---
 
@@ -92,7 +119,10 @@ private:
 	void Input_Look(const FInputActionValue& Value);
 	void Input_JumpStarted(const FInputActionValue& Value);
 	void Input_JumpCompleted(const FInputActionValue& Value);
+	void Input_SprintStarted(const FInputActionValue& Value);
+	void Input_SprintCompleted(const FInputActionValue& Value);
 	void Input_SprintToggle(const FInputActionValue& Value);
+	void UpdateWantsToSprint();
 	void Input_SlowWalkStarted(const FInputActionValue& Value);
 	void Input_SlowWalkCompleted(const FInputActionValue& Value);
 	void Input_Dodge(const FInputActionValue& Value);
@@ -102,22 +132,60 @@ private:
 	void PlayActionAnim(UAnimSequenceBase* Anim, float TargetDuration);
 	float GetWorldTime() const;
 	void DrawMovementDebug() const;
+	/** Moves and leans the mesh inside the capsule: in toward a ledge while hanging, leaning off the wall in a wall run or a run up a wall. */
+	void UpdateMeshOffset(float DeltaSeconds);
 
 	/** World time when we last went from walking to falling without jumping (for coyote time). */
 	float WalkedOffLedgeTime = -1000.f;
 	float JumpPressedTime = -1000.f;
 	float DodgePressedTime = -1000.f;
 	bool bSprintToggled = false;
+	bool bSprintHeld = false;
+	/** 0 = normal camera, 1 = full sprint camera; blended with FOVInterpSpeed. */
+	float SprintCameraAlpha = 0.f;
+	float DefaultArmLength = 420.f;
+	float DefaultCameraLagSpeed = 22.f;
 	float AverageFPS = 60.f;
 	float PerfLogTimer = 0.f;
+
+	/** Mesh position and rotation inside the capsule when no offset is applied (read back from the mesh in BeginPlay). */
+	FVector BaseMeshLocation = FVector(0.f, 0.f, -96.f);
+	FQuat BaseMeshRotation = FRotator(0.f, -90.f, 0.f).Quaternion();
+	/** Current push of the mesh toward the wall (hanging), smoothed. */
+	float MeshForwardOffset = 0.f;
+	/** Current wall-run lean (degrees), smoothed. Positive = wall on the right. */
+	float MeshRoll = 0.f;
+	/** Current lean back while running up a wall (degrees), smoothed. */
+	float MeshPitch = 0.f;
 
 #if !UE_BUILD_SHIPPING
 	/** Developer test pilot (vb.Debug.AutoRun). */
 	void TickAutoRun(float DeltaSeconds);
-	void AutoRunScreenshot(const TCHAR* Name, uint8 Bit);
+	void AutoRunScreenshot(const TCHAR* Name, uint16 Bit);
+	/** AutoRun 5: jog, hold sprint, release, stop - along the open lane. */
+	void TickAutoSprintTest();
+	/** vb.Debug.FootSlide: how fast planted feet slide over the ground and how far the legs swing, logged twice a second. */
+	void MeasureFootSlide(float DeltaSeconds);
+	/** Logs the body lean and how far the feet, hips and head are from the wall that lies along ToWall. */
+	void LogWallPose(const TCHAR* MoveName, const FVector& ToWall) const;
+	FVector FootSlidePrev[2];
+	bool bFootSlideHasPrev = false;
+	float FootSlidePrevDelta = 0.f;
+	/** Horizontal world speed of both feet, one sample per foot per frame, for the current window. */
+	TArray<float> FootSlideSamples;
+	float FootSlideSpeedSum = 0.f;
+	int32 FootSlideFrames = 0;
+	float FootSlideTimer = 0.f;
+	/** Left foot's range of travel in the window (character space, cm): tells a moving leg from a frozen one. */
+	FVector FootSwingMin = FVector(BIG_NUMBER);
+	FVector FootSwingMax = FVector(-BIG_NUMBER);
+	int32 AutoSprintPhase = -1;
 	FVector AutoRunDirection = FVector::ZeroVector;
 	float AutoRunTimer = 0.f;
-	uint8 AutoRunShotsTaken = 0;
+	float AutoRunWallRunTime = 0.f;
+	float AutoRunWallClimbTime = 0.f;
+	uint16 AutoRunShotsTaken = 0;
 	bool bAutoRunDidTraversal = false;
+	bool bAutoRunWasHanging = false;
 #endif
 };

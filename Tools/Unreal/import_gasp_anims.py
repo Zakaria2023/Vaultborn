@@ -9,6 +9,11 @@ assets on our hero's skeleton (UE5 mannequin) into /Game/Vaultborn/Animations/GA
 AS_<clip> and keeps root motion enabled where the source had it. Gameplay ignores root motion
 (decision D-014): enabled root motion here only locks the mesh to the capsule while the movement
 component moves the capsule along the same path. Safe to re-run: existing assets are replaced.
+
+After each import the clip's IK helper bones are baked (see bake_ik_bones): the Game Animation
+Sample export carries no keys for ik_foot_l / ik_foot_r / ik_hand_*, and the mannequin's foot-IK
+Control Rig places the feet on exactly those bones, so without the bake the legs stay pinned in
+the reference pose under the body while everything else animates.
 """
 
 import json
@@ -22,8 +27,55 @@ DEST = "/Game/Vaultborn/Animations/GASP"
 SKELETON = "/Game/Characters/Mannequins/Meshes/SK_Mannequin"
 
 
+# (source bone, IK helper bone). Two passes because ik_hand_l / ik_hand_r are children of
+# ik_hand_gun: the modifier works out every pair from the pose as it was before the pass, so the
+# parent has to be written first and the children in a later pass.
+IK_BAKE_PASSES = [
+    [("foot_l", "ik_foot_l"), ("foot_r", "ik_foot_r"), ("hand_r", "ik_hand_gun")],
+    [("hand_l", "ik_hand_l"), ("hand_r", "ik_hand_r")],
+]
+
+
 def log(msg):
     unreal.log(f"[VBAnimImport] {msg}")
+
+
+def bone_ref(name):
+    ref = unreal.BoneReference()
+    ref.set_editor_property("bone_name", name)
+    return ref
+
+
+def bake_ik_bones(anim):
+    """Make the IK helper bones follow the real feet and hands on every key of the clip."""
+    for pairs in IK_BAKE_PASSES:
+        modifier = unreal.new_object(unreal.CopyBonesModifier)
+        bone_pairs = []
+        for source, target in pairs:
+            pair = unreal.BoneReferencePair()
+            pair.set_editor_property("source_bone", bone_ref(source))
+            pair.set_editor_property("target_bone", bone_ref(target))
+            bone_pairs.append(pair)
+        modifier.set_editor_property("bone_pairs", bone_pairs)
+        modifier.set_editor_property("bone_pose_space", unreal.AnimPoseSpaces.WORLD)
+        modifier.on_apply(anim)
+
+
+def ik_bake_error(anim):
+    """Largest distance (cm) between ik_foot_l and foot_l over the clip; 0 when the bake worked."""
+    tracks = [str(t) for t in unreal.AnimationLibrary.get_animation_track_names(anim)]
+    if "ik_foot_l" not in tracks or "ik_foot_r" not in tracks:
+        return None
+    options = unreal.AnimPoseEvaluationOptions()
+    worst = 0.0
+    keys = unreal.AnimationLibrary.get_num_keys(anim)
+    for key in range(0, keys, max(1, keys // 8)):
+        pose = unreal.AnimPoseExtensions.get_anim_pose_at_frame(anim, key, options)
+        for source, target in (("foot_l", "ik_foot_l"), ("foot_r", "ik_foot_r")):
+            a = unreal.AnimPoseExtensions.get_bone_pose(pose, source, unreal.AnimPoseSpaces.WORLD)
+            b = unreal.AnimPoseExtensions.get_bone_pose(pose, target, unreal.AnimPoseSpaces.WORLD)
+            worst = max(worst, (a.translation - b.translation).length())
+    return worst
 
 
 def asset_name(clip):
@@ -84,9 +136,14 @@ def main():
             unreal.EditorAssetLibrary.rename_asset(anim.get_path_name(), f"{DEST}/{wanted}")
             anim = unreal.load_asset(f"{DEST}/{wanted}")
         anim.set_editor_property("enable_root_motion", bool(info.get("root_motion")))
+        bake_ik_bones(anim)
+        error = ik_bake_error(anim)
+        if error is None or error > 0.5:
+            unreal.log_error(f"[VBAnimImport] IK bone bake failed on {wanted}: error {error}")
         unreal.EditorAssetLibrary.save_loaded_asset(anim, False)
         done += 1
-        log(f"{wanted}: {anim.get_play_length():.3f} s, root motion {info.get('root_motion')}")
+        log(f"{wanted}: {anim.get_play_length():.3f} s, root motion {info.get('root_motion')}, "
+            f"IK bones baked (error {error if error is None else round(error, 3)} cm)")
     log(f"done: {done}/{len(clips)} clips in {DEST}")
 
 

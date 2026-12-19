@@ -37,9 +37,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> Jump;
 
-	/** Toggle: press once to sprint, stops automatically when you stop moving. */
+	/** Hold to sprint (keyboard: Left Shift). Releasing it returns to the jog. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> Sprint;
+
+	/** Toggle: press once to sprint, stops automatically when you stop moving (gamepad: click the left stick). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> SprintToggle;
 
 	/** Hold to walk slowly. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")

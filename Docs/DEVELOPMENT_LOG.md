@@ -4,6 +4,36 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-19: Traversal clips wired (P7a), hold-to-sprint, speed-matched locomotion, wall-run and run-up-the-wall presentation
+
+**Requests from the user:** wire the Game Animation Sample clips to the parkour moves (P7a); hold Left Shift to sprint with matching animation and no foot sliding; fix the broken walk/run ("the feet break"); fix the wall-run animation; "there is no climbing here, so he must walk on the wall" (the run up a plain wall played a climbing clip).
+
+**Done**
+- **Traversal clips (P7a, D-015):** vault, climb onto (three heights), ledge grab and climb up play their GASP clips. The capsule follows each clip's own root motion, stretched to the real ledge (`FVBTraversalAnim`, `StartClipMove`). While hanging the mesh moves 20 cm in toward the wall.
+- **Sprint:** hold **Left Shift** (gamepad: left-stick click toggles). Dodge moved to **Left Ctrl** (user's choice). Speeds 230 walk / 600 run / 850 sprint. Sprint eases in (about 0.4 s) and out (about 0.3 s) through a ground speed limit in the movement component. Sprint camera: FOV 90 to 97, 35 cm further back, slightly more lag.
+- **Locomotion animation:** 13 GASP locomotion clips imported (27 clips total). `Tools/Unreal/setup_locomotion.py` builds the blend space `BS_VB_Locomotion` (idle, walk, run, sprint; each clip's play rate = game speed / clip speed, read from the C++ defaults) and `ABP_VB_Hero`, a copy of the template animation blueprint that uses it. The template blueprint is untouched.
+- **The walk/run bug and its fix (D-017):** with the GASP clips the legs barely moved (left foot travel 1 to 2 cm per stride) while the body slid forward. Cause: the retargeted clips had **no keys for the IK helper bones** (`ik_foot_l`, `ik_foot_r`, `ik_hand_*`; 89 bone tracks instead of 159), and the animation blueprint's foot-IK Control Rig places the feet on exactly those bones, so the feet were pinned in the reference pose. Fix: `import_gasp_anims.py` now bakes the IK bones from the real feet and hands into every clip after import (engine `CopyBonesModifier`, two passes) and checks the result (0.0 cm error on all 27 clips).
+- **Wall run:** the sprint loop plays for the whole wall run (stride matched to the 700 cm/s wall speed), independent of stick input, and the body leans 30 degrees off the wall so the feet reach it (`AVBCharacter::UpdateMeshOffset`; mesh only, the capsule stays upright).
+- **Run up a wall:** plays the sprint loop with the body leaned back 50 degrees so the feet run on the wall, instead of the climbing clip.
+- **Tools:** `vb.Debug.AutoRun 5` (sprint test), `vb.Debug.FootSlide 1` (foot travel and planted-foot slide), wall-pose measurement in the autopilot. Every autopilot mode now stands still for the first 2.5 s. Gym labels updated to the new keys.
+
+**Verified** (standalone game, autopilot, 2026-12-19; build succeeded)
+- Sprint test: 600 jog, 850 sprint, back to 600 on release, stop. Left foot travels 117 to 131 cm per stride and lifts 48 to 75 cm at jog and sprint (was 1 to 2 cm). Screenshots show a normal stride.
+- Course: vault over the 98 cm walls with the vault clip; climb onto 90, 120 and 198 cm with their clips; no playback warnings.
+- Wall run: lean 30 degrees, planted foot 5 cm from the wall, head 78 cm out; two screenshots show different stride phases.
+- Run up a wall: lean 48 degrees back, planted foot at the wall; run up and grab still ends in a hang (ledge 243 cm above the feet).
+
+**Not done / untested**
+- **Small foot slide remains:** the meter reads the planted foot drifting about 70 cm/s at 600 and 50 to 100 cm/s at 850 (roughly 10 %). Not tuned yet.
+- Sprint start / stop clips and the lean into turns are imported or planned but **not wired**.
+- No per-foot IK against the wall: the lean is a whole-body tilt, so feet touch the wall with their edge and can dip a few cm into it. No wall-run camera mode.
+- Climb up from a hang and the hang pose were photographed but not judged frame by frame. Hang idle / shimmy still have no clips (Mixamo, TODO).
+- The sprint camera, gamepad sprint toggle and Ctrl dodge were **not** tested by hand: needs the user's play-test.
+- The test pilot still gets stuck running up a wall that is too tall to grab near the end of the course (a pilot limit, not a game bug).
+- One start of the game crashed in the graphics driver at frame 3 (D3D12 page fault) and worked on the retry; watch for repeats.
+
+---
+
 ## 2026-12-12: Animations from the Game Animation Sample, master plan (art direction, character, parkour architecture)
 
 **Requests from the user:** get real animations (the user downloaded Epic's Game Animation Sample through the Launcher); then a master directive asking for a complete plan first: visual direction, Persian-inspired world, protagonist spec, environment asset list, parkour architecture, animation requirements, roadmap.

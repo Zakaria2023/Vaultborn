@@ -9,6 +9,9 @@
 #include "Movement/VBTraversalTypes.h"
 #include "VBCharacterMovementComponent.generated.h"
 
+class UAnimMontage;
+class UAnimSequenceBase;
+
 UCLASS()
 class VAULTBORN_API UVBCharacterMovementComponent : public UCharacterMovementComponent
 {
@@ -17,14 +20,33 @@ class VAULTBORN_API UVBCharacterMovementComponent : public UCharacterMovementCom
 public:
 	UVBCharacterMovementComponent();
 
-	/** Ground speed while sprinting (cm/s). Normal running speed is MaxWalkSpeed. */
+	/**
+	 * Ground speed while sprinting (cm/s). Normal running (jog) speed is MaxWalkSpeed.
+	 * The locomotion blend space places its sprint clip at this speed (Tools/Unreal/setup_locomotion.py
+	 * reads it): change it, re-run that script, or the feet slide.
+	 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Movement", meta = (ClampMin = "0"))
-	float SprintSpeed = 950.f;
+	float SprintSpeed = 850.f;
 
 	/** Ground speed while the walk key is held (cm/s). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Movement", meta = (ClampMin = "0"))
 	float SlowWalkSpeed = 230.f;
 
+	/** Acceleration on the ground (cm/s^2). From standing to full jog in MaxWalkSpeed / this seconds. In the air MaxAcceleration applies. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Movement", meta = (ClampMin = "1"))
+	float GroundAcceleration = 2400.f;
+
+	/** How fast the speed limit rises from jog to sprint (cm/s^2): the sprint builds up instead of snapping. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Movement", meta = (ClampMin = "1"))
+	float SpeedLimitRiseRate = 700.f;
+
+	/** How fast the speed limit falls back (sprint to jog, jog to slow walk) once the key is released (cm/s^2). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Movement", meta = (ClampMin = "1"))
+	float SpeedLimitFallRate = 900.f;
+
+	/** Current ground speed limit: moves smoothly between SlowWalkSpeed, MaxWalkSpeed and SprintSpeed. */
+	UFUNCTION(BlueprintPure, Category = "Vaultborn|Movement")
+	float GetGroundSpeedLimit() const { return GroundSpeedLimit > 0.f ? GroundSpeedLimit : MaxWalkSpeed; }
 	void SetWantsToSprint(bool bInWants) { bWantsToSprint = bInWants; }
 	void SetWantsToSlowWalk(bool bInWants) { bWantsToSlowWalk = bInWants; }
 
@@ -79,7 +101,7 @@ public:
 
 	/** While hanging, how far the capsule centre is below the ledge top. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Traversal")
-	float HangDrop = 105.f;
+	float HangDrop = 96.f;   // matches the Game Animation Sample hang pose (feet 192 cm below the top)
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Traversal")
 	float ShimmySpeed = 180.f;
@@ -91,6 +113,62 @@ public:
 	/** After dropping from a ledge, no new grab for this long. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Traversal")
 	float RegrabDelay = 0.35f;
+
+	/** While hanging, the mesh is pushed this far toward the wall so the hands reach the ledge
+	 *  (the capsule itself must stay clear of the wall). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Traversal")
+	float HangMeshForwardOffset = 20.f;
+
+	// ---------------------------------------------------------------- Traversal animations (D-015)
+	// Unset entries fall back to the plain scripted paths (no animation).
+
+	/** Name of the montage slot in the animation blueprint that traversal clips play on. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FName TraversalSlotName = TEXT("DefaultSlot");
+
+	/** Below this horizontal speed the standing version of a move is used. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	float RunningTraversalMinSpeed = 250.f;
+
+	/** Climb-onto heights up to this use the ~1 m clips; higher ones use the ~2.5 m climb clips. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	float LowMantleMaxHeight = 150.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim VaultRunAnim;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim VaultStandAnim;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim MantleRunAnim;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim MantleStandAnim;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim HighMantleRunAnim;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim HighMantleStandAnim;
+
+	/** From the air into the hang. Its EndTime is the hang pose, which is held while hanging. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim LedgeGrabAnim;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim ClimbUpAnim;
+
+	/** Run cycle played (not path-driven) while running up a wall; the character leans the body back so the feet are on the wall. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim WallClimbAnim;
+
+	/**
+	 * Run cycle looped during a wall run, so the legs keep running whatever the stick does.
+	 * PlayRate is the rate at which the clip's stride covers WallRunSpeed; a faster wall run plays it faster.
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|TraversalAnim")
+	FVBTraversalAnim WallRunAnim;
 
 	// ---------------------------------------------------------------- Wall running
 
@@ -183,6 +261,7 @@ public:
 	float GetShimmyAmount() const;
 
 	virtual float GetMaxSpeed() const override;
+	virtual float GetMaxAcceleration() const override;
 	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
 
 protected:
@@ -205,6 +284,28 @@ private:
 	void StartHang(const FVBLedge& Ledge);
 	FVector GetHangLocation(const FVBLedge& Ledge) const;
 	void StartScriptedMove(EVBTraversalAction Action, TArray<FVector> Points, float Duration, const FVector& FaceDirection, EMovementMode EndMode, const FVector& ExitVelocity);
+
+	// Clip-driven traversal (D-015)
+	struct FClipTarget
+	{
+		/** Horizontal distance from the capsule centre to the edge, along the move direction (cm). */
+		float DistToEdge = 0.f;
+		/** World Z of the top surface. */
+		float TopZ = 0.f;
+		/** For moves that go over and down (vault): world Z of the floor behind. Unset = stay on top. */
+		TOptional<float> LandZ;
+		/** Sweep the capsule once on top (stops at walls on the top surface). */
+		bool bSweepOnTop = true;
+	};
+	/** Builds a path from Clip's root motion to fit Target and starts it with the clip playing. False if the clip can't be used. */
+	bool StartClipMove(EVBTraversalAction Action, const FVBTraversalAnim& Clip, const FClipTarget& Target, const FVector& FaceDirection, EMovementMode EndMode);
+	/** Root (forward, up) of Anim sampled at 60 Hz from time 0; cached per clip. */
+	const TArray<FVector2f>* GetRootSamples(const UAnimSequenceBase* Anim);
+	/** Starts Clip on the traversal slot from StartTime (RateScale multiplies Clip.PlayRate); returns false without an anim instance. */
+	bool PlayTraversalClip(const FVBTraversalAnim& Clip, float StartTime, float BlendIn, float RateScale = 1.f, int32 LoopCount = 1);
+	void StopTraversalClip(float BlendOut);
+	void HoldHangPose();
+	const FVBTraversalAnim& PickClip(const FVBTraversalAnim& Run, const FVBTraversalAnim& Stand) const;
 	void PhysTraversal(float DeltaTime);
 	void PhysHang(float DeltaTime);
 
@@ -236,11 +337,22 @@ private:
 	FQuat PathFaceRotation = FQuat::Identity;
 	TEnumAsByte<EMovementMode> PathEndMode = MOVE_Walking;
 	FVector PathExitVelocity = FVector::ZeroVector;
+	/** Clip-driven paths: points are evenly spaced in time (PathSampleDt apart) instead of eased by distance. */
+	bool bPathTimed = false;
+	float PathSampleDt = 1.f / 60.f;
+	/** Points from this index on are swept (the part on top of the ledge). INDEX_NONE = never. */
+	int32 PathSweepFromIndex = INDEX_NONE;
+
+	TMap<const UAnimSequenceBase*, TArray<FVector2f>> RootSampleCache;   // keys are kept alive by the FVBTraversalAnim properties
+	TWeakObjectPtr<UAnimMontage> ActiveTraversalMontage;
 
 	float NoGrabUntil = 0.f;
 
 	bool bWantsToSprint = false;
 	bool bWantsToSlowWalk = false;
+	/** See GetGroundSpeedLimit. 0 until the first update. */
+	float GroundSpeedLimit = 0.f;
+	void UpdateGroundSpeedLimit(float DeltaSeconds);
 
 	bool bIsDodging = false;
 	FVector DodgeDirection = FVector::ForwardVector;

@@ -7,6 +7,10 @@
 #include "GameFramework/Character.h"
 #include "DrawDebugHelpers.h"
 #include "HAL/IConsoleManager.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
+#include "Animation/AnimSequenceBase.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Movement/VBLedgeDetection.h"
 #include "Vaultborn.h"
 
@@ -47,16 +51,47 @@ float UVBCharacterMovementComponent::GetMaxSpeed() const
 {
 	if (MovementMode == MOVE_Walking || MovementMode == MOVE_NavWalking)
 	{
-		if (bWantsToSlowWalk)
-		{
-			return SlowWalkSpeed;
-		}
-		if (bWantsToSprint)
-		{
-			return SprintSpeed;
-		}
+		return GetGroundSpeedLimit();
+	}
+	if (MovementMode == MOVE_Falling)
+	{
+		// Keep the take-off speed: a sprint jump is not braked down to jog speed in the air.
+		return FMath::Max(Super::GetMaxSpeed(), GetGroundSpeedLimit());
 	}
 	return Super::GetMaxSpeed();
+}
+
+float UVBCharacterMovementComponent::GetMaxAcceleration() const
+{
+	if (MovementMode == MOVE_Walking || MovementMode == MOVE_NavWalking)
+	{
+		return GroundAcceleration;
+	}
+	return Super::GetMaxAcceleration();
+}
+
+void UVBCharacterMovementComponent::UpdateGroundSpeedLimit(float DeltaSeconds)
+{
+	if (GroundSpeedLimit <= 0.f)
+	{
+		GroundSpeedLimit = MaxWalkSpeed;
+	}
+	if (!IsMovingOnGround())
+	{
+		return;   // keep the limit through jumps and traversal; it settles again on landing
+	}
+	const float Target = bWantsToSlowWalk ? SlowWalkSpeed : (bWantsToSprint ? SprintSpeed : MaxWalkSpeed);
+	if (Target > GroundSpeedLimit)
+	{
+		// Build the sprint up from the speed we actually have: holding sprint while standing
+		// still must not let the next step jump straight to full sprint.
+		const float Base = FMath::Max(MaxWalkSpeed, FMath::Min(GroundSpeedLimit, Velocity.Size2D() + 50.f));
+		GroundSpeedLimit = FMath::Min(Target, Base + SpeedLimitRiseRate * DeltaSeconds);
+	}
+	else
+	{
+		GroundSpeedLimit = FMath::FInterpConstantTo(GroundSpeedLimit, Target, DeltaSeconds, SpeedLimitFallRate);
+	}
 }
 
 float UVBCharacterMovementComponent::GetWorldTime() const
@@ -134,11 +169,12 @@ void UVBCharacterMovementComponent::OnMovementModeChanged(EMovementMode Previous
 		LastWallNormal = FVector::ZeroVector;
 	}
 
-	// Leaving a custom mode for any reason clears its state.
+	// Leaving a custom mode for any reason clears its state and blends its clip out.
 	if (PreviousMovementMode == MOVE_Custom && MovementMode != MOVE_Custom)
 	{
 		PathPoints.Reset();
 		PathCumulative.Reset();
+		StopTraversalClip(0.2f);
 	}
 }
 
@@ -263,6 +299,8 @@ void UVBCharacterMovementComponent::UpdateCharacterStateBeforeMovement(float Del
 {
 	Super::UpdateCharacterStateBeforeMovement(DeltaSeconds);
 
+	UpdateGroundSpeedLimit(DeltaSeconds);
+
 	if (!CharacterOwner || !CharacterOwner->IsLocallyControlled())
 	{
 		return;
@@ -306,30 +344,62 @@ float UVBCharacterMovementComponent::GetShimmyAmount() const
 	return FMath::Clamp(FVector::DotProduct(Velocity, Right) / ShimmySpeed, -1.f, 1.f);
 }
 
+const FVBTraversalAnim& UVBCharacterMovementComponent::PickClip(const FVBTraversalAnim& Run, const FVBTraversalAnim& Stand) const
+{
+	const bool bRunning = Velocity.Size2D() >= RunningTraversalMinSpeed;
+	const FVBTraversalAnim& Preferred = bRunning ? Run : Stand;
+	const FVBTraversalAnim& Other = bRunning ? Stand : Run;
+	return Preferred.IsSet() ? Preferred : Other;
+}
+
 void UVBCharacterMovementComponent::StartVault(const FVBLedge& Ledge)
 {
 	UE_LOG(LogVaultborn, Log, TEXT("Traversal: vault (height %.0f cm)"), Ledge.Height);
-	const float HalfHeight = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	const FVector Start = UpdatedComponent->GetComponentLocation();
+	const FVector Forward = -Ledge.WallNormal;
+
+	FClipTarget Target;
+	Target.DistToEdge = FMath::Max(0.f, FVector::DotProduct(Ledge.WallPoint - Start, Forward));
+	Target.TopZ = Ledge.TopPoint.Z;
+	Target.LandZ = Ledge.LandingPoint.Z;
+	Target.bSweepOnTop = false;   // over a thin wall: sweeping would snag on its far edge
+	if (StartClipMove(EVBTraversalAction::Vault, PickClip(VaultRunAnim, VaultStandAnim), Target, Forward, MOVE_Falling))
+	{
+		return;
+	}
+
+	// Fallback without an animation: a hand-made path.
+	const float HalfHeight = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	const FVector OverEdge = FVector(Ledge.WallPoint.X, Ledge.WallPoint.Y, Ledge.TopPoint.Z + HalfHeight + 8.f);
 	const FVector Land = Ledge.LandingPoint + FVector::UpVector * (HalfHeight + 2.f);
 	const FVector OverFar = FVector(Land.X, Land.Y, OverEdge.Z) + Ledge.WallNormal * 30.f;
-
 	const float ExitSpeed = FMath::Max(Velocity.Size2D(), 450.f);
-	StartScriptedMove(EVBTraversalAction::Vault, { Start, OverEdge, OverFar, Land }, 0.42f, -Ledge.WallNormal, MOVE_Falling, -Ledge.WallNormal * ExitSpeed);
+	StartScriptedMove(EVBTraversalAction::Vault, { Start, OverEdge, OverFar, Land }, 0.42f, Forward, MOVE_Falling, Forward * ExitSpeed);
 }
 
 void UVBCharacterMovementComponent::StartMantle(const FVBLedge& Ledge, float Duration)
 {
 	UE_LOG(LogVaultborn, Log, TEXT("Traversal: climb onto (height %.0f cm)"), Ledge.Height);
+	const FVector Start = UpdatedComponent->GetComponentLocation();
+	const FVector Forward = -Ledge.WallNormal;
+
+	FClipTarget Target;
+	Target.DistToEdge = FMath::Max(0.f, FVector::DotProduct(Ledge.WallPoint - Start, Forward));
+	Target.TopZ = Ledge.TopPoint.Z;
+	const FVBTraversalAnim& Clip = Ledge.Height <= LowMantleMaxHeight
+		? PickClip(MantleRunAnim, MantleStandAnim)
+		: PickClip(HighMantleRunAnim, HighMantleStandAnim);
+	if (StartClipMove(EVBTraversalAction::Mantle, Clip, Target, Forward, MOVE_Walking))
+	{
+		return;
+	}
+
 	const float Radius = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleRadius();
 	const float HalfHeight = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	const FVector Start = UpdatedComponent->GetComponentLocation();
 	const FVector AtWall = Ledge.WallPoint + Ledge.WallNormal * (Radius + 3.f);
 	const FVector Up = FVector(AtWall.X, AtWall.Y, Ledge.TopPoint.Z + HalfHeight + 5.f);
 	const FVector OnTop = FVector(Ledge.WallPoint.X, Ledge.WallPoint.Y, Ledge.TopPoint.Z + HalfHeight + 2.f) - Ledge.WallNormal * (Radius + 12.f);
-
-	StartScriptedMove(EVBTraversalAction::Mantle, { Start, FVector(AtWall.X, AtWall.Y, Start.Z), Up, OnTop }, Duration, -Ledge.WallNormal, MOVE_Walking, FVector::ZeroVector);
+	StartScriptedMove(EVBTraversalAction::Mantle, { Start, FVector(AtWall.X, AtWall.Y, Start.Z), Up, OnTop }, Duration, Forward, MOVE_Walking, FVector::ZeroVector);
 }
 
 void UVBCharacterMovementComponent::StartHang(const FVBLedge& Ledge)
@@ -342,9 +412,16 @@ void UVBCharacterMovementComponent::StartHang(const FVBLedge& Ledge)
 	}
 
 	UE_LOG(LogVaultborn, Log, TEXT("Traversal: grab ledge (height %.0f cm above feet)"), Ledge.Height);
-	// Short pull into the hang so it doesn't pop.
-	StartScriptedMove(EVBTraversalAction::GrabLedge, { UpdatedComponent->GetComponentLocation(), HangLocation }, 0.12f, -Ledge.WallNormal, MOVE_Custom, FVector::ZeroVector);
+	// Short pull into the hang so it doesn't pop. The catch clip is started so it reaches its
+	// hang pose (LedgeGrabAnim.EndTime) when the pull ends; the pose is then held (HoldHangPose).
+	const float PullTime = 0.12f;
+	StartScriptedMove(EVBTraversalAction::GrabLedge, { UpdatedComponent->GetComponentLocation(), HangLocation }, PullTime, -Ledge.WallNormal, MOVE_Custom, FVector::ZeroVector);
 	// MOVE_Custom as the end mode means "continue into Hang" (see PhysTraversal).
+	if (LedgeGrabAnim.IsSet())
+	{
+		const float StartTime = FMath::Max(LedgeGrabAnim.EarliestStart, LedgeGrabAnim.EndTime - PullTime * LedgeGrabAnim.PlayRate);
+		PlayTraversalClip(LedgeGrabAnim, StartTime, 0.08f);
+	}
 }
 
 bool UVBCharacterMovementComponent::TryClimbUp()
@@ -354,13 +431,23 @@ bool UVBCharacterMovementComponent::TryClimbUp()
 		return false;
 	}
 	const float Radius = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleRadius();
+	UE_LOG(LogVaultborn, Log, TEXT("Traversal: climb up from hang"));
+
+	FClipTarget Target;
+	// The mesh hangs HangMeshForwardOffset closer to the wall than the capsule; the capsule closes
+	// that gap during the climb while the character blends the mesh offset back to zero.
+	Target.DistToEdge = FMath::Max(0.f, Radius + 3.f - HangMeshForwardOffset);
+	Target.TopZ = CurrentLedge.TopPoint.Z;
+	if (StartClipMove(EVBTraversalAction::ClimbUp, ClimbUpAnim, Target, -CurrentLedge.WallNormal, MOVE_Walking))
+	{
+		return true;
+	}
+
 	const float HalfHeight = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	const FVector Start = UpdatedComponent->GetComponentLocation();
 	const FVector Up = FVector(Start.X, Start.Y, CurrentLedge.TopPoint.Z + HalfHeight + 5.f);
 	const FVector OnTop = FVector(CurrentLedge.WallPoint.X, CurrentLedge.WallPoint.Y, CurrentLedge.TopPoint.Z + HalfHeight + 2.f)
 		- CurrentLedge.WallNormal * (Radius + 12.f);
-
-	UE_LOG(LogVaultborn, Log, TEXT("Traversal: climb up from hang"));
 	StartScriptedMove(EVBTraversalAction::ClimbUp, { Start, Up, OnTop }, 0.5f, -CurrentLedge.WallNormal, MOVE_Walking, FVector::ZeroVector);
 	return true;
 }
@@ -388,6 +475,8 @@ void UVBCharacterMovementComponent::StartScriptedMove(EVBTraversalAction Action,
 		Total += FVector::Dist(PathPoints[i - 1], PathPoints[i]);
 		PathCumulative.Add(Total);
 	}
+	bPathTimed = false;
+	PathSweepFromIndex = INDEX_NONE;
 	PathDuration = FMath::Max(Duration, 0.05f);
 	PathElapsed = 0.f;
 	PathEndMode = EndMode;
@@ -397,6 +486,211 @@ void UVBCharacterMovementComponent::StartScriptedMove(EVBTraversalAction Action,
 	bIsDodging = false;
 	Velocity = FVector::ZeroVector;
 	SetMovementMode(MOVE_Custom, static_cast<uint8>(EVBCustomMovementMode::Traversal));
+}
+
+// ---------------------------------------------------------------------------- Clip-driven traversal (D-015)
+
+const TArray<FVector2f>* UVBCharacterMovementComponent::GetRootSamples(const UAnimSequenceBase* Anim)
+{
+	if (!Anim)
+	{
+		return nullptr;
+	}
+	if (const TArray<FVector2f>* Found = RootSampleCache.Find(Anim))
+	{
+		return Found;
+	}
+	TArray<FVector2f>& Samples = RootSampleCache.Add(Anim);
+	const int32 Count = FMath::FloorToInt32(Anim->GetPlayLength() * 60.f) + 1;
+	Samples.Reserve(Count);
+	for (int32 i = 0; i < Count; ++i)
+	{
+		const FTransform Root = Anim->ExtractRootTrackTransform(FAnimExtractContext(double(i) / 60.0), nullptr);
+		// Mannequin clips face +Y. The mesh is turned -90 degrees, so +Y is the character's forward.
+		Samples.Add(FVector2f(Root.GetTranslation().Y, Root.GetTranslation().Z));
+	}
+	return &Samples;
+}
+
+bool UVBCharacterMovementComponent::StartClipMove(EVBTraversalAction Action, const FVBTraversalAnim& Clip, const FClipTarget& Target, const FVector& FaceDirection, EMovementMode EndMode)
+{
+	if (!Clip.IsSet() || !CharacterOwner || !UpdatedComponent)
+	{
+		return false;
+	}
+	const TArray<FVector2f>* SamplesPtr = GetRootSamples(Clip.Anim);
+	if (!SamplesPtr || SamplesPtr->Num() < 3)
+	{
+		return false;
+	}
+	const TArray<FVector2f>& S = *SamplesPtr;
+	constexpr float SampleRate = 60.f;
+	const int32 Last = FMath::Min(S.Num() - 1, FMath::FloorToInt32(Clip.EndTime * SampleRate));
+	const int32 First = FMath::Clamp(FMath::RoundToInt32(Clip.EarliestStart * SampleRate), 0, Last - 1);
+	const int32 LatestFirst = FMath::Clamp(FMath::RoundToInt32(Clip.LatestStart * SampleRate), First, Last - 1);
+
+	// The clip's highest point, and the first moment it gets (almost) there: "arriving on the edge".
+	float ClipTop = S[First].Y;
+	for (int32 i = First; i <= Last; ++i)
+	{
+		ClipTop = FMath::Max(ClipTop, S[i].Y);
+	}
+	const float Threshold = ClipTop - FMath::Max(2.f, 0.03f * (ClipTop - S[First].Y));
+	int32 TopIndex = INDEX_NONE;
+	for (int32 i = First; i <= Last; ++i)
+	{
+		if (S[i].Y >= Threshold)
+		{
+			TopIndex = i;
+			break;
+		}
+	}
+	if (TopIndex == INDEX_NONE || TopIndex <= First)
+	{
+		return false;
+	}
+	const float EdgeFwd = S[TopIndex].X;
+
+	// Start where the clip's distance to the edge best matches ours (a cheap "pose search").
+	int32 StartIndex = First;
+	float BestError = TNumericLimits<float>::Max();
+	for (int32 i = First; i <= FMath::Min(LatestFirst, TopIndex - 1); ++i)
+	{
+		const float Error = FMath::Abs((EdgeFwd - S[i].X) - Target.DistToEdge);
+		if (Error < BestError)
+		{
+			BestError = Error;
+			StartIndex = i;
+		}
+	}
+
+	const FVector Start = UpdatedComponent->GetComponentLocation();
+	const float HalfHeight = CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const float FeetZ = Start.Z - HalfHeight;
+	const FVector Forward = FaceDirection.GetSafeNormal2D();
+	constexpr float Clearance = 2.f;   // keep the capsule just above surfaces
+
+	// Stretch the rising part so the clip arrives exactly on our edge.
+	const float ClipRise = ClipTop - S[StartIndex].Y;
+	const float ScaleUp = ClipRise > 1.f ? FMath::Clamp((Target.TopZ + Clearance - FeetZ) / ClipRise, 0.2f, 4.f) : 1.f;
+	const float ClipDist = EdgeFwd - S[StartIndex].X;
+	const bool bScaleForward = ClipDist > 10.f;   // clips that climb straight up move forward over time instead
+	const float ScaleForward = bScaleForward ? FMath::Clamp(Target.DistToEdge / ClipDist, 0.3f, 3.f) : 1.f;
+
+	TArray<FVector> Points;
+	Points.Reserve(Last - StartIndex + 1);
+	int32 SweepFrom = INDEX_NONE;
+	for (int32 i = StartIndex; i <= Last; ++i)
+	{
+		float Along = 0.f;
+		float Z = 0.f;
+		bool bLanded = false;
+		if (i <= TopIndex)
+		{
+			Along = bScaleForward
+				? (S[i].X - S[StartIndex].X) * ScaleForward
+				: Target.DistToEdge * float(i - StartIndex) / float(TopIndex - StartIndex);
+			Z = FeetZ + (S[i].Y - S[StartIndex].Y) * ScaleUp;
+		}
+		else
+		{
+			// On and past the edge: the clip's own motion, unscaled.
+			Along = Target.DistToEdge + (S[i].X - EdgeFwd);
+			Z = Target.TopZ + Clearance + (S[i].Y - ClipTop);
+			if (Target.LandZ.IsSet())
+			{
+				if (Z <= Target.LandZ.GetValue() + Clearance)
+				{
+					Z = Target.LandZ.GetValue() + Clearance;
+					bLanded = true;
+				}
+			}
+			else
+			{
+				Z = FMath::Max(Z, Target.TopZ + Clearance);
+			}
+			if (Target.bSweepOnTop && SweepFrom == INDEX_NONE)
+			{
+				SweepFrom = Points.Num();
+			}
+		}
+		Points.Add(FVector(Start.X, Start.Y, 0.f) + Forward * Along + FVector(0.f, 0.f, Z + HalfHeight));
+		if (bLanded)
+		{
+			break;
+		}
+	}
+	if (Points.Num() < 2)
+	{
+		return false;
+	}
+
+	const float Dt = 1.f / (SampleRate * Clip.PlayRate);
+	FVector ExitVelocity = (Points.Last() - Points[Points.Num() - 2]) / Dt;
+	if (EndMode == MOVE_Walking)
+	{
+		ExitVelocity.Z = 0.f;
+	}
+
+	const float StartTime = StartIndex / SampleRate;
+	PlayTraversalClip(Clip, StartTime, 0.12f);   // without an anim instance the move still happens
+
+	TraversalAction = Action;
+	PathPoints = MoveTemp(Points);
+	PathCumulative.Reset();
+	bPathTimed = true;
+	PathSampleDt = Dt;
+	PathSweepFromIndex = SweepFrom;
+	PathDuration = Dt * (PathPoints.Num() - 1);
+	PathElapsed = 0.f;
+	PathEndMode = EndMode;
+	PathExitVelocity = ExitVelocity;
+	PathFaceRotation = Forward.ToOrientationQuat();
+	bIsDodging = false;
+	Velocity = FVector::ZeroVector;
+	SetMovementMode(MOVE_Custom, static_cast<uint8>(EVBCustomMovementMode::Traversal));
+
+	UE_LOG(LogVaultborn, Log, TEXT("Traversal: clip %s %.2f-%.2f s (%.2f s), scale fwd %.2f up %.2f"),
+		*GetNameSafe(Clip.Anim), StartTime, StartTime + (PathPoints.Num() - 1) / SampleRate, PathDuration, ScaleForward, ScaleUp);
+	return true;
+}
+
+bool UVBCharacterMovementComponent::PlayTraversalClip(const FVBTraversalAnim& Clip, float StartTime, float BlendIn, float RateScale, int32 LoopCount)
+{
+	UAnimInstance* AnimInstance = CharacterOwner && CharacterOwner->GetMesh() ? CharacterOwner->GetMesh()->GetAnimInstance() : nullptr;
+	if (!AnimInstance || !Clip.Anim)
+	{
+		return false;
+	}
+	UAnimMontage* Montage = AnimInstance->PlaySlotAnimationAsDynamicMontage(Clip.Anim, TraversalSlotName, BlendIn, 0.25f, Clip.PlayRate * RateScale, LoopCount, -1.f, StartTime);
+	ActiveTraversalMontage = Montage;
+	if (!Montage)
+	{
+		UE_LOG(LogVaultborn, Warning, TEXT("Traversal: could not play %s on slot %s"), *GetNameSafe(Clip.Anim), *TraversalSlotName.ToString());
+	}
+	return Montage != nullptr;
+}
+
+void UVBCharacterMovementComponent::StopTraversalClip(float BlendOut)
+{
+	UAnimMontage* Montage = ActiveTraversalMontage.Get();
+	ActiveTraversalMontage.Reset();
+	UAnimInstance* AnimInstance = CharacterOwner && CharacterOwner->GetMesh() ? CharacterOwner->GetMesh()->GetAnimInstance() : nullptr;
+	if (Montage && AnimInstance && AnimInstance->Montage_IsActive(Montage))
+	{
+		AnimInstance->Montage_Stop(BlendOut, Montage);
+	}
+}
+
+void UVBCharacterMovementComponent::HoldHangPose()
+{
+	UAnimMontage* Montage = ActiveTraversalMontage.Get();
+	UAnimInstance* AnimInstance = CharacterOwner && CharacterOwner->GetMesh() ? CharacterOwner->GetMesh()->GetAnimInstance() : nullptr;
+	if (Montage && AnimInstance && AnimInstance->Montage_IsPlaying(Montage)
+		&& AnimInstance->Montage_GetPosition(Montage) >= LedgeGrabAnim.EndTime)
+	{
+		AnimInstance->Montage_Pause(Montage);
+	}
 }
 
 void UVBCharacterMovementComponent::PhysCustom(float DeltaTime, int32 Iterations)
@@ -431,35 +725,69 @@ void UVBCharacterMovementComponent::PhysTraversal(float DeltaTime)
 {
 	if (PathPoints.Num() < 2)
 	{
+		StopTraversalClip(0.2f);
 		SetMovementMode(MOVE_Falling);
 		return;
 	}
 
 	PathElapsed += DeltaTime;
-	const float Alpha = FMath::Clamp(PathElapsed / PathDuration, 0.f, 1.f);
-	// Ease in/out along the whole path, measured by distance so each segment gets fair time.
-	const float Target = FMath::InterpEaseInOut(0.f, PathCumulative.Last(), Alpha, 2.f);
-
 	FVector NewLocation = PathPoints.Last();
-	for (int32 i = 1; i < PathPoints.Num(); ++i)
+	bool bDone = false;
+	bool bSweep = false;
+	if (bPathTimed)
 	{
-		if (Target <= PathCumulative[i])
+		// Clip-driven: one point per clip sample, evenly spaced in time.
+		const float Index = PathElapsed / PathSampleDt;
+		const int32 LastIndex = PathPoints.Num() - 1;
+		const int32 I0 = FMath::Min(FMath::FloorToInt32(Index), LastIndex);
+		const int32 I1 = FMath::Min(I0 + 1, LastIndex);
+		NewLocation = FMath::Lerp(PathPoints[I0], PathPoints[I1], FMath::Clamp(Index - I0, 0.f, 1.f));
+		bDone = I0 >= LastIndex;
+		bSweep = PathSweepFromIndex != INDEX_NONE && I0 >= PathSweepFromIndex;
+	}
+	else
+	{
+		const float Alpha = FMath::Clamp(PathElapsed / PathDuration, 0.f, 1.f);
+		// Ease in/out along the whole path, measured by distance so each segment gets fair time.
+		const float Target = FMath::InterpEaseInOut(0.f, PathCumulative.Last(), Alpha, 2.f);
+		for (int32 i = 1; i < PathPoints.Num(); ++i)
 		{
-			const float SegLen = PathCumulative[i] - PathCumulative[i - 1];
-			const float T = SegLen > KINDA_SMALL_NUMBER ? (Target - PathCumulative[i - 1]) / SegLen : 1.f;
-			NewLocation = FMath::Lerp(PathPoints[i - 1], PathPoints[i], T);
-			break;
+			if (Target <= PathCumulative[i])
+			{
+				const float SegLen = PathCumulative[i] - PathCumulative[i - 1];
+				const float T = SegLen > KINDA_SMALL_NUMBER ? (Target - PathCumulative[i - 1]) / SegLen : 1.f;
+				NewLocation = FMath::Lerp(PathPoints[i - 1], PathPoints[i], T);
+				break;
+			}
 		}
+		bDone = Alpha >= 1.f;
 	}
 
 	const FVector OldLocation = UpdatedComponent->GetComponentLocation();
 	const FVector Delta = NewLocation - OldLocation;
 	const FQuat NewRotation = FQuat::Slerp(UpdatedComponent->GetComponentQuat(), PathFaceRotation, FMath::Min(1.f, DeltaTime * 15.f));
-	// No sweep: the path is validated before it starts (room checks), and sweeping would snag on the edge.
-	MoveUpdatedComponent(Delta, NewRotation, false);
-	Velocity = Delta / DeltaTime;
+	if (bSweep)
+	{
+		// On top of the ledge: sweep, and stop early if something stands in the way.
+		FHitResult Hit;
+		SafeMoveUpdatedComponent(Delta, NewRotation, true, Hit);
+		if (Hit.IsValidBlockingHit() && Hit.ImpactNormal.Z < GetWalkableFloorZ())
+		{
+			UpdatedComponent->SetWorldRotation(PathFaceRotation);
+			Velocity = FVector::ZeroVector;
+			StopTraversalClip(0.25f);
+			SetMovementMode(MOVE_Walking);
+			return;
+		}
+	}
+	else
+	{
+		// No sweep: the path is validated before it starts (room checks), and sweeping would snag on the edge.
+		MoveUpdatedComponent(Delta, NewRotation, false);
+	}
+	Velocity = (UpdatedComponent->GetComponentLocation() - OldLocation) / DeltaTime;
 
-	if (Alpha >= 1.f)
+	if (bDone)
 	{
 		UpdatedComponent->SetWorldRotation(PathFaceRotation);
 		if (PathEndMode == MOVE_Custom)
@@ -469,6 +797,7 @@ void UVBCharacterMovementComponent::PhysTraversal(float DeltaTime)
 		}
 		else
 		{
+			StopTraversalClip(0.25f);
 			Velocity = PathExitVelocity;
 			SetMovementMode(PathEndMode);
 		}
@@ -478,6 +807,7 @@ void UVBCharacterMovementComponent::PhysTraversal(float DeltaTime)
 void UVBCharacterMovementComponent::PhysHang(float DeltaTime)
 {
 	Velocity = FVector::ZeroVector;
+	HoldHangPose();
 
 	const FVector Right = FVector::CrossProduct(FVector::UpVector, -CurrentLedge.WallNormal);
 	const float Input = FVector::DotProduct(GetCurrentAcceleration().GetSafeNormal2D(), Right);
@@ -649,6 +979,16 @@ void UVBCharacterMovementComponent::StartWallRun(const FHitResult& WallHit)
 	UE_LOG(LogVaultborn, Log, TEXT("Traversal: wall run (speed %.0f)"), WallRunHorizontalSpeed);
 	SetMovementMode(MOVE_Custom, static_cast<uint8>(EVBCustomMovementMode::WallRun));
 	Velocity = WallRunDirection * WallRunHorizontalSpeed + FVector::UpVector * StartUp;
+
+	// The run cycle, stride matched to the speed along the wall. Enough loops to outlast the longest wall run;
+	// leaving the wall run (OnMovementModeChanged) blends it out.
+	if (WallRunAnim.Anim)
+	{
+		const float RateScale = WallRunHorizontalSpeed / FMath::Max(WallRunSpeed, 1.f);
+		const float ClipLength = FMath::Max(WallRunAnim.Anim->GetPlayLength(), 0.1f);
+		const int32 Loops = FMath::CeilToInt(WallRunMaxTime * WallRunAnim.PlayRate * RateScale / ClipLength) + 1;
+		PlayTraversalClip(WallRunAnim, WallRunAnim.EarliestStart, 0.1f, RateScale, Loops);
+	}
 }
 
 void UVBCharacterMovementComponent::StartWallClimb(const FHitResult& WallHit)
@@ -661,6 +1001,10 @@ void UVBCharacterMovementComponent::StartWallClimb(const FHitResult& WallHit)
 	UE_LOG(LogVaultborn, Log, TEXT("Traversal: run up wall"));
 	SetMovementMode(MOVE_Custom, static_cast<uint8>(EVBCustomMovementMode::WallClimb));
 	Velocity = FVector::UpVector * WallClimbSpeed;
+	if (WallClimbAnim.IsSet())
+	{
+		PlayTraversalClip(WallClimbAnim, WallClimbAnim.EarliestStart, 0.1f);
+	}
 }
 
 void UVBCharacterMovementComponent::EndWallMove(const FVector& ExitVelocity)

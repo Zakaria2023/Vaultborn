@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "VBTraversalTypes.generated.h"
 
+class UAnimSequenceBase;
+
 /** Values used with MOVE_Custom in UVBCharacterMovementComponent. */
 UENUM(BlueprintType)
 enum class EVBCustomMovementMode : uint8
@@ -33,6 +35,38 @@ enum class EVBTraversalAction : uint8
 	GrabLedge,
 	/** From a hang up onto the ledge. */
 	ClimbUp,
+};
+
+/**
+ * One traversal animation and the part of it gameplay uses (decision D-015).
+ * The capsule follows the clip's own root motion between the start and end times, stretched so
+ * the moment the clip arrives on top lines up with the real ledge.
+ */
+USTRUCT(BlueprintType)
+struct FVBTraversalAnim
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Traversal")
+	TObjectPtr<UAnimSequenceBase> Anim = nullptr;
+
+	/** Clip time range the move may start from. The start is picked inside it so the clip's
+	 *  distance to the edge matches ours (closer to the wall = later start). Equal values = fixed start. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Traversal", meta = (ClampMin = "0"))
+	float EarliestStart = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Traversal", meta = (ClampMin = "0"))
+	float LatestStart = 0.f;
+
+	/** Clip time where control returns to normal movement (the clip blends out from here). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Traversal", meta = (ClampMin = "0"))
+	float EndTime = 1.f;
+
+	/** Playback speed; above 1 makes the move snappier than the source mocap. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Traversal", meta = (ClampMin = "0.1"))
+	float PlayRate = 1.f;
+
+	bool IsSet() const { return Anim != nullptr && EndTime > LatestStart && LatestStart >= EarliestStart; }
 };
 
 /** A ledge found in front of the character. */

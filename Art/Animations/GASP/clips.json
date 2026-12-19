@@ -166,5 +166,161 @@
       -794.0
     ],
     "exported": true
+  },
+  "M_Neutral_Stand_Idle_Loop": {
+    "use": "idle",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Idle/M_Neutral_Stand_Idle_Loop",
+    "length_s": 10.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Walk_Loop_F": {
+    "use": "walk loop",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Walk/M_Neutral_Walk_Loop_F",
+    "length_s": 4.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      826.4,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Walk_Loop_F_L_20": {
+    "use": "walk loop curving left (lean)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Walk/M_Neutral_Walk_Loop_F_L_20",
+    "length_s": 4.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      282.7,
+      776.6,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Walk_Loop_F_R_20": {
+    "use": "walk loop curving right (lean)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Walk/M_Neutral_Walk_Loop_F_R_20",
+    "length_s": 4.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      -282.7,
+      776.6,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Run_Loop_F": {
+    "use": "jog loop",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Loop_F",
+    "length_s": 2.5,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1291.3,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Run_Loop_F_L_20": {
+    "use": "jog loop curving left (lean)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Loop_F_L_20",
+    "length_s": 2.5,
+    "root_motion": true,
+    "root_travel_cm": [
+      441.7,
+      1213.4,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Run_Loop_F_R_20": {
+    "use": "jog loop curving right (lean)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Loop_F_R_20",
+    "length_s": 2.5,
+    "root_motion": true,
+    "root_travel_cm": [
+      -441.7,
+      1213.4,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Sprint_Loop_F": {
+    "use": "sprint loop",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Loop_F",
+    "length_s": 2.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1446.3,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Sprint_Loop_F_L_20": {
+    "use": "sprint loop curving left (lean)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Loop_F_L_20",
+    "length_s": 2.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      494.7,
+      1359.0,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Sprint_Loop_F_R_20": {
+    "use": "sprint loop curving right (lean)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Loop_F_R_20",
+    "length_s": 2.0,
+    "root_motion": true,
+    "root_travel_cm": [
+      -494.7,
+      1359.0,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Sprint_Start_F_Lfoot": {
+    "use": "sprint start (later milestone)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Start_F_Lfoot",
+    "length_s": 2.5,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1392.4,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Sprint_Stop_F_Lfoot": {
+    "use": "sprint stop (later milestone)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Stop_F_Lfoot",
+    "length_s": 4.7,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      492.0,
+      0.0
+    ],
+    "exported": true
+  },
+  "M_Neutral_Run_Stop_F_Lfoot": {
+    "use": "jog stop (later milestone)",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Stop_F_Lfoot",
+    "length_s": 4.067,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      434.1,
+      0.0
+    ],
+    "exported": true
   }
 }

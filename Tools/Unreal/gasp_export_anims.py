@@ -45,6 +45,20 @@ CLIPS = {
     "Jump/M_Neutral_Jump_F_Land_Run_Light_Lfoot": "land (running)",
     "Jump/M_Neutral_Jump_F_Land_Stand_Light_Lfoot": "land (standing)",
     "Jump/M_Neutral_Jump_F_Land_Roll_Lfoot": "land with a roll (high fall)",
+    # Ground locomotion (P3b): the blend space BS_VB_Locomotion is built from these loops.
+    "Idle/M_Neutral_Stand_Idle_Loop": "idle",
+    "Walk/M_Neutral_Walk_Loop_F": "walk loop",
+    "Walk/M_Neutral_Walk_Loop_F_L_20": "walk loop curving left (lean)",
+    "Walk/M_Neutral_Walk_Loop_F_R_20": "walk loop curving right (lean)",
+    "Run/M_Neutral_Run_Loop_F": "jog loop",
+    "Run/M_Neutral_Run_Loop_F_L_20": "jog loop curving left (lean)",
+    "Run/M_Neutral_Run_Loop_F_R_20": "jog loop curving right (lean)",
+    "Sprint/M_Neutral_Sprint_Loop_F": "sprint loop",
+    "Sprint/M_Neutral_Sprint_Loop_F_L_20": "sprint loop curving left (lean)",
+    "Sprint/M_Neutral_Sprint_Loop_F_R_20": "sprint loop curving right (lean)",
+    "Sprint/M_Neutral_Sprint_Start_F_Lfoot": "sprint start (later milestone)",
+    "Sprint/M_Neutral_Sprint_Stop_F_Lfoot": "sprint stop (later milestone)",
+    "Run/M_Neutral_Run_Stop_F_Lfoot": "jog stop (later milestone)",
 }
 
 

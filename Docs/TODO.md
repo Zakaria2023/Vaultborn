@@ -1,6 +1,6 @@
 # TODO
 
-> Last updated: 2026-12-12. Owner: **You** = needs you, **Claude** = I can do it (with your approval where noted).
+> Last updated: 2026-12-19. Owner: **You** = needs you, **Claude** = I can do it (with your approval where noted).
 
 ## Done
 
@@ -44,10 +44,10 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
    | Move | W A S D | Left stick |
    | Look | Mouse | Right stick |
    | Jump / vault / climb onto / run up a wall | Space | A / Cross |
-   | Sprint (toggle) | Left Ctrl | Left stick click |
+   | Sprint | **Hold** Left Shift | Left stick click (toggle) |
    | Walk slowly (hold) | Left Alt | |
-   | Dodge | Left Shift | B / Circle |
-   | While hanging: shimmy / climb up / let go | A D / Space / Shift | Stick / A / B |
+   | Dodge | Left Ctrl | B / Circle |
+   | While hanging: shimmy / climb up / let go | A D / Space / Ctrl | Stick / A / B |
    | Wall run | Run along a wall, Space toward it at an angle | |
    | Wall jump (during a wall run) | Space | A |
 
@@ -57,7 +57,11 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 
 ## Next (Claude)
 
-- [ ] Bring in the Game Animation Sample animations (after you download it). Animation Blueprint states for jump, land, vault, mantle, hang, shimmy, wall run and run up wall. Use Motion Warping to line the animations up with the ledges the code finds.
+- [x] Game Animation Sample clips wired: vault, climb onto, ledge grab, climb up, walk / run / sprint, wall run, run up a wall (2026-12-19, autopilot-tested).
+- [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).
+- [ ] Wire the sprint start / stop clips and the lean-into-turn clips (already imported).
+- [ ] Jump start, fall and landing clips (P7c, already imported).
+- [ ] Per-foot IK against the wall and a wall-run camera mode.
 - [ ] Tune movement from your feedback.
 - [x] Dodge plays the template dash clip (forward dodges); wall jump plays the template wall-jump clip.
 - [ ] Backward-hop dodge clip.

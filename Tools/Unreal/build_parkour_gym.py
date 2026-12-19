@@ -291,13 +291,13 @@ def build_course(m):
     label_text("1  Run into the low walls to vault them", (420, 0, 200))
     label_text("2  Stairs up", (1250, 0, 280))
     label_text("3  Gaps: 1.5 m  2.5 m  3.5 m  (fall short? you grab the edge)", (2050, 0, 360), size=30)
-    label_text("4  5.5 m gap: SPRINT first (Ctrl / L3)", (3700, 0, 380))
+    label_text("4  5.5 m gap: SPRINT first (hold Shift / L3)", (3700, 0, 380))
     label_text("5  Balance beam, then run off the edge and jump late (coyote time)", (beam_start, 0, 380), size=30)
     label_text("6  3 m wall: jump, grab the edge, Space to climb up", (beam_start + 700, 0, 420), size=30)
-    label_text("7  Dodge between the crystals (Shift / B)", (5600, 0, 260))
+    label_text("7  Dodge between the crystals (Ctrl / B)", (5600, 0, 260))
     label_text("Practice: vault the low wall, Space at the block to climb on", (1150, 400, 300), size=24,
                color=unreal.Color(170, 170, 190, 255))
-    label_text("Practice: jump and grab 2.6 / 3.0 / 3.4 m ledges. Hanging: A/D shimmy, Space climb, Shift drop",
+    label_text("Practice: jump and grab 2.6 / 3.0 / 3.4 m ledges. Hanging: A/D shimmy, Space climb, Ctrl drop",
                (2700, -460, 420), size=24, color=unreal.Color(170, 170, 190, 255))
     label_text("WALL RUN: run along a wall, jump toward it at an angle. Space again = wall jump",
                (900, -620, 330), size=24, color=unreal.Color(255, 150, 90, 255))

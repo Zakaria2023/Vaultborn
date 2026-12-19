@@ -36,7 +36,17 @@ namespace VBCharacterCVars
 		TEXT("Developer test pilot. 1 = run the course (jump when blocked, climb up after hanging).\n")
 		TEXT("2 = run at the left-hand wall at an angle and jump (wall run). 3 = run straight at the left-hand wall and jump (run up, grab).\n")
 		TEXT("4 = run forward and dodge once (dash animation).\n")
+		TEXT("5 = sprint test on the open lane: jog, hold sprint, release, stop (also measures foot sliding).\n")
+		TEXT("Every mode stands still for the first 2.5 seconds (loading hitches), then starts.\n")
 		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall / dodges (Saved/Screenshots)."),
+		ECVF_Cheat);
+
+	static int32 FootSlide = 0;
+	static FAutoConsoleVariableRef CVarFootSlide(
+		TEXT("vb.Debug.FootSlide"),
+		FootSlide,
+		TEXT("1 = log twice a second how fast the planted feet slide over the ground (cm/s; near 0 = no foot sliding)\n")
+		TEXT("and how far the left foot swings and lifts (a few cm while running = the legs are not animating)."),
 		ECVF_Cheat);
 
 	static int32 LogPerf = 0;
@@ -75,13 +85,14 @@ AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
 	FollowCamera->bUsePawnControlRotation = false;
 	FollowCamera->SetFieldOfView(DefaultFOV);
 
-	// Placeholder body: the template mannequin and its unarmed anim blueprint.
+	// Placeholder body: the template mannequin. ABP_VB_Hero is a copy of the template unarmed anim blueprint
+	// whose locomotion uses BS_VB_Locomotion (GASP loops, speed-matched; Tools/Unreal/setup_locomotion.py).
 	// Ren's real mesh and animation blueprint replace these in a child Blueprint (M2).
 	static ConstructorHelpers::FObjectFinder<USkeletalMesh> MannequinMesh(TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple"));
-	static ConstructorHelpers::FClassFinder<UAnimInstance> MannequinAnim(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed"));
+	static ConstructorHelpers::FClassFinder<UAnimInstance> MannequinAnim(TEXT("/Game/Vaultborn/Animations/ABP_VB_Hero"));
 
 	USkeletalMeshComponent* Body = GetMesh();
-	Body->SetRelativeLocationAndRotation(FVector(0.f, 0.f, -96.f), FRotator(0.f, -90.f, 0.f));
+	Body->SetRelativeLocationAndRotation(BaseMeshLocation, FRotator(0.f, -90.f, 0.f));
 	if (MannequinMesh.Succeeded())
 	{
 		Body->SetSkeletalMeshAsset(MannequinMesh.Object);
@@ -96,11 +107,54 @@ AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
 	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> WallJumpClip(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_WallJump"));
 	DodgeAnim = DashAnim.Object;
 	WallJumpAnim = WallJumpClip.Object;
+
+	// Traversal clips from Epic's Game Animation Sample (asset A-005), retargeted to this mannequin.
+	// Windows (earliest start, latest start, end) were measured from the sample's own montages
+	// and root curves (DEVELOPMENT_LOG 2026-12-12). A child Blueprint can override all of this.
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> VaultRun(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Traversal_Vault_1_0_run_F_Lfoot"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> VaultStand(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Traversal_Vault_1_0_stand_F_Lfoot"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> MantleRun(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Traversal_Mantle_1_0_run_F_Lfoot"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> MantleStand(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Traversal_Mantle_1_0_stand_F_Lfoot"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> ClimbRun(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Traversal_Climb_Start_2_5_run_F_Lfoot"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> ClimbStand(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Traversal_Climb_Start_2_5_stand_F_Lfoot"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> CatchCliff(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Traversal_Catch_Cliff_high_stand"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> SprintLoop(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Sprint_Loop_F"));
+
+	auto SetClip = [](FVBTraversalAnim& Clip, UAnimSequenceBase* Anim, float EarliestStart, float LatestStart, float EndTime, float PlayRate)
+	{
+		Clip.Anim = Anim;
+		Clip.EarliestStart = EarliestStart;
+		Clip.LatestStart = LatestStart;
+		Clip.EndTime = EndTime;
+		Clip.PlayRate = PlayRate;
+	};
+	UVBCharacterMovementComponent* Move = CastChecked<UVBCharacterMovementComponent>(GetCharacterMovement());
+	SetClip(Move->VaultRunAnim, VaultRun.Object, 0.30f, 0.75f, 1.45f, 1.15f);
+	SetClip(Move->VaultStandAnim, VaultStand.Object, 0.00f, 0.25f, 0.95f, 1.20f);
+	SetClip(Move->MantleRunAnim, MantleRun.Object, 0.20f, 0.55f, 0.95f, 1.15f);
+	SetClip(Move->MantleStandAnim, MantleStand.Object, 0.00f, 0.45f, 1.42f, 1.25f);
+	SetClip(Move->HighMantleRunAnim, ClimbRun.Object, 0.30f, 0.65f, 2.10f, 1.30f);
+	SetClip(Move->HighMantleStandAnim, ClimbStand.Object, 0.00f, 0.50f, 1.90f, 1.35f);
+	SetClip(Move->LedgeGrabAnim, CatchCliff.Object, 0.98f, 0.98f, 1.10f, 1.00f);   // ends on the hang pose
+	SetClip(Move->ClimbUpAnim, CatchCliff.Object, 1.10f, 1.10f, 2.50f, 1.30f);
+	// Wall run and run up a wall: the sprint loop, with the body leaned off the wall (UpdateMeshOffset) so the
+	// feet run on it. The loop covers 711 cm/s at rate 1 (measured by setup_locomotion.py); the wall run is 700 cm/s.
+	// (EndTime only has to be past the start: these loops are stopped when the move ends.)
+	SetClip(Move->WallRunAnim, SprintLoop.Object, 0.00f, 0.00f, 1.00f, 700.f / 711.f);
+	SetClip(Move->WallClimbAnim, SprintLoop.Object, 0.00f, 0.00f, 1.00f, 1.00f);
 }
 
 void AVBCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// Mesh offsets (hang, wall run) are applied on top of wherever the mesh sits (constructor or a child Blueprint).
+	BaseMeshLocation = GetMesh()->GetRelativeLocation();
+	BaseMeshRotation = GetMesh()->GetRelativeRotation().Quaternion();
+
+	// The sprint camera blends from whatever the boom is set to (constructor or a child Blueprint).
+	DefaultArmLength = CameraBoom->TargetArmLength;
+	DefaultCameraLagSpeed = CameraBoom->CameraLagSpeed;
 
 	// Our movement component moves the capsule for every action (dodge, traversal; decision D-012).
 	// Clips that carry root motion (e.g. MM_Dash) must not fight it, so root motion is extracted
@@ -156,7 +210,12 @@ void AVBCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 	Input->BindAction(Config->LookGamepad, ETriggerEvent::Triggered, this, &AVBCharacter::Input_Look);
 	Input->BindAction(Config->Jump, ETriggerEvent::Started, this, &AVBCharacter::Input_JumpStarted);
 	Input->BindAction(Config->Jump, ETriggerEvent::Completed, this, &AVBCharacter::Input_JumpCompleted);
-	Input->BindAction(Config->Sprint, ETriggerEvent::Started, this, &AVBCharacter::Input_SprintToggle);
+	Input->BindAction(Config->Sprint, ETriggerEvent::Started, this, &AVBCharacter::Input_SprintStarted);
+	Input->BindAction(Config->Sprint, ETriggerEvent::Completed, this, &AVBCharacter::Input_SprintCompleted);
+	if (Config->SprintToggle)
+	{
+		Input->BindAction(Config->SprintToggle, ETriggerEvent::Started, this, &AVBCharacter::Input_SprintToggle);
+	}
 	Input->BindAction(Config->SlowWalk, ETriggerEvent::Started, this, &AVBCharacter::Input_SlowWalkStarted);
 	Input->BindAction(Config->SlowWalk, ETriggerEvent::Completed, this, &AVBCharacter::Input_SlowWalkCompleted);
 	Input->BindAction(Config->Dodge, ETriggerEvent::Started, this, &AVBCharacter::Input_Dodge);
@@ -215,10 +274,29 @@ void AVBCharacter::Input_JumpCompleted(const FInputActionValue& Value)
 	StopJumping();
 }
 
+void AVBCharacter::Input_SprintStarted(const FInputActionValue& Value)
+{
+	bSprintHeld = true;
+	UpdateWantsToSprint();
+}
+
+void AVBCharacter::Input_SprintCompleted(const FInputActionValue& Value)
+{
+	bSprintHeld = false;
+	bSprintToggled = false;   // releasing the sprint key also ends a gamepad toggle
+	UpdateWantsToSprint();
+}
+
 void AVBCharacter::Input_SprintToggle(const FInputActionValue& Value)
 {
 	bSprintToggled = !bSprintToggled;
-	GetVBMovement()->SetWantsToSprint(bSprintToggled);
+	UpdateWantsToSprint();
+}
+
+void AVBCharacter::UpdateWantsToSprint()
+{
+	// The movement component turns "wants to sprint" into a smooth speed change (see its GetMaxSpeed).
+	GetVBMovement()->SetWantsToSprint(bSprintHeld || bSprintToggled);
 }
 
 void AVBCharacter::Input_SlowWalkStarted(const FInputActionValue& Value)
@@ -320,11 +398,11 @@ void AVBCharacter::Tick(float DeltaSeconds)
 
 	UVBCharacterMovementComponent* Move = GetVBMovement();
 
-	// Sprint is a toggle that turns itself off when you stop moving.
+	// The gamepad sprint toggle turns itself off when you stop moving (holding the key does not).
 	if (bSprintToggled && Move->IsMovingOnGround() && Move->GetCurrentAcceleration().IsNearlyZero())
 	{
 		bSprintToggled = false;
-		Move->SetWantsToSprint(false);
+		UpdateWantsToSprint();
 	}
 
 	// A dodge pressed during the cooldown still fires once allowed.
@@ -333,13 +411,22 @@ void AVBCharacter::Tick(float DeltaSeconds)
 		TryDodge();
 	}
 
-	const float TargetFOV = Move->IsSprinting() ? SprintFOV : DefaultFOV;
-	FollowCamera->SetFieldOfView(FMath::FInterpTo(FollowCamera->FieldOfView, TargetFOV, DeltaSeconds, FOVInterpSpeed));
+	UpdateMeshOffset(DeltaSeconds);
+
+	// Sprint camera: slightly wider, slightly further back, trailing a little more. All three blend together.
+	SprintCameraAlpha = FMath::FInterpTo(SprintCameraAlpha, Move->IsSprinting() ? 1.f : 0.f, DeltaSeconds, FOVInterpSpeed);
+	FollowCamera->SetFieldOfView(FMath::Lerp(DefaultFOV, SprintFOV, SprintCameraAlpha));
+	CameraBoom->TargetArmLength = DefaultArmLength + SprintArmLengthOffset * SprintCameraAlpha;
+	CameraBoom->CameraLagSpeed = FMath::Lerp(DefaultCameraLagSpeed, SprintCameraLagSpeed, SprintCameraAlpha);
 
 #if !UE_BUILD_SHIPPING
 	if (VBCharacterCVars::AutoRun != 0)
 	{
 		TickAutoRun(DeltaSeconds);
+	}
+	if (VBCharacterCVars::FootSlide != 0 || VBCharacterCVars::AutoRun == 5)
+	{
+		MeasureFootSlide(DeltaSeconds);
 	}
 #endif
 
@@ -361,6 +448,64 @@ void AVBCharacter::Tick(float DeltaSeconds)
 			UE_LOG(LogVaultborn, Display, TEXT("Perf: %.1f FPS (%.1f ms)"), AverageFPS, 1000.f / FMath::Max(AverageFPS, 1.f));
 		}
 	}
+}
+
+void AVBCharacter::UpdateMeshOffset(float DeltaSeconds)
+{
+	const UVBCharacterMovementComponent* Move = GetVBMovement();
+
+	// Hands to the ledge: while hanging, the mesh moves in toward the wall (the capsule must stay clear of it).
+	const bool bMeshToWall = Move->IsHanging() || Move->GetTraversalAction() == EVBTraversalAction::GrabLedge;
+	const float TargetForward = bMeshToWall ? Move->HangMeshForwardOffset : 0.f;
+	float NewForward = FMath::FInterpTo(MeshForwardOffset, TargetForward, DeltaSeconds, 10.f);
+	if (FMath::IsNearlyEqual(NewForward, TargetForward, 0.02f))
+	{
+		NewForward = TargetForward;
+	}
+
+	// Wall run: the body leans away from the wall. GetWallRunSide is +1 with the wall on the right, -1 on the left, 0 off the wall.
+	const float TargetRoll = Move->GetWallRunSide() * WallRunBodyRoll;
+	float NewRoll = FMath::FInterpTo(MeshRoll, TargetRoll, DeltaSeconds, WallRunRollInterpSpeed);
+	if (FMath::IsNearlyEqual(NewRoll, TargetRoll, 0.05f))
+	{
+		NewRoll = TargetRoll;
+	}
+
+	// Run up a wall: the wall is straight ahead and the body leans back off it.
+	const float TargetPitch = Move->IsWallClimbing() ? WallClimbBodyPitch : 0.f;
+	float NewPitch = FMath::FInterpTo(MeshPitch, TargetPitch, DeltaSeconds, WallRunRollInterpSpeed);
+	if (FMath::IsNearlyEqual(NewPitch, TargetPitch, 0.05f))
+	{
+		NewPitch = TargetPitch;
+	}
+
+	if (NewForward == MeshForwardOffset && NewRoll == MeshRoll && NewPitch == MeshPitch)
+	{
+		return;
+	}
+	MeshForwardOffset = NewForward;
+	MeshRoll = NewRoll;
+	MeshPitch = NewPitch;
+
+	// A lean turns the body about the capsule centre (the hips): the head swings out from the wall and the
+	// feet swing in toward it and up a little. In both wall moves the movement component holds the capsule
+	// centre one radius + 2 cm off the wall (PhysWallRun, PhysWallClimb), so that distance minus
+	// WallRunFootInset is where the feet belong at full lean.
+	const float FeetToWall = GetCapsuleComponent()->GetScaledCapsuleRadius() + 2.f - WallRunFootInset;
+	auto FeetShift = [FeetToWall](float AngleDeg, float FullAngleDeg)
+	{
+		const float FullSin = FMath::Sin(FMath::DegreesToRadians(FullAngleDeg));
+		return FullSin > KINDA_SMALL_NUMBER ? FeetToWall * FMath::Sin(FMath::DegreesToRadians(AngleDeg)) / FullSin : 0.f;
+	};
+	const float RollRad = FMath::DegreesToRadians(MeshRoll);
+	const float PitchRad = FMath::DegreesToRadians(MeshPitch);
+	const FVector Location(
+		BaseMeshLocation.X + MeshForwardOffset + FeetShift(MeshPitch, WallClimbBodyPitch),
+		BaseMeshLocation.Y + FeetShift(MeshRoll, WallRunBodyRoll),
+		BaseMeshLocation.Z * FMath::Cos(RollRad) * FMath::Cos(PitchRad));
+	// Roll about the character's forward axis (wall run), lean back about its right axis (run up a wall).
+	const FQuat Lean = FQuat(FVector::ForwardVector, RollRad) * FQuat(FVector::RightVector, -PitchRad);
+	GetMesh()->SetRelativeLocationAndRotation(Location, Lean * BaseMeshRotation);
 }
 
 void AVBCharacter::DrawMovementDebug() const
@@ -387,7 +532,7 @@ void AVBCharacter::DrawMovementDebug() const
 }
 
 #if !UE_BUILD_SHIPPING
-void AVBCharacter::AutoRunScreenshot(const TCHAR* Name, uint8 Bit)
+void AVBCharacter::AutoRunScreenshot(const TCHAR* Name, uint16 Bit)
 {
 	if ((AutoRunShotsTaken & Bit) == 0)
 	{
@@ -405,6 +550,11 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 		return;
 	}
 	const int32 Mode = VBCharacterCVars::AutoRun;
+	if (Mode == 5)
+	{
+		TickAutoSprintTest();
+		return;
+	}
 	if (AutoRunDirection.IsNearlyZero())
 	{
 		const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
@@ -418,7 +568,15 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	AutoRunTimer += DeltaSeconds;
 	if (Move->IsHanging())
 	{
-		AutoRunScreenshot(TEXT("Hang"), 1);
+		if (!bAutoRunWasHanging)
+		{
+			bAutoRunWasHanging = true;
+			AutoRunTimer = 0.f;
+		}
+		if (AutoRunTimer > 0.4f)
+		{
+			AutoRunScreenshot(TEXT("Hang"), 1);
+		}
 		if (AutoRunTimer > 0.8f)
 		{
 			AutoRunTimer = 0.f;
@@ -429,17 +587,48 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 		}
 		return;
 	}
-	if (Move->IsWallRunning() && AutoRunTimer > 0.15f)
+	// Wall run: wait until the lean has blended in, measure it once, then two screenshots a moment apart.
+	AutoRunWallRunTime = Move->IsWallRunning() ? AutoRunWallRunTime + DeltaSeconds : 0.f;
+	if (AutoRunWallRunTime > 0.35f)
 	{
+		if ((AutoRunShotsTaken & 2) == 0)
+		{
+			LogWallPose(TEXT("wall run"), GetActorRightVector() * Move->GetWallRunSide());
+		}
 		AutoRunScreenshot(TEXT("WallRun"), 2);
 	}
-	if (Move->IsWallClimbing() && AutoRunTimer > 0.25f)
+	if (AutoRunWallRunTime > 0.6f)
 	{
+		AutoRunScreenshot(TEXT("WallRun2"), 512);
+	}
+	// Run up a wall: the same, a little earlier (the move is shorter).
+	AutoRunWallClimbTime = Move->IsWallClimbing() ? AutoRunWallClimbTime + DeltaSeconds : 0.f;
+	if (AutoRunWallClimbTime > 0.25f)
+	{
+		if ((AutoRunShotsTaken & 4) == 0)
+		{
+			LogWallPose(TEXT("run up wall"), GetActorForwardVector());
+		}
 		AutoRunScreenshot(TEXT("WallClimb"), 4);
+	}
+	if (AutoRunWallClimbTime > 0.4f)
+	{
+		AutoRunScreenshot(TEXT("WallClimb2"), 1024);
 	}
 	if (Mode == 4 && Move->IsDodging() && AutoRunTimer > 0.12f)
 	{
 		AutoRunScreenshot(TEXT("Dodge"), 8);
+	}
+	bAutoRunWasHanging = false;
+	if (Move->IsTraversing() && Move->GetTraversalProgress() >= 0.5f)
+	{
+		switch (Move->GetTraversalAction())
+		{
+		case EVBTraversalAction::Vault:   AutoRunScreenshot(TEXT("Vault"), 16); break;
+		case EVBTraversalAction::Mantle:  AutoRunScreenshot(TEXT("Mantle"), 32); break;
+		case EVBTraversalAction::ClimbUp: AutoRunScreenshot(TEXT("ClimbUp"), 64); break;
+		default: break;
+		}
 	}
 	if (Move->MovementMode == MOVE_Custom)
 	{
@@ -456,8 +645,9 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	{
 		return;
 	}
-	// Mode 4: stand still while the first (long, loading) frames pass, so the screenshot is clean.
-	if (Mode == 4 && GetWorldTime() < 2.5f)
+	// Stand still while the first (long, loading) frames pass: the "jump when blocked" rule of mode 1
+	// must not fire before the hero has started running, and screenshots should be clean.
+	if (GetWorldTime() < 2.5f)
 	{
 		AutoRunTimer = 0.f;
 		return;
@@ -503,6 +693,110 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	{
 		AutoRunTimer = 0.f;
 		Input_JumpStarted(FInputActionValue());
+	}
+}
+
+void AVBCharacter::TickAutoSprintTest()
+{
+	// Timeline (seconds after world time 2.5, once loading hitches are over):
+	// 0 jog -> 2.0 hold sprint -> 4.5 release (jog) -> 6.0 let go of the stick (stop) -> 8.0 done.
+	static const TCHAR* PhaseNames[] = { TEXT("jog"), TEXT("sprint"), TEXT("release"), TEXT("stop"), TEXT("done") };
+	const float T = GetWorldTime() - 2.5f;
+	if (T < 0.f)
+	{
+		return;
+	}
+	const int32 Phase = T < 2.f ? 0 : T < 4.5f ? 1 : T < 6.f ? 2 : T < 8.f ? 3 : 4;
+	if (Phase != AutoSprintPhase)
+	{
+		AutoSprintPhase = Phase;
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: sprint test phase %s (speed %.0f)"), PhaseNames[Phase], GetVBMovement()->Velocity.Size2D());
+		bSprintHeld = Phase == 1;
+		UpdateWantsToSprint();
+	}
+	if (Phase <= 2)
+	{
+		// Run along +X on the open lane at Y = +200 (clear of the course and the practice blocks).
+		const float SteerY = FMath::Clamp((200.f - GetActorLocation().Y) / 150.f, -1.f, 1.f);
+		AddMovementInput(FVector(1.f, SteerY, 0.f).GetSafeNormal(), 1.f);
+	}
+	if (Phase == 1 && T > 4.f)
+	{
+		AutoRunScreenshot(TEXT("Sprint"), 128);
+	}
+	if (Phase == 2 && T > 5.8f)
+	{
+		AutoRunScreenshot(TEXT("Jog"), 256);
+	}
+}
+
+void AVBCharacter::LogWallPose(const TCHAR* MoveName, const FVector& ToWall) const
+{
+	// Find the wall, then measure bones against its surface (positive = on our side of the wall).
+	const FVector Start = GetActorLocation();
+	FHitResult Wall;
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(VBAutoRun), false, this);
+	if (ToWall.IsNearlyZero() || !GetWorld()->LineTraceSingleByChannel(Wall, Start, Start + ToWall * 120.f, ECC_Visibility, Params))
+	{
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: %s pose: no wall found"), MoveName);
+		return;
+	}
+	auto FromWall = [this, &Wall](const TCHAR* Bone)
+	{
+		return FVector::DotProduct(GetMesh()->GetBoneLocation(Bone) - Wall.ImpactPoint, Wall.ImpactNormal);
+	};
+	UE_LOG(LogVaultborn, Display, TEXT("AutoRun: %s pose: lean %.0f deg sideways, %.0f deg back; cm from the wall: left foot %.0f, right foot %.0f, hips %.0f, head %.0f"),
+		MoveName, FMath::Abs(MeshRoll), MeshPitch,
+		FromWall(TEXT("ball_l")), FromWall(TEXT("ball_r")), FromWall(TEXT("pelvis")), FromWall(TEXT("head")));
+}
+
+void AVBCharacter::MeasureFootSlide(float DeltaSeconds)
+{
+	// A planted foot does not move over the ground. While running, each foot is planted for part of every
+	// stride, so the slowest the feet get in the world (the 10th percentile of both feet's horizontal speed
+	// over the window) is how fast the planted foot slides. Legs that do not animate show the full ground speed.
+	const UVBCharacterMovementComponent* Move = GetVBMovement();
+	static const FName Balls[2] = { TEXT("ball_l"), TEXT("ball_r") };
+	if (Move->IsMovingOnGround())
+	{
+		for (int32 i = 0; i < 2; ++i)
+		{
+			const FVector Ball = GetMesh()->GetBoneLocation(Balls[i]);
+			// What we read now is what the previous frame showed, so its time step is the previous one.
+			if (bFootSlideHasPrev && FootSlidePrevDelta > 0.f)
+			{
+				FootSlideSamples.Add(FVector::Dist2D(Ball, FootSlidePrev[i]) / FootSlidePrevDelta);
+			}
+			FootSlidePrev[i] = Ball;
+		}
+		bFootSlideHasPrev = true;
+	}
+	else
+	{
+		bFootSlideHasPrev = false;
+	}
+	FootSlidePrevDelta = DeltaSeconds;
+	{
+		const FVector LeftLocal = GetActorTransform().InverseTransformPosition(GetMesh()->GetBoneLocation(Balls[0]));
+		FootSwingMin = FootSwingMin.ComponentMin(LeftLocal);
+		FootSwingMax = FootSwingMax.ComponentMax(LeftLocal);
+	}
+	FootSlideSpeedSum += Move->Velocity.Size2D();
+	++FootSlideFrames;
+	FootSlideTimer += DeltaSeconds;
+	if (FootSlideTimer >= 0.5f)
+	{
+		FootSlideSamples.Sort();
+		const float Slide = FootSlideSamples.Num() > 0 ? FootSlideSamples[FootSlideSamples.Num() / 10] : 0.f;
+		UE_LOG(LogVaultborn, Display, TEXT("FootSlide: ground speed %.0f cm/s, planted foot slides %.0f cm/s (%d samples), left foot swings %.0f cm, lifts %.0f cm"),
+			FootSlideSpeedSum / FMath::Max(FootSlideFrames, 1), Slide, FootSlideSamples.Num(),
+			FootSwingMax.X - FootSwingMin.X, FootSwingMax.Z - FootSwingMin.Z);
+		FootSlideSamples.Reset();
+		FootSwingMin = FVector(BIG_NUMBER);
+		FootSwingMax = FVector(-BIG_NUMBER);
+		FootSlideTimer = 0.f;
+		FootSlideSpeedSum = 0.f;
+		FootSlideFrames = 0;
 	}
 }
 #endif

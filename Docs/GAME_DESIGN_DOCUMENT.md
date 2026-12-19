@@ -179,7 +179,7 @@ Explore & traverse  →  Spatial / timing puzzle  →  Combat arena
 
 | Weapon | Role | Notes |
 |---|---|---|
-| **Oathsplitter** (sword) | Main melee weapon | **Two deeply curved sabres** (Persian-sabre-inspired curve, our own profile; user choice 2026-12-12, replacing the earlier anime-katana style) that **lock together side by side**. *Sword mode:* one wide curved two-handed blade; slower, heavy hits, launchers. *Twin mode:* dual sabres; fast, air combos. Switch mid-combo. Look: dark blade, pale cutting edge, glowing ember groove, dark-gold oval guard, black cord-wrapped grip, ember cord tassel. Blockout: `Art/Weapons/Oathsplitter/`. |
+| **Oathsplitter** (sword) | Main melee weapon | **Two deeply curved sabres** (Persian-sabre-inspired curve, our own profile; user choice 2026-12-12, replacing the earlier anime-katana style) that **lock together side by side**. *Sword mode:* one wide curved two-handed blade; slower, heavy hits, launchers. *Twin mode:* dual sabres; fast, air combos. Switch mid-combo. Look: dark blade, pale cutting edge, glowing ember groove, brass guard with our own geometric piercing, cord-wrapped grip, ember tassel. Blockout: `Art/Weapons/Oathsplitter/`. |
 | **Hookblade** (chain) | Traversal **and** combat | A bladed hook on an ember chain. *Traversal:* swing from hook-points, zip to ledges. *Combat:* pull small enemies to you, or zip to big ones. |
 | Later unlocks | Variety | One additional weapon per act (designed later). |
 
@@ -219,12 +219,13 @@ A higher rank gives more Surge and better rewards.
 | Jump / traversal | A (bottom) | Space |
 | Light attack | X (left) | Left mouse |
 | Heavy attack | Y (top) | Right mouse |
-| Dodge | B (right) | Left Shift |
+| Dodge (while hanging: let go) | B (right) | Left Ctrl |
 | Lock-on | Right bumper | Middle mouse / Tab |
 | Hookblade | Left trigger | E |
 | Surge Art / Overdrive | Right trigger | Q |
 | Weapon mode switch | Left bumper | F |
-| Sprint | Left stick click | Left Ctrl (toggle) |
+| Sprint | Left stick click (toggle) | Left Shift (hold) |
+| Walk slowly | | Left Alt (hold) |
 
 ## 9. Feel targets (to be tuned by playtesting, not final numbers)
 
@@ -274,7 +275,7 @@ AI groups take turns attacking (attack tokens) so fights stay readable.
 | Character capsule | Ø 84 cm × 192 cm | UE 5.9 template default (radius 42, half-height 96) |
 | Max step (walk up) | 45 cm | CharacterMovementComponent default |
 | Standing jump apex | ~131 cm | M1: JumpZVelocity 620, GravityScale 1.5 (snappier fall); to be tuned |
-| Run / sprint speed | 600 / 950 cm/s | Raised after first play-test ("too slow") |
+| Walk / run / sprint speed | 230 / 600 / 850 cm/s | Run raised after the first play-test ("too slow"). Sprint lowered from 950 to 850 (2026-12-19) so the sprint animation matches the ground speed without looking sped-up. Sprint eases in over about 0.4 s and back out in about 0.3 s |
 | Vault / climb-onto / grab | ≤130 cm thin / ≤230 cm / ledge ≤245 cm above feet in the air | Run up a wall adds about 2 m of reach (grabs a 4 m cornice) |
 | Wall run | 700 cm/s, about 1.1 s, rising arc | Jump along a wall at an angle; Space = wall jump |
 | Vault (low obstacle) | 50–110 cm high | Kit: `LowWall_Vault_100` (100 cm) |

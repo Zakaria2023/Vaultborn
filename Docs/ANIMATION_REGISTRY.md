@@ -22,6 +22,15 @@ The template animations (unarmed/pistol/rifle walk, jog, jump, death, hit react)
 |---|---|---|---|---|---|---|---|---|---|
 | AN-001 | `MM_Dash` (`/Game/Characters/Mannequins/Anims/Unarmed/Jump/`) | Combat-Defense | Epic template (A-001) | SK_Mannequin | Yes in asset; **ignored** (D-014) | No | `AVBCharacter::TryDodge` (forward dodges only), played at ~1.9x to last 0.5 s | — | Placeholder |
 | AN-002 | `MM_WallJump` (same folder) | Traversal | Epic template (A-001) | SK_Mannequin | No | No | `AVBCharacter::Input_JumpStarted` after `TryWallJump` | — | Placeholder |
+| AN-003 | `AS_Neutral_Traversal_Vault_1_0_run_F_Lfoot` / `_stand_` (`/Game/Vaultborn/Animations/GASP/`) | Traversal | Game Animation Sample (A-005), retargeted | SK_Mannequin | Yes in asset; **ignored** (D-014), the path is built from it (D-015) | No | Movement component `VaultRunAnim` / `VaultStandAnim` | — | In use (autopilot-tested) |
+| AN-004 | `AS_Neutral_Traversal_Mantle_1_0_run_F_Lfoot` / `_stand_` | Traversal | A-005 | SK_Mannequin | as AN-003 | No | `MantleRunAnim` / `MantleStandAnim` (climb onto, up to 150 cm) | — | In use (autopilot-tested) |
+| AN-005 | `AS_Neutral_Traversal_Climb_Start_2_5_run_F_Lfoot` / `_stand_` | Traversal | A-005 | SK_Mannequin | as AN-003 | No | `HighMantleRunAnim` / `HighMantleStandAnim` (climb onto, above 150 cm) | — | In use (autopilot-tested) |
+| AN-006 | `AS_Neutral_Traversal_Catch_Cliff_high_stand` | Traversal | A-005 | SK_Mannequin | as AN-003 | No | `LedgeGrabAnim` (0.98 to 1.10 s, then held as the hang pose) and `ClimbUpAnim` (1.10 to 2.5 s) | — | In use; hang idle / shimmy clips still missing |
+| AN-007 | `AS_Neutral_Stand_Idle_Loop`, `AS_Neutral_Walk_Loop_F`, `AS_Neutral_Run_Loop_F`, `AS_Neutral_Sprint_Loop_F` | Locomotion | A-005 | SK_Mannequin | Yes in asset; ignored | Yes | `BS_VB_Locomotion` (speed 0 / 230 / 600 / 850, rates 1.12 / 1.18 / 1.20) in `ABP_VB_Hero`. The sprint loop also plays during the wall run and the run up a wall (`WallRunAnim`, `WallClimbAnim`) | — | In use (autopilot-tested); about 10 % foot slide left to tune |
+| AN-008 | `AS_Neutral_Walk/Run/Sprint_Loop_F_L_20` / `_R_20`, `AS_Neutral_Sprint_Start_F_Lfoot`, `AS_Neutral_Sprint_Stop_F_Lfoot`, `AS_Neutral_Run_Stop_F_Lfoot` | Locomotion | A-005 | SK_Mannequin | Yes in asset | Mixed | **Not used yet** (lean into turns, sprint start / stop) | — | Imported |
+| AN-009 | `AS_Neutral_Jump_*` (start run / stand, fall loop, land light / roll), `AS_Neutral_Traversal_Hurdle_1_0_run_F_Lfoot` | Locomotion / Traversal | A-005 | SK_Mannequin | Yes in asset | Mixed | **Not used yet** (milestone P7c) | — | Imported |
+
+**All GASP clips:** after import, `Tools/Unreal/import_gasp_anims.py` bakes the IK helper bones (`ik_foot_l/r`, `ik_hand_gun/l/r`) from the real feet and hands (D-017). Any new retargeted clip must go through that script, or the foot-IK Control Rig pins the feet.
 
 Categories: Locomotion · Traversal · Combat-Attack · Combat-Defense · HitReact · Death · Interaction · Cinematic.
 

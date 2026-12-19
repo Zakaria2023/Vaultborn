@@ -61,6 +61,7 @@ UVBInputConfig* UVBInputConfig::CreateDefault(UObject* Outer)
 	Config->LookGamepad = MakeAction(Config, TEXT("IA_LookGamepad"), EInputActionValueType::Axis2D);
 	Config->Jump = MakeAction(Config, TEXT("IA_Jump"), EInputActionValueType::Boolean);
 	Config->Sprint = MakeAction(Config, TEXT("IA_Sprint"), EInputActionValueType::Boolean);
+	Config->SprintToggle = MakeAction(Config, TEXT("IA_SprintToggle"), EInputActionValueType::Boolean);
 	Config->SlowWalk = MakeAction(Config, TEXT("IA_SlowWalk"), EInputActionValueType::Boolean);
 	Config->Dodge = MakeAction(Config, TEXT("IA_Dodge"), EInputActionValueType::Boolean);
 
@@ -88,10 +89,10 @@ UVBInputConfig* UVBInputConfig::CreateDefault(UObject* Outer)
 	// Buttons (see GDD "Default controls").
 	Ctx->MapKey(Config->Jump, EKeys::SpaceBar);
 	Ctx->MapKey(Config->Jump, EKeys::Gamepad_FaceButton_Bottom);
-	Ctx->MapKey(Config->Dodge, EKeys::LeftShift);
+	Ctx->MapKey(Config->Dodge, EKeys::LeftControl);
 	Ctx->MapKey(Config->Dodge, EKeys::Gamepad_FaceButton_Right);
-	Ctx->MapKey(Config->Sprint, EKeys::LeftControl);
-	Ctx->MapKey(Config->Sprint, EKeys::Gamepad_LeftThumbstick);
+	Ctx->MapKey(Config->Sprint, EKeys::LeftShift);
+	Ctx->MapKey(Config->SprintToggle, EKeys::Gamepad_LeftThumbstick);
 	Ctx->MapKey(Config->SlowWalk, EKeys::LeftAlt);
 
 	return Config;

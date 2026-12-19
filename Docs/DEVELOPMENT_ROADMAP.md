@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> Status: **Draft v0.2** (re-planned around the user's master directive). Last updated: 2026-12-12.
+> Status: **Draft v0.2** (re-planned around the user's master directive). Last updated: 2026-12-19.
 > A milestone is complete only when every acceptance criterion has been **tested in the editor or the standalone game**. After each milestone: build, check for errors, test, update the docs, and report what is done and what remains.
 
 ## Phases (user directive §10) and where we stand
@@ -10,10 +10,10 @@
 | P1 | Art direction and world design | **Draft written**: `ART_DIRECTION.md`. Waiting for user confirmation. |
 | P2 | Protagonist character specification | **Draft written**: `CHARACTER_DESIGN.md`. Sword style to be chosen by the user. |
 | P3 | Environment asset requirements and modular architecture | **Draft written**: `ART_DIRECTION.md` §4–6. |
-| P4 | Basic character movement | **Mostly done** (M1 below): run, sprint, walk, jump, coyote time, dodge. Remaining: double jump, GASP landings, feel play-test. |
-| P5 | Wall running and wall jumping | **Mechanics done** (autopilot-tested). Remaining: wall-to-wall, lean and animations, camera mode. |
+| P4 | Basic character movement | **Mostly done** (M1 below): run, hold-to-sprint, walk, jump, coyote time, dodge, speed-matched GASP locomotion. Remaining: double jump, GASP landings, sprint start/stop clips, tune the last ~10 % foot slide, feel play-test. |
+| P5 | Wall running and wall jumping | **Mechanics done**; body lean and run cycle done for the wall run and the run up a wall (autopilot-tested 2026-12-19). Remaining: wall-to-wall, per-foot wall IK, camera mode. |
 | P6 | Climbing and ledges | **Mechanics done**: grab, hang, shimmy, climb up, drop, run up a wall. Remaining: free climb, corners, ledge jumps, slide, balance. |
-| P7 | Parkour animations and camera | **Started**: 14 GASP clips imported, dodge/wall-jump clips in use. Next: clip-driven traversal (D-015), camera modes. |
+| P7 | Parkour animations and camera | **P7a done** (autopilot-tested, waiting for the user's play-test): 27 GASP clips, clip-driven vault / climb onto / grab / climb up. Next: P7c jumps and landings, camera modes. |
 | P8 | Traversal test environment | Gothic gray-box gym exists. To rebuild as a Persian-kit gray-box gym with multiple routes. |
 | P9 | Final visual assets | Megascans + Fab kits + MetaHuman Ren (user choices and logins needed). |
 | P10 | Polish, optimise, test | 60 FPS at 1080p High on the dev laptop; scalability menu. |
@@ -23,8 +23,8 @@
 
 | # | Milestone | Done when | You (user) |
 |---|---|---|---|
-| **P7a** | Traversal animations: vault, climb onto (1 m and 2.5 m), grab ledge with hang pose, climb up, using the imported GASP clips (D-015) | Each move plays its animation with hands on the ledge, no visible teleport or wall clipping; autopilot screenshots + your play-test | Play-test with `PlayVaultborn.bat` and say what looks wrong |
-| P7b | Wall-run presentation: lean toward the wall, run cycle, wall-run camera mode | Wall run reads clearly from the camera; the wall never blocks the view | Play-test |
+| P7a — **done 2026-12-19, play-test pending** | Traversal animations: vault, climb onto (1 m and 2.5 m), grab ledge with hang pose, climb up, using the imported GASP clips (D-015) | Each move plays its animation with hands on the ledge, no visible teleport or wall clipping; autopilot screenshots + your play-test | Play-test with `PlayVaultborn.bat` and say what looks wrong |
+| P7b — **lean + run cycle done 2026-12-19** | Wall-run presentation: body lean, run cycle (wall run and run up a wall). Still open: per-foot wall IK, wall-run camera mode | Wall run reads clearly from the camera; the wall never blocks the view | Play-test |
 | P7c | Jump and landing animations from GASP (start, fall, light/heavy/roll landing) | No floaty jumps; a hard landing after high falls | Play-test |
 | P6a | Hang animations from Mixamo (hang idle, shimmy, climb) | Hanging and shimmying are animated | Download the Mixamo clips (TODO.md) |
 | P5a | Wall-to-wall jumps and wall-run exits | Chain wall run → jump → wall run in a corridor | Play-test |
