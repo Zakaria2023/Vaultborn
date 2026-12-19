@@ -21,6 +21,8 @@ What we deliberately avoid:
 ### 1.1 One-line pitch
 **A dark fantasy kingdom of Persian-inspired stone, gold and turquoise, cracked open by a violet wound in the sky, shown with the realism and cinematic lighting of a modern character-action game.**
 
+**Scale reference (user, 2026-12-19):** the grandeur of the Final Fantasy series: colossal architecture, soaring towers, glowing crystal light, wide vistas. A reference for scale and wonder only; every design stays our own. The visual target is **realistic and high-end**, so final environments are built from real assets (Megascans, Fab kits), not generated blockout shapes.
+
 ### 1.2 Pillars
 1. **Grounded realism, heightened mood.** Real-world materials, scale and lighting (scanned stone, worn brass, glazed tile) pushed by dramatic contrast, fog and colour grading. The look is not cartoon or stylised.
 2. **Architecture is the playground.** Every arch, cornice, beam and tower is a route. Beauty and gameplay come from the same shapes (§5).

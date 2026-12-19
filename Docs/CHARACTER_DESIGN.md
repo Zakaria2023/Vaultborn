@@ -105,6 +105,8 @@ The mechanics are unchanged (GDD §7.2): **two blades that lock together side by
 
 In all options: about 100 cm blade, 150 cm total; an ember-orange glowing groove that brightens with Surge; worn on the back.
 
+**Update 2026-12-19 (user):** the weapon on Ren's back is Oathsplitter in **sword mode: one big, broad, straight two-handed blade** (about 122 cm blade, 166 cm total) with a glowing ember seam down the middle where the two halves lock. The curved sabres remain the twin mode. The coat becomes a **long coat to mid-calf** (charcoal, ember lining, open at the front), replacing the short split coat in sections 2 to 4. DMC5's hero is a reference for presence only: no red coat, no white hair, none of that game's weapon designs. A placeholder of both exists in game (`DA_Ren_Blockout`); the real versions need real assets (section 11).
+
 ## 10. Silhouette studies (to produce)
 Silhouettes are checked as **solid black shapes** from the gameplay camera (behind and above, about 4 m away). Must pass:
 1. **Running from behind:** split coat tails and the diagonal sword read instantly.

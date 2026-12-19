@@ -4,6 +4,33 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-19 (later): Ren placeholder costume and sword in game; the user wants realistic assets
+
+**Requests from the user:** "build the character design, the sword design and the first level"; then, after seeing the result: "it is so ugly", wants the feel of DMC5's hero and sword and a world with the grandeur of Final Fantasy, **as style references only, nothing copied**, and "so realistic, high graphics".
+
+**Done**
+- `Tools/Unreal/export_mannequin_ref_pose.py`: writes the mannequin's bone positions to `Art/Characters/Ren/mannequin_ref_pose.json`.
+- `Tools/Blender/build_ren_blockout.py`: generates Oathsplitter v0.3 (twin mode: two curved sabres; sword mode: one broad two-handed blade with a glowing seam) and Ren's costume as rigid pieces fitted to the mannequin (hair with ash streak, cuirass with seam and six Seals, long charcoal coat with ember lining, sash, belt, vambrace, arm wraps, boots, sword on the back). Preview renders in `Art/Characters/Ren/`.
+- `Tools/Unreal/import_ren_blockout.py`: imports the meshes and writes `DA_Ren_Blockout` (`UVBAttachmentSet`). `AVBCharacter::ApplyCostume` attaches each piece to its bone at BeginPlay and darkens the body.
+- `vb.Debug.AutoRun 6`: look test (front, side, back screenshots).
+
+**Verified:** build succeeded; look test in the standalone game shows the 15 pieces on the hero from the front, side and back. **Not checked:** how the rigid coat and sword clip during sprinting, climbing and wall runs.
+
+**Honest status:** this is a **placeholder made of simple shapes**. The user judged it ugly, correctly: it is not a character design deliverable and will not reach the target quality by more scripting. It stays only as a silhouette and colour stand-in.
+
+**Decided (user, 2026-12-19)**
+- Hero look: long dramatic coat and one big two-handed sword on the back (our own design; DMC5 is a reference for presence, not something to copy).
+- World: grand high-fantasy scale in the spirit of Final Fantasy, on top of the Persian-inspired kingdom, original designs.
+- Visual target: realistic, high-end. Therefore the next visual work uses **real assets** (MetaHuman, Megascans / Fab kits), not generated shapes.
+
+**Found on this PC:** the Game Animation Sample contains a realistic MetaHuman, **Kellan** (`Content/MetaHumans/Kellan`, about 300 MB). The engine has the MetaHuman Creator plugin (`MetaHumanCharacter`).
+
+**Not done:** the first level. It is waiting for the user's choice of asset route (asked in chat).
+
+**Leftover file:** `SM_Ren_SabresOnBack` (FBX and asset) was replaced by `SM_Ren_SwordOnBack` and is unused; delete with the user's permission.
+
+---
+
 ## 2026-12-19: Traversal clips wired (P7a), hold-to-sprint, speed-matched locomotion, wall-run and run-up-the-wall presentation
 
 **Requests from the user:** wire the Game Animation Sample clips to the parkour moves (P7a); hold Left Shift to sprint with matching animation and no foot sliding; fix the broken walk/run ("the feet break"); fix the wall-run animation; "there is no climbing here, so he must walk on the wall" (the run up a plain wall played a climbing clip).

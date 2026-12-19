@@ -25,7 +25,7 @@ REN_SRC = os.path.join(ART, "Characters", "Ren")
 SWORD_DST = "/Game/Vaultborn/Weapons/Oathsplitter"
 REN_DST = "/Game/Vaultborn/Characters/Ren"
 PIECE_DST = REN_DST + "/Blockout"
-SABRES = ["SM_OathsplitterSabre_Spine", "SM_OathsplitterSabre_Edge"]
+SABRES = ["SM_OathsplitterSabre_Spine", "SM_OathsplitterSabre_Edge", "SM_Oathsplitter_Greatsword"]
 
 asset_lib = unreal.EditorAssetLibrary
 mat_lib = unreal.MaterialEditingLibrary

@@ -2,15 +2,17 @@
 Vaultborn - Ren costume blockout + Oathsplitter (curved sabres) generator (Blender 5.3+).
 
 What it makes (all original shapes, built from the specification in Docs/CHARACTER_DESIGN.md):
-  1. Oathsplitter v0.3: TWO deeply curved sabres that lock together side by side (the user's choice
-     of 2026-12-12). Dark blade, pale cutting edge, glowing ember groove, brass guard and pommel,
-     cord-wrapped grip, ember tassel. Blade 100 cm, about 150 cm with the tassel.
-       Art/Weapons/Oathsplitter/SM_OathsplitterSabre_Spine.fbx   (weapon space, for the hands)
-       Art/Weapons/Oathsplitter/SM_OathsplitterSabre_Edge.fbx
+  1. Oathsplitter v0.3, both modes of the weapon (GDD section 7.2), weapon space, for the hands:
+       Twin mode: TWO deeply curved sabres (the user's choice of 2026-12-12). Dark blade, pale
+       cutting edge, glowing ember groove, brass guard and pommel, cord-wrapped grip, ember tassel.
+         Art/Weapons/Oathsplitter/SM_OathsplitterSabre_Spine.fbx, SM_OathsplitterSabre_Edge.fbx
+       Sword mode: the halves locked into ONE broad, straight, double-edged two-handed blade with
+       a glowing ember seam down the middle (the user asked for a big sword on 2026-12-19).
+         Art/Weapons/Oathsplitter/SM_Oathsplitter_Greatsword.fbx
   2. Ren's costume as a PROXY BLOCKOUT: rigid pieces that attach to the bones of the UE5 mannequin
      (hair with the ash streak, cuirass with the glowing seam and six iron Seals, short split coat
-     with ember lining and two coat tails, sash, belt, vambrace, arm wraps, climbing boots) and the
-     two sabres worn on the back.
+     with ember lining and long coat tails, sash, belt, vambrace, arm wraps, climbing boots) and the
+     big sword worn on the back.
        Art/Characters/Ren/SM_Ren_<Piece>.fbx + ren_blockout.json  (which piece goes on which bone)
   3. With --render: Ren_Blockout_Front.png / Ren_Blockout_Back.png (pieces on a grey stand-in body).
 
@@ -300,6 +302,50 @@ def build_sabre(bm, side, tassel=True):
             tube(bm, Vector((cx + 5.0, 0, -29.0)), Vector((cx + 5.6, 0, -37.0)), 1.1, 0.5, CORD, seg=8)
 
 
+# Sword mode: the two halves locked into one broad, straight, double-edged two-handed blade. The seam
+# between the halves glows ember (this is the sword on Ren's back). Our own profile and fittings.
+GS_BLADE_L = 122.0
+GS_BLADE_Z0 = 21.0
+GS_HALF_W = 5.6
+GS_GRIP_Z = (-17.0, 17.0)
+
+
+def gs_width(t):
+    """Half-blade width factor: a slight waist, then a long point."""
+    if t > 0.78:
+        return max(0.03, 0.94 * (1.0 - ((t - 0.78) / 0.22) ** 1.5))
+    return 1.0 - 0.06 * math.sin(math.pi * min(t / 0.78, 1.0))
+
+
+def build_greatsword(bm, tassel=True):
+    for side in (-1, 1):
+        rings = []
+        for i in range(ROWS + 1):
+            t = i / ROWS * 0.995
+            w = GS_HALF_W * gs_width(t)
+            z = GS_BLADE_Z0 + GS_BLADE_L * t
+            th = 0.75 * (0.35 + 0.65 * gs_width(t))
+            prof = [(0.0, th), (0.10, th), (0.26, th * 0.92), (0.72, th * 0.5), (1.0, 0.0)]
+            pts = [(side * (SEAM + w * u), y) for u, y in prof] + [(side * (SEAM + w * u), -y) for u, y in reversed(prof[:-1])]
+            rings.append([bm.verts.new((px, py, z)) for px, py in pts])
+        skin(bm, rings, STEEL, smooth=False, col_mats=[S_EMBER, STEEL, STEEL, EDGE, EDGE, STEEL, STEEL, S_EMBER, STEEL])
+        # Cross-guard arm with a turned-down tip and a pierced block (our geometric motif), collar.
+        box(bm, Vector((side * 6.5, 0, 18.6)), 6.5, 1.7, 1.0, GUARD)
+        box(bm, Vector((side * 12.4, 0, 16.6)), 0.9, 1.3, 2.6, GUARD)
+        box(bm, Vector((side * 5.2, 0, 18.6)), 1.3, 1.95, 1.3, STEEL)
+        box(bm, Vector((side * 3.0, 0, 20.6)), 2.9, 1.1, 1.0, GUARD)
+    box(bm, Vector((0, 0, 60.0)), SEAM, 0.3, 40.0, S_EMBER)                      # the glowing seam between the halves
+    tube(bm, Vector((0, 0, GS_GRIP_Z[0])), Vector((0, 0, GS_GRIP_Z[1])), 2.0, 2.0, S_WRAP, seg=12, squash=0.8, hint=Y)
+    for k in range(7):                                                            # cord wrap bands
+        z = GS_GRIP_Z[0] + 2.5 + k * 4.5
+        tube(bm, Vector((0, 0, z)), Vector((0, 0, z + 1.3)), 2.15, 2.15, CORD, seg=12, squash=0.8, hint=Y)
+    box(bm, Vector((0, 0, -19.2)), 2.6, 1.7, 2.2, GUARD)                          # pommel
+    box(bm, Vector((0, 0, -22.0)), 1.4, 1.2, 0.8, STEEL)
+    if tassel:
+        tube(bm, Vector((0, 0, -22.6)), Vector((2.0, 0, -34.0)), 0.35, 0.35, CORD, seg=8)
+        tube(bm, Vector((2.0, 0, -34.0)), Vector((2.6, 0, -43.0)), 1.2, 0.5, CORD, seg=8)
+
+
 def add_socket(name, location_cm, parent):
     empty = bpy.data.objects.new(name, None)
     empty.empty_display_type = "ARROWS"
@@ -322,8 +368,18 @@ def export_sabres():
         d = obj.dimensions
         print(f"[Ren] {name}: {d.x * 100:.1f} x {d.y * 100:.1f} x {d.z * 100:.1f} cm, {len(obj.data.polygons)} faces")
         base.name, tip.name = f"SOCKET_BladeBase.{name}", f"SOCKET_BladeTip.{name}"   # free the names for the next sabre
-        obj.location.x += -1.2 if side < 0 else 0.0     # park away from the character for the preview render
-        obj.hide_render = True
+        obj.hide_render = True          # the hand weapons are not part of the character preview
+
+    bm = bmesh.new()
+    build_greatsword(bm)
+    obj = finish("SM_Oathsplitter_Greatsword", bm)
+    base = add_socket("SOCKET_BladeBase", (0, 0, GS_BLADE_Z0), obj)
+    tip = add_socket("SOCKET_BladeTip", (0, 0, GS_BLADE_Z0 + GS_BLADE_L * 0.99), obj)
+    export_fbx([obj, base, tip], os.path.join(OUT_SWORD, obj.name + ".fbx"))
+    d = obj.dimensions
+    print(f"[Ren] {obj.name}: {d.x * 100:.1f} x {d.y * 100:.1f} x {d.z * 100:.1f} cm, {len(obj.data.polygons)} faces")
+    base.name, tip.name = "SOCKET_BladeBase.Great", "SOCKET_BladeTip.Great"
+    obj.hide_render = True
 
 
 # ---------------------------------------------------------------- Ren's costume pieces (mannequin space, cm)
@@ -406,11 +462,13 @@ def build_hips(bm):
     c = Vector((17.6 * math.sin(math.radians(32)), py + 12.8 * math.cos(math.radians(32)), 86.0)) + out * 1.0
     box(bm, c, 3.4, 0.5, 12.5, SASH, (t, out, up))
     box(bm, c - up * 12.9, 3.5, 0.6, 0.6, BRASS, (t, out, up))
-    # Coat tails: two panels split at the centre back, flaring back and out, ember lining inside. They end behind the knee.
+    # Long coat: two panels split at the centre back, wrapping the sides and flaring back and out, ember lining
+    # inside. They end at mid-calf (the user asked for a long, dramatic coat on 2026-12-19). Open at the front
+    # so the legs can run and climb.
     top = Vector((0, py, 106.0))
-    bottom = Vector((0, py - 15.0, 55.0))
-    arc_shell(bm, bottom, 22.5, 16.0, top, 18.9, 13.9, 98, 176, 0.9, CLOTH, EMBER, seg=10)
-    arc_shell(bm, bottom, 22.5, 16.0, top, 18.9, 13.9, 184, 262, 0.9, CLOTH, EMBER, seg=10)
+    bottom = Vector((0, py - 21.0, 36.0))
+    arc_shell(bm, bottom, 29.0, 21.0, top, 18.9, 13.9, 70, 177, 0.9, CLOTH, EMBER, seg=14)
+    arc_shell(bm, bottom, 29.0, 21.0, top, 18.9, 13.9, 183, 290, 0.9, CLOTH, EMBER, seg=14)
 
 
 def build_sleeve(bm, side):
@@ -418,7 +476,7 @@ def build_sleeve(bm, side):
     a, b = lerp(s, e, 0.04), lerp(s, e, 0.76)
     ellipsoid(bm, s + Vector((0, 0, 0.5)), 8.3, 8.0, 7.0, CLOTH)                # shoulder of the coat
     tube(bm, a, b, 7.1, 6.3, CLOTH)
-    tube(bm, b, lerp(s, e, 0.80), 6.6, 6.6, EMBER)                            # lining shows at the cuff
+    tube(bm, b, lerp(s, e, 0.80), 6.6, 6.6, LEATHER)                          # turned-back leather cuff
 
 
 def build_vambrace(bm):
@@ -471,8 +529,8 @@ def build_toe(bm, side):
     box(bm, c + Z * 0.6, 5.6, 5.7, 0.6, CLOTH, ax)
 
 
-# Sabres on the back: handle over the right shoulder, blade running down toward the left hip.
-BACK_PIVOT = Vector((-18.0, -17.5, 163.0))
+# Oathsplitter (sword mode) on the back: handle over the right shoulder, blade running down toward the left hip.
+BACK_PIVOT = Vector((-19.0, -18.0, 166.0))
 BACK_DOWN = Vector((0.342, 0.0, -0.940))            # blade direction: 20 degrees off vertical
 BACK_EDGE = Vector((-0.940, 0.0, -0.342))           # the cutting edge faces down and to the right
 
@@ -482,17 +540,14 @@ def to_back(v):
 
 
 def build_sabres_on_back(bm):
-    for side in (-1, 1):
-        start = len(bm.verts)
-        build_sabre(bm, side, tassel=False)
-        bm.verts.ensure_lookup_table()
-        for v in bm.verts[start:]:
-            v.co = to_back(v.co)
+    build_greatsword(bm, tassel=False)
+    for v in bm.verts:
+        v.co = to_back(v.co)
     # Harness: a leather strap across the upper back with a brass buckle, and the iron mount under the guards.
     strap_dir = Vector((0.55, 0.0, -0.835))
     box(bm, Vector((-3.0, -14.6, 136.0)), 2.1, 0.5, 19.0, LEATHER, (strap_dir.cross(Y).normalized(), Y, strap_dir))
     box(bm, Vector((-6.5, -15.0, 141.0)), 2.6, 0.6, 2.0, BRASS, (strap_dir.cross(Y).normalized(), Y, strap_dir))
-    box(bm, to_back(Vector((0, -1.6, 22.0))), 4.2, 1.0, 5.0, IRON, (BACK_EDGE, Y, BACK_DOWN))
+    box(bm, to_back(Vector((0, -1.8, 27.0))), 5.0, 1.0, 5.5, IRON, (BACK_EDGE, Y, BACK_DOWN))
 
 
 def build_costume():
@@ -510,7 +565,7 @@ def build_costume():
         piece("Boot" + tag, "calf_" + side, lambda bm, s=side: build_boot_shaft(bm, s))
         piece("Foot" + tag, "foot_" + side, lambda bm, s=side: build_boot_foot(bm, s))
         piece("Toe" + tag, "ball_" + side, lambda bm, s=side: build_toe(bm, s))
-    piece("SabresOnBack", "spine_05", build_sabres_on_back)
+    piece("SwordOnBack", "spine_05", build_sabres_on_back)
 
     manifest = {"pieces": [{"mesh": o.name, "bone": bone} for o, bone in PIECES]}
     with open(os.path.join(OUT_CHAR, "ren_blockout.json"), "w", encoding="utf-8") as f:
