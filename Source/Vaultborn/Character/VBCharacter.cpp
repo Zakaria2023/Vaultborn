@@ -17,6 +17,8 @@
 #include "Animation/AnimSequenceBase.h"
 #include "AnimationRuntime.h"
 #include "Character/VBAttachmentSet.h"
+#include "Character/VBBodyLook.h"
+#include "GroomComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
@@ -109,10 +111,13 @@ AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
 		Body->SetAnimInstanceClass(MannequinAnim.Class);
 	}
 
-	// Ren's look for now: a costume blockout and the sabres on the back, as rigid pieces on the mannequin
-	// (built by Tools/Blender/build_ren_blockout.py, imported by Tools/Unreal/import_ren_blockout.py).
-	static ConstructorHelpers::FObjectFinder<UVBAttachmentSet> RenBlockout(TEXT("/Game/Vaultborn/Characters/Ren/DA_Ren_Blockout"));
-	Costume = RenBlockout.Object;
+	// The hero's look for now: the MetaHuman "Kellan" from Epic's Game Animation Sample as a realistic stand-in
+	// for Ren (Tools/Unreal/setup_kellan.py), with the placeholder sword on his back. Without the Kellan asset
+	// the mannequin itself is shown. The full costume blockout (DA_Ren_Blockout) stays available for the mannequin.
+	static ConstructorHelpers::FObjectFinder<UVBBodyLook> KellanLook(TEXT("/Game/Vaultborn/Characters/Kellan/DA_Kellan_Look"));
+	static ConstructorHelpers::FObjectFinder<UVBAttachmentSet> Carried(TEXT("/Game/Vaultborn/Characters/Ren/DA_Hero_Carried"));
+	BodyLook = KellanLook.Object;
+	Costume = Carried.Object;
 
 	// Template one-shot clips that fit our moves (placeholders until the traversal set, ANIMATION_REGISTRY AN-001/002).
 	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> DashAnim(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Dash"));
@@ -164,6 +169,7 @@ void AVBCharacter::BeginPlay()
 	BaseMeshLocation = GetMesh()->GetRelativeLocation();
 	BaseMeshRotation = GetMesh()->GetRelativeRotation().Quaternion();
 
+	ApplyBodyLook();
 	ApplyCostume();
 
 	// The sprint camera blends from whatever the boom is set to (constructor or a child Blueprint).
@@ -177,6 +183,72 @@ void AVBCharacter::BeginPlay()
 	{
 		Anim->SetRootMotionMode(ERootMotionMode::IgnoreRootMotion);
 	}
+}
+
+void AVBCharacter::ApplyBodyLook()
+{
+	if (!BodyLook || !BodyLook->Body.Mesh)
+	{
+		return;
+	}
+	USkeletalMeshComponent* Driver = GetMesh();
+	auto SetMaterials = [](UMeshComponent* Part, const TArray<TObjectPtr<UMaterialInterface>>& Materials)
+	{
+		for (int32 Slot = 0; Slot < Materials.Num(); ++Slot)
+		{
+			if (Materials[Slot])
+			{
+				Part->SetMaterial(Slot, Materials[Slot]);
+			}
+		}
+	};
+	auto AddSkinned = [this, Driver, &SetMaterials](const FVBSkinnedPart& Entry) -> USkeletalMeshComponent*
+	{
+		if (!Entry.Mesh)
+		{
+			return nullptr;
+		}
+		USkeletalMeshComponent* Part = NewObject<USkeletalMeshComponent>(this);
+		Part->SetSkeletalMeshAsset(Entry.Mesh);
+		SetMaterials(Part, Entry.Materials);
+		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Part->SetGenerateOverlapEvents(false);
+		Part->SetCanEverAffectNavigation(false);
+		Part->SetupAttachment(Driver);
+		Part->RegisterComponent();
+		// Same bone names as the mannequin: the part takes its pose bone by bone.
+		Part->SetLeaderPoseComponent(Driver);
+		LookComponents.Add(Part);
+		return Part;
+	};
+
+	AddSkinned(BodyLook->Body);
+	USkeletalMeshComponent* Face = AddSkinned(BodyLook->Face);
+	for (const FVBSkinnedPart& Cloth : BodyLook->Clothes)
+	{
+		AddSkinned(Cloth);
+	}
+	if (Face)
+	{
+		for (const FVBGroom& Entry : BodyLook->Grooms)
+		{
+			if (!Entry.Groom)
+			{
+				continue;
+			}
+			UGroomComponent* Hair = NewObject<UGroomComponent>(this);
+			Hair->SetGroomAsset(Entry.Groom, Entry.Binding);
+			SetMaterials(Hair, Entry.Materials);
+			Hair->SetupAttachment(Face);
+			Hair->RegisterComponent();
+			LookComponents.Add(Hair);
+		}
+	}
+
+	// The mannequin keeps animating as the invisible driver: its bones must stay up to date while hidden.
+	Driver->SetVisibility(false, false);
+	Driver->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	UE_LOG(LogVaultborn, Log, TEXT("%s: body look %s applied (%d parts)."), *GetNameSafe(this), *GetNameSafe(BodyLook), LookComponents.Num());
 }
 
 void AVBCharacter::ApplyCostume()
@@ -792,19 +864,62 @@ void AVBCharacter::TickAutoSprintTest()
 
 void AVBCharacter::TickAutoLookTest()
 {
-	// From world time 3 s: one second each looking at the hero's front, left side and back (he faces +X at the start).
-	static const TCHAR* Names[] = { TEXT("Look_Front"), TEXT("Look_Side"), TEXT("Look_Back") };
-	static const float Yaws[] = { 180.f, -90.f, 0.f };
-	const float T = GetWorldTime() - 3.f;
-	const int32 View = FMath::FloorToInt32(T);
-	if (T < 0.f || View > 2)
+	// From world time 8 s (the look's materials have loaded by then), one second per view: front, left side and
+	// back from the gameplay camera (he faces +X at the start), then two close-ups with a portrait lens.
+	struct FLookView
+	{
+		const TCHAR* Name;
+		float Yaw;          // around the hero, 180 = from the front
+		float ArmLength;    // 0 = the gameplay camera as it is
+		float Height;       // close-ups: aim point above the capsule centre
+	};
+	static const FLookView Views[] = {
+		{ TEXT("Look_Front"), 180.f, 0.f, 0.f },
+		{ TEXT("Look_Side"), -90.f, 0.f, 0.f },
+		{ TEXT("Look_Back"), 0.f, 0.f, 0.f },
+		{ TEXT("Look_Upper"), 150.f, 210.f, 42.f },
+		{ TEXT("Look_Face"), 160.f, 90.f, 70.f },
+	};
+	const float T = GetWorldTime() - 8.f;
+	const int32 Index = FMath::FloorToInt32(T);
+	if (T < 0.f || Index >= UE_ARRAY_COUNT(Views))
 	{
 		return;
 	}
-	Controller->SetControlRotation(FRotator(-6.f, GetActorRotation().Yaw + Yaws[View], 0.f));
-	if (T - View > 0.6f)
+	const FLookView& View = Views[Index];
+	const bool bCloseUp = View.ArmLength > 0.f;
+	Controller->SetControlRotation(FRotator(bCloseUp ? 0.f : -6.f, GetActorRotation().Yaw + View.Yaw, 0.f));
+	if (bCloseUp)
 	{
-		AutoRunScreenshot(Names[View], static_cast<uint16>(2048 << View));
+		CameraBoom->TargetArmLength = View.ArmLength;
+		CameraBoom->SocketOffset = FVector::ZeroVector;
+		CameraBoom->TargetOffset = FVector(0.f, 0.f, View.Height);
+		FollowCamera->SetFieldOfView(40.f);
+	}
+	// Frame rate of this view, measured over the half second before its screenshot.
+	static int32 MeasuredView = INDEX_NONE;
+	static int32 MeasuredFrames = 0;
+	static double MeasureStart = 0.0;
+	const float Into = T - Index;
+	const uint16 Bit = static_cast<uint16>(2048 << Index);
+	if (Into > 0.1f && (AutoRunShotsTaken & Bit) == 0)
+	{
+		if (MeasuredView != Index)
+		{
+			MeasuredView = Index;
+			MeasuredFrames = 0;
+			MeasureStart = FPlatformTime::Seconds();
+		}
+		else
+		{
+			++MeasuredFrames;
+		}
+		if (Into > 0.6f)
+		{
+			const double Elapsed = FPlatformTime::Seconds() - MeasureStart;
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: view %s: %.0f frames per second"), View.Name, Elapsed > 0.0 ? MeasuredFrames / Elapsed : 0.0);
+			AutoRunScreenshot(View.Name, Bit);
+		}
 	}
 }
 

@@ -16,6 +16,7 @@ class UCameraComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
 class UVBAttachmentSet;
+class UVBBodyLook;
 class UVBCharacterMovementComponent;
 struct FInputActionValue;
 
@@ -104,9 +105,13 @@ protected:
 	// --- Look ---
 
 	/**
-	 * Rigid pieces worn on the body: the costume blockout and the sabres on the back. Each piece follows one bone.
-	 * A placeholder until Ren's real, skinned mesh exists (Docs/CHARACTER_DESIGN.md section 11).
+	 * The visible body: a MetaHuman (body, face, clothes, hair) that follows the mannequin's pose.
+	 * When set, the mannequin is hidden and only drives the animation. Not set: the mannequin itself is shown.
 	 */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Look")
+	TObjectPtr<UVBBodyLook> BodyLook;
+
+	/** Rigid pieces that follow single bones: the sword on the back (and, for the mannequin, a costume blockout). */
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Look")
 	TObjectPtr<UVBAttachmentSet> Costume;
 
@@ -143,6 +148,11 @@ private:
 	void PlayActionAnim(UAnimSequenceBase* Anim, float TargetDuration);
 	float GetWorldTime() const;
 	void DrawMovementDebug() const;
+	/** Creates the BodyLook's parts, makes them follow the mannequin and hides the mannequin. */
+	void ApplyBodyLook();
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<USceneComponent>> LookComponents;
+
 	/** Creates the Costume's pieces and attaches them to their bones. */
 	void ApplyCostume();
 	UPROPERTY(Transient)

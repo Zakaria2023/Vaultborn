@@ -10,17 +10,41 @@
 - [x] Editor opens the project. Git + LFS set up.
 - [x] Oathsplitter sword blockout and the gothic environment blockout kit (Blender, `Tools/Blender/`).
 - [x] **Parkour mechanics:** vault, climb onto, ledge hang, shimmy, climb up, drop, wall run, run up a wall, wall jump. Autopilot-tested.
+- [x] **Realistic hero pipeline:** a MetaHuman follows the animated mannequin (`UVBBodyLook`, D-020). Kellan from the Game Animation Sample is the stand-in.
 - [x] **M1 so far:**
   - C++ character: run, sprint, slow walk, jump with coyote time and jump buffer, dodge; keyboard, mouse and gamepad.
   - Gothic kit imported.
   - `L_ParkourGym` built, set as the startup map.
 
-## Now: review the plan (You)
+## Now (You): two things only you can do
 
-Read and answer in chat:
-1. **World:** Persian-inspired dark fantasy kingdom, gothic rainy mood kept, story kept (`ART_DIRECTION.md`). OK?
-2. **Sword style:** A keep the anime katanas, B curved sabres (recommended), C hybrid (`CHARACTER_DESIGN.md` §9).
-3. **First build milestone:** P7a traversal animations (recommended), or something else from `DEVELOPMENT_ROADMAP.md`.
+### 1. Install "MetaHuman Creator Core Data" (for the white-haired, light-skinned hero)
+
+The hero will be made with MetaHuman Creator, which is part of your engine. It needs one free add-on.
+
+1. Close the Unreal Editor if it is open.
+2. Open the **Epic Games Launcher**.
+3. Click **Unreal Engine** on the left, then the **Library** tab at the top.
+4. On the **5.9** engine tile, click the small **arrow next to Launch**, then **Options**.
+5. Tick **MetaHuman Creator Core Data**. **Read the size it shows.** Drive D: has about 14 GB free. If the add-on is bigger than 10 GB, stop and tell Claude first.
+6. Click **Apply** and wait for the download to finish.
+7. Tell Claude: "core data installed".
+
+Later, when Claude builds the hero, the editor will ask you once to **sign in with your Epic account** (the face rig and skin textures come from Epic's service). You type the password yourself; Claude never handles it.
+
+### 2. Fab assets for the world and the sword (free ones first)
+
+1. Go to https://www.fab.com and sign in with your Epic account.
+2. **Megascans** (free): search for stone walls, cobblestone, ruins, wooden beams, sand and rock. On each item click **Add to My Library**.
+3. **Architecture pack:** look at these and check the **price** before anything else: "Tancen - Fantasy Persian Temple & Shrine Architecture Kit", "Middle Eastern Town Gigapack", "The Middle East - An Arabic Persian Environment, Building Kit", "Arabian Palace - A Middle Eastern Environment". Paid packs are your decision.
+4. **Sword:** search "greatsword", set **Price: Free** and **Format: Unreal Engine**, pick one you like.
+5. Tell Claude the names. Claude then tells you when to open Unreal and click **Add to Project**.
+
+Keep the Unreal Editor closed while Claude is testing (only one copy of Unreal fits in this PC's memory). Closing other projects' dev servers and builds also helps: they were using about 13 GB on 2026-12-19.
+
+## Answered (2026-12-12)
+
+World: Persian-inspired dark fantasy kingdom, yes. Sword: curved sabres, then (2026-12-19) one big two-handed sword on the back. First milestone: P7a, done.
 
 - [x] Game Animation Sample downloaded (2026-12-12) and 14 clips imported into Vaultborn.
 
@@ -58,6 +82,10 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 ## Next (Claude)
 
 - [x] Game Animation Sample clips wired: vault, climb onto, ledge grab, climb up, walk / run / sprint, wall run, run up a wall (2026-12-19, autopilot-tested).
+- [x] Realistic stand-in hero: the MetaHuman **Kellan** is the visible character (2026-12-19, autopilot-tested, 63 to 79 fps).
+- [ ] Our own MetaHuman hero (white hair, light skin) by script, replacing Kellan. Waits for the Core Data (above).
+- [ ] First level "The Undervaults" with real assets. Waits for the Fab assets (above).
+- [ ] Fit the Fab sword to the hero's back and hands.
 - [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).
 - [ ] Wire the sprint start / stop clips and the lean-into-turn clips (already imported).
 - [ ] Jump start, fall and landing clips (P7c, already imported).

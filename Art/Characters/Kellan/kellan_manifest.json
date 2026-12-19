@@ -1,0 +1,160 @@
+{
+ "assets": [
+  {
+   "package": "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Bottoms/Cargopants/m_med_nrw_btm_cargopants_High",
+   "class": "SkeletalMesh"
+  },
+  {
+   "package": "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Shoes/RunningShoes/m_med_nrw_shs_runningshoes_High",
+   "class": "SkeletalMesh"
+  },
+  {
+   "package": "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Tops/Hoodie/Meshes/m_med_nrw_top_hoodie_nrm_High",
+   "class": "SkeletalMesh"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/Face/Kellan_FaceMesh",
+   "class": "SkeletalMesh"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/Male/Medium/NormalWeight/Body/m_med_nrw_body",
+   "class": "SkeletalMesh"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/MaleHair/GroomBinding/Eyebrows_M_Full_m_head_Archetype_Binding",
+   "class": "GroomBindingAsset"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/MaleHair/GroomBinding/Eyelashes_S_Sparse_m_med_nrw_head_skmesh_Face_Archetype_Binding",
+   "class": "GroomBindingAsset"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/MaleHair/GroomBinding/Hair_S_360Waves_m_med_nrw_head_skmesh_Face_Archetype_Binding",
+   "class": "GroomBindingAsset"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/MaleHair/GroomBinding/Mustache_S_Stubble_m_head_Archetype_Binding",
+   "class": "GroomBindingAsset"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/MaleHair/Hair/Eyebrows_M_Full",
+   "class": "GroomAsset"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/MaleHair/Hair/Eyelashes_S_Sparse",
+   "class": "GroomAsset"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/MaleHair/Hair/Hair_S_360Waves",
+   "class": "GroomAsset"
+  },
+  {
+   "package": "/Game/MetaHumans/Kellan/MaleHair/Hair/Mustache_S_Stubble",
+   "class": "GroomAsset"
+  }
+ ],
+ "components": [
+  {
+   "name": "Hair_GEN_VARIABLE",
+   "class": "GroomComponent",
+   "groom_asset": "/Game/MetaHumans/Kellan/MaleHair/Hair/Hair_S_360Waves.Hair_S_360Waves",
+   "binding_asset": "/Game/MetaHumans/Kellan/MaleHair/GroomBinding/Hair_S_360Waves_m_med_nrw_head_skmesh_Face_Archetype_Binding.Hair_S_360Waves_m_med_nrw_head_skmesh_Face_Archetype_Binding",
+   "override_materials": [
+    "/Game/MetaHumans/Kellan/Materials/MI_Hair.MI_Hair",
+    "/Game/MetaHumans/Kellan/Materials/MI_Hair_Cards.MI_Hair_Cards",
+    "/Game/MetaHumans/Kellan/Materials/MI_Hair_Helmet.MI_Hair_Helmet"
+   ],
+   "parent": "Face_GEN_VARIABLE"
+  },
+  {
+   "name": "Eyebrows_GEN_VARIABLE",
+   "class": "GroomComponent",
+   "groom_asset": "/Game/MetaHumans/Kellan/MaleHair/Hair/Eyebrows_M_Full.Eyebrows_M_Full",
+   "binding_asset": "/Game/MetaHumans/Kellan/MaleHair/GroomBinding/Eyebrows_M_Full_m_head_Archetype_Binding.Eyebrows_M_Full_m_head_Archetype_Binding",
+   "override_materials": [
+    "/Game/MetaHumans/Kellan/Materials/MI_Hair1.MI_Hair1",
+    "/Game/MetaHumans/Kellan/Materials/MI_Facial_Hair.MI_Facial_Hair"
+   ],
+   "parent": "Face_GEN_VARIABLE"
+  },
+  {
+   "name": "Fuzz_GEN_VARIABLE",
+   "class": "GroomComponent",
+   "parent": "Face_GEN_VARIABLE"
+  },
+  {
+   "name": "Eyelashes_GEN_VARIABLE",
+   "class": "GroomComponent",
+   "groom_asset": "/Game/MetaHumans/Kellan/MaleHair/Hair/Eyelashes_S_Sparse.Eyelashes_S_Sparse",
+   "binding_asset": "/Game/MetaHumans/Kellan/MaleHair/GroomBinding/Eyelashes_S_Sparse_m_med_nrw_head_skmesh_Face_Archetype_Binding.Eyelashes_S_Sparse_m_med_nrw_head_skmesh_Face_Archetype_Binding",
+   "override_materials": [
+    "/Game/MetaHumans/Kellan/Materials/MI_Hair2.MI_Hair2"
+   ],
+   "parent": "Face_GEN_VARIABLE"
+  },
+  {
+   "name": "Mustache_GEN_VARIABLE",
+   "class": "GroomComponent",
+   "groom_asset": "/Game/MetaHumans/Kellan/MaleHair/Hair/Mustache_S_Stubble.Mustache_S_Stubble",
+   "binding_asset": "/Game/MetaHumans/Kellan/MaleHair/GroomBinding/Mustache_S_Stubble_m_head_Archetype_Binding.Mustache_S_Stubble_m_head_Archetype_Binding",
+   "override_materials": [
+    "/Game/MetaHumans/Kellan/Materials/MI_Hair3.MI_Hair3"
+   ],
+   "parent": "Face_GEN_VARIABLE"
+  },
+  {
+   "name": "Beard_GEN_VARIABLE",
+   "class": "GroomComponent",
+   "parent": "Face_GEN_VARIABLE"
+  },
+  {
+   "name": "Face_GEN_VARIABLE",
+   "class": "SkeletalMeshComponent",
+   "skeletal_mesh_asset": "/Game/MetaHumans/Kellan/Face/Kellan_FaceMesh.Kellan_FaceMesh",
+   "anim_class": "/Game/MetaHumans/Common/Face/Face_AnimBP.Face_AnimBP_C",
+   "parent": "Body_GEN_VARIABLE"
+  },
+  {
+   "name": "Torso_GEN_VARIABLE",
+   "class": "SkeletalMeshComponent",
+   "skeletal_mesh_asset": "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Tops/Hoodie/Meshes/m_med_nrw_top_hoodie_nrm_High.m_med_nrw_top_hoodie_nrm_High",
+   "override_materials": [
+    "/Game/MetaHumans/Kellan/Shared/Materials/MI_Fabric_Torso_Simplified.MI_Fabric_Torso_Simplified"
+   ],
+   "parent": "Body_GEN_VARIABLE"
+  },
+  {
+   "name": "Legs_GEN_VARIABLE",
+   "class": "SkeletalMeshComponent",
+   "skeletal_mesh_asset": "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Bottoms/Cargopants/m_med_nrw_btm_cargopants_High.m_med_nrw_btm_cargopants_High",
+   "override_materials": [
+    "/Game/MetaHumans/Kellan/Shared/Materials/MI_Fabric_Legs_Simplified.MI_Fabric_Legs_Simplified"
+   ],
+   "parent": "Body_GEN_VARIABLE"
+  },
+  {
+   "name": "Feet_GEN_VARIABLE",
+   "class": "SkeletalMeshComponent",
+   "skeletal_mesh_asset": "/Game/MetaHumans/Common/Male/Medium/NormalWeight/Shoes/RunningShoes/m_med_nrw_shs_runningshoes_High.m_med_nrw_shs_runningshoes_High",
+   "override_materials": [
+    "/Game/MetaHumans/Kellan/Shared/Materials/MI_Fabric_Feet_Simplified.MI_Fabric_Feet_Simplified"
+   ],
+   "parent": "Body_GEN_VARIABLE"
+  },
+  {
+   "name": "Body_GEN_VARIABLE",
+   "class": "SkeletalMeshComponent",
+   "skeletal_mesh_asset": "/Game/MetaHumans/Kellan/Male/Medium/NormalWeight/Body/m_med_nrw_body.m_med_nrw_body",
+   "anim_class": "/Game/Blueprints/RetargetedCharacters/ABP_GenericRetarget.ABP_GenericRetarget_C",
+   "override_materials": [
+    "/Game/MetaHumans/Kellan/Body/Materials/MI_BodySynthesized_Simplified.MI_BodySynthesized_Simplified"
+   ],
+   "parent": "Root_GEN_VARIABLE"
+  },
+  {
+   "name": "Root_GEN_VARIABLE",
+   "class": "SceneComponent",
+   "parent": "Default__BP_Kellan_C"
+  }
+ ]
+}

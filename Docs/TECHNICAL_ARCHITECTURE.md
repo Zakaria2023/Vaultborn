@@ -39,6 +39,8 @@ Rough needs: Visual Studio + Windows SDK ≈ 15–25 GB (mostly on C:), a UE C++
 - Close browsers/other heavy apps while compiling.
 - Limit parallel C++ compile jobs if builds run out of memory (UBT `BuildConfiguration.xml` → `MaxParallelActions`; to be set only if needed).
 - Keep test maps small; use World Partition only when levels actually get large.
+- Shader compiling is limited to 4 workers (`Config/DefaultEngine.ini`, `[DevOptions.Shaders]`): the default of 10 ran the PC out of memory on the MetaHuman skin shaders (2026-12-19).
+- Before starting Unreal, close other projects' dev servers and builds: on 2026-12-19 they held about 13 GB.
 
 ---
 
@@ -222,6 +224,9 @@ A single `UActionStateComponent` decides which "action" controls the character (
 | MetaSound, Niagara | stable | Use |
 | PCG | stable | Later, environment dressing |
 | GameFeatures / ModularGameplay | Beta | Not needed now |
+| HairStrands (Groom) | stable | **In use** (MetaHuman hair, 2026-12-19) |
+| RigLogic | stable | **In use** (needed to load MetaHuman face assets) |
+| MetaHumanCharacter (MetaHuman Creator) | stable; needs the optional "MetaHuman Creator Core Data" from the Launcher | **Planned** for the hero (not enabled yet) |
 | Mover | **Experimental** | Avoid |
 | GameplayCameras | **Experimental** | Avoid |
 | ContextualAnimation | **Experimental** | Avoid for now (could suit finishers later) |
@@ -270,3 +275,4 @@ A single `UActionStateComponent` decides which "action" controls the character (
 | D-017 | Retargeted clips get their IK helper bones baked at import (`import_gasp_anims.py`, engine `CopyBonesModifier`): `ik_foot_l/r` follow `foot_l/r`, `ik_hand_gun` and `ik_hand_r` follow `hand_r`, `ik_hand_l` follows `hand_l`. Reason: the mannequin's foot-IK Control Rig places the feet on the IK bones; clips without those tracks left the legs pinned in the reference pose (the "broken walk" of 2026-12-16). Alternative rejected: switching foot IK off in the animation blueprint (loses ground adaptation) | Accepted (2026-12-19) |
 | D-018 | Locomotion = one speed-driven blend space (`BS_VB_Locomotion`) built by script, play rate per gait = game speed / clip speed with the game speeds read from the C++ defaults, inside `ABP_VB_Hero` (a copy of the template animation blueprint; the template stays untouched). Sprint is hold-to-sprint and changes speed through a ground speed limit that ramps (movement component `GetMaxSpeed`), so the blend space sees a smooth speed. Motion Matching stays a later option | Accepted (2026-12-19) |
 | D-019 | Wall-run and run-up-the-wall presentation = a run cycle played by the movement component for the length of the move + a whole-mesh lean inside the capsule (`AVBCharacter::UpdateMeshOffset`: roll 30 degrees off the wall for the wall run, pitch 50 degrees back for the run up a wall, feet shifted to the wall). Cheap and independent of the animation blueprint. Per-foot wall IK and spine counter-rotation are a later layer on top, not a replacement | Accepted (2026-12-19) |
+| D-020 | Character look = data asset + hidden driver: the mannequin (`SKM_Manny_Simple` + `ABP_VB_Hero`) stays the animated mesh and is hidden; a `UVBBodyLook` (MetaHuman body, face, clothes with their materials, hair grooms with bindings) is spawned at BeginPlay and every skinned part follows the mannequin with `SetLeaderPoseComponent` (same bone names; bones the mannequin lacks, such as the face joints, keep their reference pose). Hair grooms attach to the face. Why: no retargeting at runtime, every existing clip and system keeps working, and swapping the hero (Kellan now, our own MetaHuman later) is a data change. Cost: the face does not animate until it gets its own animation. | **Decided 2026-12-19** (built and tested) |

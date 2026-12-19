@@ -32,7 +32,7 @@
 | P6b | Slide under obstacles, beam balance | Both work in the gym | Play-test |
 | P8a | Persian-kit gray-box: Blender blockout kit (A, G, T kits) + new traversal gym with multiple routes and a hidden area | Every move has a test spot; routes measured to GDD §13 | Play-test |
 | P2a | Ren proxy blockout + silhouette renders (Blender) | Five silhouette checks rendered | Approve the shapes |
-| P9a | MetaHuman Ren (face and body) | Ren body replaces the mannequin in game | Use MetaHuman Creator with Claude's step-by-step guide |
+| P9a | MetaHuman Ren (face and body): white hair, light skin | Ren body replaces the stand-in in game. **Stand-in done 2026-12-19:** the MetaHuman Kellan is the visible hero (D-020). | Install MetaHuman Creator Core Data; sign in to Epic in the editor when asked (TODO.md) |
 
 ---
 

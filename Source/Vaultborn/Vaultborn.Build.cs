@@ -18,7 +18,9 @@ public class Vaultborn : ModuleRules
 			"GameplayTags"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { });
+		PrivateDependencyModuleNames.AddRange(new string[] {
+			"HairStrandsCore"    // UGroomComponent: MetaHuman hair on the hero (Character/VBBodyLook.h)
+		});
 
 		// Lets code include files by feature folder, e.g. #include "Character/VBCharacter.h"
 		PublicIncludePaths.AddRange(new string[] {

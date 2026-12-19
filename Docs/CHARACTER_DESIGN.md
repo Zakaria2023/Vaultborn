@@ -26,7 +26,8 @@ Originality guardrails. Ren must **not** have:
 ---
 
 ## 2. Front view
-- **Head:** dark, messy, medium-short hair falling over the forehead, with **one ash-grey streak** on the left. Sharp, expressive brows. Light stubble.
+- **Head:** messy, medium-short hair falling over the forehead. Sharp, expressive brows. Light stubble.
+  - **Update 2026-12-19 (user):** Ren has **white hair and light skin**. (Before: dark hair with one ash-grey streak.) The guardrail above still holds: white hair is fine, a red longcoat with it is not, so the coat stays charcoal with the ember lining.
 - **Torso:**
   - A fitted dark **leather cuirass** (chest armour) over a charcoal linen undershirt. The cuirass is split down the centre and laced, so the **glowing seam** on his chest shows through.
   - **Six dark-iron Seals** riveted across the seam. Over the game they break one by one (story progression is visible on the model).
@@ -90,7 +91,7 @@ Originality guardrails. Ren must **not** have:
 | Sash | Deep red | `#6E1B1B` |
 | Trims | Aged brass / old gold | `#9C7A3C` |
 | Seals | Dark iron | `#3A3A3F` |
-| Hair streak | Ash grey | `#9A9A9A` |
+| Hair | White (user, 2026-12-19) | `#E8E6E1` |
 
 About 70% dark neutrals, 20% leather and brass, and 10% ember orange. The orange is reserved for the most important read: the lining, the chest and the sword's groove.
 
@@ -127,7 +128,7 @@ How we make them: Claude builds a **proxy blockout** of Ren in Blender (simple s
 | 5. Animation | All gameplay animations are made for the UE5 mannequin skeleton (Game Animation Sample, Mixamo) and **retargeted** to Ren with IK Retargeter, the same method already used to bring in the sample's animations (`Tools/Unreal/gasp_export_anims.py`). | Claude | Pipeline proven 2026-12-12 |
 | 6. Engine integration | Ren Blueprint (child of `AVBCharacter`): mesh, Animation Blueprint (child of `UVBAnimInstance`), Seals and lining emissive driven by Surge, coat-tail cloth physics, LODs. | Claude | To do |
 
-Until step 6, the game keeps using the grey mannequin. The GDD's interim placeholder is the Game Animation Sample's "Kellan" MetaHuman (Epic sample content), if the user wants a realistic stand-in sooner.
+**Status 2026-12-19:** the game shows the Game Animation Sample's "Kellan" MetaHuman as a realistic stand-in (D-020, `DA_Kellan_Look`). Step 2 is next: our own MetaHuman with white hair and light skin, made with MetaHuman Creator by script once the user has installed the Core Data (TODO.md). It replaces Kellan by changing one data asset.
 
 ## 12. Animation requirements
 The full list, with sources and status, is in `ANIMATION_REGISTRY.md` → *Required animation set*. Character-specific notes:

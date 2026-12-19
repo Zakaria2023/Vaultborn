@@ -4,6 +4,41 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-19 (evening): realistic hero in game: the MetaHuman "Kellan" as a stand-in; the user wants white hair and light skin
+
+**Request from the user:** realistic, high-end characters. Chosen route (asked in chat): Kellan from the Game Animation Sample as a stand-in now; world and sword from Fab assets the user adds. During the work: "I want the character to have white hair with white skin".
+
+**Done**
+- `Tools/Unreal/gasp_migrate_kellan.py` (runs inside the Game Animation Sample): copies Kellan's meshes, hair grooms, bindings, the 11 materials his Blueprint assigns (hair colour, cloth colours, body skin) and everything they depend on into `Content/MetaHumans/` (263 assets, 231 MB), and writes `Art/Characters/Kellan/kellan_manifest.json`. The sample project is not changed; its gameplay Blueprint is not copied.
+- `UVBBodyLook` (`Source/Vaultborn/Character/VBBodyLook.h`): a data asset describing a MetaHuman look: body, face, clothes (each a skinned mesh with its materials) and hair grooms with their bindings.
+- `AVBCharacter::ApplyBodyLook` (D-020): at BeginPlay the look's parts are created and follow the mannequin's pose bone by bone; the mannequin is hidden and keeps animating. Nothing else changed: movement, traversal and the animation Blueprint still run on the mannequin.
+- `Tools/Unreal/setup_kellan.py`: writes `DA_Kellan_Look` from the manifest and `DA_Hero_Carried` (only the placeholder sword on the back). The full costume blockout `DA_Ren_Blockout` is no longer worn.
+- Project settings: plugins `HairStrands` and `RigLogic`; module dependency `HairStrandsCore`; renderer settings for MetaHumans (skin cache shaders, 16-bit bone indices, unlimited bone influences; the same values as the Game Animation Sample); shader compile workers limited to 4 on this 16 GB PC.
+- Look test (`vb.Debug.AutoRun 6`) now also takes two close-ups (upper body, face) and logs the frame rate of each view.
+
+**Problems met**
+- First run: Kellan's hair was blond and his clothes had a checkerboard. Cause: the sample's Blueprint puts his materials on the components; the meshes alone carry defaults. Fixed by copying those assignments (above).
+- First run crashed with "out of memory" while compiling the MetaHuman skin shaders: 10 shader workers, and the PC was almost full (other projects' Node.js build and dev server were using about 13 GB). Fixed by the 4-worker limit; the build of the other project had also ended by the retry.
+
+**Verified (standalone game, autopilot, 1280x720 window)**
+- Build succeeded. Log: "body look DA_Kellan_Look applied (9 parts)", "costume DA_Hero_Carried applied (1 pieces)".
+- Look test screenshots: realistic face and skin, black hair, eyebrows, lashes and stubble, orange and white hoodie, dark trousers, shoes; the sword sits on his back. Frame rate per view: 79 / 76 / 70 (gameplay camera), 66 (upper body close-up), 63 (face close-up).
+- Sprint test: speeds 600 / 850, left foot swings 113 to 132 cm: the same as with the mannequin.
+- Course test: vault, climb onto and run up a wall play correctly on Kellan (screenshots).
+
+**Not tested / known limits**
+- Played by hand: not yet. Ledge hang, wall run and dodge were not looked at with Kellan.
+- The face does not animate (no blinking or expressions): the face follows the head bones only.
+- Each part picks its own level of detail; MetaHuman's LOD sync is not set up. Hair uses strands at every distance (not tuned for cost).
+- The first start after these changes takes several minutes (shaders), later starts about 30 seconds.
+- Kellan wears modern clothes. He is a stand-in for scale, skin and hair quality, not the hero's design.
+
+**Decided (user, 2026-12-19):** the hero has **white hair and light skin**. Kellan cannot be changed that way (his skin tone is in his face and body textures), so the hero will be made with **MetaHuman Creator** (plugin `MetaHumanCharacter`, shipped with UE 5.9). Its scripting examples were read (`Engine/Plugins/MetaHuman/MetaHumanCharacter/Content/Python/examples`): create, skin, grooms, clothing, rig and assembly can be scripted. Two things are needed from the user first: the optional **MetaHuman Creator Core Data** (Epic Games Launcher; not installed: there is no `Content/Optional` folder in the plugin), and an **Epic sign-in inside the editor** for the rig and texture requests (assembly refuses an unrigged character). See TODO.md.
+
+**Licence note:** Kellan and the MetaHuman assets are Epic content for use in Unreal Engine projects. They must not be published as source files (for example in a public repository).
+
+---
+
 ## 2026-12-19 (later): Ren placeholder costume and sword in game; the user wants realistic assets
 
 **Requests from the user:** "build the character design, the sword design and the first level"; then, after seeing the result: "it is so ugly", wants the feel of DMC5's hero and sword and a world with the grandeur of Final Fantasy, **as style references only, nothing copied**, and "so realistic, high graphics".
