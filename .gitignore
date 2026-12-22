@@ -30,6 +30,9 @@ compile_commands.json
 *.exp
 *.ilk
 
+# --- Blender's automatic backup copies (.blend1, .blend2, ...) ---
+*.blend[0-9]
+
 # --- OS junk ---
 Thumbs.db
 Desktop.ini

@@ -2,8 +2,9 @@
 //
 // C++ owns movement rules and input handling; Blueprints (a child BP) own the look:
 // mesh, animation blueprint, camera tuning, effects. Scope so far: run, sprint, slow walk,
-// jump (coyote time + buffering), ground dodge, and parkour through the movement component
-// (vault, climb onto, ledge hang, shimmy, climb up, drop).
+// jump (coyote time + buffering), ground dodge, parkour through the movement component
+// (vault, climb onto, ledge hang, shimmy, climb up, drop), and carrying the sword
+// (draw, put away, change form) through the weapon component.
 
 #pragma once
 
@@ -18,6 +19,7 @@ class UStaticMeshComponent;
 class UVBAttachmentSet;
 class UVBBodyLook;
 class UVBCharacterMovementComponent;
+class UVBWeaponComponent;
 struct FInputActionValue;
 
 UCLASS()
@@ -32,6 +34,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Vaultborn|Movement")
 	UVBCharacterMovementComponent* GetVBMovement() const;
+
+	UFUNCTION(BlueprintPure, Category = "Vaultborn|Weapon")
+	UVBWeaponComponent* GetWeaponComponent() const { return WeaponComponent; }
 
 	USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	UCameraComponent* GetFollowCamera() const { return FollowCamera; }
@@ -50,6 +55,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
 	TObjectPtr<UCameraComponent> FollowCamera;
+
+	/** The sword: Eclipse Fang (set in the constructor; a child Blueprint can give another definition). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+	TObjectPtr<UVBWeaponComponent> WeaponComponent;
 
 	// --- Tuning ---
 
@@ -111,7 +120,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Look")
 	TObjectPtr<UVBBodyLook> BodyLook;
 
-	/** Rigid pieces that follow single bones: the sword on the back (and, for the mannequin, a costume blockout). */
+	/** Rigid pieces that follow single bones: a costume blockout for the mannequin. Not set: none. */
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Look")
 	TObjectPtr<UVBAttachmentSet> Costume;
 
@@ -142,6 +151,8 @@ private:
 	void Input_SlowWalkStarted(const FInputActionValue& Value);
 	void Input_SlowWalkCompleted(const FInputActionValue& Value);
 	void Input_Dodge(const FInputActionValue& Value);
+	void Input_DrawWeapon(const FInputActionValue& Value);
+	void Input_WeaponForm(const FInputActionValue& Value);
 
 	bool TryDodge();
 	/** Plays Anim once on ActionSlotName, sped up or slowed so it lasts TargetDuration seconds (<= 0: natural speed). */
@@ -192,6 +203,16 @@ private:
 	void TickAutoSprintTest();
 	/** AutoRun 6: stand still while the camera looks at the hero from the front, the side and the back. */
 	void TickAutoLookTest();
+	/** AutoRun 7: the sword put away, drawn, changing form and on the back, one screenshot each. */
+	void TickAutoWeaponTest();
+	/** AutoRun 8: a close-up of the hair while lighting parts are switched off one at a time, one screenshot each. */
+	void TickAutoHairProbe();
+	/**
+	 * Points the camera for a test shot. ArmLength 0 = the gameplay camera; otherwise a portrait lens aimed
+	 * Height above the capsule centre and Forward in front of it (for what the hero holds out).
+	 */
+	void AutoRunView(float Yaw, float ArmLength, float Height, float Forward = 0.f);
+	int32 AutoTestStep = -1;
 	/** vb.Debug.FootSlide: how fast planted feet slide over the ground and how far the legs swing, logged twice a second. */
 	void MeasureFootSlide(float DeltaSeconds);
 	/** Logs the body lean and how far the feet, hips and head are from the wall that lies along ToWall. */

@@ -52,6 +52,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> Dodge;
 
+	/** Draw the weapon, or put it away (keyboard: R, gamepad: D-pad up). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> DrawWeapon;
+
+	/** Change the weapon's form: sealed to awakened and back (keyboard: F, gamepad: left bumper). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> WeaponForm;
+
 	/** Builds the default actions and keyboard/mouse + gamepad bindings (see GDD "Default controls"). */
 	static UVBInputConfig* CreateDefault(UObject* Outer);
 };

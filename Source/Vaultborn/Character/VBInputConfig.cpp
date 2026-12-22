@@ -64,6 +64,8 @@ UVBInputConfig* UVBInputConfig::CreateDefault(UObject* Outer)
 	Config->SprintToggle = MakeAction(Config, TEXT("IA_SprintToggle"), EInputActionValueType::Boolean);
 	Config->SlowWalk = MakeAction(Config, TEXT("IA_SlowWalk"), EInputActionValueType::Boolean);
 	Config->Dodge = MakeAction(Config, TEXT("IA_Dodge"), EInputActionValueType::Boolean);
+	Config->DrawWeapon = MakeAction(Config, TEXT("IA_DrawWeapon"), EInputActionValueType::Boolean);
+	Config->WeaponForm = MakeAction(Config, TEXT("IA_WeaponForm"), EInputActionValueType::Boolean);
 
 	// Move: WASD -> 2D (X = right, Y = forward), plus left stick.
 	Ctx->MapKey(Config->Move, EKeys::W).Modifiers.Add(SwizzleYX(Ctx));
@@ -94,6 +96,10 @@ UVBInputConfig* UVBInputConfig::CreateDefault(UObject* Outer)
 	Ctx->MapKey(Config->Sprint, EKeys::LeftShift);
 	Ctx->MapKey(Config->SprintToggle, EKeys::Gamepad_LeftThumbstick);
 	Ctx->MapKey(Config->SlowWalk, EKeys::LeftAlt);
+	Ctx->MapKey(Config->DrawWeapon, EKeys::R);
+	Ctx->MapKey(Config->DrawWeapon, EKeys::Gamepad_DPad_Up);
+	Ctx->MapKey(Config->WeaponForm, EKeys::F);
+	Ctx->MapKey(Config->WeaponForm, EKeys::Gamepad_LeftShoulder);
 
 	return Config;
 }

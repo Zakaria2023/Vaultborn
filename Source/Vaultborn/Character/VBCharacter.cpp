@@ -6,6 +6,9 @@
 #include "Character/VBInputConfig.h"
 #include "Character/VBPlayerController.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SkyLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/SkeletalMesh.h"
@@ -25,8 +28,11 @@
 #include "ReferenceSkeleton.h"
 #include "Movement/VBCharacterMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
+#include "UObject/UObjectIterator.h"
 #include "UnrealClient.h"
 #include "Vaultborn.h"
+#include "Weapons/VBWeapon.h"
+#include "Weapons/VBWeaponComponent.h"
 
 namespace VBCharacterCVars
 {
@@ -46,6 +52,8 @@ namespace VBCharacterCVars
 		TEXT("4 = run forward and dodge once (dash animation).\n")
 		TEXT("5 = sprint test on the open lane: jog, hold sprint, release, stop (also measures foot sliding).\n")
 		TEXT("6 = look test: stand still, screenshots of the hero from the front, the side and the back.\n")
+		TEXT("7 = weapon test: the sword put away, drawn, changing form and on the back, one screenshot each.\n")
+		TEXT("8 = hair probe: a close-up of the hair while lighting parts are switched off one at a time.\n")
 		TEXT("Every mode stands still for the first 2.5 seconds (loading hitches), then starts.\n")
 		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall / dodges (Saved/Screenshots)."),
 		ECVF_Cheat);
@@ -112,13 +120,18 @@ AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
 	}
 
 	// The hero's look: his own MetaHuman (white hair, light skin), built by Tools/Unreal/build_ren_metahuman.py
-	// and listed by Tools/Unreal/setup_ren_look.py, with the placeholder sword on his back. His clothes are
-	// MetaHuman Creator's default outfit until a real costume exists. Without the asset the mannequin itself is
-	// shown. The earlier stand-in (DA_Kellan_Look) and the costume blockout (DA_Ren_Blockout) stay available.
+	// and listed by Tools/Unreal/setup_ren_look.py. His clothes are MetaHuman Creator's default outfit until a
+	// real costume exists. Without the asset the mannequin itself is shown. The earlier stand-in (DA_Kellan_Look),
+	// the costume blockout (DA_Ren_Blockout) and the placeholder sword (DA_Hero_Carried) stay available as assets.
+	// ("Ren" in asset names is the hero's earlier working name; he is Kael now. Docs/CHARACTER_DESIGN.md.)
 	static ConstructorHelpers::FObjectFinder<UVBBodyLook> RenLook(TEXT("/Game/Vaultborn/Characters/Ren/DA_Ren_Look"));
-	static ConstructorHelpers::FObjectFinder<UVBAttachmentSet> Carried(TEXT("/Game/Vaultborn/Characters/Ren/DA_Hero_Carried"));
 	BodyLook = RenLook.Object;
-	Costume = Carried.Object;
+
+	// The sword, Eclipse Fang: models from Tools/Blender/build_eclipse_fang.py, assets and this definition from
+	// Tools/Unreal/setup_eclipse_fang.py. Without the asset he carries nothing. Named by path only: the
+	// component loads it when play begins (see UVBWeaponComponent::Definition for why).
+	WeaponComponent = CreateDefaultSubobject<UVBWeaponComponent>(TEXT("Weapon"));
+	WeaponComponent->Definition = FSoftObjectPath(TEXT("/Game/Vaultborn/Weapons/EclipseFang/DA_EclipseFang.DA_EclipseFang"));
 
 	// Template one-shot clips that fit our moves (placeholders until the traversal set, ANIMATION_REGISTRY AN-001/002).
 	static ConstructorHelpers::FObjectFinder<UAnimSequenceBase> DashAnim(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Dash"));
@@ -351,6 +364,14 @@ void AVBCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 	Input->BindAction(Config->SlowWalk, ETriggerEvent::Started, this, &AVBCharacter::Input_SlowWalkStarted);
 	Input->BindAction(Config->SlowWalk, ETriggerEvent::Completed, this, &AVBCharacter::Input_SlowWalkCompleted);
 	Input->BindAction(Config->Dodge, ETriggerEvent::Started, this, &AVBCharacter::Input_Dodge);
+	if (Config->DrawWeapon)
+	{
+		Input->BindAction(Config->DrawWeapon, ETriggerEvent::Started, this, &AVBCharacter::Input_DrawWeapon);
+	}
+	if (Config->WeaponForm)
+	{
+		Input->BindAction(Config->WeaponForm, ETriggerEvent::Started, this, &AVBCharacter::Input_WeaponForm);
+	}
 }
 
 void AVBCharacter::Input_Move(const FInputActionValue& Value)
@@ -451,6 +472,16 @@ void AVBCharacter::Input_Dodge(const FInputActionValue& Value)
 	}
 	DodgePressedTime = GetWorldTime();
 	TryDodge();
+}
+
+void AVBCharacter::Input_DrawWeapon(const FInputActionValue& Value)
+{
+	WeaponComponent->ToggleDrawn();
+}
+
+void AVBCharacter::Input_WeaponForm(const FInputActionValue& Value)
+{
+	WeaponComponent->ToggleForm();
 }
 
 bool AVBCharacter::TryDodge()
@@ -692,6 +723,16 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 		TickAutoLookTest();
 		return;
 	}
+	if (Mode == 7)
+	{
+		TickAutoWeaponTest();
+		return;
+	}
+	if (Mode == 8)
+	{
+		TickAutoHairProbe();
+		return;
+	}
 	if (AutoRunDirection.IsNearlyZero())
 	{
 		const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
@@ -892,15 +933,7 @@ void AVBCharacter::TickAutoLookTest()
 		return;
 	}
 	const FLookView& View = Views[Index];
-	const bool bCloseUp = View.ArmLength > 0.f;
-	Controller->SetControlRotation(FRotator(bCloseUp ? 0.f : -6.f, GetActorRotation().Yaw + View.Yaw, 0.f));
-	if (bCloseUp)
-	{
-		CameraBoom->TargetArmLength = View.ArmLength;
-		CameraBoom->SocketOffset = FVector::ZeroVector;
-		CameraBoom->TargetOffset = FVector(0.f, 0.f, View.Height);
-		FollowCamera->SetFieldOfView(40.f);
-	}
+	AutoRunView(View.Yaw, View.ArmLength, View.Height);
 	// Frame rate of this view, measured over the half second before its screenshot.
 	static int32 MeasuredView = INDEX_NONE;
 	static int32 MeasuredFrames = 0;
@@ -925,6 +958,197 @@ void AVBCharacter::TickAutoLookTest()
 			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: view %s: %.0f frames per second"), View.Name, Elapsed > 0.0 ? MeasuredFrames / Elapsed : 0.0);
 			AutoRunScreenshot(View.Name, Bit);
 		}
+	}
+}
+
+void AVBCharacter::AutoRunView(float Yaw, float ArmLength, float Height, float Forward)
+{
+	const bool bCloseUp = ArmLength > 0.f;
+	Controller->SetControlRotation(FRotator(bCloseUp ? 0.f : -6.f, GetActorRotation().Yaw + Yaw, 0.f));
+	if (bCloseUp)
+	{
+		CameraBoom->TargetArmLength = ArmLength;
+		CameraBoom->SocketOffset = FVector::ZeroVector;
+		CameraBoom->TargetOffset = GetActorForwardVector() * Forward + FVector(0.f, 0.f, Height);
+		FollowCamera->SetFieldOfView(40.f);
+	}
+}
+
+void AVBCharacter::TickAutoWeaponTest()
+{
+	// From world time 8 s. The camera circles the hero (yaw 180 = from the front, 90 = from his left, where the
+	// scabbard hangs, -90 = from his right, the sword hand) with the portrait lens of AutoRunView: at arm length
+	// L it shows about 0.73 L across and 0.41 L up and down, so 560 holds the whole body and 800 a 2.4 m ring.
+	enum class EDo : uint8 { View, Shot, Draw, PutAway, ChangeForm, Done };
+	struct FStep
+	{
+		float Time;
+		EDo Do;
+		float Yaw;
+		float ArmLength;
+		float Height;
+		const TCHAR* Shot;
+		float Forward;      // omitted = 0
+	};
+	static const FStep Steps[] = {
+		{ 0.0f, EDo::View, 135.f, 560.f, 0.f, nullptr },
+		{ 0.9f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Sheathed_FrontLeft") },
+		{ 1.0f, EDo::View, 90.f, 340.f, -5.f, nullptr },
+		{ 1.9f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Sheathed_Left") },
+		{ 2.0f, EDo::View, 0.f, 560.f, 0.f, nullptr },
+		{ 2.9f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Sheathed_Back") },
+		{ 3.0f, EDo::Draw, -125.f, 560.f, 0.f, nullptr },
+		{ 3.9f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Drawn_Right") },
+		{ 4.0f, EDo::View, -100.f, 300.f, -15.f, nullptr, 25.f },
+		{ 4.9f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Drawn_Close") },
+		{ 5.0f, EDo::View, -90.f, 165.f, -25.f, nullptr, 36.f },            // the sword alone, from the sword hand's side
+		{ 5.9f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Sealed_Detail") },
+		{ 6.0f, EDo::View, -125.f, 420.f, -10.f, nullptr },
+		// The change takes 1.2 s and swaps shape 0.5 s in (DA_EclipseFang). Awakening is watched from near ...
+		{ 6.8f, EDo::ChangeForm, -125.f, 420.f, -10.f, nullptr },
+		{ 7.22f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Transform_Peak") },
+		{ 7.42f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Transform_Burst") },
+		{ 7.62f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Transform_Ring") },
+		{ 7.85f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Transform_Settle") },
+		{ 8.6f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Awakened_Right") },
+		{ 8.7f, EDo::View, -100.f, 380.f, -15.f, nullptr, 30.f },
+		{ 9.6f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Awakened_Close") },
+		{ 9.7f, EDo::View, -90.f, 225.f, -33.f, nullptr, 50.f },
+		{ 10.6f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Awakened_Detail") },
+		{ 10.7f, EDo::PutAway, 0.f, 560.f, 0.f, nullptr },
+		{ 11.6f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Awakened_Back") },
+		{ 11.7f, EDo::View, 40.f, 560.f, 0.f, nullptr },
+		{ 12.6f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Awakened_BackLeft") },
+		// ... and sealing from far enough to hold the whole shell of light.
+		{ 12.7f, EDo::View, -125.f, 800.f, 0.f, nullptr },
+		{ 13.5f, EDo::ChangeForm, -125.f, 800.f, 0.f, nullptr },
+		{ 13.92f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Seal_Peak") },
+		{ 14.12f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Seal_Burst") },
+		{ 14.32f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Seal_Ring") },
+		{ 15.3f, EDo::View, -125.f, 560.f, 0.f, nullptr },
+		{ 16.1f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Sealed_Again") },
+		{ 16.2f, EDo::PutAway, 135.f, 560.f, 0.f, nullptr },
+		{ 17.1f, EDo::Shot, 0.f, 0.f, 0.f, TEXT("Weapon_Sheathed_Again") },
+		{ 17.3f, EDo::Done, 0.f, 0.f, 0.f, nullptr },
+	};
+
+	// The gameplay camera takes its arm length and lens back every frame, so the view of the latest step is set
+	// every frame as well. (Set once per step, as at first, every "close-up" came out at gameplay distance.)
+	for (int32 Index = AutoTestStep; Index >= 0; --Index)
+	{
+		if (Steps[Index].Do != EDo::Shot && Steps[Index].Do != EDo::Done)
+		{
+			AutoRunView(Steps[Index].Yaw, Steps[Index].ArmLength, Steps[Index].Height, Steps[Index].Forward);
+			break;
+		}
+	}
+
+	const float T = GetWorldTime() - 8.f;
+	const int32 Next = AutoTestStep + 1;
+	if (Next >= UE_ARRAY_COUNT(Steps) || T < Steps[Next].Time)
+	{
+		return;
+	}
+	AutoTestStep = Next;
+	const FStep& Step = Steps[Next];
+	AVBWeapon* Weapon = WeaponComponent->GetWeapon();
+	switch (Step.Do)
+	{
+	case EDo::Shot:
+		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("VBAuto_%s"), Step.Shot), false, false);
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot VBAuto_%s (weapon %s, %s, %s)"), Step.Shot,
+			!Weapon ? TEXT("missing") : Weapon->GetForm() == EVBWeaponForm::Awakened ? TEXT("awakened") : TEXT("sealed"),
+			Weapon && Weapon->IsInHand() ? TEXT("in hand") : TEXT("put away"),
+			Weapon && Weapon->IsTransforming() ? TEXT("changing") : TEXT("at rest"));
+		break;
+	case EDo::Draw:
+		if (!WeaponComponent->IsDrawn())
+		{
+			WeaponComponent->ToggleDrawn();
+		}
+		break;
+	case EDo::PutAway:
+		if (WeaponComponent->IsDrawn())
+		{
+			WeaponComponent->ToggleDrawn();
+		}
+		break;
+	case EDo::ChangeForm:
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: change form %s"), WeaponComponent->ToggleForm() ? TEXT("started") : TEXT("REFUSED"));
+		break;
+	case EDo::Done:
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: weapon test done"));
+		break;
+	default:
+		break;
+	}
+}
+
+void AVBCharacter::TickAutoHairProbe()
+{
+	// From world time 8 s, the face close-up of the look test. Every 1.4 s one thing is switched off (everything
+	// else back on), and a screenshot is taken once the picture has settled: whichever shot loses the fault names its cause.
+	enum class ELights : uint8 { All, NoLamps, NoSun, NoSky };
+	struct FProbe
+	{
+		const TCHAR* Name;
+		const TCHAR* Commands;      // console commands, separated by |
+		ELights Lights;
+	};
+	static const TCHAR* Restore = TEXT("r.HairStrands.Components.R 1|r.HairStrands.Components.TT 1|r.HairStrands.Components.TRT 1|")
+		TEXT("r.HairStrands.Components.GlobalScattering 1|r.HairStrands.Components.LocalScattering 1|r.HairStrands.SkyLighting 1");
+	static const FProbe Probes[] = {
+		{ TEXT("Hair_0_All"), TEXT(""), ELights::All },
+		{ TEXT("Hair_1_NoDirectLobes"), TEXT("r.HairStrands.Components.R 0|r.HairStrands.Components.TT 0|r.HairStrands.Components.TRT 0"), ELights::All },
+		{ TEXT("Hair_2_NoGlobalScatter"), TEXT("r.HairStrands.Components.GlobalScattering 0"), ELights::All },
+		{ TEXT("Hair_3_NoLocalScatter"), TEXT("r.HairStrands.Components.LocalScattering 0"), ELights::All },
+		{ TEXT("Hair_4_NoSkyOnHair"), TEXT("r.HairStrands.SkyLighting 0"), ELights::All },
+		{ TEXT("Hair_5_NoLamps"), TEXT(""), ELights::NoLamps },
+		{ TEXT("Hair_6_NoSun"), TEXT(""), ELights::NoSun },
+		{ TEXT("Hair_7_NoSkyLight"), TEXT(""), ELights::NoSky },
+	};
+	const float Period = 1.4f;
+	const float T = GetWorldTime() - 8.f;
+	const int32 Index = FMath::FloorToInt32(T / Period);
+	if (T < 0.f || Index > UE_ARRAY_COUNT(Probes))
+	{
+		return;
+	}
+	AutoRunView(160.f, 90.f, 70.f);
+	auto Apply = [this](const TCHAR* Commands, ELights Lights)
+	{
+		TArray<FString> List;
+		FString(Commands).ParseIntoArray(List, TEXT("|"));
+		for (const FString& Command : List)
+		{
+			GEngine->Exec(GetWorld(), *Command);
+		}
+		for (TObjectIterator<ULightComponentBase> It; It; ++It)
+		{
+			if (It->GetWorld() != GetWorld() || It->GetOwner() == WeaponComponent->GetWeapon())
+			{
+				continue;
+			}
+			const bool bOff = (Lights == ELights::NoLamps && It->IsA<UPointLightComponent>())
+				|| (Lights == ELights::NoSun && It->IsA<UDirectionalLightComponent>())
+				|| (Lights == ELights::NoSky && It->IsA<USkyLightComponent>());
+			It->SetVisibility(!bOff);
+		}
+	};
+	if (Index != AutoTestStep)
+	{
+		AutoTestStep = Index;
+		Apply(Restore, ELights::All);
+		if (Index == UE_ARRAY_COUNT(Probes))
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: hair probe done"));
+			return;
+		}
+		Apply(Probes[Index].Commands, Probes[Index].Lights);
+	}
+	if (Index < UE_ARRAY_COUNT(Probes) && T - Index * Period > Period - 0.2f)
+	{
+		AutoRunScreenshot(Probes[Index].Name, static_cast<uint16>(1 << Index));
 	}
 }
 

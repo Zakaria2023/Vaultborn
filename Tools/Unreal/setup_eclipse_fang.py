@@ -1,0 +1,500 @@
+"""Vaultborn - brings Eclipse Fang, the hero's sword, into the project and writes the weapon asset the game reads.
+
+Run in the Vaultborn project after Tools/Blender/build_eclipse_fang.py, with the editor and the game closed.
+It compiles materials, so it needs a real graphics device (no -nullrhi):
+
+    UnrealEditor-Cmd.exe "<Vaultborn.uproject>" -ExecutePythonScript="<this file>" -unattended -nosplash -RenderOffscreen
+
+What it does (safe to re-run; it only writes Vaultborn's own assets):
+  1. Imports Art/Weapons/EclipseFang/T_EclipseFang_*.png as mask textures.
+  2. Makes the shared materials /Game/Vaultborn/Weapons/Shared/M_VB_WeaponSurface (metal, leather, lacquer and
+     cloth with engraving and a glow the game can drive) and M_VB_EnergyPulse (the shell of light of a
+     transformation). Their node graphs are rebuilt from this file on every run: change them here, not in the editor.
+  3. Makes one material instance per surface of the sword (MI_EclipseFang_*) and sets its values (every run).
+  4. Imports the five meshes without letting the importer invent materials, assigns the instances by slot
+     name, checks the sockets, and gives the swords and the scabbard two reduced detail levels.
+  5. Writes /Game/Vaultborn/Weapons/EclipseFang/DA_EclipseFang (UVBWeaponDefinition): both forms, where they are
+     held and carried (worked out from the mannequin's reference pose), combat numbers, transformation values.
+"""
+
+import json
+import math
+import os
+
+import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ART = os.path.normpath(os.path.join(HERE, "..", "..", "Art"))
+SRC = os.path.join(ART, "Weapons", "EclipseFang")
+REF_POSE = os.path.join(ART, "Characters", "Ren", "mannequin_ref_pose.json")
+DST = "/Game/Vaultborn/Weapons/EclipseFang"
+SHARED = "/Game/Vaultborn/Weapons/Shared"
+MESHES = ["SM_EclipseFang_Sealed", "SM_EclipseFang_Awakened", "SM_EclipseFang_Scabbard",
+          "SM_EclipseFang_RibbonShort", "SM_EclipseFang_RibbonLong"]
+WITH_LODS = MESHES[:3]
+SOCKETS = {"SM_EclipseFang_Sealed": ["BladeBase", "BladeTip", "Ribbon"],
+           "SM_EclipseFang_Awakened": ["BladeBase", "BladeTip", "Ribbon"],
+           "SM_EclipseFang_Scabbard": ["RingA", "RingB"]}
+
+ENERGY = unreal.LinearColor(0.47, 0.74, 1.0, 1.0)        # "energy white-blue" #B9DFFF, a little more saturated so it survives bloom
+
+# One instance per surface. Colours are linear. Tiling: how often the detail texture repeats along the part.
+SURFACES = {
+    # Blackened steel, engraved. GlyphGlow 0.4: at the awakened form's full glow the signs ran together into a white strip.
+    "EF_Blade": dict(BaseColor=(0.020, 0.021, 0.026), Metallic=1.0, Roughness=0.33, RoughnessVariation=0.22,
+                     DetailTiling=3.0, GlyphAmount=1.0, GlyphGlow=0.4),
+    "EF_Edge": dict(BaseColor=(0.80, 0.82, 0.86), Metallic=1.0, Roughness=0.14, RoughnessVariation=0.10, DetailTiling=6.0),
+    "EF_Silver": dict(BaseColor=(0.58, 0.61, 0.66), Metallic=1.0, Roughness=0.30, RoughnessVariation=0.25,
+                      DetailTiling=2.0, OrnamentAmount=0.8, OrnamentTiling=3.0),          # worn, chased silver fittings
+    "EF_DarkMetal": dict(BaseColor=(0.030, 0.031, 0.037), Metallic=1.0, Roughness=0.40, RoughnessVariation=0.25, DetailTiling=2.0),
+    "EF_Grip": dict(BaseColor=(0.013, 0.012, 0.013), Metallic=0.0, Roughness=0.58, RoughnessVariation=0.35,
+                    DetailTiling=5.0, GrainAmount=1.0),                                    # black leather
+    "EF_Lacquer": dict(BaseColor=(0.005, 0.005, 0.007), Metallic=0.0, Roughness=0.12, RoughnessVariation=0.10,
+                       DetailTiling=2.0, GrainAmount=1.0),
+    "EF_Ribbon": dict(BaseColor=(0.010, 0.030, 0.130), Metallic=0.0, Roughness=0.78, RoughnessVariation=0.30,
+                      DetailTiling=8.0, GrainAmount=1.0),                                  # midnight-blue cloth
+    "EF_Energy": dict(BaseColor=(0.10, 0.20, 0.45), Metallic=0.0, Roughness=0.30, SelfGlow=1.0),
+}
+
+asset_lib = unreal.EditorAssetLibrary
+asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
+mat_lib = unreal.MaterialEditingLibrary
+
+
+def log(msg):
+    unreal.log(f"[VBSword] {msg}")
+
+
+def fail(msg):
+    unreal.log_error(f"[VBSword] {msg}")
+    raise RuntimeError(msg)
+
+
+# ---------------------------------------------------------------- textures
+def import_texture(name):
+    path = f"{DST}/{name}"
+    task = unreal.AssetImportTask()
+    task.set_editor_property("filename", os.path.join(SRC, name + ".png"))
+    task.set_editor_property("destination_path", DST)
+    task.set_editor_property("automated", True)
+    task.set_editor_property("replace_existing", True)
+    task.set_editor_property("save", False)
+    asset_tools.import_asset_tasks([task])
+    texture = asset_lib.load_asset(path) if asset_lib.does_asset_exist(path) else None
+    if not isinstance(texture, unreal.Texture2D):
+        fail(f"no texture {path} after import")
+    texture.set_editor_property("srgb", False)                                       # masks, not colours
+    texture.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
+    asset_lib.save_loaded_asset(texture, False)
+    log(f"texture {name}: {texture.blueprint_get_size_x()} x {texture.blueprint_get_size_y()}")
+    return texture
+
+
+# ---------------------------------------------------------------- materials
+class Graph:
+    """Small helper around MaterialEditingLibrary: nodes by class, wires by pin name."""
+
+    def __init__(self, material):
+        self.material = material
+        self.row = 0
+
+    def node(self, cls, column=-1, **properties):
+        self.row += 1
+        expression = mat_lib.create_material_expression(self.material, cls, column * 260, self.row * 110 - 900)
+        for key, value in properties.items():
+            expression.set_editor_property(key, value)
+        return expression
+
+    def scalar(self, name, default, column=-6):
+        return self.node(unreal.MaterialExpressionScalarParameter, column, parameter_name=name, default_value=default,
+                         group="Vaultborn")
+
+    def colour(self, name, default, column=-6):
+        return self.node(unreal.MaterialExpressionVectorParameter, column, parameter_name=name, default_value=default,
+                         group="Vaultborn")
+
+    def wire(self, source, target, pin, output=""):
+        """Connects source's output to target's input `pin` ("" = its only input)."""
+        names = [str(n) for n in mat_lib.get_material_expression_input_names(target)]
+        match = names[0] if (pin == "" and names) else next((n for n in names if n.lower() == pin.lower()), None)
+        if match is None:
+            fail(f"{target.get_class().get_name()} has no input '{pin}' (it has {names})")
+        if not mat_lib.connect_material_expressions(source, output, target, match):
+            fail(f"could not connect {source.get_class().get_name()}.{output or 'out'} to {target.get_class().get_name()}.{match}")
+
+    def combine(self, cls, a, b, column, a_out="", b_out=""):
+        """A two-input maths node. a / b: a node, or a number for the node's own constant."""
+        node = self.node(cls, column)
+        for value, pin, out, constant in ((a, "A", a_out, "const_a"), (b, "B", b_out, "const_b")):
+            if isinstance(value, (int, float)):
+                node.set_editor_property(constant, float(value))
+            else:
+                self.wire(value, node, pin, out)
+        return node
+
+    def mul(self, a, b, column=-3, a_out="", b_out=""):
+        return self.combine(unreal.MaterialExpressionMultiply, a, b, column, a_out, b_out)
+
+    def add(self, a, b, column=-3, a_out="", b_out=""):
+        return self.combine(unreal.MaterialExpressionAdd, a, b, column, a_out, b_out)
+
+    def one_minus(self, a, column=-3):
+        node = self.node(unreal.MaterialExpressionOneMinus, column)
+        self.wire(a, node, "")
+        return node
+
+    def out(self, source, prop, output=""):
+        if not mat_lib.connect_material_property(source, output, prop):
+            fail(f"could not connect to {prop}")
+
+
+def new_material(name):
+    """The material asset with an empty graph: the existing one emptied, or a new one."""
+    path = f"{SHARED}/{name}"
+    if asset_lib.does_asset_exist(path):
+        material = asset_lib.load_asset(path)
+        if not isinstance(material, unreal.Material):
+            fail(f"{path} is not a material")
+        mat_lib.delete_all_material_expressions(material)
+        return material
+    material = asset_tools.create_asset(name, SHARED, unreal.Material, unreal.MaterialFactoryNew())
+    if not isinstance(material, unreal.Material):
+        fail(f"could not create {path}")
+    return material
+
+
+def finish_material(material):
+    mat_lib.layout_material_expressions(material)
+    mat_lib.recompile_material(material)        # raises without a renderer: run with -RenderOffscreen
+    if not asset_lib.save_loaded_asset(material, False):
+        fail(f"could not save {material.get_path_name()}")
+    log(f"built {material.get_path_name()}")
+
+
+def surface_material(glyphs, detail):
+    """Metal, leather, lacquer, cloth: one material, told apart by its instance values.
+
+    Base colour, metallic and roughness are plain values; the detail texture breaks up the roughness
+    (R brushed streaks or G fine grain) and chases an ornament into it (B); the glyph texture engraves the
+    surface along the part's own UVs. Glow lights the engraving (and SelfGlow whole surfaces); Overdrive
+    turns everything to light for a transformation.
+    """
+    g = Graph(new_material("M_VB_WeaponSurface"))
+    masks = unreal.MaterialSamplerType.SAMPLERTYPE_MASKS
+
+    base = g.colour("BaseColor", unreal.LinearColor(0.05, 0.05, 0.06, 1.0))
+    metallic = g.scalar("Metallic", 1.0)
+    roughness = g.scalar("Roughness", 0.35)
+    variation = g.scalar("RoughnessVariation", 0.2)
+    grain_amount = g.scalar("GrainAmount", 0.0)
+    detail_tiling = g.scalar("DetailTiling", 3.0)
+    ornament_amount = g.scalar("OrnamentAmount", 0.0)
+    ornament_tiling = g.scalar("OrnamentTiling", 3.0)
+    glyph_amount = g.scalar("GlyphAmount", 0.0)
+    glyph_glow = g.scalar("GlyphGlow", 1.0)                 # how much of Glow the engraving takes (thin lines bloom together fast)
+    glow_colour = g.colour("GlowColor", ENERGY)
+    glow = g.scalar("Glow", 0.0)
+    self_glow = g.scalar("SelfGlow", 0.0)
+    overdrive = g.scalar("Overdrive", 0.0)
+    overdrive_boost = g.scalar("OverdriveBoost", 10.0)      # a blade of light whose shape still reads through the bloom
+
+    uv = g.node(unreal.MaterialExpressionTextureCoordinate, -6)
+    detail_object = g.node(unreal.MaterialExpressionTextureObjectParameter, -6, parameter_name="DetailTexture",
+                           texture=detail, sampler_type=masks, group="Vaultborn")
+    detail_sample = g.node(unreal.MaterialExpressionTextureSample, -4, sampler_type=masks)
+    g.wire(detail_object, detail_sample, "Tex")
+    g.wire(g.mul(uv, detail_tiling, -5), detail_sample, "UVs")
+    ornament_sample = g.node(unreal.MaterialExpressionTextureSample, -4, sampler_type=masks)
+    g.wire(detail_object, ornament_sample, "Tex")
+    g.wire(g.mul(uv, ornament_tiling, -5), ornament_sample, "UVs")
+    glyph_sample = g.node(unreal.MaterialExpressionTextureSampleParameter2D, -4, parameter_name="GlyphTexture",
+                          texture=glyphs, sampler_type=masks, group="Vaultborn")
+
+    engraved = g.mul(glyph_sample, glyph_amount, -3, a_out="R")            # 0..1 where a sign is cut
+    chased = g.mul(ornament_sample, ornament_amount, -3, a_out="B")        # 0..1 where the ornament is cut
+
+    # Base colour: cuts are darker.
+    colour = g.mul(base, g.one_minus(g.mul(engraved, 0.7, -3), -2), -1)
+    colour = g.mul(colour, g.one_minus(g.mul(chased, 0.55, -3), -2), -1)
+    g.out(colour, unreal.MaterialProperty.MP_BASE_COLOR)
+    g.out(metallic, unreal.MaterialProperty.MP_METALLIC)
+
+    # Roughness: the value, pushed up and down by the streaks or the grain, rougher inside the ornament's cuts.
+    pattern = g.node(unreal.MaterialExpressionLinearInterpolate, -3)
+    g.wire(detail_sample, pattern, "A", "R")
+    g.wire(detail_sample, pattern, "B", "G")
+    g.wire(grain_amount, pattern, "Alpha")
+    rough = g.add(roughness, g.mul(g.add(pattern, -0.5, -2), variation, -2), -1)
+    rough = g.add(rough, g.mul(chased, 0.3, -2), -1)
+    saturate = g.node(unreal.MaterialExpressionSaturate, -1)
+    g.wire(rough, saturate, "")
+    g.out(saturate, unreal.MaterialProperty.MP_ROUGHNESS)
+
+    # Light: GlowColor * (Glow * (engraving * GlyphGlow + SelfGlow) + Overdrive * OverdriveBoost)
+    lit = g.mul(g.add(g.mul(engraved, glyph_glow, -3), self_glow, -2), glow, -2)
+    lit = g.add(lit, g.mul(overdrive, overdrive_boost, -2), -1)
+    g.out(g.mul(glow_colour, lit, 0), unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+
+    finish_material(g.material)
+    return g.material
+
+
+def pulse_material():
+    """The shell of light that bursts from the weapon: mostly its rim shows, so it reads as an expanding ring.
+
+    Additive: what reaches the screen is emissive x opacity. Opacity stays at its default of 1 (the first
+    version also wired the rim into it, which squared the rim and left the ring too faint to see).
+    """
+    g = Graph(new_material("M_VB_EnergyPulse"))
+    g.material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ADDITIVE)
+    g.material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    g.material.set_editor_property("two_sided", True)
+    colour = g.colour("GlowColor", ENERGY)
+    fade = g.scalar("Fade", 1.0)
+    # A thin rim and nothing inside: with a softer rim (exponent 3) and a little light inside it was a white dome
+    # over the hero that hid the whole scene.
+    intensity = g.scalar("Intensity", 5.0)
+    rim = g.node(unreal.MaterialExpressionFresnel, -4, exponent=5.0, base_reflect_fraction=0.0)
+    strength = g.mul(g.mul(rim, fade, -3), intensity, -2)
+    g.out(g.mul(colour, strength, -1), unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    finish_material(g.material)
+    return g.material
+
+
+def surface_instances(parent):
+    instances = {}
+    for slot, values in SURFACES.items():
+        name = "MI_EclipseFang_" + slot[3:]
+        path = f"{DST}/{name}"
+        if asset_lib.does_asset_exist(path):
+            instance = asset_lib.load_asset(path)
+        else:
+            instance = asset_tools.create_asset(name, DST, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        if not isinstance(instance, unreal.MaterialInstanceConstant):
+            fail(f"could not create {path}")
+        mat_lib.set_material_instance_parent(instance, parent)
+        for key, value in values.items():
+            if isinstance(value, tuple):
+                ok = mat_lib.set_material_instance_vector_parameter_value(instance, key, unreal.LinearColor(*value, 1.0))
+            else:
+                ok = mat_lib.set_material_instance_scalar_parameter_value(instance, key, float(value))
+            if not ok:
+                fail(f"{name}: the material has no parameter {key}")
+        mat_lib.update_material_instance(instance)
+        asset_lib.save_loaded_asset(instance, False)
+        instances[slot] = instance
+    log(f"{len(instances)} material instances")
+    return instances
+
+
+# ---------------------------------------------------------------- meshes
+def set_if_present(target, name, value):
+    try:
+        target.set_editor_property(name, value)
+        return True
+    except Exception as error:       # the option is named differently in this engine version
+        unreal.log_warning(f"[VBSword] import option {name} not set: {error}")
+        return False
+
+
+def import_meshes(instances):
+    # The importer must not make materials of its own: ours are assigned below by slot name.
+    pipeline = unreal.InterchangeGenericAssetsPipeline()
+    set_if_present(pipeline.get_editor_property("material_pipeline"), "import_materials", False)
+    mesh_options = pipeline.get_editor_property("mesh_pipeline")
+    set_if_present(mesh_options, "collision", False)           # carried on the body; hits use the blade sockets
+    set_if_present(mesh_options, "build_nanite", False)
+    override = unreal.InterchangePipelineStackOverride()
+    override.add_pipeline(pipeline)
+
+    tasks = []
+    for name in MESHES:
+        fbx = os.path.join(SRC, name + ".fbx")
+        if not os.path.isfile(fbx):
+            fail(f"missing {fbx}: run Tools/Blender/build_eclipse_fang.py first")
+        task = unreal.AssetImportTask()
+        task.set_editor_property("filename", fbx)
+        task.set_editor_property("destination_path", DST)
+        task.set_editor_property("automated", True)
+        task.set_editor_property("replace_existing", True)
+        task.set_editor_property("save", False)
+        task.set_editor_property("options", override)
+        tasks.append(task)
+    asset_tools.import_asset_tasks(tasks)
+
+    mesh_tools = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    meshes = {}
+    for name in MESHES:
+        path = f"{DST}/{name}"
+        mesh = asset_lib.load_asset(path) if asset_lib.does_asset_exist(path) else None
+        if not isinstance(mesh, unreal.StaticMesh):
+            fail(f"no static mesh {path} after import")
+        slots = [str(m.material_slot_name) for m in mesh.static_materials]
+        for index, slot in enumerate(slots):
+            if slot not in instances:
+                fail(f"{name}: unknown material slot {slot}")
+            mesh.set_material(index, instances[slot])
+        for socket in SOCKETS.get(name, []):
+            found = mesh.find_socket(socket)
+            if found is None:
+                fail(f"{name}: socket {socket} did not arrive")
+            at = found.relative_location
+            log(f"{name} socket {socket}: {at.x:.1f}, {at.y:.1f}, {at.z:.1f}")
+        if name in WITH_LODS:
+            options = unreal.StaticMeshReductionOptions()
+            options.auto_compute_lod_screen_size = False
+            options.reduction_settings = [
+                unreal.StaticMeshReductionSettings(percent_triangles=1.0, screen_size=1.0),
+                unreal.StaticMeshReductionSettings(percent_triangles=0.45, screen_size=0.22),
+                unreal.StaticMeshReductionSettings(percent_triangles=0.18, screen_size=0.07),
+            ]
+            mesh_tools.set_lods(mesh, options)
+        box = mesh.get_bounding_box()
+        triangles = [mesh.get_num_triangles(lod) for lod in range(mesh.get_num_lods())]
+        log(f"{name}: {box.min.x:.1f},{box.min.y:.1f},{box.min.z:.1f} to {box.max.x:.1f},{box.max.y:.1f},{box.max.z:.1f} cm; "
+            f"triangles per detail level {triangles}; slots {slots}")
+        asset_lib.save_loaded_asset(mesh, False)
+        meshes[name] = mesh
+
+    strays = [p for p in asset_lib.list_assets(DST, recursive=False, include_folder=False)
+              if p.rsplit("/", 1)[-1].split(".")[0].startswith("EF_")]
+    if strays:
+        unreal.log_warning(f"[VBSword] the importer made materials of its own (unused): {strays}")
+    return meshes
+
+
+# ---------------------------------------------------------------- where the sword sits on the body
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def unit(a):
+    length = math.sqrt(dot(a, a))
+    return (a[0] / length, a[1] / length, a[2] / length)
+
+
+def to_transform(location, x_axis, z_axis):
+    """A transform from a place and two directions: where the cutting edge faces (+X) and where the blade points (+Z)."""
+    z = unit(z_axis)
+    y = unit(cross(z, x_axis))
+    x = cross(y, z)
+    m = ((x[0], y[0], z[0]), (x[1], y[1], z[1]), (x[2], y[2], z[2]))      # columns: where the sword's X, Y, Z go
+    trace = m[0][0] + m[1][1] + m[2][2]
+    if trace > 0.0:
+        s = math.sqrt(trace + 1.0) * 2.0
+        q = ((m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s, 0.25 * s)
+    elif m[0][0] > m[1][1] and m[0][0] > m[2][2]:
+        s = math.sqrt(1.0 + m[0][0] - m[1][1] - m[2][2]) * 2.0
+        q = (0.25 * s, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s, (m[2][1] - m[1][2]) / s)
+    elif m[1][1] > m[2][2]:
+        s = math.sqrt(1.0 + m[1][1] - m[0][0] - m[2][2]) * 2.0
+        q = ((m[0][1] + m[1][0]) / s, 0.25 * s, (m[1][2] + m[2][1]) / s, (m[0][2] - m[2][0]) / s)
+    else:
+        s = math.sqrt(1.0 + m[2][2] - m[0][0] - m[1][1]) * 2.0
+        q = ((m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, 0.25 * s, (m[1][0] - m[0][1]) / s)
+    rotation = unreal.Quat(q[0], q[1], q[2], q[3]).rotator()
+    return unreal.Transform(location=unreal.Vector(*location), rotation=rotation, scale=unreal.Vector(1.0, 1.0, 1.0))
+
+
+def mount(bone, transform):
+    result = unreal.VBWeaponMount()
+    result.set_editor_property("bone", bone)
+    result.set_editor_property("offset", transform)
+    return result
+
+
+def on_body(pose, bone, location, edge_faces, blade_points):
+    """A mount given in body space (cm from between the feet: +X the hero's left, +Y forward, +Z up, reference pose)."""
+    b = pose[bone]
+    axes = (b["x"], b["y"], b["z"])
+    offset = (location[0] - b["pos"][0], location[1] - b["pos"][1], location[2] - b["pos"][2])
+    local = lambda v: tuple(dot(v, axis) for axis in axes)
+    return mount(bone, to_transform(local(offset), local(unit(edge_faces)), local(unit(blade_points))))
+
+
+def weapon_definition(meshes, pulse):
+    with open(REF_POSE, encoding="utf-8") as f:
+        pose = json.load(f)
+
+    # In the right fist. In the hand bone's own space the fingers point along -X, the palm faces +Y and the
+    # thumb side is +Z (measured from the finger bones of the reference pose). The grip lies across the palm,
+    # the blade leaves on the thumb side, the cutting edge faces where the knuckles face. The blade leans 30
+    # degrees toward the fingers: with the arm hanging, the point sinks toward the ground like a sword carried
+    # at ease (at 15 degrees it stuck out level, stiff as a rail).
+    in_hand = mount("hand_r", to_transform((-6.5, 2.8, -0.5), (-0.866, 0.0, -0.5), (-0.5, -0.05, 0.866)))
+
+    # Sealed, put away: hung edge-down at the left hip by the scabbard's two rings, hilt forward and up,
+    # point back and down. The first ring sits beside the hip; the pivot (the grip) lies 17.1 cm up the sword from it.
+    hip_points = unit((0.07, -0.64, -0.765))
+    ring = (21.0, -1.0, 96.0)
+    hip_pivot = tuple(ring[i] - 17.1 * hip_points[i] for i in range(3))
+    at_hip = on_body(pose, "pelvis", hip_pivot, (0.0, 0.3, -1.0), hip_points)
+
+    # Awakened, put away: across the back, grip over the right shoulder, point past the left hip, flat to the body.
+    # (10 cm further down the sword's own line than the first try, whose pommel stood above the head.)
+    back_points = unit((0.45, -0.06, -0.89))
+    on_back = on_body(pose, "spine_05", (-10.5, -18.1, 148.1), (1.0, 0.0, 0.5), back_points)
+
+    def form(mesh, ribbon, scabbard, carried, **numbers):
+        data = unreal.VBWeaponFormData()
+        data.set_editor_property("mesh", meshes[mesh])
+        data.set_editor_property("ribbon", meshes[ribbon])
+        data.set_editor_property("scabbard", meshes[scabbard] if scabbard else None)
+        data.set_editor_property("hand", in_hand)
+        data.set_editor_property("carried", carried)
+        for key, value in numbers.items():
+            data.set_editor_property(key, value)
+        return data
+
+    path = f"{DST}/DA_EclipseFang"
+    if asset_lib.does_asset_exist(path):
+        data = asset_lib.load_asset(path)
+    else:
+        factory = unreal.DataAssetFactory()
+        factory.set_editor_property("data_asset_class", unreal.VBWeaponDefinition)
+        data = asset_tools.create_asset("DA_EclipseFang", DST, unreal.VBWeaponDefinition, factory)
+    if not isinstance(data, unreal.VBWeaponDefinition):
+        fail(f"could not create {path} (build the C++ project first)")
+    data.set_editor_property("display_name", "Eclipse Fang")
+    # First numbers for the combat system to start from; nothing reads them yet.
+    data.set_editor_property("sealed", form("SM_EclipseFang_Sealed", "SM_EclipseFang_RibbonShort", "SM_EclipseFang_Scabbard", at_hip,
+                                            rest_glow=1.2, rest_light=0.0,
+                                            damage_multiplier=1.0, range_multiplier=1.0, attack_speed_multiplier=1.0,
+                                            energy_attacks=False))
+    data.set_editor_property("awakened", form("SM_EclipseFang_Awakened", "SM_EclipseFang_RibbonLong", None, on_back,
+                                              rest_glow=4.5, rest_light=2.0,
+                                              damage_multiplier=1.6, range_multiplier=1.4, attack_speed_multiplier=0.8,
+                                              energy_attacks=True))
+    # Brightness, judged in the game at night: glow 7 burned the energy channel to plain white, a 6 cd light lit
+    # the hero like a lamp, and the first transformation flash (250 cd) turned him and the ground white.
+    data.set_editor_property("carried_glow", 0.5)
+    data.set_editor_property("transform_glow", 40.0)
+    data.set_editor_property("transform_light", 20.0)
+    data.set_editor_property("energy_color", ENERGY)
+    data.set_editor_property("pulse_mesh", unreal.load_asset("/Engine/BasicShapes/Sphere"))
+    data.set_editor_property("pulse_material", pulse)
+    if not asset_lib.save_loaded_asset(data, False):
+        fail(f"could not save {path}")
+    for label, m in (("hand", in_hand), ("hip", at_hip), ("back", on_back)):
+        t = m.offset
+        log(f"mount {label}: bone {m.bone}, at {t.translation.x:.1f}, {t.translation.y:.1f}, {t.translation.z:.1f}, "
+            f"rotation pitch {t.rotation.rotator().pitch:.1f} yaw {t.rotation.rotator().yaw:.1f} roll {t.rotation.rotator().roll:.1f}")
+    log(f"saved {path}")
+
+
+def main():
+    glyphs = import_texture("T_EclipseFang_Glyphs")
+    detail = import_texture("T_EclipseFang_Detail")
+    surface = surface_material(glyphs, detail)
+    pulse = pulse_material()
+    instances = surface_instances(surface)
+    meshes = import_meshes(instances)
+    weapon_definition(meshes, pulse)
+    log("done")
+
+
+main()
