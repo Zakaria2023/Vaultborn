@@ -51,12 +51,15 @@ Game tests alone need about 9 GB free.
 
 ### 4. Choose where the hero's clothes come from
 
-MetaHuman Creator only has a plain shirt and shorts. The long black coat, trousers, gloves and boots of your brief need a real clothing asset (Claude's generated clothing was ugly and will not be tried again).
+MetaHuman Creator only has a plain shirt and shorts (now black with blue stitching). The long black coat, trousers, gloves and boots of your brief need a real clothing asset (Claude's generated clothing was ugly and will not be tried again).
+
+On 2026-12-23 Claude tried the trousers and shoes of the old stand-in character on him: his legs and feet showed through, because those clothes are cut for one fixed body. So the kind of asset matters:
 
 1. Go to <https://www.fab.com> and sign in with your Epic account.
-2. Search "MetaHuman outfit", "MetaHuman clothing", "long coat", "trench coat character".
-3. Check the **price** first, and that the page says it fits **MetaHumans** (or the UE5 mannequin skeleton).
-4. Tell Claude the names. Claude then tells you when to open Unreal and click **Add to Project**, and recolours it to black, royal blue and silver.
+2. Search "MetaHuman outfit", "MetaHuman Creator outfit", "long coat MetaHuman", "trench coat MetaHuman".
+3. Check the **price** first.
+4. On the page, look for words like **"MetaHuman Creator"**, **"Outfit Asset"**, **"fits any MetaHuman body"** and **Unreal Engine 5.6 or newer**. That kind is fitted to his body automatically. Clothes that only say "for MetaHuman male medium" or "UE4 / UE5 mannequin" will not fit him without an artist's work.
+5. **Before you buy anything, tell Claude the name or paste the link.** Claude checks whether it can fit him, then tells you when to open Unreal and click **Add to Project**, and recolours it to black, royal blue and silver.
 
 ### 5. Fab assets for the world and for sword animations (free ones first)
 
@@ -128,6 +131,7 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] Sprint and course tests with the new hero and the sword (2026-12-23, passed).
 - [x] Sword hand: the fingers close around the grip (2026-12-23, autopilot-tested).
 - [ ] Sword handling, the rest: left hand on the scabbard (Claude, no download needed); draw / sheathe / change-of-form animations (need a source); particles; ribbon as cloth.
+- [x] Stand-in outfit in the design's colours: black, royal-blue stitching (2026-12-23). Trousers and shoes from the old stand-in were tried and dropped (they do not fit his body).
 - [ ] Hero's costume and cloth for the coat. Waits for the clothing asset (above).
 - [ ] First level with real assets. Waits for the Fab assets and the Stage 1 document (above).
 - [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).

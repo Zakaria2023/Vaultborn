@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (night, later): outfit in the design's colours; trousers and shoes tried and dropped
+
+**Done**
+- `Tools/Unreal/setup_ren_look.py` (`OUTFIT_COLOURS`): our own copies of the built outfit's two materials, `MI_VB_Ren_Shirt` (black cloth, royal-blue stitching, the design's #234D9B) and `MI_VB_Ren_Shorts` (black). Before: charcoal with ember (orange) stitching.
+
+**Tried and dropped: trousers and shoes**
+- Idea: until a real costume exists, cover his bare legs and feet with the cargo trousers and running shoes of the stand-in MetaHuman Kellan (asset registry A-007), which are already in the project.
+- Result in the look test: **his legs showed through the trousers in large patches and his feet through the shoes**, from every side. Those pieces are cut for Epic's fixed "medium" male body; this hero's body, made in MetaHuman Creator, is a different shape, and nothing hides the body under clothes it was not built with.
+- Not committed. The three files the test had created (a one-colour texture, its picture and a shoe material) were removed again; the script holds a note so this is not tried twice.
+- What it means for the costume: trousers, boots and coat must come as an outfit that **MetaHuman Creator itself fits to his body** when it builds him (it then also hides the body underneath). Clothes made for the old fixed MetaHuman bodies will not fit. `TODO.md` item 4 now says what to look for on Fab.
+
+**Verified (standalone game, look test)**
+- Script: "outfit colours: MI_VB_Ren_Shorts, MI_VB_Ren_Shirt on 8 slot(s)", "done". Pictures: black shirt with a thin blue line at collar, sleeves and hem, black shorts, nothing showing through. He is still barefoot.
+- Frame rate with 12.7 GB of memory free at the start: 75, 72, 66 (far views), 59 (upper body), 43 (face), 43 (eyes). So the low close-up numbers of the two runs before (12 to 18) came from the PC being short of memory, not from the new eye materials.
+
+---
+
 ## 2026-12-23 (night): steel-blue eyes; everything merged into `main`; VS Code's false error fixed
 
 **From the user**

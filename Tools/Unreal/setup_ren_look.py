@@ -63,6 +63,20 @@ EYE_VALUES = {
     "Iris Global Saturation": 1.5,
 }
 
+# Colours of the built outfit (a T-shirt and shorts: all MetaHuman Creator offers) until the real costume
+# exists (Docs/CHARACTER_DESIGN.md, section 4). None keeps the colours it was built with (charcoal, ember
+# stitching). By the ending of the built material's name: (our copy's name, its colours). In these materials
+# diffuse_color_1 is the cloth and diffuse_color_2 the stitching.
+# Tried and dropped on 2026-12-23: the cargo trousers and running shoes of the stand-in MetaHuman Kellan (asset
+# registry A-007) over this body. They are cut for Epic's fixed "medium" male body; this hero's legs and feet
+# showed through them. Trousers and boots have to come with an outfit that MetaHuman Creator fits to his body.
+CLOTH_BLACK = (0.010, 0.010, 0.012, 1.0)        # linear colour; on screen about #1A1A1D
+ROYAL_BLUE = (0.017, 0.074, 0.328, 1.0)         # linear colour of the design's #234D9B
+OUTFIT_COLOURS = {
+    "_Shirt": ("MI_VB_Ren_Shirt", {"diffuse_color_1": CLOTH_BLACK, "diffuse_color_2": ROYAL_BLUE}),
+    "_Short": ("MI_VB_Ren_Shorts", {"diffuse_color_1": CLOTH_BLACK, "diffuse_color_2": CLOTH_BLACK}),
+}
+
 asset_lib = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
 
@@ -307,6 +321,22 @@ def main():
             raise RuntimeError(f"expected the face mesh to show the two built eye materials, found {count}")
         log(f"eyes: our copies of the eye materials on {count} slot(s) of the face, "
             + ", ".join(f"{n.replace('Iris ', '')}={v}" for n, v in EYE_VALUES.items()))
+
+    if OUTFIT_COLOURS:
+        copies = {}     # built material's name -> our recoloured copy (the outfit uses each on several slots)
+
+        def recolour(material):
+            name = material.get_name()
+            for ending, (copy_name, colours) in OUTFIT_COLOURS.items():
+                if name.endswith(ending):
+                    if name not in copies:
+                        copies[name] = own_instance(material, copy_name, vectors=colours)
+                    return copies[name]
+            return None
+        changed = sum(replace_materials(part, recolour) for part in clothes)
+        if len(copies) != len(OUTFIT_COLOURS):
+            raise RuntimeError(f"expected the built outfit to have materials ending in {list(OUTFIT_COLOURS)}, found {list(copies)}")
+        log(f"outfit colours: {', '.join(c.get_name() for c in copies.values())} on {changed} slot(s)")
 
     path = f"{LOOK_DIR}/{LOOK_NAME}"
     if asset_lib.does_asset_exist(path):
