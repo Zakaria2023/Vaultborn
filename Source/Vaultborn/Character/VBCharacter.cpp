@@ -111,12 +111,13 @@ AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
 		Body->SetAnimInstanceClass(MannequinAnim.Class);
 	}
 
-	// The hero's look for now: the MetaHuman "Kellan" from Epic's Game Animation Sample as a realistic stand-in
-	// for Ren (Tools/Unreal/setup_kellan.py), with the placeholder sword on his back. Without the Kellan asset
-	// the mannequin itself is shown. The full costume blockout (DA_Ren_Blockout) stays available for the mannequin.
-	static ConstructorHelpers::FObjectFinder<UVBBodyLook> KellanLook(TEXT("/Game/Vaultborn/Characters/Kellan/DA_Kellan_Look"));
+	// The hero's look: his own MetaHuman (white hair, light skin), built by Tools/Unreal/build_ren_metahuman.py
+	// and listed by Tools/Unreal/setup_ren_look.py, with the placeholder sword on his back. His clothes are
+	// MetaHuman Creator's default outfit until a real costume exists. Without the asset the mannequin itself is
+	// shown. The earlier stand-in (DA_Kellan_Look) and the costume blockout (DA_Ren_Blockout) stay available.
+	static ConstructorHelpers::FObjectFinder<UVBBodyLook> RenLook(TEXT("/Game/Vaultborn/Characters/Ren/DA_Ren_Look"));
 	static ConstructorHelpers::FObjectFinder<UVBAttachmentSet> Carried(TEXT("/Game/Vaultborn/Characters/Ren/DA_Hero_Carried"));
-	BodyLook = KellanLook.Object;
+	BodyLook = RenLook.Object;
 	Costume = Carried.Object;
 
 	// Template one-shot clips that fit our moves (placeholders until the traversal set, ANIMATION_REGISTRY AN-001/002).
@@ -241,6 +242,10 @@ void AVBCharacter::ApplyBodyLook()
 			SetMaterials(Hair, Entry.Materials);
 			Hair->SetupAttachment(Face);
 			Hair->RegisterComponent();
+			if (BodyLook->HairDetailLevel >= 0)
+			{
+				Hair->SetForcedLOD(BodyLook->HairDetailLevel);
+			}
 			LookComponents.Add(Hair);
 		}
 	}

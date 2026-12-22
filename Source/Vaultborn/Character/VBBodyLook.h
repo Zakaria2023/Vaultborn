@@ -3,7 +3,7 @@
 // A MetaHuman is several skinned meshes (body, face, clothes) plus hair grooms. Our animation runs on the
 // UE5 mannequin skeleton, whose bones have the same names, so the mannequin stays as the hidden "driver"
 // and every part follows its pose (AVBCharacter::ApplyBodyLook). Data only; written by
-// Tools/Unreal/setup_kellan.py.
+// Tools/Unreal/setup_ren_look.py (the hero) and Tools/Unreal/setup_kellan.py (the earlier stand-in).
 
 #pragma once
 
@@ -70,4 +70,13 @@ public:
 	/** Hair, eyebrows, eyelashes, beard: attached to the face. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	TArray<FVBGroom> Grooms;
+
+	/**
+	 * Detail level every groom is held at: 0 = full strands. -1 lets each groom choose by its size on screen.
+	 * A MetaHuman built at reduced quality keeps only some groom levels (1, 3, 5, 7) and relies on its
+	 * Blueprint's LOD sync to pick them; left to choose alone, the groom lands on an empty level and the hair
+	 * vanishes at a distance. The hero is always near the camera, so strands throughout.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = "-1"))
+	int32 HairDetailLevel = 0;
 };
