@@ -36,7 +36,7 @@ Categories: Locomotion · Traversal · Combat-Attack · Combat-Defense · HitRea
 
 ---
 
-## Required animation set (plan, 2026-12-12)
+## Required animation set (plan, 2026-12-12; sword rows added 2026-12-23)
 
 What the game needs, where each animation comes from, and where we stand. Sources:
 - **GASP**: Epic's Game Animation Sample. Downloaded 2026-12-12; 14 clips imported to `/Game/Vaultborn/Animations/GASP`.
@@ -50,7 +50,7 @@ Animations from existing games (Prince of Persia, Devil May Cry, …) are **neve
 | Group | Animation | Source | Status |
 |---|---|---|---|
 | Locomotion | Idle, walk, jog/run, sprint, starts/stops/pivots | TPL now; GASP motion matching (P7) | TPL in use |
-| Locomotion | Restless idle variations (fidget after 6 s) | MIX / MOCAP | Needed |
+| Locomotion | Still, composed idle with small variations (the hero is cold and calm since `CHARACTER_DESIGN.md` v2.0; no fidgeting) | MIX / MOCAP | Needed |
 | Air | Jump start (stand/run), fall loop, land (light, heavy, roll) | GASP (imported) | Imported, not wired |
 | Air | Double jump (Ember Step) | MIX ("flip"/"double jump") / FAB | Needed |
 | Dodge | Forward dash | TPL `MM_Dash` (AN-001) | **In use** |
@@ -68,5 +68,11 @@ Animations from existing games (Prince of Persia, Devil May Cry, …) are **neve
 | Slide | Slide start / loop / end | MIX / FAB | Needed |
 | Balance | Beam walk, wobble | MIX / FAB | Needed |
 | Swing | Pole swing, hook swing | FAB / MOCAP | Needed |
-| Combat | Sword idle, light combo (4), heavy, launcher, air combo, parry, hit reacts, deaths | FAB (sword pack) / MOCAP | Needed (M3+) |
-| Character | Ren facial cutscene animation | MetaHuman Animator / Live Link Face | Later |
+| Sword handling | **Grip pose** for the right hand (fingers closed around the grip); idle with the **left hand resting on the scabbard** | Hand pose made in Unreal (pose asset or Control Rig), no download needed | **Needed first** (2026-12-23): today the fingers stay relaxed and the left arm hangs across the hilt |
+| Sword handling | Draw from the hip scabbard, sheathe; quick-draw cut | FAB (katana / sabre pack) / MIX / MOCAP | **Needed**: today the sword changes place at once (`UVBWeaponComponent`) |
+| Sword handling | Awaken and seal (the 1.2 s change of form: raise the blade, brace, settle); draw from the back and return for the awakened form | FAB (greatsword pack) / MOCAP | **Needed**: today the hero stands still while the sword changes |
+| Combat | Sealed form: sword idle, light combo (4), heavy, launcher, air combo, parry and counter | FAB (one-handed sword / katana pack) / MOCAP | Needed (combat track) |
+| Combat | Awakened form: heavy two-handed set (idle, combo, charged cut, slam) | FAB (greatsword pack) / MOCAP | Needed (combat track) |
+| Combat | The four abilities: Crescent Rift, Phantom Step, Eclipse Cut, Abyss Awakening | Designed with the user first; then FAB / MOCAP | Needed (combat track) |
+| Combat | Hit reacts, deaths (hero and enemies) | FAB / MIX | Needed (combat track) |
+| Character | Kael facial cutscene animation | MetaHuman Animator / Live Link Face | Later |

@@ -4,6 +4,106 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23: the sword Eclipse Fang (two forms) built and tested in game; cause of the foil hair found and fixed; new brief recorded
+
+Work of 2026-12-22 (evening) and 2026-12-23. **Not committed yet** (waits for the user's go-ahead, together with the MetaHuman work below).
+
+**New direction from the user (2026-12-22)**
+- A brief "Main character design, sword design and Unreal Engine integration" with a concept sheet: the hero is now **Kael, the Exiled Heir** (silver-white hair swept back, pale skin, steel-blue eyes, long black coat with royal-blue lining and silver embroidery) and his sword is **Eclipse Fang**, one sword with a sealed and an awakened form. `CHARACTER_DESIGN.md` was rewritten as v2.0. The sheet is used for mood only; face, coat cut, ornaments and sword shapes are our own (`CHARACTER_DESIGN.md` §2).
+- A design document for **Stage 2, "Beneath the Eclipse"** (PDF): recorded in `STAGE_02_DESIGN.md`, not started. A message "the rest of the stages" arrived without a file; the Stage 1 document was never received.
+
+**Done: the sword**
+- `Tools/Blender/build_eclipse_fang.py` makes the models from numbers: sealed blade, awakened blade, scabbard, short and long ribbon, with attachment points, a detail texture and the engraving texture (our own "moon sign" script), and two preview pictures. Output in `Art/Weapons/EclipseFang/`.
+- `Tools/Unreal/setup_eclipse_fang.py` imports them and builds everything in Unreal: the shared materials `M_VB_WeaponSurface` and `M_VB_EnergyPulse`, 8 material instances, 5 meshes with three detail levels each (sealed 10,496 / 4,724 / 1,889 triangles; awakened 12,942 / 5,824 / 2,329; scabbard 4,004 / 1,802 / 721) and the data asset `DA_EclipseFang` (where it sits on the body, glow, timings, combat numbers). The materials are rebuilt on every run, so the script is the place to change them.
+- C++ (`Source/Vaultborn/Weapons/`, D-022): `UVBWeaponDefinition` (the data), `AVBWeapon` (the sword in the world: meshes, glow, light, the change of form), `UVBWeaponComponent` (on the character: carries it, draws it, asks for a change of form, gives combat the current numbers).
+- The change of form takes 1.2 seconds and is never an instant swap: the blade floods with light and swells, takes its new shape inside the light at 0.5 s, a thin shell of light snaps outward, the light drains and the blade settles.
+- New keys: **R** / D-pad up = draw or put away; **F** / left bumper = change form.
+- Put away, the sealed sword sits in its scabbard at the left hip; the awakened sword lies across the back. The ribbon hangs from the pommel and swings as one stiff strip.
+- Two new autopilot tests: `vb.Debug.AutoRun 7` (weapon: 19 screenshots through draw, both changes of form and sheathing) and `vb.Debug.AutoRun 8` (hair probe: the same close-up with one lighting feature switched off at a time).
+
+**Problems met (sword)**
+- **The change of form turned the hero and the floor white.** The flash light was 250 candela a hand's width from his body; even 38 was too much. Now 20 for the flash and 2 at rest, with a weaker glow.
+- **The shell of light was invisible, then a huge white dome.** In an additive material Unreal already multiplies colour by opacity, so wiring the rim into both squared it away. Opacity is now unconnected; the rim is thinner and fades faster.
+- **A white spot burned into the shirt** when the awakened sword was on the back. Put away, the sword now has no light and half its glow (`CarriedGlow`).
+- **The engraving of the awakened blade bled into one white strip.** New material value `GlyphGlow` (0.4 on the blade) and a lower rest glow.
+- **The ribbon pointed along the sword** in the first test: the tested program had been built before the ribbon code was written. Rebuilt.
+- **The setup script crashed** ("`!IsRooted()`") when rebuilding a material. Cause: the character's C++ constructor loaded the sword's data asset; everything loaded at that moment is locked in memory for the whole editor session (`FUObjectArray::CloseDisregardForGC`) and cannot be edited by a script. Fix: the character now holds only the *path* to the data asset and loads it when the game starts (a "soft reference"). Rule for the future: **constructors must not hard-load content that scripts rebuild.**
+- **Test close-ups were taken from far away:** the gameplay camera resets its distance every frame. The test now sets its view every frame.
+
+**Verified (sword)**
+- C++ build: succeeded (5 builds over the session, the last after the final code change).
+- Setup script: exit code 0, no errors, twice in a row (peak memory 8.1 GB).
+- Weapon test, four rounds, every one reached "weapon test done". Log each time: "carries Eclipse Fang", "now awakened (damage x1.60, range x1.40, speed x0.80, energy attacks yes)", "now sealed (damage x1.00, range x1.00, speed x1.00, energy attacks no)".
+- Pictures of the last round looked at one by one (`Saved\Screenshots\WindowsEditor\VBAuto_Weapon_*.png`): scabbard at the left hip; sword in the right hand pointing 30° down; sealed blade dark and polished with a silver edge, faint blue engraving and crescent guard; change of form reads as light → new shape → shell → settle and no longer whites out the hero; awakened blade with a clean glowing channel; on the back without a hot spot; back to sealed and sheathed correctly.
+
+**Known limits (sword), not done**
+- The hero does not move for any of it: no draw, sheathe or transformation animation, and his fingers stay relaxed around the grip (no grip pose). At the hip his left arm hangs across the hilt (needs a hand-on-scabbard pose).
+- No particles (the slots for Niagara effects exist; no effect has been made). The shell of light uses the engine's sphere, whose flat faces show when it is large.
+- The ribbon is a stiff strip, not cloth. The engraving is soft at the test's 1280×720.
+- The sword does nothing in combat yet: there is no combat system. Not played by hand.
+
+**Done: the white hair's foil look**
+- Correction of an earlier report: switching off one hair highlight ("TRT") did **not** fix it.
+- The hair probe (`vb.Debug.AutoRun 8`) switched features off one at a time. The foil stayed without the lamps' direct highlights, without the sun and without the sky light. It disappeared only with `r.HairStrands.SkyLighting 0`: the cause is the hair's **environment lighting**. In its default mode each strand looks up the surrounding light in a single direction, so every strand that happens to point at a bright lamp lights up fully, and on white hair that reads as foil (`HairStrandsEnvironmentLighting.usf`).
+- Fix: `r.HairStrands.SkyLighting.IntegrationType=1` in `Config/DefaultEngine.ini` under `[SystemSettings]`. Each strand now averages the surrounding light over many directions (the mode Epic's own "Cinematic" quality uses).
+- Verified in game from the settings file: the log shows the value 1, and the close-up shows soft silver-white hair with no glitter. Comparison pictures were looked at side by side (old setting forced on the command line against the new one).
+- Cost: **not measurable on this PC today.** Frame rate of the face close-up over three runs with the fix: 41, 49, 45; without it: 61, 20, 19. The same view with the same setting swings by a factor of three, because the test runs with other programs open and close to the memory limit (3.7 GB of commit left). So the numbers neither show a cost nor rule one out. To measure properly (GPU time of the hair pass, `stat gpu`) once the PC is free. A cheaper variant (8 samples instead of 16) was tried and was not faster in this noise.
+
+**Also done at the user's request, outside this project:** cache and junk cleared in the other projects under `D:\work` (not `SOT\khallha`, not this project, not the engine): three `.next` folders, two `node_modules\.cache` folders, 54 TypeScript build-info files and one dev log. 4.72 GB freed (D: 23.7 → 28.4 GB free). Kept on purpose: every `node_modules` (93.7 GB in 122 folders: deleting them means reinstalling), `.vercel` (project link settings), files inside a backup folder, and log files tracked in git.
+
+**Not tested / open**
+- Sprint test and course test with the new hero and the sword: still not run. Nothing played by hand.
+- The hero still has the old look (hair style "S_Messy", grey-green eyes, charcoal shirt and shorts, barefoot). The rebuild for the new brief (swept-back hair, steel-blue eyes) needs about 16 GB of free memory; the PC had 10 to 12 GB.
+- Costume, cloth, combat, the four abilities, enemies, HUD, a real level: not started (`CHARACTER_DESIGN.md` §10, `DEVELOPMENT_ROADMAP.md`).
+
+---
+
+## 2026-12-22: Ren's own MetaHuman (white hair, light skin) built by script and shown in game; hair look and final tests still open
+
+Work of 2026-12-19 (night) and 2026-12-22. **Not committed yet**: the last tests are blocked by PC memory (see the end of this entry).
+
+**Done**
+- The user installed **MetaHuman Creator Core Data** (5.75 GB, 1,816 files) into the engine. In the current Epic Games Launcher it is under **Develop → Tools → Unreal Engine 5.9.0 → "..." → Manage modules and plugins**. The Launcher refuses while any Unreal Editor is open.
+- Plugin `MetaHumanCharacter` enabled in `Vaultborn.uproject`, **Editor target only** (it is a tool, the game does not need it).
+- `Tools/Unreal/build_ren_metahuman.py`, three stages chosen with `VB_REN_STAGE`:
+  - **design**: makes `Content/Vaultborn/Characters/Ren/MHC_Ren` from Epic's preset face "Orlando", moved 40 % towards "Victor" (so it is nobody's stock face); skin tone U 0.08 / V 0.35 (light); hair "S_Messy" in white; eyebrows "M_Thick"; beard and moustache stubble; the Core Data's only outfit (shirt and shorts) in charcoal with ember stitching.
+  - **cloud**: face rig (joints only, 77 s) and full-resolution skin textures from Epic's MetaHuman service. The user signed in to Epic once in the browser; the sign-in is kept.
+  - **build**: game-ready assets, "Optimized" pipeline at High quality: `Content/MetaHumans/Ren` (90 assets, 286 MB, Blueprint `BP_Ren`) and `Content/MetaHumans/RenCommon` (211 shared assets, 246 MB).
+- `Tools/Unreal/setup_ren_look.py`: reads `BP_Ren` and writes `Content/Vaultborn/Characters/Ren/DA_Ren_Look` (body, face, 1 clothing mesh, 5 grooms with bindings and materials).
+- C++: `AVBCharacter` now loads `DA_Ren_Look` instead of `DA_Kellan_Look`. New `UVBBodyLook::HairDetailLevel` (default 0): every groom is held at that level with `UGroomComponent::SetForcedLOD` (D-021).
+
+**Problems met**
+- **Out of memory, three times** in the design stage ("the paging file is too small"). The MetaHuman stages need a lot: design 11.5 GB, cloud 12.5 GB, build 18.4 GB (peak private memory, 4 cores). They only succeeded once about 16 GB of commit was free, which means other projects' dev servers and builds must be closed.
+- **Texture download failed once** with "Server Error" from Epic's service. A retry loop was added; the next attempt worked (face 15 s, body 25 s).
+- **The build "failed" twice with `Cannot break link ... Face_ControlBoard_CtrlRig`.** The log shows "MetaHuman Character assembly succeeded" first: the build finishes, then the engine's rig code reports one dangling wire in Epic's face control rig, and a report made during a script call becomes a Python exception (`RigVMController.cpp`, `ReportError`). In the editor window it is only a log line. The script now tolerates exactly that report, checks that `BP_Ren` exists, and saves. My first diagnosis (a clash with Kellan's shared files) was wrong about the cause.
+- **Shared folder.** The engine does replace older files in a shared "Common" folder (`DuplicateDepedenciesToNewRoot` in `MetaHumanCharacterBuild.cpp`), and Kellan's are older. So Ren's shared assets go to their own folder, `RenCommon`, and the script saves only Ren's two folders. Kellan's files are unchanged (checked with git).
+- **Bald from gameplay distance.** At reduced quality the build keeps only some groom levels (cards for levels 1 and 3, meshes for 5 and 7) and `BP_Ren` uses a LOD sync component to jump between them. Our character lets grooms choose alone, so at distance they chose an empty level. Fixed with `HairDetailLevel` 0 (strands always); the hero is always near the camera.
+- **Frost on the face.** White eyebrows and stubble glittered: nearly unpigmented strands pass the lamp light straight through. Dark ash (melanin 0.8, no white strands) looks natural. Tested by editing the built hair materials directly; the value is now in the build script.
+- **White hair looks like shiny foil in close-up under the gym's warm lamps. Open.** What was tried:
+  - Lower lightness, higher roughness (0.65): little change.
+  - Shadows on for the 16 lamp lights: worse (steel-grey hair with gold streaks, 10 to 15 fps slower). Reverted; the level file is back to the committed version.
+  - Less specular, roughness 0.85: darker, streaks stay.
+  - One start with lamp shadows on ended in a graphics driver hang (`DXGI_ERROR_DEVICE_HUNG`, frame 3). It did not repeat.
+- Facts about Epic's hair material `M_hair_v4`, for later: base colour comes from `hairMelanin`, `hairRedness`, `hairDye` and the white-strand mix (`WhiteAmount`, `LightAmount`, `WhiteMelininLow/High`); roughness = `HairRoughness` varied per strand by `RoughnessVariation`; specular = `Spec0/Spec1` times `SpecEdge/SpecFront`.
+
+**Verified (standalone game, autopilot look test, 1280x720 window, 2026-12-19)**
+- C++ builds. Log: "body look DA_Ren_Look applied (8 parts)".
+- Screenshots: light skin, the blended face, white hair, stubble, charcoal shirt and shorts, barefoot, placeholder sword on the back. Body proportions and joints look right in the idle pose.
+- With the hair fix the white hair shows in all three gameplay-camera views.
+- Frame rate per view: 81 / 78 / 73 (gameplay camera), 76 (upper body), 65 (face).
+
+**Not tested / open**
+- **Sprint test and course test with Ren: not run.** Not played by hand.
+- The hair materials on disk hold the last values tried (white, roughness 0.85, no per-strand variation). **That combination has not been looked at in game.**
+- `MHC_Ren` (the editable character) still holds the first colours; the build script holds the new ash values. They come together at the next design + build run.
+- Planned for that run: hair style "S_SideSweptFringe" (falls over the forehead, as in the design; "S_Messy" is brushed up and makes him look older). Waiting for the user's choice.
+- Not done: eye colour (still the preset's grey-green, the design says dark amber-brown), the eyebrow scar, any real costume (the Core Data has one outfit), face animation, LOD sync.
+- `setup_ren_look.py` logs a 22 cm reference-pose difference at `spine_05` against the mannequin. That number compares the shared skeletons, not Ren's fitted mesh, so it proves nothing either way; the screenshots show no distortion.
+
+**Blocked on 2026-12-22:** the PC had 7.6 GB of commit free (other projects open in VS Code, Chrome, a TypeScript build). The standalone game needs more than 6.8 GB; the test was stopped by a memory guard when 1.2 GB was left. The design + build run needs about 16 GB free.
+
+---
+
 ## 2026-12-19 (evening): realistic hero in game: the MetaHuman "Kellan" as a stand-in; the user wants white hair and light skin
 
 **Request from the user:** realistic, high-end characters. Chosen route (asked in chat): Kellan from the Game Animation Sample as a stand-in now; world and sword from Fab assets the user adds. During the work: "I want the character to have white hair with white skin".

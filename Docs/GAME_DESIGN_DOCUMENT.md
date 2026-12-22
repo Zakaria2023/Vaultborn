@@ -3,6 +3,8 @@
 > Status: **Draft v0.4** (world moved to a Persian-inspired kingdom; approved by the user 2026-12-12). Last updated: 2026-12-12.
 > Internal codename: **Vaultborn** (D-001). Public title: TBD (checked against existing games and trademarks before announcing).
 > Creative direction decided by the dev team (Claude) at the user's request on 2026-12-11. Everything here is **original**; genre references describe *feel*, not content we copy.
+>
+> **⚠ Partly out of date since 2026-12-22.** The user's own briefs now lead: the hero is **Kael, the Exiled Heir** (cold and composed, silver-white hair, long black coat; `CHARACTER_DESIGN.md` v2.0), his sword is **Eclipse Fang** with a sealed and an awakened form, and the kingdom is called **Vareth** (`STAGE_02_DESIGN.md`). Where this document says Ren Ashvale, Oathsplitter, Aurelith, a "cocky" hero or "no white hair", the newer documents win. The story, world and weapon chapters here will be rewritten once all the stage documents have arrived (Stage 1 and the later stages are still missing). The guardrails that still hold: nothing copied from existing games; the coat is never red; no demonic arm; no sand, time-rewind or dagger themes; no "prince" hero.
 
 ---
 

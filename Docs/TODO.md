@@ -1,6 +1,7 @@
 # TODO
 
-> Last updated: 2026-12-19. Owner: **You** = needs you, **Claude** = I can do it (with your approval where noted).
+> Last updated: 2026-12-23. Owner: **You** = needs you, **Claude** = I can do it (with your approval where noted).
+> The hero is **Kael, the Exiled Heir** since your brief of 2026-12-22 (`CHARACTER_DESIGN.md`). Files made earlier still say "Ren" in their names.
 
 ## Done
 
@@ -10,41 +11,71 @@
 - [x] Editor opens the project. Git + LFS set up.
 - [x] Oathsplitter sword blockout and the gothic environment blockout kit (Blender, `Tools/Blender/`).
 - [x] **Parkour mechanics:** vault, climb onto, ledge hang, shimmy, climb up, drop, wall run, run up a wall, wall jump. Autopilot-tested.
-- [x] **Realistic hero pipeline:** a MetaHuman follows the animated mannequin (`UVBBodyLook`, D-020). Kellan from the Game Animation Sample is the stand-in.
+- [x] **Realistic hero pipeline:** a MetaHuman follows the animated mannequin (`UVBBodyLook`, D-020). Kellan from the Game Animation Sample was the stand-in; since 2026-12-19 the hero is our own MetaHuman, Ren (D-021).
+- [x] **MetaHuman Creator Core Data** installed (2026-12-19, 5.75 GB). In the Epic Games Launcher it is under **Develop → Tools → Unreal Engine 5.9.0 → "..." → Manage modules and plugins**. Epic sign-in for MetaHuman Creator done by you (it stays signed in).
 - [x] **M1 so far:**
   - C++ character: run, sprint, slow walk, jump with coyote time and jump buffer, dodge; keyboard, mouse and gamepad.
   - Gothic kit imported.
   - `L_ParkourGym` built, set as the startup map.
+- [x] **Sword "Eclipse Fang"** (2026-12-23): our own model in two forms (sealed, awakened) with scabbard and ribbon, in the game. **R** draws it, **F** changes its form. Autopilot-tested; pictures in `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_*.png` and `Art\Weapons\EclipseFang\EclipseFang_Preview.png`.
+- [x] **White hair no longer looks like foil** (2026-12-23): it was a lighting setting, fixed in `Config/DefaultEngine.ini`.
 
-## Now (You): two things only you can do
+## Now (You): five things only you can do
 
-### 1. Install "MetaHuman Creator Core Data" (for the white-haired, light-skinned hero)
+### 1. Send the stage documents again
 
-The hero will be made with MetaHuman Creator, which is part of your engine. It needs one free add-on.
+- Your message "the rest of the stages" arrived **without a file**. Please attach the files again.
+- The Stage 2 document refers to a **Stage 1 document** that Claude never received. Please send it too.
 
-1. Close the Unreal Editor if it is open.
-2. Open the **Epic Games Launcher**.
-3. Click **Unreal Engine** on the left, then the **Library** tab at the top.
-4. On the **5.9** engine tile, click the small **arrow next to Launch**, then **Options**.
-5. Tick **MetaHuman Creator Core Data**. **Read the size it shows.** Drive D: has about 14 GB free. If the add-on is bigger than 10 GB, stop and tell Claude first.
-6. Click **Apply** and wait for the download to finish.
-7. Tell Claude: "core data installed".
+### 2. Look at the sword and say what you think (10 minutes)
 
-Later, when Claude builds the hero, the editor will ask you once to **sign in with your Epic account** (the face rig and skin textures come from Epic's service). You type the password yourself; Claude never handles it.
+1. Open the two pictures in `Art\Weapons\EclipseFang\` (`EclipseFang_Preview.png`, `EclipseFang_Preview_Hilts.png`).
+2. Or play: open `Vaultborn.uproject`, press **Play**, then **R** to draw the sword and **F** to change its form.
+3. Tell Claude what to change (shape, size, colours, glow, where he carries it).
 
-### 2. Fab assets for the world and the sword (free ones first)
+Known and not done yet: he has no animation for drawing or changing the sword, and his fingers do not close around the grip.
 
-1. Go to https://www.fab.com and sign in with your Epic account.
-2. **Megascans** (free): search for stone walls, cobblestone, ruins, wooden beams, sand and rock. On each item click **Add to My Library**.
-3. **Architecture pack:** look at these and check the **price** before anything else: "Tancen - Fantasy Persian Temple & Shrine Architecture Kit", "Middle Eastern Town Gigapack", "The Middle East - An Arabic Persian Environment, Building Kit", "Arabian Palace - A Middle Eastern Environment". Paid packs are your decision.
-4. **Sword:** search "greatsword", set **Price: Free** and **Format: Unreal Engine**, pick one you like.
-5. Tell Claude the names. Claude then tells you when to open Unreal and click **Add to Project**.
+### 3. Free memory so Claude can rebuild the hero for the new design (5 minutes)
 
-Keep the Unreal Editor closed while Claude is testing (only one copy of Unreal fits in this PC's memory). Closing other projects' dev servers and builds also helps: they were using about 13 GB on 2026-12-19.
+The rebuild gives him the swept-back silver-white hair and steel-blue eyes of your brief. It needs about **16 GB** of free memory; on 2026-12-23 the PC had 10 to 12 GB.
 
-## Answered (2026-12-12)
+1. Save your work in your other projects.
+2. Close what you can do without for about 30 minutes: other VS Code windows (keep the one with Claude), running dev servers and builds (`npm run dev`, `tsc`), Chrome, Steam, ChatGPT, Telegram.
+3. Keep the Unreal Editor closed.
+4. Tell Claude: "memory is free".
 
-World: Persian-inspired dark fantasy kingdom, yes. Sword: curved sabres, then (2026-12-19) one big two-handed sword on the back. First milestone: P7a, done.
+Game tests alone need about 9 GB free.
+
+### 4. Choose where the hero's clothes come from
+
+MetaHuman Creator only has a plain shirt and shorts. The long black coat, trousers, gloves and boots of your brief need a real clothing asset (Claude's generated clothing was ugly and will not be tried again).
+
+1. Go to <https://www.fab.com> and sign in with your Epic account.
+2. Search "MetaHuman outfit", "MetaHuman clothing", "long coat", "trench coat character".
+3. Check the **price** first, and that the page says it fits **MetaHumans** (or the UE5 mannequin skeleton).
+4. Tell Claude the names. Claude then tells you when to open Unreal and click **Add to Project**, and recolours it to black, royal blue and silver.
+
+### 5. Fab assets for the world and for sword animations (free ones first)
+
+1. **Megascans** (free): search for stone walls, cobblestone, ruins, wooden beams, sand and rock. On each item click **Add to My Library**.
+2. **Architecture pack:** look at these and check the **price** before anything else: "Tancen - Fantasy Persian Temple & Shrine Architecture Kit", "Middle Eastern Town Gigapack", "The Middle East - An Arabic Persian Environment, Building Kit", "Arabian Palace - A Middle Eastern Environment". Paid packs are your decision.
+3. **Sword animations:** search "katana animation", "sword animation pack", "greatsword animation"; set **Format: Unreal Engine**. Combat needs these (draw, sheathe, combos, parry). Check the price.
+4. Tell Claude the names.
+
+Keep the Unreal Editor closed while Claude is testing (only one copy of Unreal fits in this PC's memory).
+
+### Small decisions waiting for your yes or no
+
+- `CHARACTER_DESIGN.md` §3 and §4 hold Claude's proposals: where the scars are, a coat that fastens to one side, a split back for running, silver armour on the right shoulder and left forearm.
+- What each of the four abilities does (Crescent Rift, Phantom Step, Eclipse Cut, Abyss Awakening): to be designed together when combat starts.
+- May Claude delete the old placeholders that are no longer shown (the grey costume blockout, the Oathsplitter placeholder swords, the stand-in Kellan)? Nothing is deleted without your yes.
+- Nothing of the hero or sword work is committed to git yet. Say "commit" when you are happy with it.
+
+## Answered
+
+- 2026-12-12: world = Persian-inspired dark fantasy kingdom. First milestone: P7a, done.
+- 2026-12-19: hero has white hair and light skin.
+- 2026-12-22: hero = Kael, the Exiled Heir; sword = Eclipse Fang with a sealed and an awakened form (this replaces the earlier sabres and the two-handed sword).
 
 - [x] Game Animation Sample downloaded (2026-12-12) and 14 clips imported into Vaultborn.
 
@@ -71,6 +102,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
    | Sprint | **Hold** Left Shift | Left stick click (toggle) |
    | Walk slowly (hold) | Left Alt | |
    | Dodge | Left Ctrl | B / Circle |
+   | Draw the sword / put it away | **R** | D-pad up |
+   | Change the sword's form (sealed ↔ awakened) | **F** | Left bumper |
    | While hanging: shimmy / climb up / let go | A D / Space / Ctrl | Stick / A / B |
    | Wall run | Run along a wall, Space toward it at an angle | |
    | Wall jump (during a wall run) | Space | A |
@@ -83,9 +116,14 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 
 - [x] Game Animation Sample clips wired: vault, climb onto, ledge grab, climb up, walk / run / sprint, wall run, run up a wall (2026-12-19, autopilot-tested).
 - [x] Realistic stand-in hero: the MetaHuman **Kellan** is the visible character (2026-12-19, autopilot-tested, 63 to 79 fps).
-- [ ] Our own MetaHuman hero (white hair, light skin) by script, replacing Kellan. Waits for the Core Data (above).
-- [ ] First level "The Undervaults" with real assets. Waits for the Fab assets (above).
-- [ ] Fit the Fab sword to the hero's back and hands.
+- [x] Our own MetaHuman hero (white hair, light skin) built by script and shown in game instead of Kellan (2026-12-19, look test: 65 to 81 fps).
+- [x] Sword Eclipse Fang: models, materials, both forms, carried at hip and back, timed change of form (2026-12-23, autopilot-tested).
+- [x] White hair's foil look fixed (2026-12-23).
+- [ ] Hero rebuild for the new brief: swept-back hair, steel-blue eyes, height; then scars. Waits for free memory (above).
+- [ ] Sprint and course tests with the new hero and the sword.
+- [ ] Sword handling: grip pose for the right hand, left hand on the scabbard (Claude can make these poses in Unreal); draw / sheathe / change-of-form animations (need a source); particles; ribbon as cloth.
+- [ ] Hero's costume and cloth for the coat. Waits for the clothing asset (above).
+- [ ] First level with real assets. Waits for the Fab assets and the Stage 1 document (above).
 - [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).
 - [ ] Wire the sprint start / stop clips and the lean-into-turn clips (already imported).
 - [ ] Jump start, fall and landing clips (P7c, already imported).
@@ -93,7 +131,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [ ] Tune movement from your feedback.
 - [x] Dodge plays the template dash clip (forward dodges); wall jump plays the template wall-jump clip.
 - [ ] Backward-hop dodge clip.
-- [ ] M3: sword combat (Oathsplitter light combo, dodge i-frames, training dummy).
+- [ ] Combat, first step (roadmap C1): light combo with Eclipse Fang in the sealed form, hit detection, dodge invulnerability, training dummy. Then the awakened move set and the four abilities (C2), then a first enemy and HUD (C3).
+- [ ] Stage 2 "Beneath the Eclipse" (`STAGE_02_DESIGN.md`): after combat, enemies, HUD and saving exist.
 
 ## Realistic graphics (You + Claude)
 

@@ -1,8 +1,9 @@
-# Character Design — Ren Ashvale (protagonist)
+# Character Design — Kael, "the Exiled Heir" (protagonist)
 
-> Status: **v1.0, approved by the user** (2026-12-12). Sword: **option B** (curved sabres).
-> This is a **written specification**. No concept art and no 3D model of Ren exist yet. The playable character is still Epic's grey mannequin (placeholder). §11 explains how the real character gets made and who does which step.
-> Story and personality: `GAME_DESIGN_DOCUMENT.md` §4–5. World: `ART_DIRECTION.md`.
+> Status: **v2.0** (2026-12-23), written from the user's brief of 2026-12-22 ("Main character design, sword design & Unreal Engine integration") and its concept sheet.
+> It **replaces v1.0** (Ren Ashvale: charcoal coat with ember-orange lining, six chest Seals, the two-part sword Oathsplitter). Files and assets made before the change still carry the name "Ren"; renaming them is an open housekeeping item (`TODO.md`).
+> This is a **written specification**. What exists as a real 3D asset today is listed honestly in §10: the sword does, the costume does not.
+> Story: `GAME_DESIGN_DOCUMENT.md` (being revised) and `STAGE_02_DESIGN.md`. World: `ART_DIRECTION.md`.
 
 ---
 
@@ -10,128 +11,123 @@
 
 | | |
 |---|---|
-| Name | Ren Ashvale ("the Vaultborn") |
-| Age / build | 24. Athletic, lean and agile, like a climber or free-runner with a swordsman's shoulders. **Not** a bodybuilder. About 182 cm. |
-| Role | Professional swordsman and traversal expert. The most powerful being in Aurelith, held back by six iron Seals in his chest. |
-| Personality in the design | Cocky and theatrical on the outside, with a hint of something haunted. Never fully still: the design should look ready to move. |
-| Read in one second | Dark, layered fighter's clothing, a **short split coat with an ember-orange lining**, a **glowing chest seam crossed by six iron Seals**, and a long curved blade on the back. |
+| Name | **Kael** (from the Stage 2 document). Working title: "the Exiled Heir". Heir of the fallen kingdom of **Vareth**. |
+| Age / build | 25 to 30. 185 to 190 cm. Athletic and lean: a swordsman who also climbs and runs walls. **Not** a bodybuilder. |
+| Bearing | Calm, disciplined, elegant. Cold, confident expression. He moves no more than he has to. |
+| Read in one second | A **long black coat with a royal-blue lining**, **silver-white hair swept back**, and a **dark curved sword at the left hip**. |
 
-Originality guardrails. Ren must **not** have:
-- a red longcoat with white hair;
-- a demonic arm;
-- a sand or time dagger;
-- a turban-and-vest "desert prince" costume;
-- the face, costume or silhouette of any existing game hero.
+## 2. Originality rules
 
----
+The brief names two existing characters as inspiration (the silver-haired swordsman of *Devil May Cry 5* and the black-sword hero of *Bleach*) and asks for **original assets inspired by them, not copies**. The game cannot ship a renamed copy of either, so this is how the line is drawn:
 
-## 2. Front view
-- **Head:** messy, medium-short hair falling over the forehead. Sharp, expressive brows. Light stubble.
-  - **Update 2026-12-19 (user):** Ren has **white hair and light skin**. (Before: dark hair with one ash-grey streak.) The guardrail above still holds: white hair is fine, a red longcoat with it is not, so the coat stays charcoal with the ember lining.
-- **Torso:**
-  - A fitted dark **leather cuirass** (chest armour) over a charcoal linen undershirt. The cuirass is split down the centre and laced, so the **glowing seam** on his chest shows through.
-  - **Six dark-iron Seals** riveted across the seam. Over the game they break one by one (story progression is visible on the model).
-- **Coat:** a **short split coat** (hip at the front, knee at the back) in charcoal with an **ember-orange inner lining**. Sleeves end at the elbow.
-- **Arms:**
-  - Left forearm: a **leather vambrace** (arm guard) with a brass edge.
-  - Right forearm: **wrapped cloth bindings** for grip.
-  - Both hands: **fingerless gloves** with reinforced palms for climbing.
-- **Waist:** a wide **embroidered sash** (dark red, with a gold geometric trim in our own pattern) under a **utility belt** with pouches (Ember shards, tools) and the hook-chain coil (Hookblade) on the left hip.
-- **Legs:** dark, fitted but flexible trousers with reinforced knees, wrapped at the calf.
-- **Boots:** soft-soled **climbing boots** to mid-calf, with wrapped ankles and a hard toe cap. These are distinctive: dark leather with an orange stitch line.
-
-## 3. Back view
-- The **coat tails split into two panels** that flare when he runs or jumps. This is his signature silhouette from the camera's view; the camera mostly sees his back.
-- The **sword harness** crosses the back diagonally, with Oathsplitter worn **on the back, handle over the right shoulder**.
-- A small **ember glow** shows through the coat's back vent when Surge is high.
-
-## 4. Side view
-- Slight **forward lean** in the idle pose: weight on the balls of the feet, always ready.
-- The sword's length reads clearly past the hip and shoulder.
-- The coat tails reach the back of the knee, short enough not to clip the legs during climbing animations.
-
-## 5. Face close-up
-- **Structure:** angular jaw, high cheekbones, slightly hooded eyes, a small scar through the right eyebrow.
-- **Eyes:** dark amber-brown; in Overdrive they glow ember-orange.
-- **Expression range** (needed for cutscenes): cocky grin, focused calm, sudden fear (the stillness panic), grief, laughter.
-- **Ethnicity:** a person of this fictional kingdom. In MetaHuman Creator we choose features consistent with the Persian-inspired setting, respectfully and without caricature. This is to be decided with the user during creation.
-
-## 6. Costume details (for modelling and texturing)
-| Part | Detail |
+| Taken from the references (mood only) | Made our own |
 |---|---|
-| Coat | Waxed canvas outer, wool-felt inner, ember silk lining. Frayed hem; burn marks near the bottom. Small brass buckles at the chest. |
-| Cuirass | Hardened leather plates sewn to a quilted base. Laced centre opening. Stamped with our geometric pattern. |
-| Seals | Six hand-forged iron bands with rivets. They glow orange at the edges when Surge is full; they crack and fall away with progression. |
-| Vambrace | Tooled leather with a thin brass edge. It takes sword-block scratches (texture detail). |
-| Sash | Woven wool, dark red, with a gold-thread geometric border (original pattern). |
-| Belt and pouches | Three pouches, a small knife, the Hookblade chain coil. |
-| Boots | Soft soles (climbing), hard toe, wrapped ankles, orange stitching. |
-| Wear and tear | Dust, ash, climbing scuffs on knees and palms. **No** blood on the base costume. |
+| Silver-white hair, pale skin, a cold and elegant attitude | The **face**: built in MetaHuman Creator from Epic's presets, not modelled on anyone |
+| A long dark coat with a blue lining | The **coat's cut and ornament** (§4): side-fastened in the manner of Vareth's riding coats, embroidered with the sword's moon-sign script |
+| A dark, slightly curved sword that has a second, larger form | Both **sword shapes** (§7), the transformation and every attack's look |
 
-**Practicality rule (for parkour):** no large shoulder pads, no long skirts, no loose capes below the knee, nothing that blocks the arms going above the head. Every piece must survive the hang, climb-up and wall-run animations without visible clipping.
+Guardrails that still hold from v1.0: the coat is **never red**; no demonic arm; no sand or time dagger; no turban-and-vest "desert prince" costume; never the face, costume or silhouette of an existing game or anime hero.
 
-## 7. Material specifications
-| Material | Look | Notes |
+## 3. Head and face
+
+- **Hair:** silver-white, **swept back**, with loose natural strands. MetaHuman style to use: `S_SlickBack` (short hair brushed back off the forehead).
+- **Eyes:** steel blue.
+- **Skin:** pale.
+- **Scars:** subtle. Proposal (yours to change): a thin scar through the left eyebrow and a short one along the right jaw.
+- **Eyebrows and stubble:** dark ash, not white. (Tested: white ones glitter like frost in game.)
+- **Expression range** for cutscenes: cold calm, contempt, restrained anger, grief, the rare half-smile.
+
+## 4. Costume
+
+From the brief:
+
+| Part | Detail | Material |
 |---|---|---|
-| Skin | Realistic subsurface scattering | MetaHuman skin shader |
-| Hair | Strand-based groom in cutscenes, cards in gameplay | MetaHuman hair |
-| Leather (cuirass, vambrace, boots) | Dark brown-black, satin sheen, worn edges lighter | Roughness 0.5–0.7 |
-| Canvas coat | Charcoal, matte, slightly frayed | Cloth simulation on the tails only (cost control) |
-| Silk lining | Ember orange, slight sheen | **Emissive mask**, brightens with Surge |
-| Iron Seals | Dark iron, hammered, rust in the crevices | Emissive orange edge |
-| Brass trims | Aged brass, rubbed bright on edges | Metallic 1, roughness 0.35 |
-| Wool sash | Dark red, fuzzy, gold thread | Fabric shading |
+| Coat | Long black combat coat to mid-calf, **high standing collar**, deep royal-blue lining | Black leather, satin sheen, worn lighter at the edges |
+| Embroidery | Silver thread with **original ornamental symbols** | The moon-sign script of the sword (§7), along the collar, cuffs and hem |
+| Inner layer | Fitted black shirt | Matte cloth |
+| Legs | Black tactical trousers | Heavy cloth, reinforced knees |
+| Hands | Leather gloves | Black leather |
+| Feet | Black combat boots | Leather, soft soles for climbing |
+| Fittings | Buckles and belts; the sword belt with two hanging straps for the scabbard | Blackened and silver metal |
+| Armour | **Subtle** silver armour, **asymmetric** | Worn silver |
 
-## 8. Colour palette
-| Use | Colour | Hex (guide) |
+Design choices added here to make it ours (proposals, yours to change):
+
+- The coat **fastens to one side** across the chest, like a riding coat of Vareth, and not down the middle.
+- From the waist down the back is **split into two panels** so it opens for running, climbing and wall runs.
+- Asymmetry: one silver plate on the **right shoulder** (the sword arm) and one vambrace on the **left forearm** (the guarding arm).
+
+**Practicality rule (for parkour):** nothing may block the arms going above the head, and nothing loose may hang below mid-calf. Every piece must survive the hang, climb-up and wall-run animations without visible clipping.
+
+## 5. Colour palette (from the brief)
+
+| Use | Colour | Hex |
 |---|---|---|
-| Base (coat, trousers) | Charcoal | `#26262B` |
-| Leather | Black-brown | `#2B1E17` |
-| Signature lining and glow | Ember orange | `#FF7A1A` |
-| Sash | Deep red | `#6E1B1B` |
-| Trims | Aged brass / old gold | `#9C7A3C` |
-| Seals | Dark iron | `#3A3A3F` |
-| Hair | White (user, 2026-12-19) | `#E8E6E1` |
+| Coat, base black | Near-black | `#101114` |
+| Lining, deep | Deep royal blue | `#101D42` |
+| Lining, lit; ribbon | Royal blue | `#234D9B` |
+| Silver: embroidery, armour, sword fittings | Cool silver | `#B8BEC8` |
+| Dark metal, leather | Warm charcoal | `#252328` |
+| Energy (sword glow, effects) | White-blue | `#B9DFFF` |
+| Hair | Silver-white | `#E8E6E1` |
 
-About 70% dark neutrals, 20% leather and brass, and 10% ember orange. The orange is reserved for the most important read: the lining, the chest and the sword's groove.
+About 75 % black and charcoal, 15 % blue, 10 % silver. The white-blue glow is reserved for the awakened sword and its attacks.
 
-## 9. Weapon — Oathsplitter
-The mechanics are unchanged (GDD §7.2): **two blades that lock together side by side** into one big two-handed blade (heavy, slow, launchers), or separate into a fast twin set (air combos). The user chose an **anime-katana style** on 2026-12-11. The Persian-inspired world raises a style question for the user to decide:
+## 6. Cloth and hair movement
 
-| Option | Look | Fit |
+Required by the brief: the coat, the sword's ribbon and the hair react to every movement (run, jump, wall run, climb, attacks) **without clipping** through the body. Tool: Chaos Cloth for the coat and ribbon, the groom's own physics for the hair.
+
+Status: **none of this exists yet.** The ribbon is a stiff strip that swings as a whole (a stand-in). The coat needs a real coat model first (§10).
+
+## 7. Weapon — Eclipse Fang
+
+One sword with two forms. **Built and in the game** (2026-12-23); details of how in `TECHNICAL_ARCHITECTURE.md` D-022.
+
+| | Sealed | Awakened |
 |---|---|---|
-| **A. Keep the anime katanas** (current blockout) | Straight-backed katanas, cord-wrapped grips, oval guards | Strong anime flair; in the story it's explained as foreign steel forged from the Wheel's own metal. |
-| **B. Curved sabres — CHOSEN by the user (2026-12-12)** | Two **deeply curved sabres** (Persian-sabre-inspired curve, our own profile). Dark blade, pale edge, **ember groove**, brass guard with our geometric piercing, cord-wrapped grip, ember tassel | Fits the kingdom; the curve makes very readable, stylish swing arcs. Keeps the lock-together mechanic. |
-| C. Hybrid | Katana grip and guard with a sabre-curved blade | A compromise. |
+| Character | Fast, precise, elegant | Heavy, long, with energy attacks |
+| Size | 112 cm overall, 82 cm blade, 3.7 cm wide | 153 cm overall, 112 cm blade, up to 15 cm wide |
+| Blade | Blackened steel with a silver cutting edge; a gentle curve; the back is sharpened for the last third | Two dark, obsidian-like plates around a **glowing white-blue core**; the back plate ends in a second point, the "fang" |
+| Hilt | Crescent guard, black leather grip under a spiral of silver wire, ring pommel | The same family, larger; dark collar |
+| Details | A band of engraved **moon signs** (our own script) that glows faintly | The signs and the core glow; a small light travels with the blade |
+| Ribbon | Short, midnight blue, from the pommel ring | Long, flowing |
+| Carried | In a black lacquer scabbard with silver bands at the **left hip** | Across the **back**, grip over the right shoulder (the scabbard stays at the hip, empty) |
+| First combat numbers | damage ×1.0, reach ×1.0, speed ×1.0 | damage ×1.6, reach ×1.4, speed ×0.8, energy attacks unlocked |
 
-In all options: about 100 cm blade, 150 cm total; an ember-orange glowing groove that brightens with Surge; worn on the back.
+**What makes it ours.** The curve, the sharpened back edge and the hilt proportions come from the Persian-inspired sabres of the game's own kingdom. The guard is a crescent (the eclipse), not a round or cross guard. The grip is wire-wound, not a diamond cord wrap. The awakened form is two plates around a core with a back fang, not a cleaver. The engraving is a script of moon phases drawn for this game.
 
-**Update 2026-12-19 (user):** the weapon on Ren's back is Oathsplitter in **sword mode: one big, broad, straight two-handed blade** (about 122 cm blade, 166 cm total) with a glowing ember seam down the middle where the two halves lock. The curved sabres remain the twin mode. The coat becomes a **long coat to mid-calf** (charcoal, ember lining, open at the front), replacing the short split coat in sections 2 to 4. DMC5's hero is a reference for presence only: no red coat, no white hair, none of that game's weapon designs. A placeholder of both exists in game (`DA_Ren_Blockout`); the real versions need real assets (section 11).
+**Transformation** (1.2 seconds, never an instant swap): the blade floods with light and swells slightly → at the brightest moment (0.5 s) it takes its new shape inside the light → a thin shell of light snaps outward → the light drains and the new blade settles to its size. The combat numbers change at the moment of the swap.
 
-## 10. Silhouette studies (to produce)
-Silhouettes are checked as **solid black shapes** from the gameplay camera (behind and above, about 4 m away). Must pass:
-1. **Running from behind:** split coat tails and the diagonal sword read instantly.
-2. **Hanging from a ledge:** arms, coat tails and sword do not merge into one blob.
-3. **Mid wall-run (side):** forward lean, coat flare and sword angle read clearly.
-4. **Combat stance:** the weapon is the clearest shape.
-5. **Next to a Hollow enemy:** Ren is clearly smaller and darker with an orange accent; the enemy is angular, glassy and violet.
+**Controls:** **R** (gamepad: D-pad up) draws the sword or puts it away. **F** (gamepad: left bumper) changes its form.
 
-How we make them: Claude builds a **proxy blockout** of Ren in Blender (simple shapes: body, coat panels, sword) and renders these five silhouettes, as was done for the sword blockout. They are proportion checks, not final art.
+Not done for the weapon: the hero's own animations for drawing, sheathing and transforming (he does not move; the sword changes place at once), a gripping hand (his fingers stay relaxed around the grip), particles (the slots exist, no Niagara effect is made), cloth for the ribbon.
 
-## 11. Production pipeline (who does what)
-| Step | How | Who | Status |
+## 8. Combat style and abilities (from the brief; none built yet)
+
+- Style: precise and economical. Light and heavy attacks, quick-draw cuts from the scabbard, combos, aerial attacks, parry and counter.
+- Four named abilities: **Crescent Rift**, **Phantom Step**, **Eclipse Cut**, **Abyss Awakening**. Their exact behaviour is to be designed with the user when the combat system is built (`DEVELOPMENT_ROADMAP.md`, combat track).
+- The sealed form is the fast, technical set; the awakened form is the heavy set and the only one with energy attacks.
+
+## 9. Animation requirements
+
+The full list with sources and status is in `ANIMATION_REGISTRY.md`. Character-specific notes:
+
+- Idle is **still and composed** (the opposite of v1.0's restless idle). With the sword at the hip, the left hand rests on the scabbard.
+- Parkour moves keep the sword and coat clear of the wall and of the body; wall contact uses hand and foot IK.
+- Sword animations needed first: draw, sheathe, awaken, seal, and a hand pose that closes around the grip.
+- Facial animation for cutscenes: the MetaHuman facial rig (Live Link Face or MetaHuman Animator later).
+
+## 10. What exists today, and who makes the rest
+
+| Piece | State (2026-12-23) | How it gets finished | Who |
 |---|---|---|---|
-| 1. Concept art | (a) Proxy blockout silhouettes and turnaround rendered in Blender, and (b) painted concept art from a human artist or an image tool the user chooses. Claude cannot paint concept art. | Claude (a), User (b) | To do |
-| 2. Body and face | **MetaHuman Creator**, built into UE 5.9 (plugin found in this install). It makes a realistic, fully rigged human inside the editor. | User at the controls, Claude guides step by step. Some MetaHuman steps may need an Epic account sign-in. | To do |
-| 3. Costume modelling | Blender (or Marvelous Designer for cloth). Retopology, UVs and textures (Substance Painter or Blender). MetaHuman outfit packs on Fab are an alternative. | A 3D artist, or the user with guidance. Claude can make **blockout** pieces and do the engine setup, not final sculpted clothing. | To do |
-| 4. Rig and skinning | The MetaHuman body comes rigged. Costume pieces are skinned to the MetaHuman skeleton (Blender) or fitted with the MetaHuman outfit tools. | Artist / user | To do |
-| 5. Animation | All gameplay animations are made for the UE5 mannequin skeleton (Game Animation Sample, Mixamo) and **retargeted** to Ren with IK Retargeter, the same method already used to bring in the sample's animations (`Tools/Unreal/gasp_export_anims.py`). | Claude | Pipeline proven 2026-12-12 |
-| 6. Engine integration | Ren Blueprint (child of `AVBCharacter`): mesh, Animation Blueprint (child of `UVBAnimInstance`), Seals and lining emissive driven by Surge, coat-tail cloth physics, LODs. | Claude | To do |
+| Body and face | **In game**: our own MetaHuman (`MHC_Ren`), light skin, a face blended from two of Epic's presets | Rebuild by script with the hair, eyes and height of §1 and §3 | Claude; needs about 16 GB of free memory on this PC |
+| Hair | **In game**, white, style "S_Messy" (brushed up). Looked like foil in close-up; cause found 2026-12-23 (`DEVELOPMENT_LOG.md`) | Switch to `S_SlickBack` in the rebuild; apply the lighting fix | Claude |
+| Eyes, scars | Preset grey-green eyes, no scars | Steel blue by script in the rebuild; scars need a skin-texture edit (to be worked out) | Claude |
+| Clothes | **Stand-in**: a plain dark shirt and shorts, barefoot (all MetaHuman Creator offers) | A real coat, trousers, gloves and boots: a MetaHuman-compatible outfit from Fab, or an artist. Scripted clothing was tried and judged ugly; it will not be tried again. | You choose the source; Claude fits it, colours it and sets up the cloth |
+| Sword, both forms, scabbard, ribbons | **In game and tested** (§7) | Animations, grip pose, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |
+| Combat and abilities | Nothing | Combat track | Claude |
+| Face animation | Nothing | Later | Claude + you |
 
-**Status 2026-12-19:** the game shows the Game Animation Sample's "Kellan" MetaHuman as a realistic stand-in (D-020, `DA_Kellan_Look`). Step 2 is next: our own MetaHuman with white hair and light skin, made with MetaHuman Creator by script once the user has installed the Core Data (TODO.md). It replaces Kellan by changing one data asset.
-
-## 12. Animation requirements
-The full list, with sources and status, is in `ANIMATION_REGISTRY.md` → *Required animation set*. Character-specific notes:
-- Idle has the **restless** quality: weight shifts, a finger tap. After 6 s of stillness he fidgets (a story clue).
-- The coat tails and sword need cloth and physics settings that hold up at sprint and wall-run speeds.
-- Facial animation for cutscenes: MetaHuman facial rig (Live Link Face or MetaHuman Animator later).
+Earlier assets that are no longer used but still in the project (removing them needs your permission): the mannequin costume blockout and the Oathsplitter placeholders (`ASSET_REGISTRY.md` A-003, A-006) and the stand-in MetaHuman Kellan (A-007).

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> Status: **Draft v0.2** (re-planned around the user's master directive). Last updated: 2026-12-19.
+> Status: **Draft v0.3** (re-planned around the user's master directive; character and sword brief and Stage 2 added 2026-12-23). Last updated: 2026-12-23.
 > A milestone is complete only when every acceptance criterion has been **tested in the editor or the standalone game**. After each milestone: build, check for errors, test, update the docs, and report what is done and what remains.
 
 ## Phases (user directive §10) and where we stand
@@ -8,16 +8,17 @@
 | Phase | Goal | Status |
 |---|---|---|
 | P1 | Art direction and world design | **Draft written**: `ART_DIRECTION.md`. Waiting for user confirmation. |
-| P2 | Protagonist character specification | **Draft written**: `CHARACTER_DESIGN.md`. Sword style to be chosen by the user. |
+| P2 | Protagonist character specification | **Rewritten 2026-12-23** from the user's brief: `CHARACTER_DESIGN.md` v2.0 (Kael, the Exiled Heir; sword Eclipse Fang). A few proposals in it wait for the user's yes or no (scars, coat cut, armour placement). |
 | P3 | Environment asset requirements and modular architecture | **Draft written**: `ART_DIRECTION.md` §4–6. |
 | P4 | Basic character movement | **Mostly done** (M1 below): run, hold-to-sprint, walk, jump, coyote time, dodge, speed-matched GASP locomotion. Remaining: double jump, GASP landings, sprint start/stop clips, tune the last ~10 % foot slide, feel play-test. |
 | P5 | Wall running and wall jumping | **Mechanics done**; body lean and run cycle done for the wall run and the run up a wall (autopilot-tested 2026-12-19). Remaining: wall-to-wall, per-foot wall IK, camera mode. |
 | P6 | Climbing and ledges | **Mechanics done**: grab, hang, shimmy, climb up, drop, run up a wall. Remaining: free climb, corners, ledge jumps, slide, balance. |
 | P7 | Parkour animations and camera | **P7a done** (autopilot-tested, waiting for the user's play-test): 27 GASP clips, clip-driven vault / climb onto / grab / climb up. Next: P7c jumps and landings, camera modes. |
 | P8 | Traversal test environment | Gothic gray-box gym exists. To rebuild as a Persian-kit gray-box gym with multiple routes. |
-| P9 | Final visual assets | Megascans + Fab kits + MetaHuman Ren (user choices and logins needed). |
+| P9 | Final visual assets | Hero's body and face in game (our own MetaHuman); **sword Eclipse Fang in game** (2026-12-23). Costume and world: waiting for assets (user choices and logins needed). |
 | P10 | Polish, optimise, test | 60 FPS at 1080p High on the dev laptop; scalability menu. |
-| C1–C3 | Combat track (old M3/M4/M6): sword combo, enemy AI, advanced combat | After P7, interleaved with P8–P9. |
+| C1–C3 | Combat track (old M3/M4/M6): sword combo, enemy AI, advanced combat | **Not started.** Now the main blocker for everything story-related: the sword's two forms, the four abilities and all of Stage 2 need it. |
+| S1, S2… | Story stages (levels with enemies, bosses, cutscenes) | Stage 2 design received (`STAGE_02_DESIGN.md`), not started. Stage 1 and the later stages: documents not received yet. |
 
 ## Next milestones (small and verifiable)
 
@@ -31,8 +32,15 @@
 | P4a | Double jump (Ember Step), as a toggle until Seals exist | Second jump in the air with its own animation | Play-test |
 | P6b | Slide under obstacles, beam balance | Both work in the gym | Play-test |
 | P8a | Persian-kit gray-box: Blender blockout kit (A, G, T kits) + new traversal gym with multiple routes and a hidden area | Every move has a test spot; routes measured to GDD §13 | Play-test |
-| P2a | Ren proxy blockout + silhouette renders (Blender) | Five silhouette checks rendered | Approve the shapes |
-| P9a | MetaHuman Ren (face and body): white hair, light skin | Ren body replaces the stand-in in game. **Stand-in done 2026-12-19:** the MetaHuman Kellan is the visible hero (D-020). | Install MetaHuman Creator Core Data; sign in to Epic in the editor when asked (TODO.md) |
+| P2a — **dropped 2026-12-19** | Costume proxy blockout (Blender) | Built once; the user judged generated clothing ugly. The look now comes from real assets (P9a, P9b) | — |
+| P9a — **first version in game 2026-12-19, not finished** | The hero's MetaHuman (face and body): white hair, light skin | Body replaces the stand-in in game: **done** (D-021, look test passed). Foil look of the white hair: **fixed 2026-12-23** (D-023). Still to do before this counts as complete: rebuild for the new brief (swept-back hair `S_SlickBack`, steel-blue eyes, height), sprint and course tests, scars. | Free about 16 GB of memory for the rebuild (close other projects) |
+| P9b | The hero's costume (long black coat with blue lining, shirt, trousers, gloves, boots, silver armour: `CHARACTER_DESIGN.md` §4–§5), then Chaos Cloth for the coat | He wears the designed costume instead of the shirt and shorts; the coat moves and does not clip in run, climb and wall run | Choose a MetaHuman-compatible outfit on Fab, or an artist. Scripted clothing was tried and judged ugly |
+| W1 — **done 2026-12-23** | Sword **Eclipse Fang**: sealed and awakened models, scabbard, ribbons, materials, carried at hip / back, drawn to the hand, timed change of form with glow, light and a shell of light (D-022) | Weapon test `vb.Debug.AutoRun 7` passes and its pictures look right: **done** (four rounds). Not played by hand | Play-test: **R** draws, **F** changes form. Say what looks wrong |
+| W2 | Sword handling: right-hand grip pose, left hand on the scabbard, draw / sheathe / awaken / seal animations wired to the weapon component; ribbon as cloth; Niagara particles for the change of form | The hero visibly draws, sheathes and transforms the sword; the hand closes around the grip | Animations need a source (`ANIMATION_REGISTRY.md`): a Fab sword pack, or record yourself |
+| C1 | First combat: light combo in the sealed form, hit detection, a training dummy with health, dodge invulnerability | Hit the dummy with a 3 to 4 hit combo; damage numbers match the weapon's form | Play-test; sword animation pack |
+| C2 | Awakened form move set and the four abilities (Crescent Rift, Phantom Step, Eclipse Cut, Abyss Awakening), an energy resource | Each ability designed with you first, then built and tested one by one | Decide what each ability does |
+| C3 | First enemy with AI, hero health and death, a minimal HUD (health, energy, form) | A fight that can be won and lost | Play-test |
+| S2 | Stage 2 "Beneath the Eclipse" (`STAGE_02_DESIGN.md`): seven chapters, new enemies, a three-phase boss | Starts only after C1–C3, a save system and a Stage 1 level exist; built chapter by chapter | Send the Stage 1 document and the rest of the stage documents; world assets from Fab |
 
 ---
 
