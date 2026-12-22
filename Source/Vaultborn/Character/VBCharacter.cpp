@@ -911,7 +911,8 @@ void AVBCharacter::TickAutoSprintTest()
 void AVBCharacter::TickAutoLookTest()
 {
 	// From world time 8 s (the look's materials have loaded by then), one second per view: front, left side and
-	// back from the gameplay camera (he faces +X at the start), then two close-ups with a portrait lens.
+	// back from the gameplay camera (he faces +X at the start), then three close-ups with a portrait lens
+	// (upper body, face, and the eyes from 42 cm: about 31 cm of his face across the picture).
 	struct FLookView
 	{
 		const TCHAR* Name;
@@ -925,6 +926,7 @@ void AVBCharacter::TickAutoLookTest()
 		{ TEXT("Look_Back"), 0.f, 0.f, 0.f },
 		{ TEXT("Look_Upper"), 150.f, 210.f, 42.f },
 		{ TEXT("Look_Face"), 160.f, 90.f, 70.f },
+		{ TEXT("Look_Eyes"), 172.f, 42.f, 66.f },
 	};
 	const float T = GetWorldTime() - 8.f;
 	const int32 Index = FMath::FloorToInt32(T);
@@ -939,7 +941,7 @@ void AVBCharacter::TickAutoLookTest()
 	static int32 MeasuredFrames = 0;
 	static double MeasureStart = 0.0;
 	const float Into = T - Index;
-	const uint16 Bit = static_cast<uint16>(2048 << Index);
+	const uint16 Bit = static_cast<uint16>(1 << Index);     // this test runs alone, so it may use the low bits
 	if (Into > 0.1f && (AutoRunShotsTaken & Bit) == 0)
 	{
 		if (MeasuredView != Index)

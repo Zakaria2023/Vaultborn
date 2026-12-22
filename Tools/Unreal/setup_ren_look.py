@@ -48,6 +48,21 @@ HAIR_STYLE = "Hair_S_SlickBack"
 HAIR_LIBRARY = "/MetaHumanCharacter/Optional/Grooms"
 HAIR_DIR = f"{LOOK_DIR}/Grooms"
 
+# Eye colour. None keeps the eyes the MetaHuman was built with (grey-green).
+# The built eye materials show a baked picture of the iris, in which the colour is fixed. Our copies of them
+# switch "Use Baked Material" off, so the eye material paints the iris itself from its values, and set the
+# values MetaHuman Creator's eye colour picker would write: a point on its colour chart
+# (/MetaHumanCharacter/Lookdev_UHM/Eye/Textures/T_iris_color_picker; "Hue" runs across it, "Value" down it) for
+# the primary colour and one for the secondary colour near the pupil. Epic's files are not changed.
+# The chart runs from blue-grey (Hue 0) through grey-green (0.45, his built colour) to brown (0.7 and up), and
+# from dark (Value 0) to light (1). Steel blue is its left edge.
+EYE_INSTANCES = {"MI_EyeL_Baked": "MI_VB_Ren_EyeL", "MI_EyeR_Baked": "MI_VB_Ren_EyeR"}
+EYE_VALUES = {
+    "Iris Primary Color Hue": 0.08, "Iris Primary Color Value": 0.72,
+    "Iris Secondary Color Hue": 0.15, "Iris Secondary Color Value": 0.45,
+    "Iris Global Saturation": 1.5,
+}
+
 asset_lib = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
 
@@ -151,6 +166,47 @@ def scatter_instance(built):
     return instance
 
 
+def own_instance(built, name, switches=None, scalars=None, vectors=None):
+    """Our copy of a built material instance, with some of its values changed. The built file is not touched.
+    A value taken out of the lists later stays as it was last set: delete our copy in the editor to start over."""
+    path = f"{MATERIAL_DIR}/{name}"
+    if asset_lib.does_asset_exist(path):
+        instance = asset_lib.load_asset(path)
+    else:
+        instance = asset_lib.duplicate_asset(built.get_path_name().rsplit(".", 1)[0], path)
+    if not isinstance(instance, unreal.MaterialInstanceConstant):
+        raise RuntimeError(f"could not make {path}")
+    for key, value in (switches or {}).items():
+        if not mel.set_material_instance_static_switch_parameter_value(instance, key, value):
+            raise RuntimeError(f"{built.get_name()} has no switch named '{key}'")
+    for key, value in (scalars or {}).items():
+        if not mel.set_material_instance_scalar_parameter_value(instance, key, value):
+            raise RuntimeError(f"{built.get_name()} has no value named '{key}'")
+    for key, value in (vectors or {}).items():
+        if not mel.set_material_instance_vector_parameter_value(instance, key, unreal.LinearColor(*value)):
+            raise RuntimeError(f"{built.get_name()} has no colour named '{key}'")
+    mel.update_material_instance(instance)
+    asset_lib.save_loaded_asset(instance, False)
+    return instance
+
+
+def replace_materials(part, replacement):
+    """Puts replacement(material) on every slot of the part for which it returns a material. Returns the count.
+    Looks at what each slot shows today: the look's override if it has one, else the mesh's own material."""
+    mesh = part.get_editor_property("mesh")
+    overrides = list(part.get_editor_property("materials"))
+    count = 0
+    for index, slot in enumerate(mesh.get_editor_property("materials")):
+        shown = overrides[index] if index < len(overrides) and overrides[index] else slot.get_editor_property("material_interface")
+        new = replacement(shown) if shown else None
+        if new:
+            overrides += [None] * (index + 1 - len(overrides))
+            overrides[index] = new
+            count += 1
+    part.set_editor_property("materials", overrides)
+    return count
+
+
 def library_hair(style, face_mesh):
     """A head hair style from MetaHuman Creator's library as (groom, binding) for face_mesh. See HAIR_STYLE."""
     source_groom = f"{HAIR_LIBRARY}/GroomAssets/Hair/{style}/{style}"
@@ -241,6 +297,16 @@ def main():
         head_hair.set_editor_property("materials", list(head_hair.get_editor_property("materials"))[:1])
         slots = [str(m.get_editor_property("slot_name")) for m in groom.get_editor_property("hair_groups_materials")]
         log(f"head hair: {HAIR_STYLE} from the library instead of the built {built}; material slots {slots}")
+
+    if EYE_VALUES:
+        def eye(material):
+            name = EYE_INSTANCES.get(material.get_name())
+            return own_instance(material, name, switches={"Use Baked Material": False}, scalars=EYE_VALUES) if name else None
+        count = replace_materials(face, eye)
+        if count < 2:
+            raise RuntimeError(f"expected the face mesh to show the two built eye materials, found {count}")
+        log(f"eyes: our copies of the eye materials on {count} slot(s) of the face, "
+            + ", ".join(f"{n.replace('Iris ', '')}={v}" for n, v in EYE_VALUES.items()))
 
     path = f"{LOOK_DIR}/{LOOK_NAME}"
     if asset_lib.does_asset_exist(path):

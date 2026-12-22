@@ -4,6 +4,32 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (night): steel-blue eyes; everything merged into `main`; VS Code's false error fixed
+
+**From the user**
+- "Merge all on the main and start work on the main." Done: `main` moved forward from `d455217` to `012d9eb` (10 commits, no conflicts, nothing rewritten). Work continues on `main`. The branch `p7-traversal-sprint-wallrun` still exists at the same commit.
+- "There are error on this file fix it" (`VBCharacter.cpp`). See "VS Code" below.
+
+**Done: eyes**
+- The built hero's eye colour is a baked picture of the iris (`T_EyeIrisL_BC`), so it cannot be changed with a value. `Tools/Unreal/setup_ren_look.py` now makes our own copies of the two built eye materials (`MI_VB_Ren_EyeL`, `MI_VB_Ren_EyeR`) with "Use Baked Material" switched off, so the eye material paints the iris itself, and sets the values MetaHuman Creator's eye colour picker would write (`EYE_VALUES`).
+- Those values are points on Epic's iris colour chart (`T_iris_color_picker`): blue-grey at the left edge, grey-green in the middle (his built colour, 0.45), brown from 0.7. Chosen: primary colour (0.08, 0.72), secondary colour near the pupil (0.15, 0.45), saturation 1.5.
+- The look test (`vb.Debug.AutoRun 6`) has a sixth picture, `VBAuto_Look_Eyes`, taken 42 cm from his face.
+
+**Done: VS Code**
+- The error was not a compile error (the build succeeds). VS Code's own code checker said "cannot open source file GroomComponent.h": its list of folders dated from 12 December, before the hair and particle modules were added to `Vaultborn.Build.cs`.
+- Fixed by generating the VS Code project files again: `Build.bat -projectfiles -project=<Vaultborn.uproject> -game -VSCode`. Result: 0 problems in the project. These files (`.vscode/`, `Vaultborn.code-workspace`) are local and not in git. **Do this again whenever a module is added to `Vaultborn.Build.cs` or a new `.cpp` file is created.**
+
+**Verified**
+- C++ build: succeeded. Look script: "eyes: our copies of the eye materials on 2 slot(s) of the face", "done".
+- Look test, twice: the irises are blue-grey in the eye close-up and still read as blue in the face close-up; hair and skin unchanged.
+- Frame rate, run 1 / run 2: far views 70, 70, 64 / 73, 70, 64; upper body 17 / 60; face 13 / 42; eyes 44 / 12. The close views swing by a factor of four between runs on this PC (free memory fell to 1.6 to 2.0 GB during the game), so they say nothing reliable about the cost of the new eye materials.
+
+**Known limits**
+- The look script's editor was stopped by the memory guard just after it logged "done" (free memory fell to 1.1 GB; it started with 10 GB because VS Code's C++ checker was holding 2.7 GB). Everything had been saved by then: the game loaded the new materials. Start this script only with 10.5 GB free or more.
+- The eye close-up is not centred: his idle pose holds the head about 8 cm to the side of the body's middle, where the camera aims.
+
+---
+
 ## 2026-12-23 (evening): swept-back hair, without waiting for the big rebuild
 
 The design asks for silver-white hair **swept back** (`CHARACTER_DESIGN.md` §3). The complete way is to rebuild the MetaHuman with that style, which needs about 16 GB of free memory; this PC had 12 to 13 GB. This step gets the style into the game with what the PC can do today.
