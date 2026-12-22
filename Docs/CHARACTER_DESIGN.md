@@ -30,7 +30,7 @@ Guardrails that still hold from v1.0: the coat is **never red**; no demonic arm;
 
 ## 3. Head and face
 
-- **Hair:** silver-white, **swept back**, with loose natural strands. MetaHuman style to use: `S_SlickBack` (short hair brushed back off the forehead).
+- **Hair:** silver-white, **swept back**, with loose natural strands. MetaHuman style: `S_SlickBack` (short hair brushed back off the forehead), in game since 2026-12-23.
 - **Eyes:** steel blue.
 - **Skin:** pale.
 - **Scars:** subtle. Proposal (yours to change): a thin scar through the left eyebrow and a short one along the right jaw.
@@ -125,7 +125,7 @@ The full list with sources and status is in `ANIMATION_REGISTRY.md`. Character-s
 | Piece | State (2026-12-23) | How it gets finished | Who |
 |---|---|---|---|
 | Body and face | **In game**: our own MetaHuman (`MHC_Ren`), light skin, a face blended from two of Epic's presets | Rebuild by script with the hair, eyes and height of §1 and §3 | Claude; needs about 16 GB of free memory on this PC |
-| Hair | **In game**, white, style "S_Messy" (brushed up). Looked like foil in close-up; cause found 2026-12-23 (`DEVELOPMENT_LOG.md`) | Switch to `S_SlickBack` in the rebuild; apply the lighting fix | Claude |
+| Hair | **In game**: silver-white, swept back (`S_SlickBack`, taken from MetaHuman Creator's library and bound to his head by `setup_ren_look.py`, 2026-12-23). The foil look is fixed (D-023). | The rebuild makes the same style part of the MetaHuman itself, with its far-distance versions (needed before a game is packaged). Hair physics: not started. | Claude |
 | Eyes, scars | Preset grey-green eyes, no scars | Steel blue by script in the rebuild; scars need a skin-texture edit (to be worked out) | Claude |
 | Clothes | **Stand-in**: a plain dark shirt and shorts, barefoot (all MetaHuman Creator offers) | A real coat, trousers, gloves and boots: a MetaHuman-compatible outfit from Fab, or an artist. Scripted clothing was tried and judged ugly; it will not be tried again. | You choose the source; Claude fits it, colours it and sets up the cloth |
 | Sword, both forms, scabbard, ribbons | **In game and tested** (§7), held in a closed fist | Animations, left hand on the scabbard, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |

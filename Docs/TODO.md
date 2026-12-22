@@ -19,6 +19,7 @@
   - `L_ParkourGym` built, set as the startup map.
 - [x] **Sword "Eclipse Fang"** (2026-12-23): our own model in two forms (sealed, awakened) with scabbard and ribbon, in the game. **R** draws it, **F** changes its form. Autopilot-tested; pictures in `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_*.png` and `Art\Weapons\EclipseFang\EclipseFang_Preview.png`.
 - [x] **White hair no longer looks like foil** (2026-12-23): it was a lighting setting, fixed in `Config/DefaultEngine.ini`.
+- [x] **Hair swept back** as in your design (2026-12-23). Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Face.png` and `VBAuto_Look_Upper.png`.
 
 ## Now (You): five things only you can do
 
@@ -37,7 +38,7 @@ Known and not done yet: he has no animation for drawing or changing the sword (i
 
 ### 3. Free memory so Claude can rebuild the hero for the new design (5 minutes)
 
-The rebuild gives him the swept-back silver-white hair and steel-blue eyes of your brief. It needs about **16 GB** of free memory; on 2026-12-23 the PC had 10 to 12 GB.
+The swept-back hair is already in the game. The rebuild makes it a full part of the character (needed before the game can be packaged for other PCs) and sets his height. It needs about **16 GB** of free memory; on 2026-12-23 the PC had 10 to 13 GB.
 
 1. Save your work in your other projects.
 2. Close what you can do without for about 30 minutes: other VS Code windows (keep the one with Claude), running dev servers and builds (`npm run dev`, `tsc`), Chrome, Steam, ChatGPT, Telegram.
@@ -69,7 +70,7 @@ Keep the Unreal Editor closed while Claude is testing (only one copy of Unreal f
 - `CHARACTER_DESIGN.md` §3 and §4 hold Claude's proposals: where the scars are, a coat that fastens to one side, a split back for running, silver armour on the right shoulder and left forearm.
 - What each of the four abilities does (Crescent Rift, Phantom Step, Eclipse Cut, Abyss Awakening): to be designed together when combat starts.
 - May Claude delete the old placeholders that are no longer shown (the grey costume blockout, the Oathsplitter placeholder swords, the stand-in Kellan)? Nothing is deleted without your yes.
-- Nothing of the hero or sword work is committed to git yet. Say "commit" when you are happy with it.
+- Git: every finished step is now committed on the branch `p7-traversal-sprint-wallrun` (your rule of 2026-12-23). Merging that branch into `main` waits for your yes.
 
 ## Answered
 
@@ -119,8 +120,9 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] Our own MetaHuman hero (white hair, light skin) built by script and shown in game instead of Kellan (2026-12-19, look test: 65 to 81 fps).
 - [x] Sword Eclipse Fang: models, materials, both forms, carried at hip and back, timed change of form (2026-12-23, autopilot-tested).
 - [x] White hair's foil look fixed (2026-12-23).
-- [ ] Hero rebuild for the new brief: swept-back hair, steel-blue eyes, height; then scars. Waits for free memory (above).
-- [ ] Sprint and course tests with the new hero and the sword.
+- [x] Swept-back hair from MetaHuman Creator's library, bound to his head (2026-12-23, look test passed).
+- [ ] Hero rebuild for the new brief: the hair as part of the MetaHuman, steel-blue eyes, height; then scars. Waits for free memory (above).
+- [x] Sprint and course tests with the new hero and the sword (2026-12-23, passed).
 - [x] Sword hand: the fingers close around the grip (2026-12-23, autopilot-tested).
 - [ ] Sword handling, the rest: left hand on the scabbard (Claude, no download needed); draw / sheathe / change-of-form animations (need a source); particles; ribbon as cloth.
 - [ ] Hero's costume and cloth for the coat. Waits for the clothing asset (above).

@@ -4,6 +4,31 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (evening): swept-back hair, without waiting for the big rebuild
+
+The design asks for silver-white hair **swept back** (`CHARACTER_DESIGN.md` §3). The complete way is to rebuild the MetaHuman with that style, which needs about 16 GB of free memory; this PC had 12 to 13 GB. This step gets the style into the game with what the PC can do today.
+
+**Done**
+- `Tools/Unreal/setup_ren_look.py` has a new setting, `HAIR_STYLE = "Hair_S_SlickBack"`. When it differs from the style the MetaHuman was built with, the script:
+  1. copies that style's hair from MetaHuman Creator's library into `Content/Vaultborn/Characters/Ren/Grooms/` (26 MB);
+  2. makes a new binding for his face mesh (`Hair_S_SlickBack_Binding`), with the engine carrying the hair roots over from the library's head (`SKM_Groom_Head_Legacy02`) to his;
+  3. puts both into `DA_Ren_Look`, keeping our white strands material `MI_VB_Ren_Hair`.
+- Setting `HAIR_STYLE = None` and running the script again brings the built style ("S_Messy") back.
+
+**Verified (standalone game, look test, run twice)**
+- Script: exit code 0, "done". Game: "body look DA_Ren_Look applied (8 parts)", no errors.
+- Pictures (front, side, upper body, face close-up): the hair is swept back off the forehead, sits on the head all the way round the hairline and above the ear, with no gap and no floating strands. Still silver-white without the foil glitter.
+- Frame rate: first run after the change 18 and 11 frames per second in the two close views, while the engine built the new hair's data; second run 75 / 71 / 65 far, 62 upper body, 42 face close-up (the old style gave 41 to 49 in the face close-up).
+
+**Known limits**
+- The back of the head was only seen from far away.
+- Only the full-detail strands are right. The copied hair's far-distance versions (cards, "helmet") still point at files inside the engine's MetaHuman Creator library, which exists only in the editor. This does not show today because the hero's hair is always held at full detail (D-021), but a packaged game needs the hair from the full rebuild.
+- In warm lamp light the hair reads silver-grey rather than white. The colour values were not changed in this step.
+
+**Found on the way:** in Python the engine's `UGroomBlueprintLibrary` is called `unreal.GroomLibrary` (its `ScriptName`). The first run failed on the other name; nothing was saved by that run.
+
+---
+
 ## 2026-12-23 (later): the hand closes around the sword's grip; commits are now made per step
 
 **Working rule from the user:** "Commit each step do not stack the files changes." The piled-up work was split into four commits (hero, sword, hair fix, docs); from now on every finished step is committed on its own.

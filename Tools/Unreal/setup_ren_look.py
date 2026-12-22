@@ -35,6 +35,19 @@ METALLIC_ATTRIBUTE = "57C3A161"      # first part of the engine's id for the Met
 # soft silver-white hair, no glitter (look test, close-up of the face).
 HAIR_VALUES = {"Scatter": 0.8, "HairRoughness": 0.85, "RoughnessVariation": 0.0}
 
+# Head hair style. None keeps the style the MetaHuman was built with ("Hair_S_Messy", brushed up).
+# The design wants the hair swept back (Docs/CHARACTER_DESIGN.md, section 3). The complete way is to rebuild the
+# MetaHuman with that style (build_ren_metahuman.py): the build shapes the hair to his head and makes its
+# far-distance versions, but it needs about 16 GB of free memory. Until this PC has that, the style is taken
+# straight from MetaHuman Creator's library: a copy of the groom, bound to his face mesh, with the engine
+# carrying the hair roots over from the library's head to his.
+# Limits of this shortcut: only the full-detail strands are right (the hero's hair is held at full detail
+# anyway, decision D-021), and the copy still points at the library's card meshes and textures, which only an
+# editor build of the game can find.
+HAIR_STYLE = "Hair_S_SlickBack"
+HAIR_LIBRARY = "/MetaHumanCharacter/Optional/Grooms"
+HAIR_DIR = f"{LOOK_DIR}/Grooms"
+
 asset_lib = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
 
@@ -138,11 +151,50 @@ def scatter_instance(built):
     return instance
 
 
+def library_hair(style, face_mesh):
+    """A head hair style from MetaHuman Creator's library as (groom, binding) for face_mesh. See HAIR_STYLE."""
+    source_groom = f"{HAIR_LIBRARY}/GroomAssets/Hair/{style}/{style}"
+    source_binding = unreal.load_asset(f"{HAIR_LIBRARY}/Bindings/Hair/{style}_Binding")
+    if not asset_lib.does_asset_exist(source_groom) or not isinstance(source_binding, unreal.GroomBindingAsset):
+        raise RuntimeError(f"MetaHuman Creator's library has no hair style {style} (is its core data installed?)")
+
+    groom_path = f"{HAIR_DIR}/{style}"
+    if asset_lib.does_asset_exist(groom_path):
+        groom = asset_lib.load_asset(groom_path)
+    else:
+        groom = asset_lib.duplicate_asset(source_groom, groom_path)
+        log(f"copied {source_groom} -> {groom_path}")
+    if not isinstance(groom, unreal.GroomAsset):
+        raise RuntimeError(f"could not copy the groom to {groom_path}")
+
+    binding_path = f"{HAIR_DIR}/{style}_Binding"
+    binding = asset_lib.load_asset(binding_path) if asset_lib.does_asset_exist(binding_path) else None
+    if binding and binding.get_editor_property("target_skeletal_mesh") != face_mesh:
+        raise RuntimeError(f"{binding_path} is bound to another face mesh; delete it in the editor and run again")
+    if not binding:
+        # The head the style was made on: the library binding's source mesh, or its target if it has no source.
+        authored_on = source_binding.get_editor_property("source_skeletal_mesh") or source_binding.get_editor_property("target_skeletal_mesh")
+        points = source_binding.get_editor_property("num_interpolation_points")
+        section = source_binding.get_editor_property("matching_section")
+        log(f"library binding: made on {authored_on.get_name() if authored_on else 'no mesh'}, "
+            f"{points} interpolation points, matching section {section}")
+        if not authored_on:
+            raise RuntimeError(f"the library's binding for {style} names no head mesh to carry the hair over from")
+        binding = unreal.GroomLibrary.create_new_groom_binding_asset_with_path(     # UGroomBlueprintLibrary's script name
+            binding_path, groom, face_mesh, points, authored_on, section)
+        if not isinstance(binding, unreal.GroomBindingAsset):
+            raise RuntimeError(f"could not make {binding_path}")
+        asset_lib.save_loaded_asset(groom, False)
+        asset_lib.save_loaded_asset(binding, False)
+        log(f"made {binding_path}: {style} bound to {face_mesh.get_name()}")
+    return groom, binding
+
+
 def main():
     blueprint = find_blueprint()
     log(f"blueprint: {blueprint.get_path_name()}")
 
-    body = face = None
+    body = face = head_hair = None
     clothes, grooms = [], []
     for component in components_of(blueprint):
         name = component.get_name().replace("_GEN_VARIABLE", "")
@@ -158,6 +210,8 @@ def main():
             entry.set_editor_property("binding", component.get_editor_property("binding_asset"))
             entry.set_editor_property("materials", materials)
             grooms.append(entry)
+            if name == "Hair":
+                head_hair = entry
             log(f"groom {name}: {groom.get_name()}, binding "
                 f"{'yes' if component.get_editor_property('binding_asset') else 'NO'}, {len([m for m in materials if m])} material(s)")
             continue
@@ -176,6 +230,17 @@ def main():
             clothes.append(entry)
     if body is None or face is None:
         raise RuntimeError("the Blueprint has no Body or no Face component with a mesh")
+
+    if HAIR_STYLE and head_hair is not None and head_hair.get_editor_property("groom").get_name() != HAIR_STYLE:
+        built = head_hair.get_editor_property("groom").get_name()
+        groom, binding = library_hair(HAIR_STYLE, face.get_editor_property("mesh"))
+        head_hair.set_editor_property("groom", groom)
+        head_hair.set_editor_property("binding", binding)
+        # Only the strands material (slot 0, our white instance) carries over: the built style's card and
+        # helmet materials use that style's own textures. The other slots keep the groom's own materials.
+        head_hair.set_editor_property("materials", list(head_hair.get_editor_property("materials"))[:1])
+        slots = [str(m.get_editor_property("slot_name")) for m in groom.get_editor_property("hair_groups_materials")]
+        log(f"head hair: {HAIR_STYLE} from the library instead of the built {built}; material slots {slots}")
 
     path = f"{LOOK_DIR}/{LOOK_NAME}"
     if asset_lib.does_asset_exist(path):
