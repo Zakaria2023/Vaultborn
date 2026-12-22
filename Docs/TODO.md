@@ -33,7 +33,7 @@
 2. Or play: open `Vaultborn.uproject`, press **Play**, then **R** to draw the sword and **F** to change its form.
 3. Tell Claude what to change (shape, size, colours, glow, where he carries it).
 
-Known and not done yet: he has no animation for drawing or changing the sword, and his fingers do not close around the grip.
+Known and not done yet: he has no animation for drawing or changing the sword (it changes place at once).
 
 ### 3. Free memory so Claude can rebuild the hero for the new design (5 minutes)
 
@@ -121,7 +121,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] White hair's foil look fixed (2026-12-23).
 - [ ] Hero rebuild for the new brief: swept-back hair, steel-blue eyes, height; then scars. Waits for free memory (above).
 - [ ] Sprint and course tests with the new hero and the sword.
-- [ ] Sword handling: grip pose for the right hand, left hand on the scabbard (Claude can make these poses in Unreal); draw / sheathe / change-of-form animations (need a source); particles; ribbon as cloth.
+- [x] Sword hand: the fingers close around the grip (2026-12-23, autopilot-tested).
+- [ ] Sword handling, the rest: left hand on the scabbard (Claude, no download needed); draw / sheathe / change-of-form animations (need a source); particles; ribbon as cloth.
 - [ ] Hero's costume and cloth for the coat. Waits for the clothing asset (above).
 - [ ] First level with real assets. Waits for the Fab assets and the Stage 1 document (above).
 - [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).

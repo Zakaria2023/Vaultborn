@@ -68,7 +68,8 @@ Animations from existing games (Prince of Persia, Devil May Cry, …) are **neve
 | Slide | Slide start / loop / end | MIX / FAB | Needed |
 | Balance | Beam walk, wobble | MIX / FAB | Needed |
 | Swing | Pole swing, hook swing | FAB / MOCAP | Needed |
-| Sword handling | **Grip pose** for the right hand (fingers closed around the grip); idle with the **left hand resting on the scabbard** | Hand pose made in Unreal (pose asset or Control Rig), no download needed | **Needed first** (2026-12-23): today the fingers stay relaxed and the left arm hangs across the hilt |
+| Sword handling | **Grip pose** for the right hand (fingers closed around the grip) | Computed by `Tools/Unreal/setup_eclipse_fang.py`, stored in `DA_EclipseFang`, applied by `UVBAnimInstance` (D-024). Not a clip | **In use** (2026-12-23, autopilot-tested) |
+| Sword handling | Idle with the **left hand resting on the scabbard** | Arm IK in the same C++ place as the grip pose, no download needed | **Needed**: today the left arm hangs across the hilt |
 | Sword handling | Draw from the hip scabbard, sheathe; quick-draw cut | FAB (katana / sabre pack) / MIX / MOCAP | **Needed**: today the sword changes place at once (`UVBWeaponComponent`) |
 | Sword handling | Awaken and seal (the 1.2 s change of form: raise the blade, brace, settle); draw from the back and return for the awakened form | FAB (greatsword pack) / MOCAP | **Needed**: today the hero stands still while the sword changes |
 | Combat | Sealed form: sword idle, light combo (4), heavy, launcher, air combo, parry and counter | FAB (one-handed sword / katana pack) / MOCAP | Needed (combat track) |

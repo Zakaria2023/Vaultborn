@@ -14,7 +14,8 @@ What it does (safe to re-run; it only writes Vaultborn's own assets):
      SlowWalkSpeed, MaxWalkSpeed, SprintSpeed), and its RateScale = game speed / the clip's own
      root speed. So at those speeds the feet travel exactly as fast as the capsule: no foot sliding.
   3. Animation blueprint /Game/Vaultborn/Animations/ABP_VB_Hero: a copy of the template ABP_Unarmed
-     (the template itself is left untouched) whose blend space player uses BS_VB_Locomotion.
+     (the template itself is left untouched) whose parent class is our C++ UVBAnimInstance and whose
+     blend space player uses BS_VB_Locomotion.
 """
 
 import math
@@ -160,6 +161,23 @@ def build_anim_blueprint(bs):
         unreal.EditorAssetLibrary.duplicate_asset(ABP_SRC, ABP_DST)
         log(f"copied {ABP_SRC} -> {ABP_DST}")
     abp = unreal.load_asset(ABP_DST)
+
+    # Our C++ animation class becomes the blueprint's parent (the template's is the engine's plain one). The
+    # graph and the template's own variables stay as they are; the parent adds the state the game publishes and
+    # lays the weapon hand's grip over the pose (Source/Vaultborn/Animation/VBAnimInstance.h).
+    parent = unreal.VBAnimInstance.static_class()
+    current = unreal.BlueprintEditorLibrary.generated_class(abp)
+    if current and unreal.MathLibrary.class_is_child_of(current, parent):
+        log(f"{ABP_DST}: parent class is already {parent.get_name()}")
+    else:
+        if not unreal.BlueprintEditorLibrary.can_reparent_blueprint(abp, parent):
+            raise RuntimeError(f"{ABP_DST} cannot take {parent.get_name()} as its parent class")
+        unreal.BlueprintEditorLibrary.reparent_blueprint(abp, parent)
+        current = unreal.BlueprintEditorLibrary.generated_class(abp)
+        if not (current and unreal.MathLibrary.class_is_child_of(current, parent)):
+            raise RuntimeError(f"{ABP_DST}: the parent class did not change to {parent.get_name()}")
+        log(f"{ABP_DST}: parent class is now {parent.get_name()}")
+
     package = abp.get_outermost()
     swapped = 0
     for node in unreal.ObjectIterator(unreal.AnimGraphNode_BlendSpacePlayer):

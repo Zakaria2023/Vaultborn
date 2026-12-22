@@ -4,9 +4,31 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (later): the hand closes around the sword's grip; commits are now made per step
+
+**Working rule from the user:** "Commit each step do not stack the files changes." The piled-up work was split into four commits (hero, sword, hair fix, docs); from now on every finished step is committed on its own.
+
+**Done**
+- **Grip pose.** `Tools/Unreal/setup_eclipse_fang.py` now works out how the right hand closes around the grip, from the hand's bones (`mannequin_ref_pose.json`) and the grip's size (an oval 3.1 × 2.3 cm, the guard 7 cm above the middle of the hand): every finger joint bends until the finger touches the grip (index 31° / 75° / 29°, middle 57 / 60 / 15, ring 70 / 44 / 33, little finger 76 / 29 / 44); the thumb is tried over a grid of its four movements and takes the pose closest to the grip that enters neither the grip, the fingers nor the guard. The result is stored in `DA_EclipseFang` (`GripPose`, 15 bones).
+- **Applied in C++** (D-024): `UVBAnimInstance` blends the grip in over 0.12 s when the sword is drawn and out when it is put away; `FVBAnimInstanceProxy` replaces the finger rotations after the Animation Blueprint's graph has run.
+- **`ABP_VB_Hero` now has `UVBAnimInstance` as its parent class** (`setup_locomotion.py`). Until today it was a plain copy of Epic's template and the C++ class was not connected to anything. Three members of the C++ class were renamed so they cannot clash with the template's own variables (`HorizontalSpeed`, `bHasMoveInput`, `Hero` / `HeroMovement`).
+
+**Verified (standalone game, autopilot)**
+- C++ build succeeded. Both setup scripts: exit code 0, no errors.
+- Weapon test: passed; in the close-ups the hand is a closed fist around the grip just behind the guard, with both forms of the sword.
+- Sprint test after the blueprint change: speeds 600 and 850, left foot swings 113 to 129 cm (before: 113 to 132). Locomotion is unchanged.
+- Course test after the blueprint change: two vaults (98 cm), four climbs onto ledges (103 to 198 cm) and the run up the end wall, each with its clip; screenshots show the hero animated in each move, the sword at his hip.
+
+**Known limits**
+- Seen only from the back of the hand. The palm side and the thumb were not looked at up close.
+- The grip pose is computed on the mannequin's hand bones; the visible MetaHuman hand follows those bones, but its skin is a little thicker or thinner in places, so fingers may sink into the grip slightly or float above it.
+- The left hand still hangs across the hilt when the sword is at the hip.
+
+---
+
 ## 2026-12-23: the sword Eclipse Fang (two forms) built and tested in game; cause of the foil hair found and fixed; new brief recorded
 
-Work of 2026-12-22 (evening) and 2026-12-23. **Not committed yet** (waits for the user's go-ahead, together with the MetaHuman work below).
+Work of 2026-12-22 (evening) and 2026-12-23. Committed on 2026-12-23 as separate steps: hero `5dbccce`, sword `a9ce44e`, hair fix `eabc8ae`, docs `861ec4c`.
 
 **New direction from the user (2026-12-22)**
 - A brief "Main character design, sword design and Unreal Engine integration" with a concept sheet: the hero is now **Kael, the Exiled Heir** (silver-white hair swept back, pale skin, steel-blue eyes, long black coat with royal-blue lining and silver embroidery) and his sword is **Eclipse Fang**, one sword with a sealed and an awakened form. `CHARACTER_DESIGN.md` was rewritten as v2.0. The sheet is used for mood only; face, coat cut, ornaments and sword shapes are our own (`CHARACTER_DESIGN.md` §2).
@@ -60,7 +82,7 @@ Work of 2026-12-22 (evening) and 2026-12-23. **Not committed yet** (waits for th
 
 ## 2026-12-22: Ren's own MetaHuman (white hair, light skin) built by script and shown in game; hair look and final tests still open
 
-Work of 2026-12-19 (night) and 2026-12-22. **Not committed yet**: the last tests are blocked by PC memory (see the end of this entry).
+Work of 2026-12-19 (night) and 2026-12-22. Committed on 2026-12-23 (`5dbccce`), after the user asked for a commit per step; the open tests are listed at the end of this entry.
 
 **Done**
 - The user installed **MetaHuman Creator Core Data** (5.75 GB, 1,816 files) into the engine. In the current Epic Games Launcher it is under **Develop → Tools → Unreal Engine 5.9.0 → "..." → Manage modules and plugins**. The Launcher refuses while any Unreal Editor is open.

@@ -383,6 +383,11 @@ def to_transform(location, x_axis, z_axis):
     y = unit(cross(z, x_axis))
     x = cross(y, z)
     m = ((x[0], y[0], z[0]), (x[1], y[1], z[1]), (x[2], y[2], z[2]))      # columns: where the sword's X, Y, Z go
+    return unreal.Transform(location=unreal.Vector(*location), rotation=rotator_from_matrix(m), scale=unreal.Vector(1.0, 1.0, 1.0))
+
+
+def rotator_from_matrix(m):
+    """The rotation whose matrix is m (rows of three; the columns are where X, Y and Z go)."""
     trace = m[0][0] + m[1][1] + m[2][2]
     if trace > 0.0:
         s = math.sqrt(trace + 1.0) * 2.0
@@ -396,8 +401,7 @@ def to_transform(location, x_axis, z_axis):
     else:
         s = math.sqrt(1.0 + m[2][2] - m[0][0] - m[1][1]) * 2.0
         q = ((m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, 0.25 * s, (m[1][0] - m[0][1]) / s)
-    rotation = unreal.Quat(q[0], q[1], q[2], q[3]).rotator()
-    return unreal.Transform(location=unreal.Vector(*location), rotation=rotation, scale=unreal.Vector(1.0, 1.0, 1.0))
+    return unreal.Quat(q[0], q[1], q[2], q[3]).rotator()
 
 
 def mount(bone, transform):
@@ -416,6 +420,174 @@ def on_body(pose, bone, location, edge_faces, blade_points):
     return mount(bone, to_transform(local(offset), local(unit(edge_faces)), local(unit(blade_points))))
 
 
+# ---------------------------------------------------------------- the hand closed around the grip
+# No clip we have closes the fingers, so the pose is worked out here from the hand's skeleton and the grip's
+# size and stored in the weapon asset; the game lays it over the animation (FVBAnimInstanceProxy).
+def add(a, b):
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+def sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def mul(a, s):
+    return (a[0] * s, a[1] * s, a[2] * s)
+
+
+def rotate(v, axis, degrees):
+    """v turned about a unit axis."""
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return add(add(mul(v, c), mul(cross(axis, v), s)), mul(axis, dot(axis, v) * (1.0 - c)))
+
+
+def distance_to_segment(p, a, b):
+    ab = sub(b, a)
+    t = max(0.0, min(1.0, dot(sub(p, a), ab) / max(dot(ab, ab), 1e-9)))
+    d = sub(p, add(a, mul(ab, t)))
+    return math.sqrt(dot(d, d))
+
+
+class Finger:
+    """Three bones and a fingertip in body space. Bending a joint carries everything beyond it along."""
+
+    def __init__(self, pose, names, tip_factor):
+        self.names = names
+        self.pos = [tuple(pose[n]["pos"]) for n in names]
+        self.axes = [[tuple(pose[n][a]) for a in "xyz"] for n in names]
+        self.ref_axes = [list(a) for a in self.axes]
+        self.tip = add(self.pos[2], mul(sub(self.pos[2], self.pos[1]), tip_factor))     # the skeleton has no tip bone
+
+    def copy(self):
+        other = Finger.__new__(Finger)
+        other.names, other.pos, other.tip = self.names, list(self.pos), self.tip
+        other.axes, other.ref_axes = [list(a) for a in self.axes], self.ref_axes
+        return other
+
+    def points(self):
+        return self.pos + [self.tip]
+
+    def bend(self, joint, own_axis, degrees):
+        """Turns bone `joint` about one of its own axes (0, 1, 2 = X, Y, Z)."""
+        axis, pivot = self.axes[joint][own_axis], self.pos[joint]
+        for k in range(joint, 3):
+            if k > joint:
+                self.pos[k] = add(pivot, rotate(sub(self.pos[k], pivot), axis, degrees))
+            self.axes[k] = [rotate(a, axis, degrees) for a in self.axes[k]]
+        self.tip = add(pivot, rotate(sub(self.tip, pivot), axis, degrees))
+
+    def bent(self, joint, own_axis, degrees):
+        other = self.copy()
+        other.bend(joint, own_axis, degrees)
+        return other
+
+
+def grip_pose(pose, place, edge_faces, blade_points, radii, guard_at, skin=0.8, side="r"):
+    """The finger bones' turns for a hand closed around an oval grip.
+
+    place, edge_faces, blade_points: the grip's centre and directions in the hand bone's space (the hand mount).
+    radii: half the grip's width toward the edge and toward the flat. guard_at: cm from the centre along the
+    blade to the guard. skin: cm from a finger bone's line to the finger's surface.
+    """
+    hand = pose["hand_" + side]
+    hand_axes = [tuple(hand[a]) for a in "xyz"]
+    to_body = lambda v: add(add(mul(hand_axes[0], v[0]), mul(hand_axes[1], v[1])), mul(hand_axes[2], v[2]))
+    in_hand_space = lambda p: tuple(round(dot(sub(p, tuple(hand["pos"])), a), 1) for a in hand_axes)
+    centre = add(tuple(hand["pos"]), to_body(place))
+    blade = unit(to_body(blade_points))
+    flat = unit(cross(blade, to_body(edge_faces)))
+    edge = cross(flat, blade)
+    palm_faces = hand_axes[1]
+
+    def gap(point):
+        """0: the finger's skin touches the grip. Below 0: inside it. (About 1 per grip radius.)"""
+        d = sub(point, centre)
+        return math.sqrt((dot(d, edge) / (radii[0] + skin)) ** 2 + (dot(d, flat) / (radii[1] + skin)) ** 2) - 1.0
+
+    def along(finger, first):
+        pts = finger.points()
+        return [add(pts[j], mul(sub(pts[j + 1], pts[j]), t / 4.0)) for j in range(first, 3) for t in range(1, 5)]
+
+    # The four fingers: joint after joint bends until some part of the finger beyond it touches the grip.
+    limits = (95, 110, 80)
+    solved = []
+    for name in ("index", "middle", "ring", "pinky"):
+        finger = Finger(pose, [f"{name}_0{i}_{side}" for i in (1, 2, 3)], 0.85)
+        pts = finger.points()
+        bends = []
+        for j in range(3):      # each joint's bending axis, found on the open hand: across the finger, in the palm's plane
+            ideal = unit(cross(unit(sub(pts[j + 1], pts[j])), palm_faces))
+            own = max(range(3), key=lambda k: abs(dot(finger.axes[j][k], ideal)))
+            bends.append((own, 1.0 if dot(finger.axes[j][own], ideal) > 0 else -1.0))
+        angles = []
+        for j, (own, sign) in enumerate(bends):
+            angle = next((a for a in range(limits[j] + 1) if min(gap(p) for p in along(finger.bent(j, own, sign * a), j)) <= 0.0), limits[j])
+            finger.bend(j, own, sign * angle)
+            angles.append(angle)
+        log(f"grip: {name} bends {angles[0]} / {angles[1]} / {angles[2]} degrees; tip at {in_hand_space(finger.tip)} "
+            f"in hand space, {gap(finger.tip):+.2f} from the grip")
+        solved.append(finger)
+
+    # The thumb closes around the grip between the index finger and the guard. Its four movements are tried over
+    # a grid; the best one lies closest to the grip without entering it, the fingers or the guard.
+    thumb = Finger(pose, [f"thumb_0{i}_{side}" for i in (1, 2, 3)], 0.9)
+
+    def moves_tip(joint, own, toward):
+        return dot(sub(thumb.bent(joint, own, 10.0).tip, thumb.tip), toward)
+
+    out_axis = max((1, 2), key=lambda own: abs(moves_tip(0, own, palm_faces)))         # lifts the thumb in front of the palm
+    out_sign = 1.0 if moves_tip(0, out_axis, palm_faces) > 0 else -1.0
+    curl_axis = 3 - out_axis                                                            # the other of Y and Z
+    across = unit(sub(solved[3].pos[0], solved[0].pos[0]))                              # index knuckle -> little finger's
+    curl_sign = [1.0 if moves_tip(j, curl_axis, across) > 0 else -1.0 for j in range(3)]
+    fingers = [(f.points()[j], f.points()[j + 1]) for f in solved for j in range(3)]
+
+    best = None
+    for out in range(-10, 71, 5):
+        for c1 in range(-15, 46, 5):
+            for c2 in range(0, 61, 5):
+                for c3 in range(0, 81, 5):
+                    trial = thumb.bent(0, out_axis, out_sign * out)
+                    trial.bend(0, curl_axis, curl_sign[0] * c1)
+                    trial.bend(1, curl_axis, curl_sign[1] * c2)
+                    trial.bend(2, curl_axis, curl_sign[2] * c3)
+                    pts = along(trial, 1)
+                    gaps = [gap(p) for p in pts]
+                    if min(gaps) < -0.03:
+                        continue                                        # inside the grip
+                    if max(dot(sub(p, centre), blade) for p in pts) > guard_at - skin:
+                        continue                                        # through the guard
+                    if min(distance_to_segment(p, a, b) for p in pts for a, b in fingers) < 2.0 * skin - 0.15:
+                        continue                                        # inside a finger
+                    cost = sum(g * g for g in gaps) / len(gaps) + 2e-5 * (out * out + c1 * c1 + c2 * c2 + c3 * c3)
+                    if best is None or cost < best[0]:
+                        best = (cost, (out, c1, c2, c3), trial, max(gaps))
+    if best is None:
+        fail("grip: no thumb pose fits around the grip")
+    thumb = best[2]
+    log(f"grip: thumb lifts {best[1][0]}, bends {best[1][1]} / {best[1][2]} / {best[1][3]} degrees; tip at "
+        f"{in_hand_space(thumb.tip)}, its furthest point {best[3]:+.2f} from the grip")
+    solved.append(thumb)
+
+    # Each bone's turn in its own space: from its reference rotation to the gripping one.
+    turns = []
+    for finger in solved:
+        name = finger.names[0].split("_")[0]
+        parent = pose["hand_" + side if name == "thumb" else f"{name}_metacarpal_{side}"]   # these do not move
+        fixed = [tuple(parent[a]) for a in "xyz"]
+        for j, bone in enumerate(finger.names):
+            old_parent = fixed if j == 0 else finger.ref_axes[j - 1]
+            new_parent = fixed if j == 0 else finger.axes[j - 1]
+            old = [[dot(old_parent[r], finger.ref_axes[j][c]) for c in range(3)] for r in range(3)]
+            new = [[dot(new_parent[r], finger.axes[j][c]) for c in range(3)] for r in range(3)]
+            turn = unreal.VBBoneTurn()
+            turn.set_editor_property("bone", bone)
+            turn.set_editor_property("turn", rotator_from_matrix(
+                [[sum(old[k][r] * new[k][c] for k in range(3)) for c in range(3)] for r in range(3)]))
+            turns.append(turn)
+    return turns
+
+
 def weapon_definition(meshes, pulse):
     with open(REF_POSE, encoding="utf-8") as f:
         pose = json.load(f)
@@ -425,7 +597,11 @@ def weapon_definition(meshes, pulse):
     # the blade leaves on the thumb side, the cutting edge faces where the knuckles face. The blade leans 30
     # degrees toward the fingers: with the arm hanging, the point sinks toward the ground like a sword carried
     # at ease (at 15 degrees it stuck out level, stiff as a rail).
-    in_hand = mount("hand_r", to_transform((-6.5, 2.8, -0.5), (-0.866, 0.0, -0.5), (-0.5, -0.05, 0.866)))
+    hand_place, hand_edge, hand_blade = (-6.5, 2.8, -0.5), (-0.866, 0.0, -0.5), (-0.5, -0.05, 0.866)
+    in_hand = mount("hand_r", to_transform(hand_place, hand_edge, hand_blade))
+    # The fingers around it. The grip is an oval 3.1 by 2.3 cm and the guard sits 7 cm up from the pivot
+    # (S.GRIP and build_grip in Tools/Blender/build_eclipse_fang.py; the awakened grip is 2 mm wider).
+    grip = grip_pose(pose, hand_place, hand_edge, hand_blade, radii=(1.55, 1.15), guard_at=7.0)
 
     # Sealed, put away: hung edge-down at the left hip by the scabbard's two rings, hilt forward and up,
     # point back and down. The first ring sits beside the hip; the pivot (the grip) lies 17.1 cm up the sword from it.
@@ -460,6 +636,7 @@ def weapon_definition(meshes, pulse):
     if not isinstance(data, unreal.VBWeaponDefinition):
         fail(f"could not create {path} (build the C++ project first)")
     data.set_editor_property("display_name", "Eclipse Fang")
+    data.set_editor_property("grip_pose", grip)
     # First numbers for the combat system to start from; nothing reads them yet.
     data.set_editor_property("sealed", form("SM_EclipseFang_Sealed", "SM_EclipseFang_RibbonShort", "SM_EclipseFang_Scabbard", at_hip,
                                             rest_glow=1.2, rest_light=0.0,

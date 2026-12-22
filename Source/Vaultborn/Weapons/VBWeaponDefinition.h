@@ -37,6 +37,19 @@ struct FVBWeaponMount
 	FTransform Offset = FTransform::Identity;
 };
 
+/** One bone of a hand pose: how far the bone is turned away from its reference pose, in its own space. */
+USTRUCT(BlueprintType)
+struct FVBBoneTurn
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pose")
+	FName Bone = NAME_None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pose")
+	FRotator Turn = FRotator::ZeroRotator;
+};
+
 USTRUCT(BlueprintType)
 struct FVBWeaponFormData
 {
@@ -100,6 +113,14 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
 	FVBWeaponFormData Awakened;
+
+	/**
+	 * The holding hand closed around the grip: one entry per finger bone. Both forms share it (their grips differ
+	 * by a millimetre). Laid over the hand's animation while the weapon is drawn (FVBAnimInstanceProxy), because no
+	 * clip we have closes the fingers. Empty: the fingers stay as the animation leaves them.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	TArray<FVBBoneTurn> GripPose;
 
 	/** Put away, the weapon sleeps: its glow is multiplied by this and its light goes out. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon", meta = (ClampMin = "0", ClampMax = "1"))

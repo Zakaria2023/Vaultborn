@@ -101,7 +101,9 @@ One sword with two forms. **Built and in the game** (2026-12-23); details of how
 
 **Controls:** **R** (gamepad: D-pad up) draws the sword or puts it away. **F** (gamepad: left bumper) changes its form.
 
-Not done for the weapon: the hero's own animations for drawing, sheathing and transforming (he does not move; the sword changes place at once), a gripping hand (his fingers stay relaxed around the grip), particles (the slots exist, no Niagara effect is made), cloth for the ribbon.
+**In the hand:** his fingers close around the grip in a fist just behind the guard (a pose computed from the hand's bones and the grip's size, `TECHNICAL_ARCHITECTURE.md` D-024). The hand opens again when the sword is put away.
+
+Not done for the weapon: the hero's own animations for drawing, sheathing and transforming (he does not move; the sword changes place at once), the left hand resting on the scabbard, particles (the slots exist, no Niagara effect is made), cloth for the ribbon.
 
 ## 8. Combat style and abilities (from the brief; none built yet)
 
@@ -126,7 +128,7 @@ The full list with sources and status is in `ANIMATION_REGISTRY.md`. Character-s
 | Hair | **In game**, white, style "S_Messy" (brushed up). Looked like foil in close-up; cause found 2026-12-23 (`DEVELOPMENT_LOG.md`) | Switch to `S_SlickBack` in the rebuild; apply the lighting fix | Claude |
 | Eyes, scars | Preset grey-green eyes, no scars | Steel blue by script in the rebuild; scars need a skin-texture edit (to be worked out) | Claude |
 | Clothes | **Stand-in**: a plain dark shirt and shorts, barefoot (all MetaHuman Creator offers) | A real coat, trousers, gloves and boots: a MetaHuman-compatible outfit from Fab, or an artist. Scripted clothing was tried and judged ugly; it will not be tried again. | You choose the source; Claude fits it, colours it and sets up the cloth |
-| Sword, both forms, scabbard, ribbons | **In game and tested** (§7) | Animations, grip pose, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |
+| Sword, both forms, scabbard, ribbons | **In game and tested** (§7), held in a closed fist | Animations, left hand on the scabbard, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |
 | Combat and abilities | Nothing | Combat track | Claude |
 | Face animation | Nothing | Later | Claude + you |
 

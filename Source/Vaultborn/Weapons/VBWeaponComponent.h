@@ -52,6 +52,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Vaultborn|Weapon")
 	bool IsDrawn() const;
 
+	/** The weapon's data once play has begun; null without a weapon. */
+	const UVBWeaponDefinition* GetLoadedDefinition() const { return LoadedDefinition; }
+
 	/** Combat numbers of the current form (1 without a weapon). */
 	UFUNCTION(BlueprintPure, Category = "Vaultborn|Weapon")
 	float GetDamageMultiplier() const;

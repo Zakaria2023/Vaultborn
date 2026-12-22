@@ -1,62 +1,114 @@
-// Vaultborn - animation state for Ren's Animation Blueprint.
+// Vaultborn - the hero's animation instance: animation state for the Animation Blueprint, and the weapon hand's grip.
 
 #include "Animation/VBAnimInstance.h"
 
+#include "Animation/AnimNodeBase.h"
+#include "BoneContainer.h"
 #include "Character/VBCharacter.h"
 #include "Movement/VBCharacterMovementComponent.h"
+#include "Weapons/VBWeaponComponent.h"
+
+bool FVBAnimInstanceProxy::Evaluate_WithRoot(FPoseContext& Output, FAnimNode_Base* InRootNode)
+{
+	if (HandPoseAlpha <= UE_KINDA_SMALL_NUMBER || HandPose.IsEmpty() || InRootNode != GetRootNode())
+	{
+		return false;	// nothing to add: the engine evaluates the graph itself
+	}
+
+	EvaluateAnimationNode_WithRoot(Output, InRootNode);
+
+	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+	for (const FVBBoneTurn& Entry : HandPose)
+	{
+		const int32 MeshIndex = Bones.GetPoseBoneIndexForBoneName(Entry.Bone);
+		if (MeshIndex == INDEX_NONE)
+		{
+			continue;
+		}
+		const FCompactPoseBoneIndex Index = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(MeshIndex));
+		if (Index.GetInt() == INDEX_NONE)
+		{
+			continue;	// the bone is not part of this level of detail
+		}
+		// The pose replaces the clip's finger rotation (it does not add to it): a grip is the same in every clip.
+		const FQuat Gripping = Bones.GetRefPoseTransform(Index).GetRotation() * Entry.Turn.Quaternion();
+		FTransform& Bone = Output.Pose[Index];
+		Bone.SetRotation(FQuat::Slerp(Bone.GetRotation(), Gripping, HandPoseAlpha));
+	}
+	return true;
+}
+
+FAnimInstanceProxy* UVBAnimInstance::CreateAnimInstanceProxy()
+{
+	return new FVBAnimInstanceProxy(this);
+}
 
 void UVBAnimInstance::NativeInitializeAnimation()
 {
 	Super::NativeInitializeAnimation();
 
-	Character = Cast<AVBCharacter>(TryGetPawnOwner());
-	Movement = Character ? Character->GetVBMovement() : nullptr;
+	Hero = Cast<AVBCharacter>(TryGetPawnOwner());
+	HeroMovement = Hero ? Hero->GetVBMovement() : nullptr;
 }
 
 void UVBAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {
 	Super::NativeUpdateAnimation(DeltaSeconds);
 
-	if (!Movement)
+	if (!HeroMovement)
 	{
 		// Editor preview or a non-Vaultborn pawn: stay in the idle defaults.
 		return;
 	}
 
-	const FVector Velocity = Movement->Velocity;
-	GroundSpeed = Velocity.Size2D();
+	const FVector Velocity = HeroMovement->Velocity;
+	HorizontalSpeed = Velocity.Size2D();
 	VerticalSpeed = Velocity.Z;
-	bShouldMove = GroundSpeed > 3.f && !Movement->GetCurrentAcceleration().IsNearlyZero();
-	bIsSprinting = Movement->IsSprinting();
-	bIsDodging = Movement->IsDodging();
+	bHasMoveInput = HorizontalSpeed > 3.f && !HeroMovement->GetCurrentAcceleration().IsNearlyZero();
+	bIsSprinting = HeroMovement->IsSprinting();
+	bIsDodging = HeroMovement->IsDodging();
 
-	TraversalAction = Movement->GetTraversalAction();
-	TraversalProgress = Movement->GetTraversalProgress();
-	ShimmyAmount = Movement->GetShimmyAmount();
-	WallRunSide = Movement->GetWallRunSide();
+	TraversalAction = HeroMovement->GetTraversalAction();
+	TraversalProgress = HeroMovement->GetTraversalProgress();
+	ShimmyAmount = HeroMovement->GetShimmyAmount();
+	WallRunSide = HeroMovement->GetWallRunSide();
 
-	if (Movement->IsTraversing())
+	if (HeroMovement->IsTraversing())
 	{
 		BodyState = EVBAnimBodyState::Traversal;
 	}
-	else if (Movement->IsHanging())
+	else if (HeroMovement->IsHanging())
 	{
 		BodyState = EVBAnimBodyState::Hang;
 	}
-	else if (Movement->IsWallRunning())
+	else if (HeroMovement->IsWallRunning())
 	{
 		BodyState = EVBAnimBodyState::WallRun;
 	}
-	else if (Movement->IsWallClimbing())
+	else if (HeroMovement->IsWallClimbing())
 	{
 		BodyState = EVBAnimBodyState::WallClimb;
 	}
-	else if (Movement->IsFalling())
+	else if (HeroMovement->IsFalling())
 	{
 		BodyState = EVBAnimBodyState::Air;
 	}
 	else
 	{
 		BodyState = EVBAnimBodyState::Ground;
+	}
+
+	// The weapon hand: closed around the grip while the weapon is drawn.
+	const UVBWeaponComponent* Weapon = Hero->GetWeaponComponent();
+	const UVBWeaponDefinition* Held = Weapon && Weapon->IsDrawn() ? Weapon->GetLoadedDefinition() : nullptr;
+	WeaponGripAlpha = FMath::FInterpConstantTo(WeaponGripAlpha, Held ? 1.f : 0.f, DeltaSeconds, 1.f / WeaponGripBlendTime);
+
+	FVBAnimInstanceProxy& Proxy = GetProxyOnGameThread<FVBAnimInstanceProxy>();
+	Proxy.HandPoseAlpha = WeaponGripAlpha;
+	if (Held && GripPoseSource != Held)
+	{
+		// Kept after the weapon is put away, so the hand can open again from the same pose.
+		Proxy.HandPose = Held->GripPose;
+		GripPoseSource = Held;
 	}
 }
