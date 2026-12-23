@@ -1,0 +1,4134 @@
+{
+ "stage": "Stage 01 - Forecourt of the Eclipse Gate (Vareth)",
+ "coordinates": "Unreal: centimetres, X forward, Y right, Z up, yaw in degrees (as in an Unreal Rotator); pitch and roll are 0",
+ "footprint": "court 56 m x 40 m inside the walls (X 0..5600, Y -2000..2000); gate terrace X 4800..5600 at Z 200; ground slabs X -800..7200, Y -2400..2400",
+ "uv": {
+  "metres_per_uv_unit": 2.0,
+  "note": "box-projected in piece axes; St1_TileBand faces are strip-mapped (V across the band, U repeats every 4 x band height)"
+ },
+ "materials": {
+  "St1_Wall": {
+   "set": "PolyHaven/Textures/sandstone_blocks_08",
+   "size_m": 3.0,
+   "note": "clean sandstone ashlar",
+   "uv_tiling": 0.6667
+  },
+  "St1_Trim": {
+   "set": "PolyHaven/Textures/plastered_wall",
+   "size_m": 2.0,
+   "note": "plain pale stone/plaster, slightly warm tint",
+   "uv_tiling": 1.0
+  },
+  "St1_Tile": {
+   "set": "Stage01/T_St1_TileField",
+   "size_m": 2.0,
+   "note": "own tile field, 4 x 4 stars per texture (0.5 m each)",
+   "uv_tiling": 1.0
+  },
+  "St1_TileBand": {
+   "set": "Stage01/T_St1_TileBand",
+   "size_m": 4.0,
+   "note": "own border band; strip-mapped, use the UVs as they are",
+   "uv_tiling": 1.0
+  },
+  "St1_Floor": {
+   "set": "PolyHaven/Textures/marble_01",
+   "size_m": 3.0,
+   "note": "polished beige stone slabs (the scan is 1.5 m; shown at double size for large slabs)",
+   "uv_tiling": 0.6667
+  },
+  "St1_Paving": {
+   "set": "PolyHaven/Textures/stone_tiles_02",
+   "size_m": 4.0,
+   "note": "grey flagstones (the scan is 2 m; shown at double size)",
+   "uv_tiling": 0.5
+  },
+  "St1_Wood": {
+   "set": "PolyHaven/Textures/weathered_planks",
+   "size_m": 2.0,
+   "note": "dark aged planks, darkened",
+   "uv_tiling": 1.0
+  },
+  "St1_Metal": {
+   "set": "PolyHaven/Textures/rust_coarse_01",
+   "size_m": 2.2,
+   "note": "old bronze: metallic 1, tinted warm",
+   "uv_tiling": 0.9091
+  },
+  "St1_Water": {
+   "set": null,
+   "size_m": null,
+   "note": "dark still water: base colour near black-teal, roughness 0.03, small ripple normal",
+   "uv_tiling": 1.0
+  },
+  "St1_Fire": {
+   "set": null,
+   "size_m": null,
+   "note": "glowing coals: emissive orange (add a Niagara flame at SOCKET_Fire)",
+   "uv_tiling": 1.0
+  },
+  "St1_Sand": {
+   "set": "PolyHaven/Textures/sand_01",
+   "size_m": 1.5,
+   "note": "sand drifts",
+   "uv_tiling": 1.3333
+  },
+  "St1_Eclipse": {
+   "set": "Stage01/T_St1_Eclipse",
+   "size_m": null,
+   "note": "unlit translucent: emissive = RGB x strength, opacity = alpha",
+   "uv_tiling": 1.0
+  }
+ },
+ "meshes": {
+  "SM_St1_Wall_400x800": {
+   "file": "Art/Environment/Stage01/SM_St1_Wall_400x800.fbx",
+   "bounds_cm": {
+    "min": [
+     -200.0,
+     -105.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     15.0,
+     800.0
+    ]
+   },
+   "triangles": 26,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_TileBand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Wall_Niche_400x800": {
+   "file": "Art/Environment/Stage01/SM_St1_Wall_Niche_400x800.fbx",
+   "bounds_cm": {
+    "min": [
+     -200.0,
+     -105.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     15.0,
+     800.0
+    ]
+   },
+   "triangles": 204,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_Tile",
+    "St1_TileBand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Wall_Window_400x800": {
+   "file": "Art/Environment/Stage01/SM_St1_Wall_Window_400x800.fbx",
+   "bounds_cm": {
+    "min": [
+     -200.0,
+     -105.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     15.0,
+     800.0
+    ]
+   },
+   "triangles": 206,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_TileBand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Wall_Broken_400x800": {
+   "file": "Art/Environment/Stage01/SM_St1_Wall_Broken_400x800.fbx",
+   "bounds_cm": {
+    "min": [
+     -200.0,
+     -100.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     -0.0,
+     770.0
+    ]
+   },
+   "triangles": 176,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Pier_860": {
+   "file": "Art/Environment/Stage01/SM_St1_Pier_860.fbx",
+   "bounds_cm": {
+    "min": [
+     -82.0,
+     -82.0,
+     0.0
+    ],
+    "max": [
+     82.0,
+     82.0,
+     860.0
+    ]
+   },
+   "triangles": 44,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_TileBand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Arcade_400x640": {
+   "file": "Art/Environment/Stage01/SM_St1_Arcade_400x640.fbx",
+   "bounds_cm": {
+    "min": [
+     -241.0,
+     -92.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     12.0,
+     640.0
+    ]
+   },
+   "triangles": 652,
+   "slots": [
+    "St1_Trim",
+    "St1_Tile",
+    "St1_TileBand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Column_340": {
+   "file": "Art/Environment/Stage01/SM_St1_Column_340.fbx",
+   "bounds_cm": {
+    "min": [
+     -41.0,
+     -41.0,
+     0.0
+    ],
+    "max": [
+     41.0,
+     41.0,
+     340.0
+    ]
+   },
+   "triangles": 462,
+   "slots": [
+    "St1_Trim",
+    "St1_TileBand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Column_Broken": {
+   "file": "Art/Environment/Stage01/SM_St1_Column_Broken.fbx",
+   "bounds_cm": {
+    "min": [
+     -41.0,
+     -41.0,
+     0.0
+    ],
+    "max": [
+     41.0,
+     41.0,
+     191.3
+    ]
+   },
+   "triangles": 270,
+   "slots": [
+    "St1_Trim",
+    "St1_TileBand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Column_Fallen": {
+   "file": "Art/Environment/Stage01/SM_St1_Column_Fallen.fbx",
+   "bounds_cm": {
+    "min": [
+     -141.8,
+     -28.0,
+     0.0
+    ],
+    "max": [
+     139.3,
+     28.0,
+     56.0
+    ]
+   },
+   "triangles": 80,
+   "slots": [
+    "St1_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_GatePortal": {
+   "file": "Art/Environment/Stage01/SM_St1_GatePortal.fbx",
+   "bounds_cm": {
+    "min": [
+     -925.0,
+     -625.0,
+     0.0
+    ],
+    "max": [
+     925.0,
+     25.0,
+     1740.0
+    ]
+   },
+   "triangles": 1210,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_Tile",
+    "St1_TileBand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Door_Leaf_220x640": {
+   "file": "Art/Environment/Stage01/SM_St1_Door_Leaf_220x640.fbx",
+   "bounds_cm": {
+    "min": [
+     0.0,
+     -13.5,
+     0.0
+    ],
+    "max": [
+     220.0,
+     13.5,
+     640.0
+    ]
+   },
+   "triangles": 672,
+   "slots": [
+    "St1_Wood",
+    "St1_Metal"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Tower_2200": {
+   "file": "Art/Environment/Stage01/SM_St1_Tower_2200.fbx",
+   "bounds_cm": {
+    "min": [
+     -210.0,
+     -210.0,
+     0.0
+    ],
+    "max": [
+     210.0,
+     210.0,
+     2230.0
+    ]
+   },
+   "triangles": 1458,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_Tile",
+    "St1_TileBand",
+    "St1_Metal"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_DomeHall_1400": {
+   "file": "Art/Environment/Stage01/SM_St1_DomeHall_1400.fbx",
+   "bounds_cm": {
+    "min": [
+     -720.0,
+     -720.0,
+     0.0
+    ],
+    "max": [
+     720.0,
+     720.0,
+     2300.0
+    ]
+   },
+   "triangles": 1498,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_Tile",
+    "St1_TileBand",
+    "St1_Metal"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Stairs_400x200": {
+   "file": "Art/Environment/Stage01/SM_St1_Stairs_400x200.fbx",
+   "bounds_cm": {
+    "min": [
+     -200.0,
+     -480.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     -0.0,
+     200.0
+    ]
+   },
+   "triangles": 130,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_Floor"
+   ],
+   "collision": "simple_ucx_ramp",
+   "sockets": {}
+  },
+  "SM_St1_Terrace_800x200": {
+   "file": "Art/Environment/Stage01/SM_St1_Terrace_800x200.fbx",
+   "bounds_cm": {
+    "min": [
+     -400.0,
+     -400.0,
+     0.0
+    ],
+    "max": [
+     400.0,
+     400.0,
+     200.0
+    ]
+   },
+   "triangles": 26,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_Floor"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Paving_1600": {
+   "file": "Art/Environment/Stage01/SM_St1_Paving_1600.fbx",
+   "bounds_cm": {
+    "min": [
+     -800.0,
+     -800.0,
+     -50.0
+    ],
+    "max": [
+     800.0,
+     800.0,
+     0.0
+    ]
+   },
+   "triangles": 12,
+   "slots": [
+    "St1_Paving"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Floor_400": {
+   "file": "Art/Environment/Stage01/SM_St1_Floor_400.fbx",
+   "bounds_cm": {
+    "min": [
+     -200.0,
+     -200.0,
+     -40.0
+    ],
+    "max": [
+     200.0,
+     200.0,
+     0.0
+    ]
+   },
+   "triangles": 12,
+   "slots": [
+    "St1_Trim",
+    "St1_Floor"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Pool_Mid_400": {
+   "file": "Art/Environment/Stage01/SM_St1_Pool_Mid_400.fbx",
+   "bounds_cm": {
+    "min": [
+     -200.0,
+     -400.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     400.0,
+     50.0
+    ]
+   },
+   "triangles": 36,
+   "slots": [
+    "St1_Trim",
+    "St1_Tile",
+    "St1_TileBand",
+    "St1_Floor",
+    "St1_Water"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Pool_End_400": {
+   "file": "Art/Environment/Stage01/SM_St1_Pool_End_400.fbx",
+   "bounds_cm": {
+    "min": [
+     -300.0,
+     -400.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     400.0,
+     50.0
+    ]
+   },
+   "triangles": 52,
+   "slots": [
+    "St1_Trim",
+    "St1_Tile",
+    "St1_TileBand",
+    "St1_Floor",
+    "St1_Water"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Parapet_400x100": {
+   "file": "Art/Environment/Stage01/SM_St1_Parapet_400x100.fbx",
+   "bounds_cm": {
+    "min": [
+     -200.0,
+     -35.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     35.0,
+     100.0
+    ]
+   },
+   "triangles": 28,
+   "slots": [
+    "St1_Trim",
+    "St1_TileBand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Plinth_200": {
+   "file": "Art/Environment/Stage01/SM_St1_Plinth_200.fbx",
+   "bounds_cm": {
+    "min": [
+     -100.0,
+     -100.0,
+     0.0
+    ],
+    "max": [
+     100.0,
+     100.0,
+     200.0
+    ]
+   },
+   "triangles": 58,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim",
+    "St1_Tile"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Ledge_400": {
+   "file": "Art/Environment/Stage01/SM_St1_Ledge_400.fbx",
+   "bounds_cm": {
+    "min": [
+     -200.0,
+     -0.0,
+     0.0
+    ],
+    "max": [
+     200.0,
+     35.0,
+     25.0
+    ]
+   },
+   "triangles": 14,
+   "slots": [
+    "St1_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Lattice_180x200": {
+   "file": "Art/Environment/Stage01/SM_St1_Lattice_180x200.fbx",
+   "bounds_cm": {
+    "min": [
+     -90.0,
+     -3.0,
+     0.0
+    ],
+    "max": [
+     90.0,
+     3.0,
+     200.0
+    ]
+   },
+   "triangles": 232,
+   "slots": [
+    "St1_Wood"
+   ],
+   "collision": "simple_ucx_box",
+   "sockets": {}
+  },
+  "SM_St1_Brazier": {
+   "file": "Art/Environment/Stage01/SM_St1_Brazier.fbx",
+   "bounds_cm": {
+    "min": [
+     -60.0,
+     -60.0,
+     0.0
+    ],
+    "max": [
+     60.0,
+     60.0,
+     153.0
+    ]
+   },
+   "triangles": 506,
+   "slots": [
+    "St1_Trim",
+    "St1_Metal",
+    "St1_Fire"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {
+    "SOCKET_Fire": [
+     0.0,
+     -0.0,
+     175.0
+    ]
+   }
+  },
+  "SM_St1_Flame": {
+   "file": "Art/Environment/Stage01/SM_St1_Flame.fbx",
+   "bounds_cm": {
+    "min": [
+     -21.0,
+     -21.0,
+     0.0
+    ],
+    "max": [
+     21.0,
+     21.0,
+     100.0
+    ]
+   },
+   "triangles": 96,
+   "slots": [
+    "St1_Fire"
+   ],
+   "collision": "none",
+   "sockets": {}
+  },
+  "SM_St1_Block_Fallen": {
+   "file": "Art/Environment/Stage01/SM_St1_Block_Fallen.fbx",
+   "bounds_cm": {
+    "min": [
+     -64.6,
+     -43.0,
+     0.0
+    ],
+    "max": [
+     62.9,
+     40.6,
+     64.4
+    ]
+   },
+   "triangles": 12,
+   "slots": [
+    "St1_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_Rubble_Pile": {
+   "file": "Art/Environment/Stage01/SM_St1_Rubble_Pile.fbx",
+   "bounds_cm": {
+    "min": [
+     -104.0,
+     -131.2,
+     -5.0
+    ],
+    "max": [
+     83.9,
+     102.6,
+     127.6
+    ]
+   },
+   "triangles": 132,
+   "slots": [
+    "St1_Wall",
+    "St1_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_SandDrift": {
+   "file": "Art/Environment/Stage01/SM_St1_SandDrift.fbx",
+   "bounds_cm": {
+    "min": [
+     -313.5,
+     -195.6,
+     -3.0
+    ],
+    "max": [
+     339.4,
+     212.4,
+     55.0
+    ]
+   },
+   "triangles": 260,
+   "slots": [
+    "St1_Sand"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_St1_EclipseCard": {
+   "file": "Art/Environment/Stage01/SM_St1_EclipseCard.fbx",
+   "bounds_cm": {
+    "min": [
+     -50.0,
+     -0.0,
+     -50.0
+    ],
+    "max": [
+     50.0,
+     -0.0,
+     50.0
+    ]
+   },
+   "triangles": 2,
+   "slots": [
+    "St1_Eclipse"
+   ],
+   "collision": "none",
+   "sockets": {}
+  }
+ },
+ "pieces": [
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    0,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    0,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    0,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    1600,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    1600,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    1600,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    3200,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    3200,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    3200,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    4800,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    4800,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    4800,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    6400,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    6400,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Paving_1600",
+   "location": [
+    6400,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ground"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    200,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    600,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    1000,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    1000,
+    -2045.0,
+    440.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    1400,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    1800,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    1800,
+    -2045.0,
+    440.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    2200,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    2600,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    2600,
+    -2045.0,
+    440.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    3000,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    3400,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    3400,
+    -2045.0,
+    440.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    3800,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    4200,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    4200,
+    -2045.0,
+    440.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    4600,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    5000,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    5000,
+    -2045.0,
+    440.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    5400,
+    -2000.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    5400,
+    -2045.0,
+    440.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallWest"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    200,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    600,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    1000,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    1400,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    1800,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    2200,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    2600,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    3000,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    3400,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    3800,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    4200,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    4600,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    5000,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    5000,
+    2045.0,
+    440.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    5400,
+    2000.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    5400,
+    2045.0,
+    440.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallEast"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    0,
+    1800.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    0,
+    1400.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    0,
+    1000.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    0,
+    600.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    0,
+    200.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    0,
+    -200.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Wall_Niche_400x800",
+   "location": [
+    0,
+    -600.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    0,
+    -1000.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Wall_Broken_400x800",
+   "location": [
+    0,
+    -1400.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Wall_400x800",
+   "location": [
+    0,
+    -1800.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "WallSouth"
+  },
+  {
+   "mesh": "SM_St1_Pier_860",
+   "location": [
+    -50.0,
+    -2050.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Piers"
+  },
+  {
+   "mesh": "SM_St1_Pier_860",
+   "location": [
+    -50.0,
+    2050.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Piers"
+  },
+  {
+   "mesh": "SM_St1_Pier_860",
+   "location": [
+    5650.0,
+    -2050.0,
+    200
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Piers"
+  },
+  {
+   "mesh": "SM_St1_Pier_860",
+   "location": [
+    5650.0,
+    2050.0,
+    200
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Piers"
+  },
+  {
+   "mesh": "SM_St1_Terrace_800x200",
+   "location": [
+    5200,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Terrace"
+  },
+  {
+   "mesh": "SM_St1_Terrace_800x200",
+   "location": [
+    5200,
+    800.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Terrace"
+  },
+  {
+   "mesh": "SM_St1_Terrace_800x200",
+   "location": [
+    5200,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Terrace"
+  },
+  {
+   "mesh": "SM_St1_Terrace_800x200",
+   "location": [
+    5200,
+    -800.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Terrace"
+  },
+  {
+   "mesh": "SM_St1_Terrace_800x200",
+   "location": [
+    5200,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Terrace"
+  },
+  {
+   "mesh": "SM_St1_Stairs_400x200",
+   "location": [
+    4320.0,
+    400.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Terrace"
+  },
+  {
+   "mesh": "SM_St1_Stairs_400x200",
+   "location": [
+    4320.0,
+    0.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Terrace"
+  },
+  {
+   "mesh": "SM_St1_Stairs_400x200",
+   "location": [
+    4320.0,
+    -400.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Terrace"
+  },
+  {
+   "mesh": "SM_St1_GatePortal",
+   "location": [
+    5600,
+    0.0,
+    200
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Door_Leaf_220x640",
+   "location": [
+    6070.0,
+    -220.0,
+    200
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Door_Leaf_220x640",
+   "location": [
+    6070.0,
+    220.0,
+    200
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Tower_2200",
+   "location": [
+    5760.0,
+    -1060.0,
+    200
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    5600,
+    -1400.0,
+    200
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    5645.0,
+    -1400.0,
+    640.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Ledge_400",
+   "location": [
+    5600,
+    -1400.0,
+    575.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    5600,
+    -1800.0,
+    200
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    5645.0,
+    -1800.0,
+    640.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Ledge_400",
+   "location": [
+    5600,
+    -1800.0,
+    575.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_DomeHall_1400",
+   "location": [
+    6900,
+    -1500.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_St1_Tower_2200",
+   "location": [
+    5760.0,
+    1060.0,
+    200
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    5600,
+    1400.0,
+    200
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    5645.0,
+    1400.0,
+    640.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Ledge_400",
+   "location": [
+    5600,
+    1400.0,
+    575.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Wall_Window_400x800",
+   "location": [
+    5600,
+    1800.0,
+    200
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Lattice_180x200",
+   "location": [
+    5645.0,
+    1800.0,
+    640.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_Ledge_400",
+   "location": [
+    5600,
+    1800.0,
+    575.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_St1_DomeHall_1400",
+   "location": [
+    6900,
+    1500.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_St1_Arcade_400x640",
+   "location": [
+    600,
+    1600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Floor_400",
+   "location": [
+    600,
+    1800.0,
+    620.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Arcade_400x640",
+   "location": [
+    1000,
+    1600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Floor_400",
+   "location": [
+    1000,
+    1800.0,
+    620.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Arcade_400x640",
+   "location": [
+    1400,
+    1600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Floor_400",
+   "location": [
+    1400,
+    1800.0,
+    620.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Arcade_400x640",
+   "location": [
+    1800,
+    1600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Floor_400",
+   "location": [
+    1800,
+    1800.0,
+    620.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Arcade_400x640",
+   "location": [
+    2200,
+    1600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Floor_400",
+   "location": [
+    2200,
+    1800.0,
+    620.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Column_340",
+   "location": [
+    2800,
+    1640.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Rubble_Pile",
+   "location": [
+    2620.0,
+    1540.0,
+    0
+   ],
+   "yaw": 290.0,
+   "scale": [
+    1.25,
+    1.25,
+    1.25
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Rubble_Pile",
+   "location": [
+    2500.0,
+    1800.0,
+    0
+   ],
+   "yaw": 160.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Column_Fallen",
+   "location": [
+    2660.0,
+    1320.0,
+    0
+   ],
+   "yaw": 345.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Block_Fallen",
+   "location": [
+    2360.0,
+    1360.0,
+    0
+   ],
+   "yaw": 325.0,
+   "scale": [
+    1.1,
+    1.1,
+    1.1
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Block_Fallen",
+   "location": [
+    2830.0,
+    1260.0,
+    0
+   ],
+   "yaw": 25.0,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Arcade_400x640",
+   "location": [
+    3000,
+    1600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Floor_400",
+   "location": [
+    3000,
+    1800.0,
+    620.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Arcade_400x640",
+   "location": [
+    3400,
+    1600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Floor_400",
+   "location": [
+    3400,
+    1800.0,
+    620.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Arcade_400x640",
+   "location": [
+    3800,
+    1600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Floor_400",
+   "location": [
+    3800,
+    1800.0,
+    620.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Arcade_400x640",
+   "location": [
+    4200,
+    1600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Floor_400",
+   "location": [
+    4200,
+    1800.0,
+    620.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Column_340",
+   "location": [
+    400,
+    1640.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Arcade"
+  },
+  {
+   "mesh": "SM_St1_Pool_End_400",
+   "location": [
+    1600,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Pool"
+  },
+  {
+   "mesh": "SM_St1_Pool_Mid_400",
+   "location": [
+    2000,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Pool"
+  },
+  {
+   "mesh": "SM_St1_Pool_Mid_400",
+   "location": [
+    2400,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Pool"
+  },
+  {
+   "mesh": "SM_St1_Pool_Mid_400",
+   "location": [
+    2800,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Pool"
+  },
+  {
+   "mesh": "SM_St1_Pool_Mid_400",
+   "location": [
+    3200,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Pool"
+  },
+  {
+   "mesh": "SM_St1_Pool_Mid_400",
+   "location": [
+    3600,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Pool"
+  },
+  {
+   "mesh": "SM_St1_Pool_End_400",
+   "location": [
+    4000,
+    0.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Pool"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    1450.0,
+    -530.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    1450.0,
+    -530.0,
+    144.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    1450.0,
+    530.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    1450.0,
+    530.0,
+    144.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    2350.0,
+    -530.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    2350.0,
+    -530.0,
+    144.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    2350.0,
+    530.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    2350.0,
+    530.0,
+    144.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    3250.0,
+    -530.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    3250.0,
+    -530.0,
+    144.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    3250.0,
+    530.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    3250.0,
+    530.0,
+    144.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    4150.0,
+    -530.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    4150.0,
+    -530.0,
+    144.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    4150.0,
+    530.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    4150.0,
+    530.0,
+    144.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    4960.0,
+    -760.0,
+    200.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    4960.0,
+    -760.0,
+    416.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    5300.0,
+    -670.0,
+    200.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    5300.0,
+    -670.0,
+    416.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    4960.0,
+    760.0,
+    200.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    4960.0,
+    760.0,
+    416.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Brazier",
+   "location": [
+    5300.0,
+    670.0,
+    200.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Braziers"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    5300.0,
+    670.0,
+    416.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_St1_Column_Broken",
+   "location": [
+    1650.0,
+    -960.0,
+    0
+   ],
+   "yaw": 340.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Column_Broken",
+   "location": [
+    3350.0,
+    960.0,
+    0
+   ],
+   "yaw": 230.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Column_Broken",
+   "location": [
+    830.0,
+    840.0,
+    0
+   ],
+   "yaw": 110.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Column_Broken",
+   "location": [
+    3050.0,
+    -1020.0,
+    0
+   ],
+   "yaw": 285.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Column_Fallen",
+   "location": [
+    1860.0,
+    -1090.0,
+    0
+   ],
+   "yaw": 332.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Column_Fallen",
+   "location": [
+    3530.0,
+    1100.0,
+    0
+   ],
+   "yaw": 40.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Column_Fallen",
+   "location": [
+    1010.0,
+    1000.0,
+    0
+   ],
+   "yaw": 298.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Parapet_400x100",
+   "location": [
+    1000,
+    -600.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Parapet_400x100",
+   "location": [
+    1000,
+    -1000.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Parapet_400x100",
+   "location": [
+    1000,
+    -1400.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Parapet_400x100",
+   "location": [
+    1000,
+    -1800.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Parapet_400x100",
+   "location": [
+    1350.0,
+    -1000.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Parapet_400x100",
+   "location": [
+    1350.0,
+    -1400.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Parapet_400x100",
+   "location": [
+    1350.0,
+    -1800.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Plinth_200",
+   "location": [
+    2700,
+    -1900.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Plinth_200",
+   "location": [
+    3150.0,
+    -1900.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Plinth_200",
+   "location": [
+    3700,
+    -1900.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Plinth_200",
+   "location": [
+    4150.0,
+    -1900.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Parkour"
+  },
+  {
+   "mesh": "SM_St1_Rubble_Pile",
+   "location": [
+    260.0,
+    -1420.0,
+    0
+   ],
+   "yaw": 340.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Rubble_Pile",
+   "location": [
+    1200.0,
+    -520.0,
+    0
+   ],
+   "yaw": 245.0,
+   "scale": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Block_Fallen",
+   "location": [
+    460.0,
+    -1160.0,
+    0
+   ],
+   "yaw": 335.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Block_Fallen",
+   "location": [
+    540.0,
+    -1540.0,
+    0
+   ],
+   "yaw": 50.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Block_Fallen",
+   "location": [
+    1390.0,
+    -700.0,
+    0
+   ],
+   "yaw": 350.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Block_Fallen",
+   "location": [
+    1120.0,
+    900.0,
+    0
+   ],
+   "yaw": 320.0,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Block_Fallen",
+   "location": [
+    4460.0,
+    1260.0,
+    0
+   ],
+   "yaw": 20.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_Block_Fallen",
+   "location": [
+    340.0,
+    950.0,
+    0
+   ],
+   "yaw": 345.0,
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_SandDrift",
+   "location": [
+    260.0,
+    -1760.0,
+    0
+   ],
+   "yaw": 325.0,
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_SandDrift",
+   "location": [
+    240.0,
+    1740.0,
+    0
+   ],
+   "yaw": 30.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_SandDrift",
+   "location": [
+    190.0,
+    -100.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_SandDrift",
+   "location": [
+    4640.0,
+    1820.0,
+    0
+   ],
+   "yaw": 350.0,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_St1_SandDrift",
+   "location": [
+    500.0,
+    -650.0,
+    0
+   ],
+   "yaw": 300.0,
+   "scale": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "group": "Ruin"
+  }
+ ],
+ "props": [
+  {
+   "asset": "boulder_01",
+   "fbx": "Art/Environment/PolyHaven/Models/boulder_01/boulder_01_2k.fbx",
+   "location": [
+    420.0,
+    -1740.0,
+    -15.0
+   ],
+   "yaw": 330.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "note": "rockfall under the broken wall bay"
+  },
+  {
+   "asset": "namaqualand_boulder_02",
+   "fbx": "Art/Environment/PolyHaven/Models/namaqualand_boulder_02/namaqualand_boulder_02_2k.fbx",
+   "location": [
+    300.0,
+    1660.0,
+    -20.0
+   ],
+   "yaw": 290.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "note": "half buried in the sand drift"
+  },
+  {
+   "asset": "antique_ceramic_vase_01",
+   "fbx": "Art/Environment/PolyHaven/Models/antique_ceramic_vase_01/antique_ceramic_vase_01_2k.fbx",
+   "location": [
+    4260.0,
+    -690.0,
+    0
+   ],
+   "yaw": 320.0,
+   "scale": [
+    2.4,
+    2.4,
+    2.4
+   ],
+   "note": "tall jar at the foot of the stairs"
+  },
+  {
+   "asset": "planter_pot_clay",
+   "fbx": "Art/Environment/PolyHaven/Models/planter_pot_clay/planter_pot_clay_2k.fbx",
+   "location": [
+    5060.0,
+    -1250.0,
+    200.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "note": "big clay pot on the terrace"
+  },
+  {
+   "asset": "antique_ceramic_vase_01",
+   "fbx": "Art/Environment/PolyHaven/Models/antique_ceramic_vase_01/antique_ceramic_vase_01_2k.fbx",
+   "location": [
+    4260.0,
+    690.0,
+    0
+   ],
+   "yaw": 40.0,
+   "scale": [
+    2.4,
+    2.4,
+    2.4
+   ],
+   "note": "tall jar at the foot of the stairs"
+  },
+  {
+   "asset": "planter_pot_clay",
+   "fbx": "Art/Environment/PolyHaven/Models/planter_pot_clay/planter_pot_clay_2k.fbx",
+   "location": [
+    5060.0,
+    1250.0,
+    200.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "note": "big clay pot on the terrace"
+  },
+  {
+   "asset": "ceramic_vase_02",
+   "fbx": "Art/Environment/PolyHaven/Models/ceramic_vase_02/ceramic_vase_02_2k.fbx",
+   "location": [
+    710.0,
+    1520.0,
+    0
+   ],
+   "yaw": 200.0,
+   "scale": [
+    2.6,
+    2.6,
+    2.6
+   ],
+   "note": "jar by an arcade column"
+  },
+  {
+   "asset": "ceramic_vase_02",
+   "fbx": "Art/Environment/PolyHaven/Models/ceramic_vase_02/ceramic_vase_02_2k.fbx",
+   "location": [
+    2310.0,
+    1520.0,
+    0
+   ],
+   "yaw": 240.0,
+   "scale": [
+    2.6,
+    2.6,
+    2.6
+   ],
+   "note": "jar by an arcade column"
+  },
+  {
+   "asset": "ceramic_vase_02",
+   "fbx": "Art/Environment/PolyHaven/Models/ceramic_vase_02/ceramic_vase_02_2k.fbx",
+   "location": [
+    3910.0,
+    1520.0,
+    0
+   ],
+   "yaw": 280.0,
+   "scale": [
+    2.6,
+    2.6,
+    2.6
+   ],
+   "note": "jar by an arcade column"
+  },
+  {
+   "asset": "brass_diya_lantern",
+   "fbx": "Art/Environment/PolyHaven/Models/brass_diya_lantern/brass_diya_lantern_2k.fbx",
+   "location": [
+    1200.0,
+    1860.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    2.2,
+    2.2,
+    2.2
+   ],
+   "note": "standing lantern inside the arcade"
+  },
+  {
+   "asset": "brass_diya_lantern",
+   "fbx": "Art/Environment/PolyHaven/Models/brass_diya_lantern/brass_diya_lantern_2k.fbx",
+   "location": [
+    2800.0,
+    1860.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    2.2,
+    2.2,
+    2.2
+   ],
+   "note": "standing lantern inside the arcade"
+  },
+  {
+   "asset": "brass_diya_lantern",
+   "fbx": "Art/Environment/PolyHaven/Models/brass_diya_lantern/brass_diya_lantern_2k.fbx",
+   "location": [
+    4400.0,
+    1860.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    2.2,
+    2.2,
+    2.2
+   ],
+   "note": "standing lantern inside the arcade"
+  }
+ ],
+ "player_start": {
+  "location": [
+   300.0,
+   0.0,
+   100.0
+  ],
+  "yaw": 0.0,
+  "note": "the floor is Z 0; faces +X: the pool leads to the stairs and the gate, the eclipse hangs above the gate"
+ },
+ "lights": [
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    1450.0,
+    -530.0,
+    175.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 350,
+   "attenuation_radius_cm": 2000,
+   "cast_shadows": false,
+   "blender_watts": 800
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    1450.0,
+    530.0,
+    175.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 350,
+   "attenuation_radius_cm": 2000,
+   "cast_shadows": false,
+   "blender_watts": 800
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    2350.0,
+    -530.0,
+    175.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 350,
+   "attenuation_radius_cm": 2000,
+   "cast_shadows": false,
+   "blender_watts": 800
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    2350.0,
+    530.0,
+    175.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 350,
+   "attenuation_radius_cm": 2000,
+   "cast_shadows": false,
+   "blender_watts": 800
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    3250.0,
+    -530.0,
+    175.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 350,
+   "attenuation_radius_cm": 2000,
+   "cast_shadows": false,
+   "blender_watts": 800
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    3250.0,
+    530.0,
+    175.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 350,
+   "attenuation_radius_cm": 2000,
+   "cast_shadows": false,
+   "blender_watts": 800
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    4150.0,
+    -530.0,
+    175.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 350,
+   "attenuation_radius_cm": 2000,
+   "cast_shadows": false,
+   "blender_watts": 800
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    4150.0,
+    530.0,
+    175.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 350,
+   "attenuation_radius_cm": 2000,
+   "cast_shadows": false,
+   "blender_watts": 800
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    4960.0,
+    -760.0,
+    462.5
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 900,
+   "attenuation_radius_cm": 3200,
+   "cast_shadows": false,
+   "blender_watts": 2600
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    5300.0,
+    -670.0,
+    462.5
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 900,
+   "attenuation_radius_cm": 3200,
+   "cast_shadows": false,
+   "blender_watts": 2600
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    4960.0,
+    760.0,
+    462.5
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 900,
+   "attenuation_radius_cm": 3200,
+   "cast_shadows": false,
+   "blender_watts": 2600
+  },
+  {
+   "name": "Brazier",
+   "type": "point",
+   "location": [
+    5300.0,
+    670.0,
+    462.5
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 900,
+   "attenuation_radius_cm": 3200,
+   "cast_shadows": false,
+   "blender_watts": 2600
+  },
+  {
+   "name": "ArcadeLantern",
+   "type": "point",
+   "location": [
+    1200.0,
+    1860.0,
+    75.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 120,
+   "attenuation_radius_cm": 1200,
+   "cast_shadows": false,
+   "blender_watts": 260
+  },
+  {
+   "name": "ArcadeLantern",
+   "type": "point",
+   "location": [
+    2800.0,
+    1860.0,
+    75.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 120,
+   "attenuation_radius_cm": 1200,
+   "cast_shadows": false,
+   "blender_watts": 260
+  },
+  {
+   "name": "ArcadeLantern",
+   "type": "point",
+   "location": [
+    4400.0,
+    1860.0,
+    75.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 120,
+   "attenuation_radius_cm": 1200,
+   "cast_shadows": false,
+   "blender_watts": 260
+  }
+ ],
+ "eclipse": {
+  "direction_to_eclipse": [
+   0.91355,
+   0.0,
+   0.40674
+  ],
+  "elevation_deg": 24.0,
+  "azimuth_deg": 0.0,
+  "disc_diameter_deg": 7.0,
+  "directional_light": {
+   "rotation_pitch_yaw_roll": [
+    -24.0,
+    180.0,
+    0.0
+   ],
+   "color": [
+    0.73,
+    0.875,
+    1.0
+   ],
+   "intensity_lux": 2.5,
+   "note": "cold corona light from behind the gate; long shadows toward the player"
+  },
+  "sky_card": {
+   "mesh": "SM_St1_EclipseCard",
+   "texture": "Art/Environment/Stage01/T_St1_Eclipse.png",
+   "location": [
+    55113.0,
+    0.0,
+    24604.0
+   ],
+   "scale": [
+    293.6,
+    293.6,
+    293.6
+   ],
+   "note": "turn the card so that its front (local +Y in Unreal) looks at the player start. Card width = 4 x the black disc. Unlit, translucent, no shadow, no collision."
+  }
+ },
+ "sky": {
+  "zenith": [
+   0.01,
+   0.016,
+   0.05
+  ],
+  "mid": [
+   0.035,
+   0.045,
+   0.11
+  ],
+  "horizon": [
+   0.3,
+   0.15,
+   0.09
+  ],
+  "note": "deep indigo above, a low ember band at the horizon; fog thin and blue-grey"
+ },
+ "route": [
+  {
+   "step": 1,
+   "move": "start",
+   "at": [
+    300,
+    0,
+    0
+   ],
+   "note": "run along the left of the pool toward the gate"
+  },
+  {
+   "step": 2,
+   "move": "vault",
+   "at": [
+    1000,
+    -1200,
+    0
+   ],
+   "then": [
+    1350,
+    -1400,
+    0
+   ],
+   "size": "two low walls 100 cm high, 60 cm thick, 350 cm apart (the gym's low wall)"
+  },
+  {
+   "step": 3,
+   "move": "wall run",
+   "from": [
+    1500,
+    -1900,
+    0
+   ],
+   "to": [
+    2600,
+    -1900,
+    0
+   ],
+   "size": "west wall face at Y -2000 is flat from the floor to 420 cm for 12 m here (X 1400..2600) and stays flat above the plinths as far as X 5600; nothing sticks out below 420 cm"
+  },
+  {
+   "step": 4,
+   "move": "climb onto",
+   "at": [
+    2700,
+    -1900,
+    200
+   ],
+   "size": "plinth 200 cm high, top 200 x 200 cm (the gym's block)"
+  },
+  {
+   "step": 5,
+   "move": "gap jumps",
+   "tops_at": [
+    [
+     2700,
+     -1900,
+     200
+    ],
+    [
+     3150,
+     -1900,
+     200
+    ],
+    [
+     3700,
+     -1900,
+     200
+    ],
+    [
+     4150,
+     -1900,
+     200
+    ]
+   ],
+   "size": "gaps 250, 350, 250 cm between 200 cm tops, all 200 cm above the floor"
+  },
+  {
+   "step": 6,
+   "move": "sprint jump or wall run",
+   "from": [
+    4150,
+    -1900,
+    200
+   ],
+   "to": [
+    4850,
+    -1900,
+    200
+   ],
+   "size": "550 cm gap from the last plinth to the terrace edge (X 4800, Z 200); the wall beside it is flat"
+  },
+  {
+   "step": 7,
+   "move": "run up and ledge",
+   "at": [
+    5600,
+    -1600,
+    600
+   ],
+   "size": "ledge 35 cm deep, top 400 cm above the terrace (Z 600), 8 m long (Y -2000..-1200) under the windows; same on the right"
+  },
+  {
+   "step": 8,
+   "move": "goal",
+   "at": [
+    5550,
+    0,
+    200
+   ],
+   "note": "the gate; the easy way is the stairs (X 4320..4800, Y -600..600)"
+  }
+ ],
+ "preview_cameras": {
+  "FirstView": {
+   "location": [
+    160,
+    0,
+    225
+   ],
+   "look_at": [
+    5600,
+    0,
+    1150
+   ],
+   "lens_mm": 20.0
+  },
+  "Overview": {
+   "location": [
+    -2100,
+    -1300,
+    3000
+   ],
+   "look_at": [
+    3800,
+    200,
+    300
+   ],
+   "lens_mm": 26.0
+  },
+  "Detail": {
+   "location": [
+    700,
+    1800,
+    180
+   ],
+   "look_at": [
+    4000,
+    1760,
+    260
+   ],
+   "lens_mm": 20.0
+  }
+ }
+}
