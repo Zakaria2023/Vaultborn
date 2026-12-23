@@ -8,7 +8,8 @@
 // (GroundSpeed, ShouldMove, IsFalling, Velocity, Character, MovementComponent). No member here may
 // carry one of those names, or the blueprint stops compiling.
 //
-// This class also lays the weapon hand's finger pose over the finished animation (FVBAnimInstanceProxy).
+// This class also lays two things over the finished animation (FVBAnimInstanceProxy): the weapon hand's fingers
+// closed around the grip, and the free hand resting on the put-away weapon.
 
 #pragma once
 
@@ -37,11 +38,14 @@ enum class EVBAnimBodyState : uint8
 
 /**
  * The part of the animation instance that runs on the animation worker thread. It lets the Animation
- * Blueprint's graph produce the pose as usual, then turns the finger bones of the weapon hand toward the
- * weapon's grip pose.
+ * Blueprint's graph produce the pose as usual, then
+ *  - turns the finger bones of the weapon hand toward the weapon's grip pose, and
+ *  - while the weapon is put away, bends the free arm so that its hand lies on the weapon (the scabbard).
  *
- * Why here and not in the blueprint's graph: the pose is data that belongs to the weapon (its grip has a
- * size), it is computed by a script, and a graph cannot be edited by a script.
+ * Why here and not in the blueprint's graph: both are data that belongs to the weapon (its grip has a size,
+ * its scabbard a place on the body), they are computed by a script, and a graph cannot be edited by a script.
+ *
+ * Every member is set on the game thread by UVBAnimInstance::NativeUpdateAnimation.
  */
 USTRUCT()
 struct FVBAnimInstanceProxy : public FAnimInstanceProxy
@@ -51,11 +55,24 @@ struct FVBAnimInstanceProxy : public FAnimInstanceProxy
 	FVBAnimInstanceProxy() = default;
 	explicit FVBAnimInstanceProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance) {}
 
-	/** Both set on the game thread by UVBAnimInstance::NativeUpdateAnimation. */
+	/** The weapon hand's fingers around the grip. */
 	TArray<FVBBoneTurn> HandPose;
 
 	/** 0 = the animation's own fingers, 1 = the hand pose. */
 	float HandPoseAlpha = 0.f;
+
+	/** The resting hand's bone, and the bone the put-away weapon hangs from. */
+	FName RestHand = NAME_None;
+	FName RestAnchor = NAME_None;
+
+	/** Where the resting hand sits relative to RestAnchor. */
+	FTransform RestHandFromAnchor = FTransform::Identity;
+
+	/** The resting hand's fingers. */
+	TArray<FVBBoneTurn> RestHandPose;
+
+	/** 0 = the arm follows the animation, 1 = the hand lies on the weapon. */
+	float RestAlpha = 0.f;
 
 protected:
 	virtual bool Evaluate_WithRoot(FPoseContext& Output, FAnimNode_Base* InRootNode) override;
@@ -65,6 +82,10 @@ UCLASS()
 class VAULTBORN_API UVBAnimInstance : public UAnimInstance
 {
 	GENERATED_BODY()
+
+public:
+	/** 0..1: how far the free hand has settled on the put-away weapon. */
+	float GetWeaponRestAlpha() const { return WeaponRestAlpha; }
 
 protected:
 	virtual void NativeInitializeAnimation() override;
@@ -116,6 +137,22 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Weapon", meta = (ClampMin = "0.01"))
 	float WeaponGripBlendTime = 0.12f;
 
+	/** 0..1: how far the free hand has settled on the put-away weapon (the left hand on the scabbard). */
+	UPROPERTY(BlueprintReadOnly, Category = "Vaultborn|Weapon")
+	float WeaponRestAlpha = 0.f;
+
+	/** The hand rests on the weapon only while he stands or moves no faster than this (cm/s): running needs both arms. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Weapon", meta = (ClampMin = "0"))
+	float WeaponRestMaxSpeed = 260.f;
+
+	/** Seconds he must have been that calm before the hand goes to the weapon. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Weapon", meta = (ClampMin = "0"))
+	float WeaponRestDelay = 0.25f;
+
+	/** Seconds for the hand to reach the weapon, and to leave it. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Weapon", meta = (ClampMin = "0.01"))
+	float WeaponRestBlendTime = 0.3f;
+
 private:
 	UPROPERTY(Transient)
 	TObjectPtr<AVBCharacter> Hero;
@@ -125,4 +162,11 @@ private:
 
 	/** Whose grip pose the proxy currently holds. */
 	TWeakObjectPtr<const UVBWeaponDefinition> GripPoseSource;
+
+	/** Whose rest (and of which form) the proxy currently holds. */
+	TWeakObjectPtr<const UVBWeaponDefinition> RestSource;
+	EVBWeaponForm RestSourceForm = EVBWeaponForm::Sealed;
+
+	/** Seconds the hero has been calm enough for the hand to rest. */
+	float WeaponRestWait = 0.f;
 };

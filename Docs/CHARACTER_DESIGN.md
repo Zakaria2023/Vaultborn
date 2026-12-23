@@ -103,7 +103,9 @@ One sword with two forms. **Built and in the game** (2026-12-23); details of how
 
 **In the hand:** his fingers close around the grip in a fist just behind the guard (a pose computed from the hand's bones and the grip's size, `TECHNICAL_ARCHITECTURE.md` D-024). The hand opens again when the sword is put away.
 
-Not done for the weapon: the hero's own animations for drawing, sheathing and transforming (he does not move; the sword changes place at once), the left hand resting on the scabbard, particles (the slots exist, no Niagara effect is made), cloth for the ribbon.
+**At the hip:** while he stands or walks, his left hand holds the scabbard just below the guard, elbow bent back (also computed, D-024). The hand lets go when he runs, jumps, climbs, dodges or draws.
+
+Not done for the weapon: the hero's own animations for drawing, sheathing and transforming (he does not move; the sword changes place at once), particles (the slots exist, no Niagara effect is made), cloth for the ribbon.
 
 ## 8. Combat style and abilities (from the brief; none built yet)
 
@@ -128,7 +130,7 @@ The full list with sources and status is in `ANIMATION_REGISTRY.md`. Character-s
 | Hair | **In game**: silver-white, swept back (`S_SlickBack`, taken from MetaHuman Creator's library and bound to his head by `setup_ren_look.py`, 2026-12-23). The foil look is fixed (D-023). | The rebuild makes the same style part of the MetaHuman itself, with its far-distance versions (needed before a game is packaged). Hair physics: not started. | Claude |
 | Eyes, scars | Eyes **in game**: steel blue (our own copies of the eye materials, `setup_ren_look.py`, 2026-12-23). No scars. | The rebuild writes the same colour into the MetaHuman itself; scars need a skin-texture edit (to be worked out) | Claude |
 | Clothes | **Stand-in**: a plain T-shirt and shorts, barefoot (all MetaHuman Creator offers), in the design's colours since 2026-12-23: black, royal-blue stitching | A real coat, trousers, gloves and boots: an outfit that MetaHuman Creator fits to his body (from Fab), or an artist. Scripted clothing was tried and judged ugly; it will not be tried again. Clothes cut for Epic's old fixed bodies do not fit him (tested 2026-12-23: his legs showed through). | You choose the source; Claude fits it, colours it and sets up the cloth |
-| Sword, both forms, scabbard, ribbons | **In game and tested** (§7), held in a closed fist | Animations, left hand on the scabbard, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |
+| Sword, both forms, scabbard, ribbons | **In game and tested** (§7), held in a closed fist; left hand on the scabbard at the hip | Animations, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |
 | Combat and abilities | Nothing | Combat track | Claude |
 | Face animation | Nothing | Later | Claude + you |
 

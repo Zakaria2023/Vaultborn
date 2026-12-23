@@ -22,6 +22,7 @@
 - [x] **Hair swept back** as in your design (2026-12-23). Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Face.png` and `VBAuto_Look_Upper.png`.
 - [x] **Steel-blue eyes** (2026-12-23). Picture: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Eyes.png`.
 - [x] All work merged into `main` (2026-12-23, your request).
+- [x] **Left hand on the scabbard** (2026-12-23): when he stands or walks with the sword at his hip, his left hand holds the scabbard; it lets go when he runs, jumps, climbs or draws. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_HandFront.png` and `VBAuto_Look_HandBack.png`.
 
 ## Now (You): five things only you can do
 
@@ -130,7 +131,7 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [ ] Hero rebuild for the new brief: hair and eye colour as part of the MetaHuman, height; then scars. Waits for free memory (above).
 - [x] Sprint and course tests with the new hero and the sword (2026-12-23, passed).
 - [x] Sword hand: the fingers close around the grip (2026-12-23, autopilot-tested).
-- [ ] Sword handling, the rest: left hand on the scabbard (Claude, no download needed); draw / sheathe / change-of-form animations (need a source); particles; ribbon as cloth.
+- [ ] Sword handling, the rest: draw / sheathe / change-of-form animations (need a source); particles; ribbon as cloth.
 - [x] Stand-in outfit in the design's colours: black, royal-blue stitching (2026-12-23). Trousers and shoes from the old stand-in were tried and dropped (they do not fit his body).
 - [ ] Hero's costume and cloth for the coat. Waits for the clothing asset (above).
 - [ ] First level with real assets. Waits for the Fab assets and the Stage 1 document (above).

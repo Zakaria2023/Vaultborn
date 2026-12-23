@@ -14,7 +14,8 @@ What it does (safe to re-run; it only writes Vaultborn's own assets):
   4. Imports the five meshes without letting the importer invent materials, assigns the instances by slot
      name, checks the sockets, and gives the swords and the scabbard two reduced detail levels.
   5. Writes /Game/Vaultborn/Weapons/EclipseFang/DA_EclipseFang (UVBWeaponDefinition): both forms, where they are
-     held and carried (worked out from the mannequin's reference pose), combat numbers, transformation values.
+     held and carried, the sword hand's grip and the left hand's rest on the scabbard (all worked out from the
+     mannequin's reference pose), combat numbers, transformation values.
 """
 
 import json
@@ -377,12 +378,17 @@ def unit(a):
     return (a[0] / length, a[1] / length, a[2] / length)
 
 
-def to_transform(location, x_axis, z_axis):
-    """A transform from a place and two directions: where the cutting edge faces (+X) and where the blade points (+Z)."""
+def sword_axes(x_axis, z_axis):
+    """The sword's X, Y and Z from two directions: where the blade points (+Z, kept) and where the cutting edge faces (+X, squared up)."""
     z = unit(z_axis)
     y = unit(cross(z, x_axis))
-    x = cross(y, z)
-    m = ((x[0], y[0], z[0]), (x[1], y[1], z[1]), (x[2], y[2], z[2]))      # columns: where the sword's X, Y, Z go
+    return (cross(y, z), y, z)
+
+
+def to_transform(location, x_axis, z_axis):
+    """A transform from a place and two directions: where the cutting edge faces (+X) and where the blade points (+Z)."""
+    x, y, z = sword_axes(x_axis, z_axis)
+    m =((x[0], y[0], z[0]), (x[1], y[1], z[1]), (x[2], y[2], z[2]))      # columns: where the sword's X, Y, Z go
     return unreal.Transform(location=unreal.Vector(*location), rotation=rotator_from_matrix(m), scale=unreal.Vector(1.0, 1.0, 1.0))
 
 
@@ -487,7 +493,7 @@ def grip_pose(pose, place, edge_faces, blade_points, radii, guard_at, skin=0.8, 
 
     place, edge_faces, blade_points: the grip's centre and directions in the hand bone's space (the hand mount).
     radii: half the grip's width toward the edge and toward the flat. guard_at: cm from the centre along the
-    blade to the guard. skin: cm from a finger bone's line to the finger's surface.
+    blade to the guard. skin: cm from a finger bone's line to the finger's surface. side: "r" or "l" hand.
     """
     hand = pose["hand_" + side]
     hand_axes = [tuple(hand[a]) for a in "xyz"]
@@ -497,7 +503,7 @@ def grip_pose(pose, place, edge_faces, blade_points, radii, guard_at, skin=0.8, 
     blade = unit(to_body(blade_points))
     flat = unit(cross(blade, to_body(edge_faces)))
     edge = cross(flat, blade)
-    palm_faces = hand_axes[1]
+    palm_faces = hand_axes[1] if side == "r" else mul(hand_axes[1], -1.0)      # the left hand's bones mirror the right's
 
     def gap(point):
         """0: the finger's skin touches the grip. Below 0: inside it. (About 1 per grip radius.)"""
@@ -524,7 +530,7 @@ def grip_pose(pose, place, edge_faces, blade_points, radii, guard_at, skin=0.8, 
             angle = next((a for a in range(limits[j] + 1) if min(gap(p) for p in along(finger.bent(j, own, sign * a), j)) <= 0.0), limits[j])
             finger.bend(j, own, sign * angle)
             angles.append(angle)
-        log(f"grip: {name} bends {angles[0]} / {angles[1]} / {angles[2]} degrees; tip at {in_hand_space(finger.tip)} "
+        log(f"grip {side}: {name} bends {angles[0]} / {angles[1]} / {angles[2]} degrees; tip at {in_hand_space(finger.tip)} "
             f"in hand space, {gap(finger.tip):+.2f} from the grip")
         solved.append(finger)
 
@@ -563,9 +569,9 @@ def grip_pose(pose, place, edge_faces, blade_points, radii, guard_at, skin=0.8, 
                     if best is None or cost < best[0]:
                         best = (cost, (out, c1, c2, c3), trial, max(gaps))
     if best is None:
-        fail("grip: no thumb pose fits around the grip")
+        fail(f"grip {side}: no thumb pose fits around the grip")
     thumb = best[2]
-    log(f"grip: thumb lifts {best[1][0]}, bends {best[1][1]} / {best[1][2]} / {best[1][3]} degrees; tip at "
+    log(f"grip {side}: thumb lifts {best[1][0]}, bends {best[1][1]} / {best[1][2]} / {best[1][3]} degrees; tip at "
         f"{in_hand_space(thumb.tip)}, its furthest point {best[3]:+.2f} from the grip")
     solved.append(thumb)
 
@@ -588,6 +594,14 @@ def grip_pose(pose, place, edge_faces, blade_points, radii, guard_at, skin=0.8, 
     return turns
 
 
+def hand_on_body(sword_at, axes_on_body, place, axes_in_hand):
+    """Where a hand bone ends up in body space (its place, its three axes) while it holds a sword that sits at
+    sword_at / axes_on_body in body space and at place / axes_in_hand in the hand bone's own space."""
+    hand_axes = [tuple(sum(axes_on_body[j][i] * axes_in_hand[j][k] for j in range(3)) for i in range(3)) for k in range(3)]
+    offset = add(add(mul(hand_axes[0], place[0]), mul(hand_axes[1], place[1])), mul(hand_axes[2], place[2]))
+    return sub(sword_at, offset), hand_axes
+
+
 def weapon_definition(meshes, pulse):
     with open(REF_POSE, encoding="utf-8") as f:
         pose = json.load(f)
@@ -605,24 +619,48 @@ def weapon_definition(meshes, pulse):
 
     # Sealed, put away: hung edge-down at the left hip by the scabbard's two rings, hilt forward and up,
     # point back and down. The first ring sits beside the hip; the pivot (the grip) lies 17.1 cm up the sword from it.
-    hip_points = unit((0.07, -0.64, -0.765))
+    hip_points, hip_edge = unit((0.07, -0.64, -0.765)), (0.0, 0.3, -1.0)
     ring = (21.0, -1.0, 96.0)
     hip_pivot = tuple(ring[i] - 17.1 * hip_points[i] for i in range(3))
-    at_hip = on_body(pose, "pelvis", hip_pivot, (0.0, 0.3, -1.0), hip_points)
+    at_hip = on_body(pose, "pelvis", hip_pivot, hip_edge, hip_points)
+
+    # The left hand rests on that scabbard just below its mouth: palm on the outer flat, fingers straight across
+    # it and closed under the edge, thumb over the top next to the guard. The left hand's bones mirror the
+    # right's: fingers along +X, palm facing -Y, thumb side -Z. Given like the sword hand's hold, in the hand
+    # bone's own space: where the scabbard's middle lies (6.5 cm along the fingers, the palm 1.65 cm off its
+    # flat), where the edge faces and where the blade points. The fingers lean 8 degrees off square, toward the
+    # point: with the elbow bent back that leaves the wrist straight (3 degrees). Mirroring the sword hand's 30
+    # degree lean bent the wrist 43 degrees toward the thumb, which no wrist does.
+    rest_at = 12.5      # cm down the sword from the pivot: between the scabbard's mouth (8.7) and its first band (15.8)
+    rest_place, rest_edge, rest_blade = (6.5, -2.67, 0.5), (0.990, 0.0, -0.139), (0.139, 0.0, 0.990)
+    rest_pivot = sub(rest_place, mul(unit(rest_blade), rest_at))
+    resting = mount("hand_l", to_transform(rest_pivot, rest_edge, rest_blade))
+    # The scabbard there is an oval 4.9 by 2.0 cm; the guard's face is 7.7 cm from the pivot (the thumb stays below it).
+    rest_fingers = grip_pose(pose, rest_place, rest_edge, mul(rest_blade, -1.0), radii=(2.43, 1.02),
+                             guard_at=rest_at - 7.7, side="l")
+    # Can the arm get there? The game bends it with a two-bone solver (FVBAnimInstanceProxy), which cannot stretch it.
+    wrist, _ = hand_on_body(add(hip_pivot, mul(hip_points, rest_at)), sword_axes(hip_edge, hip_points),
+                            rest_place, sword_axes(rest_edge, rest_blade))
+    shoulder, elbow, hand = (tuple(pose[bone]["pos"]) for bone in ("upperarm_l", "lowerarm_l", "hand_l"))
+    arm, reach = math.dist(shoulder, elbow) + math.dist(elbow, hand), math.dist(shoulder, wrist)
+    log(f"rest: left wrist at {wrist[0]:.1f}, {wrist[1]:.1f}, {wrist[2]:.1f} in body space, {reach:.1f} cm from the "
+        f"shoulder (the arm is {arm:.1f} cm long)")
+    if reach > 0.97 * arm:
+        fail("rest: the left hand cannot reach the scabbard")
 
     # Awakened, put away: across the back, grip over the right shoulder, point past the left hip, flat to the body.
     # (10 cm further down the sword's own line than the first try, whose pommel stood above the head.)
     back_points = unit((0.45, -0.06, -0.89))
     on_back = on_body(pose, "spine_05", (-10.5, -18.1, 148.1), (1.0, 0.0, 0.5), back_points)
 
-    def form(mesh, ribbon, scabbard, carried, **numbers):
+    def form(mesh, ribbon, scabbard, carried, **values):
         data = unreal.VBWeaponFormData()
         data.set_editor_property("mesh", meshes[mesh])
         data.set_editor_property("ribbon", meshes[ribbon])
         data.set_editor_property("scabbard", meshes[scabbard] if scabbard else None)
         data.set_editor_property("hand", in_hand)
         data.set_editor_property("carried", carried)
-        for key, value in numbers.items():
+        for key, value in values.items():
             data.set_editor_property(key, value)
         return data
 
@@ -639,6 +677,7 @@ def weapon_definition(meshes, pulse):
     data.set_editor_property("grip_pose", grip)
     # First numbers for the combat system to start from; nothing reads them yet.
     data.set_editor_property("sealed", form("SM_EclipseFang_Sealed", "SM_EclipseFang_RibbonShort", "SM_EclipseFang_Scabbard", at_hip,
+                                            rest_hand=resting, rest_hand_pose=rest_fingers,
                                             rest_glow=1.2, rest_light=0.0,
                                             damage_multiplier=1.0, range_multiplier=1.0, attack_speed_multiplier=1.0,
                                             energy_attacks=False))
@@ -656,7 +695,7 @@ def weapon_definition(meshes, pulse):
     data.set_editor_property("pulse_material", pulse)
     if not asset_lib.save_loaded_asset(data, False):
         fail(f"could not save {path}")
-    for label, m in (("hand", in_hand), ("hip", at_hip), ("back", on_back)):
+    for label, m in (("hand", in_hand), ("hip", at_hip), ("back", on_back), ("resting hand", resting)):
         t = m.offset
         log(f"mount {label}: bone {m.bone}, at {t.translation.x:.1f}, {t.translation.y:.1f}, {t.translation.z:.1f}, "
             f"rotation pitch {t.rotation.rotator().pitch:.1f} yaw {t.rotation.rotator().yaw:.1f} roll {t.rotation.rotator().roll:.1f}")

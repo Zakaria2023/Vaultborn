@@ -4,6 +4,40 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (late night): his left hand rests on the scabbard; false errors in `Vaultborn.Build.cs`
+
+The design says: with the sword at the hip, the left hand rests on the scabbard (`CHARACTER_DESIGN.md` §8). Until now the left arm hung straight down across the hilt. No download was needed for this one.
+
+**Done**
+- **Data on the weapon** (`FVBWeaponFormData`): `RestHand` (which hand, and where the weapon sits relative to it; same meaning as the other mounts) and `RestHandPose` (its fingers). Only the sealed form has them: the awakened form is carried on the back.
+- **Worked out by `Tools/Unreal/setup_eclipse_fang.py`**: the hand holds the scabbard 12.5 cm down from the sword's pivot, between the scabbard's mouth and its first silver band: palm on the outer flat, fingers across it and closed under the edge, thumb over the top beside the guard. The finger solver that closes the sword hand now also works for the left hand (its bones are the right hand's mirror image). The script refuses to save a rest the arm cannot reach.
+- **Applied in C++** (D-024, `FVBAnimInstanceProxy`): after the Animation Blueprint's graph has made the pose, the engine's two-bone solver (`AnimationCore::SolveTwoBoneIK`) bends the left upper arm and forearm until the wrist is at the scabbard, the elbow going back and a little outward; the hand takes the rest's rotation; then the fingers close. New engine module in `Vaultborn.Build.cs`: `AnimationCore` (that solver).
+- **When** (`UVBAnimInstance`): the sword is put away and not changing form, he is on the ground, not dodging, and moves at walking speed or less (260 cm/s; the jog is 600). After a quarter of a second of that the hand travels to the scabbard in 0.3 s, eased; it leaves as fast when he starts to run, jumps, climbs, dodges or draws.
+- Tests: the look test (`vb.Debug.AutoRun 6`) has two more pictures, `VBAuto_Look_HandFront` and `VBAuto_Look_HandBack`; the sprint test (`vb.Debug.AutoRun 5`) logs how far the hand is on the scabbard at every phase and takes a picture after stopping (`VBAuto_Stop`).
+
+**Found on the way**
+- Mirroring the sword hand's hold (blade leaning 30° toward the fingers) would have bent the wrist 43° toward the thumb, which no wrist does. Checked outside Unreal before building anything; with the fingers 8° off square the wrist is straight (3°).
+
+**Verified (standalone game)**
+- C++ build: succeeded. Script: "rest: left wrist at 23.5, -1.8, 104.8 in body space, 39.1 cm from the shoulder (the arm is 55.0 cm long)", "done".
+- Look test pictures: the left fist is closed around the scabbard just below the guard, wrist straight, elbow bent back; from the front, the side and behind it reads as a swordsman's stance. Frame rate 78, 73, 67 (far), 64 (upper body), 43 (face), 44 (eyes), 60, 60 (hand).
+- Weapon test (`vb.Debug.AutoRun 7`): hand on the scabbard while the sword is at the hip; arm hanging free with the sword drawn and with the awakened sword on the back; back on the scabbard after sheathing.
+- Sprint test log: hand on the scabbard 1.00 standing, 0.00 at jog, sprint and jog again, 1.00 two seconds after stopping. Pictures agree (arms swing while running).
+- Course test (`vb.Debug.AutoRun 1`): vault, mantle, hang, climb-up and wall climb as before, both hands on the edges.
+
+**Known limits**
+- The hand lets go of the scabbard for any run. A swordsman often keeps hold of it while jogging; that needs the run clip's arm swing to be judged with it, so it is left for when sword animations exist.
+- The fingertips and thumb pass between the scabbard and his hip. No clipping shows in the pictures with the T-shirt and shorts; a thick coat will need a new look.
+- The forearm's twist bones are not corrected for the turned wrist. Nothing looks pinched in the pictures (the wrist turns very little).
+- The sword still changes place at once when drawn; the left hand does not help the draw.
+
+**VS Code: "errors" in `Vaultborn.Build.cs`** (reported by the user)
+- Not real errors: the build compiles that file (it succeeded twice within the same half hour). The file is C#; VS Code's C# extension checks it on its own, without Unreal's build tool, so it marks `UnrealBuildTool`, `ModuleRules` and every name from them as "not found" (9 errors, on lines that have not changed for weeks).
+- The complete cure would be to load Unreal's generated rules project into the C# extension; that pulls in the build tool and all engine build files and costs memory this PC needs for Unreal. Instead the C# checker's errors and hints are switched off for this folder in `.vscode/settings.json` (two `dotnet.backgroundAnalysis.*` settings, with a comment). The project has no C# of its own, only Unreal's three build files, and a real mistake in them still fails the build. Result: 0 problems for the file.
+- `.vscode/` is local and not in git: on another PC the setting has to be made again.
+
+---
+
 ## 2026-12-23 (night, later): outfit in the design's colours; trousers and shoes tried and dropped
 
 **Done**

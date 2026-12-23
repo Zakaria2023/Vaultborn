@@ -18,6 +18,7 @@
 #include "InputActionValue.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimSequenceBase.h"
+#include "Animation/VBAnimInstance.h"
 #include "AnimationRuntime.h"
 #include "Character/VBAttachmentSet.h"
 #include "Character/VBBodyLook.h"
@@ -878,6 +879,8 @@ void AVBCharacter::TickAutoSprintTest()
 {
 	// Timeline (seconds after world time 2.5, once loading hitches are over):
 	// 0 jog -> 2.0 hold sprint -> 4.5 release (jog) -> 6.0 let go of the stick (stop) -> 8.0 done.
+	// Each phase change also logs how far the free hand lies on the put-away sword (0 = arm swings free, 1 = on
+	// the scabbard): it must be off while he runs and back once he stands.
 	static const TCHAR* PhaseNames[] = { TEXT("jog"), TEXT("sprint"), TEXT("release"), TEXT("stop"), TEXT("done") };
 	const float T = GetWorldTime() - 2.5f;
 	if (T < 0.f)
@@ -888,7 +891,9 @@ void AVBCharacter::TickAutoSprintTest()
 	if (Phase != AutoSprintPhase)
 	{
 		AutoSprintPhase = Phase;
-		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: sprint test phase %s (speed %.0f)"), PhaseNames[Phase], GetVBMovement()->Velocity.Size2D());
+		const UVBAnimInstance* Anim = Cast<UVBAnimInstance>(GetMesh()->GetAnimInstance());
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: sprint test phase %s (speed %.0f, hand on the scabbard %.2f)"), PhaseNames[Phase],
+			GetVBMovement()->Velocity.Size2D(), Anim ? Anim->GetWeaponRestAlpha() : -1.f);
 		bSprintHeld = Phase == 1;
 		UpdateWantsToSprint();
 	}
@@ -906,13 +911,18 @@ void AVBCharacter::TickAutoSprintTest()
 	{
 		AutoRunScreenshot(TEXT("Jog"), 256);
 	}
+	if (Phase == 3 && T > 7.6f)
+	{
+		AutoRunScreenshot(TEXT("Stop"), 2048);
+	}
 }
 
 void AVBCharacter::TickAutoLookTest()
 {
 	// From world time 8 s (the look's materials have loaded by then), one second per view: front, left side and
-	// back from the gameplay camera (he faces +X at the start), then three close-ups with a portrait lens
-	// (upper body, face, and the eyes from 42 cm: about 31 cm of his face across the picture).
+	// back from the gameplay camera (he faces +X at the start), then close-ups with a portrait lens: upper body,
+	// face, the eyes from 42 cm (about 31 cm of his face across the picture), and his left arm with the hand on
+	// the scabbard, from the front left and from behind his left shoulder.
 	struct FLookView
 	{
 		const TCHAR* Name;
@@ -927,6 +937,8 @@ void AVBCharacter::TickAutoLookTest()
 		{ TEXT("Look_Upper"), 150.f, 210.f, 42.f },
 		{ TEXT("Look_Face"), 160.f, 90.f, 70.f },
 		{ TEXT("Look_Eyes"), 172.f, 42.f, 66.f },
+		{ TEXT("Look_HandFront"), 125.f, 130.f, 4.f },
+		{ TEXT("Look_HandBack"), 50.f, 130.f, 4.f },
 	};
 	const float T = GetWorldTime() - 8.f;
 	const int32 Index = FMath::FloorToInt32(T);

@@ -83,6 +83,18 @@ struct FVBWeaponFormData
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mounts")
 	FVBWeaponMount Carried;
 
+	/**
+	 * Optional: the free hand resting on the weapon while it is put away (Eclipse Fang: the left hand on the
+	 * scabbard at the hip). Read like the other mounts: the bone is that hand, and Offset is where the weapon's
+	 * pivot sits relative to it. No bone: the hand stays with the animation.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mounts")
+	FVBWeaponMount RestHand;
+
+	/** The resting hand's fingers: one entry per finger bone, like UVBWeaponDefinition::GripPose. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mounts")
+	TArray<FVBBoneTurn> RestHandPose;
+
 	// --- Combat numbers. Nothing reads them yet: the combat system will (Docs/DEVELOPMENT_ROADMAP.md). ---
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat", meta = (ClampMin = "0"))

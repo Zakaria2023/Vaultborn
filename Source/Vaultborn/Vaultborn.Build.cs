@@ -19,6 +19,7 @@ public class Vaultborn : ModuleRules
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {
+			"AnimationCore",     // the engine's two-bone arm solver: the free hand on the scabbard (Animation/VBAnimInstance.cpp)
 			"HairStrandsCore",   // UGroomComponent: MetaHuman hair on the hero (Character/VBBodyLook.h)
 			"Niagara"            // particle effects of the weapon's transformation (Weapons/VBWeapon.h)
 		});
