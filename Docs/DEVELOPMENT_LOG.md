@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (about 15:15): pictures of Stage 1 from fixed viewpoints
+
+**Done**
+- **A new test mode, `vb.Debug.AutoRun 9` ("level views").** It takes a picture of the game exactly as the player gets it at the start, then looks through every camera that the level holds for this purpose and takes a picture through each (`AVBCharacter::TickAutoLevelViews`). Such a camera is an ordinary camera actor tagged `VBView`; the tag after it is the view's name.
+- **Seven viewpoints for Stage 1**, written in the layout file by `Tools/Blender/build_stage01_kit.py` and placed by `Tools/Unreal/build_stage01.py`: the whole court, the gate, the arcade, the parkour route, the pool, the view back from the gate, and the hero where the game starts. Any later stage gets its pictures the same way, without new code.
+
+**Verified**
+- C++ build: succeeded. Level rebuilt in command mode (33 s, 2.2 GB): "placed 7 picture viewpoints", "built", "done".
+- Game on `L_Stage01`: "level views: the start view and 7 camera(s)", eight pictures, "level views done". Game memory 6.5 GB.
+- **The first view is right** (it was the open point of the entry below): `Saved\Screenshots\WindowsEditor\VBAuto_View_Start.png` shows him from behind in his coat at the head of the pool, the braziers leading to the stairs and the gate, and the whole black sun with its corona above the gate.
+- The other pictures, same folder: `VBAuto_View_1_Court.png`, `VBAuto_View_2_Gate.png`, `VBAuto_View_3_Arcade.png`, `VBAuto_View_4_Route.png`, `VBAuto_View_5_Pool.png`, `VBAuto_View_6_FromGate.png`, `VBAuto_View_7_Hero.png`.
+
+**What the pictures show is still weak**
+- The flames are plain glowing cones; close to the camera (the gate view) that is obvious.
+- The court's outer walls are large flat faces: one stone texture, a tile band on top, no cornice, no wear, no dirt where wall meets floor.
+- The wall behind the start is lit flat by the eclipse and looks pale next to the rest.
+- The sky is an even dark blue: no stars, no clouds.
+
+---
+
 ## 2026-12-23 (about 15:00, 3 of 3): Stage 1's light is tuned
 
 The first version's pictures showed the fires burning out to white. This is the fix, built into the level and seen in the game.

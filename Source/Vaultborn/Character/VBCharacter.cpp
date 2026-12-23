@@ -2,6 +2,7 @@
 
 #include "Character/VBCharacter.h"
 
+#include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Character/VBInputConfig.h"
 #include "Character/VBPlayerController.h"
@@ -25,6 +26,7 @@
 #include "GroomComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
 #include "Materials/MaterialInterface.h"
 #include "ReferenceSkeleton.h"
 #include "Movement/VBCharacterMovementComponent.h"
@@ -55,6 +57,7 @@ namespace VBCharacterCVars
 		TEXT("6 = look test: stand still, screenshots of the hero from the front, the side and the back.\n")
 		TEXT("7 = weapon test: the sword put away, drawn, changing form and on the back, one screenshot each.\n")
 		TEXT("8 = hair probe: a close-up of the hair while lighting parts are switched off one at a time.\n")
+		TEXT("9 = level views: a screenshot of the game as it starts, then one through every camera actor tagged VBView.\n")
 		TEXT("Every mode stands still for the first 2.5 seconds (loading hitches), then starts.\n")
 		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall / dodges (Saved/Screenshots)."),
 		ECVF_Cheat);
@@ -737,6 +740,11 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 		TickAutoHairProbe();
 		return;
 	}
+	if (Mode == 9)
+	{
+		TickAutoLevelViews();
+		return;
+	}
 	if (AutoRunDirection.IsNearlyZero())
 	{
 		const FVector Fwd = GetActorForwardVector().GetSafeNormal2D();
@@ -977,6 +985,66 @@ void AVBCharacter::TickAutoLookTest()
 			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: view %s: %.0f frames per second"), View.Name, Elapsed > 0.0 ? MeasuredFrames / Elapsed : 0.0);
 			AutoRunScreenshot(View.Name, Bit);
 		}
+	}
+}
+
+void AVBCharacter::TickAutoLevelViews()
+{
+	// From world time 8 s (the level's materials and the hero's look have loaded by then): first the game as the
+	// player gets it at the start, untouched. Then every camera the level holds for this purpose: a camera actor
+	// tagged "VBView", the tag after it being the view's name; in the order of those names. 2.5 seconds per view,
+	// the screenshot after 2: the lighting (Lumen) needs a moment on a new view before it has settled.
+	static const FName ViewTag(TEXT("VBView"));
+	const float StepSeconds = 2.5f;
+	const float T = GetWorldTime() - 8.f;
+	APlayerController* Player = Cast<APlayerController>(Controller);
+	if (T < 0.f || !Player)
+	{
+		return;
+	}
+	auto ViewName = [](const AActor* Camera)
+	{
+		const int32 At = Camera->Tags.IndexOfByKey(ViewTag);
+		return Camera->Tags.IsValidIndex(At + 1) ? Camera->Tags[At + 1].ToString() : Camera->GetName();
+	};
+	if (AutoTestStep < 0)
+	{
+		AutoTestStep = 0;       // from here on: how many of the views have had their screenshot
+		for (TActorIterator<ACameraActor> It(GetWorld()); It; ++It)
+		{
+			if (It->Tags.Contains(ViewTag))
+			{
+				AutoViewCameras.Add(*It);
+			}
+		}
+		AutoViewCameras.Sort([&ViewName](const TWeakObjectPtr<AActor>& A, const TWeakObjectPtr<AActor>& B)
+		{
+			return ViewName(A.Get()) < ViewName(B.Get());
+		});
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: level views: the start view and %d camera(s)"), AutoViewCameras.Num());
+	}
+	const int32 Views = AutoViewCameras.Num() + 1;
+	const int32 Step = FMath::FloorToInt32(T / StepSeconds);       // 0 = the start view, then the cameras
+	if (Step >= Views)
+	{
+		if (AutoTestStep <= Views)
+		{
+			AutoTestStep = Views + 1;
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: level views done"));
+		}
+		return;
+	}
+	AActor* Camera = Step > 0 ? AutoViewCameras[Step - 1].Get() : nullptr;
+	if (Camera && Player->GetViewTarget() != Camera)
+	{
+		Player->SetViewTarget(Camera);
+	}
+	if (T - Step * StepSeconds > 2.f && AutoTestStep <= Step)
+	{
+		AutoTestStep = Step + 1;
+		const FString Name = Camera ? FString::Printf(TEXT("View_%s"), *ViewName(Camera)) : FString(TEXT("View_Start"));
+		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("VBAuto_%s"), *Name), false, false);
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot VBAuto_%s"), *Name);
 	}
 }
 

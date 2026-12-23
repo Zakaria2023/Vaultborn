@@ -392,6 +392,19 @@ def spawn_mesh(mesh, location, rotation, scale, label, folder):
     return tag(actor, label, folder)
 
 
+def place_views():
+    """Cameras for pictures of the stage in the game: the test pilot (vb.Debug.AutoRun 9) looks through every camera
+    actor tagged VBView, in the order of the tag that follows it (the view's name)."""
+    views = LAYOUT.get("views", [])
+    for view in views:
+        at = unreal.Vector(*view["location"])
+        camera = spawn(unreal.CameraActor, at, unreal.MathLibrary.find_look_at_rotation(at, unreal.Vector(*view["look_at"])))
+        camera.camera_component.set_editor_property("field_of_view", float(view["fov"]))
+        tag(camera, f"View_{view['name']}", "Views")
+        camera.set_editor_property("tags", [unreal.Name(TAG), unreal.Name("VBView"), unreal.Name(view["name"])])
+    log(f"placed {len(views)} picture viewpoints: {', '.join(v['name'] for v in views)}")
+
+
 def open_or_create_level():
     if asset_lib.does_asset_exist(MAP_PATH):
         levels.load_level(MAP_PATH)
@@ -499,6 +512,7 @@ def build():
     place_pieces(meshes, props)
     place_lights()
     place_sky(meshes)
+    place_views()
     start = LAYOUT["player_start"]
     # unreal.Rotator(roll, pitch, yaw)
     tag(spawn(unreal.PlayerStart, unreal.Vector(*start["location"]), unreal.Rotator(0.0, START_LOOK_UP, start["yaw"])),

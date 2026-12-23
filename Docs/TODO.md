@@ -23,7 +23,7 @@
 - [x] **Steel-blue eyes** (2026-12-23). Picture: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Eyes.png`.
 - [x] All work merged into `main` (2026-12-23, your request).
 - [x] **Left hand on the scabbard** (2026-12-23): when he stands or walks with the sword at his hip, his left hand holds the scabbard; it lets go when he runs, jumps, climbs or draws. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_HandFront.png` and `VBAuto_Look_HandBack.png`.
-- [x] **Stage 1 is a level, and the game starts in it** (2026-12-23, first version): the Forecourt of the Eclipse Gate, a palace court with a pool, braziers, an arcade and a domed gate under the black sun. Picture: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`; design views: `Art\Environment\Stage01\Preview_*.png`.
+- [x] **Stage 1 is a level, and the game starts in it** (2026-12-23): the Forecourt of the Eclipse Gate, a palace court with a pool, braziers, an arcade and a domed gate under the black sun. Pictures from the game: `Saved\Screenshots\WindowsEditor\VBAuto_View_Start.png` (what you see on Play), `VBAuto_View_5_Pool.png`, `VBAuto_View_1_Court.png` and five more `VBAuto_View_*.png`.
 - [x] **The hero wears his coat** (2026-12-23, second version): long black leather coat with a standing collar, blue lining and silver clasps, a black shirt at the throat, silver plates on the right arm and a guard on the left forearm, trousers, boots, gloves, belts, modelled by Claude on his own body. Tested in the game standing, sprinting and climbing. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Drawn_Right.png`, `VBAuto_Look_Upper.png`, `VBAuto_Look_Back.png`; design views in `Art\Characters\Ren\Outfit\`.
 
 ## Now (You): five things only you can do
@@ -164,7 +164,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [ ] Costume, the rest: a close look at it in climb and wall run, looser coat body, tails that swing, embroidery, ornament on the armour.
 - [x] First level with real surfaces: Stage 1 "Forecourt of the Eclipse Gate", first version, the game starts in it (2026-12-23, look test passed on it).
 - [x] Stage 1 light tuned (2026-12-23): fires no longer burn out, colder eclipse light, quieter tiles, start point clear of the sand.
-- [ ] Stage 1, the rest: pictures of the stage from fixed viewpoints, starting with the player's first view; run the parkour route; fire effect, stars, sound; more detail on the walls; then what the Stage 1 document asks for, once it is here.
+- [x] Pictures of Stage 1 from fixed viewpoints, taken in the game (2026-12-23): `Saved\Screenshots\WindowsEditor\VBAuto_View_*.png`, eight pictures, the first one is what you see on Play.
+- [ ] Stage 1, the rest: run the parkour route; fire effect, stars, sound; more detail on the walls; then what the Stage 1 document asks for, once it is here.
 - [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).
 - [ ] Wire the sprint start / stop clips and the lean-into-turn clips (already imported).
 - [ ] Jump start, fall and landing clips (P7c, already imported).

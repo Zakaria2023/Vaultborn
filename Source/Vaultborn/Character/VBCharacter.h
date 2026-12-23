@@ -208,6 +208,13 @@ private:
 	/** AutoRun 8: a close-up of the hair while lighting parts are switched off one at a time, one screenshot each. */
 	void TickAutoHairProbe();
 	/**
+	 * AutoRun 9: pictures of the level. The game as the player gets it at the start, then through every camera
+	 * actor tagged "VBView" (the next tag is the view's name), one screenshot each. A level's build script places
+	 * those cameras (Tools/Unreal/build_stage01.py).
+	 */
+	void TickAutoLevelViews();
+	TArray<TWeakObjectPtr<AActor>> AutoViewCameras;
+	/**
 	 * Points the camera for a test shot. ArmLength 0 = the gameplay camera; otherwise a portrait lens aimed
 	 * Height above the capsule centre and Forward in front of it (for what the hero holds out).
 	 */

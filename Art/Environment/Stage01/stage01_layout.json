@@ -4090,6 +4090,113 @@
    "note": "the gate; the easy way is the stairs (X 4320..4800, Y -600..600)"
   }
  ],
+ "views": [
+  {
+   "name": "1_Court",
+   "location": [
+    350,
+    -1000,
+    520
+   ],
+   "look_at": [
+    4200,
+    500,
+    250
+   ],
+   "fov": 80,
+   "note": "the whole court from above the back wall's foot"
+  },
+  {
+   "name": "2_Gate",
+   "location": [
+    3900,
+    -520,
+    190
+   ],
+   "look_at": [
+    5600,
+    0,
+    900
+   ],
+   "fov": 75,
+   "note": "up the stairs to the gate, its towers and the eclipse"
+  },
+  {
+   "name": "3_Arcade",
+   "location": [
+    500,
+    1100,
+    190
+   ],
+   "look_at": [
+    4000,
+    1750,
+    300
+   ],
+   "fov": 70,
+   "note": "along the arcade and its lanterns"
+  },
+  {
+   "name": "4_Route",
+   "location": [
+    500,
+    -700,
+    330
+   ],
+   "look_at": [
+    3300,
+    -1900,
+    120
+   ],
+   "fov": 75,
+   "note": "the parkour route: low walls, the wall-run wall, the plinths"
+  },
+  {
+   "name": "5_Pool",
+   "location": [
+    1350,
+    130,
+    150
+   ],
+   "look_at": [
+    5600,
+    0,
+    600
+   ],
+   "fov": 60,
+   "note": "low along the pool between the braziers"
+  },
+  {
+   "name": "6_FromGate",
+   "location": [
+    5350,
+    -350,
+    420
+   ],
+   "look_at": [
+    1500,
+    200,
+    80
+   ],
+   "fov": 80,
+   "note": "from the gate terrace back over the court"
+  },
+  {
+   "name": "7_Hero",
+   "location": [
+    1150,
+    -330,
+    170
+   ],
+   "look_at": [
+    700,
+    0,
+    110
+   ],
+   "fov": 45,
+   "note": "the hero where the game starts, lit by the eclipse"
+  }
+ ],
  "preview_cameras": {
   "FirstView": {
    "location": [
