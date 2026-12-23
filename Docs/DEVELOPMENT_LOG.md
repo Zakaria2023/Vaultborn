@@ -4,6 +4,30 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (about 17:30): silver hair, a younger face, no stubble
+
+The user's answer to "what first?": "Yes fix the hair and face".
+
+**Why the hair was grey**
+- MetaHuman Creator's "whiteness" stood at its maximum, and the hair was still ash grey. Epic's hair material builds white strands for ageing hair: they keep some pigment (0.05 for the lightest strand, 0.15 for the darkest; material function `MF_Hair_SaltAndPeper`), and the engine's hair colour turns that into a mid grey of about 0.3 on a scale where 1 is white.
+- Fixed in our own hair material instance, written by `Tools/Unreal/setup_ren_look.py`: pigment 0.0003 to 0.0012 (a colour of 0.8 to 0.9), the cream tint taken out (`Desat` 1), the soft scatter at its maximum (`Scatter` 1). Epic's files are not changed.
+
+**Why the face looked older than the design's 25 to 30**
+- His face is a blend of two of Epic's preset faces. His skin (pores, lines, blemishes) came with the older one, a man in his forties: forehead lines and crow's feet. On top of that he had dark stubble, which the design sheet does not show.
+- Done now, in the look script: the stubble (beard and moustache) is left out, and our own copies of the three built skin materials draw the skin's relief at 45 % of its depth. Epic's files are not changed; `GROOMS_LEFT_OUT = ()` and `SKIN_VALUES = None` bring both back.
+
+**Verified**
+- Look script in command mode (40 to 52 s, 2.3 GB), three runs: "skin: our copies of the skin materials on 3 slot(s) of the face", "DA_Ren_Look: ... 3 groom(s)", "done".
+- Game on `L_Stage01`, look test, three runs: "body look DA_Ren_Look applied (5 parts)", eight pictures each, no material error in the log. Game memory 6.5 GB.
+- Pictures viewed: `VBAuto_Look_Face.png`, `VBAuto_Look_Eyes.png`, `VBAuto_Look_Upper.png`, `VBAuto_Look_Front.png`, `VBAuto_Look_Back.png`. The hair is light silver, clearly lighter than before. The forehead lines are faint, the chin is clean, the pores are still there (no wax look). He reads as a man of about thirty.
+
+**Limits, stated plainly**
+- **The hair is silver, not pure white.** The second and third run (lighter pigment, more scatter) changed little: the rest is how the engine lights hair. A single white strand reflects only part of the light, and this stage's light is dusk. In daylight it will be lighter. Pure white would need a glow added to the hair, which looks wrong in the dark; not done.
+- **The face is smoothed, not replaced.** The lines are drawn weaker; the skin underneath is still the older man's, and the shape of the face (brow, eyes) did not change.
+- A first game test was stopped by the memory guard (free memory fell to 1.1 GB). It ran once the user had closed programs.
+
+---
+
 ## 2026-12-23 (about 15:30): the bowls burn with fire, not with glowing cones
 
 **Done**

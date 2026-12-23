@@ -30,11 +30,13 @@ Guardrails that still hold from v1.0: the coat is **never red**; no demonic arm;
 
 ## 3. Head and face
 
-- **Hair:** silver-white, **swept back**, with loose natural strands. MetaHuman style: `S_SlickBack` (short hair brushed back off the forehead), in game since 2026-12-23.
+- **Hair:** silver-white, **swept back**, with loose natural strands. MetaHuman style: `S_SlickBack` (short hair brushed back off the forehead), in game since 2026-12-23. In game it is a light silver: MetaHuman Creator's "white" is the grey of ageing hair, so the look script sets the strands' pigment close to zero (development log, 2026-12-23 about 17:30).
 - **Eyes:** steel blue (in game since 2026-12-23).
 - **Skin:** pale.
 - **Scars:** subtle. Proposal (yours to change): a thin scar through the left eyebrow and a short one along the right jaw.
-- **Eyebrows and stubble:** dark ash, not white. (Tested: white ones glitter like frost in game.)
+- **Eyebrows:** dark ash, not white. (Tested: white ones glitter like frost in game.)
+- **Clean-shaven** since 2026-12-23: the design sheet shows no beard, and the stubble he was first built with added years.
+- **Age 25 to 30:** his built skin is an older man's. Until he is rebuilt with a younger skin, the look script draws the skin's lines at 45 % of their depth.
 - **Expression range** for cutscenes: cold calm, contempt, restrained anger, grief, the rare half-smile.
 
 ## 4. Costume
@@ -140,8 +142,8 @@ The full list with sources and status is in `ANIMATION_REGISTRY.md`. Character-s
 
 | Piece | State (2026-12-23) | How it gets finished | Who |
 |---|---|---|---|
-| Body and face | **In game**: our own MetaHuman (`MHC_Ren`), light skin, a face blended from two of Epic's presets | Rebuild by script with the hair, eyes and height of §1 and §3 | Claude; needs about 16 GB of free memory on this PC |
-| Hair | **In game**: silver-white, swept back (`S_SlickBack`, taken from MetaHuman Creator's library and bound to his head by `setup_ren_look.py`, 2026-12-23). The foil look is fixed (D-023). | The rebuild makes the same style part of the MetaHuman itself, with its far-distance versions (needed before a game is packaged). Hair physics: not started. | Claude |
+| Body and face | **In game**: our own MetaHuman (`MHC_Ren`), light skin, a face blended from two of Epic's presets; clean-shaven, skin lines softened (2026-12-23) | Rebuild by script with a younger skin and the hair, eyes and height of §1 and §3 | Claude; needs about 16 GB of free memory on this PC |
+| Hair | **In game**: silver-white, swept back (`S_SlickBack`, taken from MetaHuman Creator's library and bound to his head by `setup_ren_look.py`, 2026-12-23). The foil look is fixed (D-023); grey turned to silver (2026-12-23). | The rebuild makes the same style part of the MetaHuman itself, with its far-distance versions (needed before a game is packaged). Hair physics: not started. | Claude |
 | Eyes, scars | Eyes **in game**: steel blue (our own copies of the eye materials, `setup_ren_look.py`, 2026-12-23). No scars. | The rebuild writes the same colour into the MetaHuman itself; scars need a skin-texture edit (to be worked out) | Claude |
 | Clothes | **In game, second version** (2026-12-23): coat with standing collar, shirt band, arm plates and forearm guard, trousers, boots, gloves and belts as one outfit modelled by script on his own body (`SKM_Ren_Outfit`, §4 "As built"). You chose this on 2026-12-23 ("Claude builds them now"). Tested in the game standing and in movement | Your opinion; looser coat body and swinging tails (cloth); embroidery; ornament on the armour. A bought outfit that MetaHuman Creator fits to his body stays possible as an upgrade (`TODO.md`). Clothes cut for Epic's old fixed bodies do not fit him (tested 2026-12-23: his legs showed through) | Claude; you say what looks wrong |
 | Sword, both forms, scabbard, ribbons | **In game and tested** (§7), held in a closed fist; left hand on the scabbard at the hip | Animations, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |

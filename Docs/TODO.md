@@ -155,7 +155,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] White hair's foil look fixed (2026-12-23).
 - [x] Swept-back hair from MetaHuman Creator's library, bound to his head (2026-12-23, look test passed).
 - [x] Steel-blue eyes through our own copies of the eye materials (2026-12-23, look test passed).
-- [ ] Hero rebuild for the new brief: hair and eye colour as part of the MetaHuman, height; then scars. Waits for free memory (above).
+- [x] Hair silver instead of grey, stubble removed, the skin's lines drawn weaker (2026-12-23, look test passed). Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Face.png`, `VBAuto_Look_Upper.png`.
+- [ ] Hero rebuild for the new brief: a younger skin, hair and eye colour as part of the MetaHuman, height; then scars. Needs about 16 GB of free memory (above).
 - [x] Sprint and course tests with the new hero and the sword (2026-12-23, passed).
 - [x] Sword hand: the fingers close around the grip (2026-12-23, autopilot-tested).
 - [ ] Sword handling, the rest: draw / sheathe / change-of-form animations (need a source); particles; ribbon as real cloth (since 2026-12-23 it hangs and flows as a bending chain).

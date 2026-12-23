@@ -42,9 +42,27 @@ HAIR_MATERIAL_SOURCE = "/Game/MetaHumans/RenCommon/Materials/M_hair_v4"
 HAIR_MATERIAL = "M_VB_HairScatter"
 HAIR_INSTANCE = "MI_VB_Ren_Hair"
 METALLIC_ATTRIBUTE = "57C3A161"      # first part of the engine's id for the Metallic attribute (Scatter on hair)
-# Values on top of the built hair material. Seen in game 2026-12-23 together with the lighting fix:
-# soft silver-white hair, no glitter (look test, close-up of the face).
-HAIR_VALUES = {"Scatter": 0.8, "HairRoughness": 0.85, "RoughnessVariation": 0.0}
+# Values on top of the built hair material.
+# Why the hair was grey and not silver-white although MetaHuman Creator's "whiteness" stood at its maximum: Epic's
+# material builds white strands for ageing hair. They still get pigment (WhiteMelininHigh 0.05 for the lightest
+# strand, WhiteMelininLow 0.15 for the darkest; function MF_Hair_SaltAndPeper), which the engine's hair colour
+# turns into a mid grey of about 0.3. Close to no pigment gives 0.8 to 0.9: silver-white. "Desat" takes the
+# remaining cream tint out of the white strands (1 = none left).
+HAIR_VALUES = {"Scatter": 1.0, "HairRoughness": 0.85, "RoughnessVariation": 0.0,
+               "WhiteMelininHigh": 0.0003, "WhiteMelininLow": 0.0012, "Desat": 1.0}
+
+# Facial hair left out of the look. The built MetaHuman has stubble (beard and moustache): the design sheet shows
+# a clean-shaven man of 25 to 30, and stubble adds years. () brings it back.
+GROOMS_LEFT_OUT = ("Beard", "Mustache")
+
+# The face's skin. The built skin came with the older of the two preset faces he was blended from (MetaHuman
+# Creator's face texture 85): forehead lines, crow's feet, coarse pores. The real cure is to rebuild him with a
+# younger skin (build_ren_metahuman.py, FACE_TEXTURE), which needs about 16 GB of free memory. Until then, and on
+# top of it afterwards if wanted, our copies of the built skin materials turn down how deep the skin's relief is
+# drawn (1 = as built). Epic's files are not changed. None keeps the built skin.
+SKIN_INSTANCES = {"MI_Face_Skin_Baked_LOD1_VT": "MI_VB_Ren_Skin_LOD1", "MI_Face_Skin_Baked_LOD3_VT": "MI_VB_Ren_Skin_LOD3",
+                  "MI_Face_Skin_Baked_LOD5to7_VT": "MI_VB_Ren_Skin_LOD5to7"}
+SKIN_VALUES = {"Normal Global Strength Post-Bake": 0.45}
 
 # Head hair style. None keeps the style the MetaHuman was built with ("Hair_S_Messy", brushed up).
 # The design wants the hair swept back (Docs/CHARACTER_DESIGN.md, section 3). The complete way is to rebuild the
@@ -420,6 +438,9 @@ def main():
             groom = component.get_editor_property("groom_asset")
             if not groom:
                 continue    # an empty slot
+            if name in GROOMS_LEFT_OUT:
+                log(f"groom {name}: {groom.get_name()} left out (GROOMS_LEFT_OUT)")
+                continue
             if name == "Hair" and materials and isinstance(materials[0], unreal.MaterialInstanceConstant):
                 materials[0] = scatter_instance(materials[0])       # slot 0 = the strands material
             entry = unreal.VBGroom()
@@ -468,6 +489,16 @@ def main():
             raise RuntimeError(f"expected the face mesh to show the two built eye materials, found {count}")
         log(f"eyes: our copies of the eye materials on {count} slot(s) of the face, "
             + ", ".join(f"{n.replace('Iris ', '')}={v}" for n, v in EYE_VALUES.items()))
+
+    if SKIN_VALUES:
+        def skin(material):
+            name = SKIN_INSTANCES.get(material.get_name())
+            return own_instance(material, name, switches={"Use Global Adjustments Post-Bake": True}, scalars=SKIN_VALUES) if name else None
+        count = replace_materials(face, skin)
+        if count < len(SKIN_INSTANCES):
+            raise RuntimeError(f"expected the face mesh to show {len(SKIN_INSTANCES)} built skin materials, found {count}")
+        log(f"skin: our copies of the skin materials on {count} slot(s) of the face, "
+            + ", ".join(f"{n}={v}" for n, v in SKIN_VALUES.items()))
 
     if OUTFIT:
         # Instead of the built T-shirt and shorts: loose cloth under the coat would show through it in motion.
