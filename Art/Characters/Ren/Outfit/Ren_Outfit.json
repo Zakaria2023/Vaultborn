@@ -1,0 +1,17 @@
+{
+ "uv_per_cm": 0.01,
+ "slots": [
+  "Ren_Coat",
+  "Ren_Lining",
+  "Ren_Accent",
+  "Ren_Trousers",
+  "Ren_Gloves",
+  "Ren_Belt",
+  "Ren_Silver",
+  "Ren_Trim",
+  "Ren_Boots",
+  "Ren_Sole"
+ ],
+ "armature": "root",
+ "bones": 341
+}

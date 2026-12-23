@@ -1,0 +1,1301 @@
+"""Vaultborn - builds the hero's outfit around his own body (Docs/CHARACTER_DESIGN.md, section 4).
+
+Kael's design: a long black leather combat coat with a royal-blue lining and a high standing collar, black
+trousers, combat boots, leather gloves, belts and silver trim. Original cut; the reference games give the mood only.
+The fitted black shirt under the coat is the T-shirt his MetaHuman was built with: it stays.
+
+How it works:
+  1. Unreal exports his body and his built T-shirt and shorts (Tools/Unreal/export_ren_body.py). The body has no
+     skin under those clothes (MetaHuman Creator removes it), so body + clothes together are his "dressed shape".
+  2. A smooth one-piece figure is shrunk onto that dressed shape (the "envelope"). Every point of it takes the
+     bone weights of the surface under it, so it bends where he bends.
+  3. The coat and the trousers are cut out of the envelope, pushed outward and smoothed. Gloves and boots are cut
+     from his own skin (hands, shins and feet are there). Coat tails, collar, cuffs, belts and buckles are
+     generated and given weights by rule.
+
+    blender -b --factory-startup --python Tools/Blender/build_ren_outfit.py
+    options after "--":  --body <fbx>   --clothes <fbx or "none">   --out <folder>   --no-render
+
+Output (Art/Characters/Ren/Outfit/): SKM_Ren_Outfit.fbx (skinned to the body's skeleton; material slots Ren_*),
+Ren_Outfit.json (numbers the Unreal script needs), Ren_Outfit.blend, Ren_Outfit_*.png (previews).
+
+Honest limits: the coat tails follow the hips and thighs by weights; they do not swing or collide yet (that needs
+simulated tail bones in the game). Surfaces are plain materials here; Unreal has its own (setup_ren_look.py).
+"""
+
+import json
+import math
+import os
+import sys
+from collections import defaultdict
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+
+def option(name, default):
+    return ARGV[ARGV.index(name) + 1] if name in ARGV else default
+
+
+BODY_DIR = os.path.join(ROOT, "Art", "Characters", "Ren", "Body")
+BODY_FBX = option("--body", os.path.join(BODY_DIR, "SKM_Ren_Body.fbx"))
+CLOTHES_FBX = option("--clothes", os.path.join(BODY_DIR, "SKM_Ren_BuiltClothes.fbx"))
+HEAD_FBX = option("--head", os.path.join(BODY_DIR, "SKM_Ren_Head.fbx"))
+OUT_DIR = option("--out", os.path.join(ROOT, "Art", "Characters", "Ren", "Outfit"))
+DO_RENDER = "--no-render" not in ARGV
+
+
+def log(msg):
+    print(f"[RenOutfit] {msg}")
+
+
+# ---------------------------------------------------------------- the design, in centimetres
+ENVELOPE_OFF = 0.3          # the envelope sits this far off his dressed shape
+TROUSERS_OFF, TROUSERS_MIN = 1.5, 0.9       # how far each garment sits off what is under it
+BOOT_FOOT_OFF, BOOT_SHAFT_OFF, BOOT_MIN = 1.6, 2.2, 1.3
+GLOVE_OFF = 0.35
+COAT_OFF, COAT_MIN = 2.0, 1.5
+SLEEVE_OFF, CUFF_OFF = 1.5, 2.6
+COAT_THICK = 0.35           # leather outside, lining inside
+SKIRT_FLARE = 0.15          # cm outward per cm down
+SKIRT_FOLDS, SKIRT_FOLD_DEPTH = 9, 1.5
+FRONT_SPLIT = 4.0           # the coat closes on a line this far to his left of centre; the tails part there
+FRONT_OPEN_HEM = 10.0       # how far each front edge has swept aside at the hem
+VENT_FROM = 12.0            # the back vent starts this far below the belt
+COLLAR_HEIGHT = 6.2
+COLLAR_RADIUS, COLLAR_TAPER = 8.2, 0.08   # the collar's oval at its foot; cm narrower per cm up
+COLLAR_GAP = 1.3            # at least this far off his neck and jaw
+COLLAR_DIP = 0.5            # how much lower the collar is under his chin
+CUFF_LENGTH = 6.5
+BELT_WIDTH, SWORD_BELT_WIDTH = 4.6, 2.6
+BINDING = 0.9              # width of the silver binding along the coat's edges
+SOLE_TOP = 1.8             # the boot's sole is this thick
+UV_SPAN = 100.0             # centimetres of cloth one texture square covers (Unreal tiles it from there)
+
+# Materials: slot name -> (colour as on the design sheet, metallic, roughness). Slot names are what Unreal sees.
+MATERIALS = {
+    "Ren_Coat": ("#101114", 0.0, 0.42),
+    "Ren_Lining": ("#234D9B", 0.0, 0.55),
+    "Ren_Trim": ("#B8BEC8", 1.0, 0.38),
+    "Ren_Accent": ("#101D42", 0.0, 0.50),
+    "Ren_Trousers": ("#0E0E11", 0.0, 0.78),
+    "Ren_Boots": ("#141316", 0.0, 0.40),
+    "Ren_Sole": ("#060607", 0.0, 0.90),
+    "Ren_Gloves": ("#121114", 0.0, 0.46),
+    "Ren_Belt": ("#252328", 0.0, 0.50),
+    "Ren_Silver": ("#B8BEC8", 1.0, 0.30),
+}
+
+MAIN_BONES = {"pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "neck_01", "neck_02", "head"}
+for _s in "lr":
+    MAIN_BONES |= {f"{b}_{_s}" for b in ("clavicle", "upperarm", "lowerarm", "hand", "thigh", "calf", "foot", "ball")}
+
+
+# ---------------------------------------------------------------- small helpers
+def smoothstep(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a))) if b != a else float(x >= b)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
+def mix_weights(a, b, t):
+    out = defaultdict(float)
+    for g, w in a.items():
+        out[g] += w * (1.0 - t)
+    for g, w in b.items():
+        out[g] += w * t
+    return {g: w for g, w in out.items() if w > 1e-4}
+
+
+def srgb(hex_colour):
+    def channel(c):
+        c = int(c, 16) / 255.0
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    h = hex_colour.lstrip("#")
+    return (channel(h[0:2]), channel(h[2:4]), channel(h[4:6]))
+
+
+def order_chains(edges):
+    """Edges that form open runs or closed rings -> [(verts in order, closed)]."""
+    near = defaultdict(list)
+    for e in edges:
+        a, b = e.verts
+        near[a].append(b)
+        near[b].append(a)
+    left = set(near)
+
+    def walk(start):
+        chain, cur = [start], start
+        left.discard(start)
+        while True:
+            nxt = next((n for n in near[cur] if n in left), None)
+            if nxt is None:
+                return chain
+            chain.append(nxt)
+            left.discard(nxt)
+            cur = nxt
+
+    chains = []
+    for v in [v for v in near if len(near[v]) == 1]:
+        if v in left:
+            chains.append((walk(v), False))
+    while left:
+        chain = walk(next(iter(left)))
+        chains.append((chain, len(chain) > 2 and chain[0] in near[chain[-1]]))
+    return chains
+
+
+# ---------------------------------------------------------------- load his body and what he wears
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+
+def load(path):
+    """Imports a skinned mesh as Unreal wrote it. Returns (armature, mesh)."""
+    if not os.path.isfile(path):
+        raise SystemExit(f"[RenOutfit] missing {path}: run Tools/Unreal/export_ren_body.py first")
+    before = set(scene.objects)
+    bpy.ops.import_scene.fbx(filepath=path, use_anim=False, ignore_leaf_bones=False, use_custom_normals=True)
+    new = [o for o in scene.objects if o not in before]
+    meshes = sorted((o for o in new if o.type == "MESH"), key=lambda o: -len(o.data.vertices))
+    for extra in meshes[1:]:
+        bpy.data.objects.remove(extra)          # lower detail levels, if the file had any
+    return next(o for o in new if o.type == "ARMATURE"), meshes[0]
+
+
+arm, body = load(BODY_FBX)
+built = None
+if CLOTHES_FBX.lower() != "none":
+    built_arm, built = load(CLOTHES_FBX)
+head = None             # his head and neck: for the collar's clearance and for the previews
+if HEAD_FBX.lower() != "none" and os.path.isfile(HEAD_FBX):
+    head_arm, head = load(HEAD_FBX)
+bpy.context.view_layer.update()
+
+BONE_TO_MESH = body.matrix_world.inverted() @ arm.matrix_world
+CM = 0.01 / body.matrix_world.to_scale().z          # mesh units per centimetre
+
+
+def bone(name):
+    return BONE_TO_MESH @ arm.data.bones[name].head_local
+
+
+UP = (body.matrix_world.inverted().to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
+LEFT = bone("thigh_l") - bone("thigh_r")
+LEFT = (LEFT - UP * LEFT.dot(UP)).normalized()
+FWD = LEFT.cross(UP).normalized()
+if (bone("ball_l") - bone("foot_l")).dot(FWD) < 0.0:
+    raise SystemExit("[RenOutfit] the body does not face the way its feet point: check the FBX axes")
+GROUND = min(v.co.dot(UP) for v in body.data.vertices)
+
+
+def X(p):
+    return p.dot(LEFT) / CM
+
+
+def Y(p):
+    return p.dot(FWD) / CM
+
+
+def Z(p):
+    return (p.dot(UP) - GROUND) / CM
+
+
+def at(x, y, z):
+    """A point from centimetres: x to his left, y forward, z above the ground."""
+    return LEFT * (x * CM) + FWD * (y * CM) + UP * (z * CM + GROUND)
+
+
+def along(x, y, z):
+    return (LEFT * x + FWD * y + UP * z) * CM
+
+
+# One list of bones for everything made here: every bone of the skeleton, in the skeleton's order.
+BONES = [b.name for b in arm.data.bones]
+GROUP = {name: index for index, name in enumerate(BONES)}
+GROUP_MAIN = []
+for _name in BONES:
+    _b = arm.data.bones[_name]
+    while _b is not None and _b.name not in MAIN_BONES:
+        _b = _b.parent
+    GROUP_MAIN.append(_b.name if _b else None)
+
+
+def skinned_bmesh(obj, into=None):
+    """The mesh as a bmesh whose weights use the shared bone list (added to `into` if given)."""
+    bm = into or bmesh.new()
+    first = len(bm.verts)
+    bm.from_mesh(obj.data)
+    bm.verts.ensure_lookup_table()
+    dl = bm.verts.layers.deform.verify()
+    to_shared = [GROUP[g.name] for g in obj.vertex_groups]
+    for index in range(first, len(bm.verts)):
+        v = bm.verts[index]
+        weights = [(to_shared[g], w) for g, w in v[dl].items()]
+        v[dl].clear()
+        for g, w in weights:
+            v[dl][g] = w
+    return bm
+
+
+def prepare(bm):
+    """Layers every garment source carries: which cut an edge vertex lies on, and the outward normal."""
+    bm.normal_update()
+    bm.verts.layers.deform.verify()
+    bm.verts.layers.int.new("planes")
+    n0 = bm.verts.layers.float_vector.new("n0")
+    for v in bm.verts:
+        v[n0] = v.normal
+    return bm
+
+
+body_bm = prepare(skinned_bmesh(body))
+# His dressed shape: the skin plus the built clothes, as one set of triangles.
+dressed_bm = skinned_bmesh(body)
+if built is not None:
+    skinned_bmesh(built, dressed_bm)
+bmesh.ops.triangulate(dressed_bm, faces=dressed_bm.faces)
+dressed_bm.normal_update()
+dressed_bm.faces.ensure_lookup_table()
+DRESSED_DL = dressed_bm.verts.layers.deform.verify()
+DRESSED_BVH = BVHTree.FromBMesh(dressed_bm)
+
+log(f"body: {len(body_bm.verts)} verts, {len(body_bm.faces)} faces, top of the skin {max(Z(v.co) for v in body_bm.verts):.1f} cm; "
+    f"dressed shape: {len(dressed_bm.faces)} triangles, top {max(Z(v.co) for v in dressed_bm.verts):.1f} cm; "
+    f"{len(BONES)} bones; {CM:.3f} mesh units per cm")
+
+
+def mains(v, dl):
+    """A vertex's weights added up by main bone (twist and helper bones count for the limb they sit on)."""
+    out = defaultdict(float)
+    for gi, w in v[dl].items():
+        m = GROUP_MAIN[gi]
+        if m:
+            out[m] += w
+    return out
+
+
+def total(m, names):
+    return sum(m.get(n, 0.0) for n in names)
+
+
+def arm_weight(m, s):
+    return total(m, (f"upperarm_{s}", f"lowerarm_{s}", f"hand_{s}"))
+
+
+def arms_weight(m):
+    return arm_weight(m, "l") + arm_weight(m, "r")
+
+
+def leg_weight(m, s=None):
+    sides = (s,) if s else ("l", "r")
+    return sum(total(m, (f"thigh_{k}", f"calf_{k}", f"foot_{k}", f"ball_{k}")) for k in sides)
+
+
+# Where things sit on him.
+WAIST = Z(bone("spine_01")) + 3.0
+KNEE = Z(bone("calf_l"))
+BOOT_TOP = KNEE - 19.0
+HEM = KNEE - 16.0
+NECK_AT = bone("neck_01")
+NECK_DIR = (bone("head") - bone("neck_01")).normalized()
+SPINE_Y = Y(bone("spine_03"))
+HIP_Y = Y(bone("pelvis"))
+# The middle and size of his neck: from the neckline of the shirt he was built with (his head is not in the file).
+# The neckline is that shirt's highest open edge; its middle is the middle of its extent, not of its points.
+NECK_CENTRE, NECK_RADIUS = NECK_AT + FWD * (1.5 * CM), 7.2
+if built is not None:
+    _shirt = skinned_bmesh(built)
+    _loops = [chain for chain, closed in order_chains([e for e in _shirt.edges if e.is_boundary]) if closed and len(chain) > 12]
+    _loops = [c for c in _loops if min(Z(v.co) for v in c) > Z(NECK_AT) - 12.0]
+    if _loops:
+        _loop = max(_loops, key=lambda c: sum(Z(v.co) for v in c))
+        _x, _y, _z = [X(v.co) for v in _loop], [Y(v.co) for v in _loop], [Z(v.co) for v in _loop]
+        NECK_CENTRE = at((min(_x) + max(_x)) / 2.0, (min(_y) + max(_y)) / 2.0, sum(_z) / len(_z))
+        _reach = sorted(((v.co - NECK_CENTRE) - NECK_DIR * (v.co - NECK_CENTRE).dot(NECK_DIR)).length / CM for v in _loop)
+        NECK_RADIUS = _reach[len(_reach) // 2]
+        log(f"neckline: {len(_loop)} points from {min(_z):.1f} to {max(_z):.1f} cm, {max(_x) - min(_x):.1f} cm wide, "
+            f"{max(_y) - min(_y):.1f} cm deep")
+    _shirt.free()
+HEAD_BVH = None
+if head is not None:
+    _head_bm = bmesh.new()
+    _head_bm.from_mesh(head.data)
+    _head_bm.transform(body.matrix_world.inverted() @ head.matrix_world)
+    bmesh.ops.triangulate(_head_bm, faces=_head_bm.faces)
+    _head_bm.normal_update()
+    HEAD_BVH = BVHTree.FromBMesh(_head_bm)
+    log(f"head: {len(_head_bm.verts)} verts, from {min(Z(v.co) for v in _head_bm.verts):.1f} "
+        f"to {max(Z(v.co) for v in _head_bm.verts):.1f} cm")
+
+
+def head_reach(point, out):
+    """How far his neck or jaw reaches from `point` in the direction `out`, in cm (0 if nothing is there)."""
+    if HEAD_BVH is None:
+        return 0.0
+    hit, _, _, dist = HEAD_BVH.ray_cast(point + out * (30.0 * CM), -out, 30.0 * CM)
+    return 0.0 if hit is None else 30.0 - dist / CM
+
+
+ARM = {}
+for _s in "lr":
+    _hand, _elbow = bone(f"hand_{_s}"), bone(f"lowerarm_{_s}")
+    ARM[_s] = {"hand": _hand, "elbow": _elbow, "dir": (_hand - _elbow).normalized()}
+log(f"waist {WAIST:.1f}, knee {KNEE:.1f}, boot top {BOOT_TOP:.1f}, hem {HEM:.1f}, neck {Z(NECK_AT):.1f} cm above the ground; "
+    f"neckline radius {NECK_RADIUS:.1f} cm, its middle {Y(NECK_CENTRE) - Y(NECK_AT):+.1f} cm in front of the neck bone")
+
+
+def skin_points(where):
+    """His skin's points that where(point, weights) accepts: what a garment has to keep covered."""
+    dl = body_bm.verts.layers.deform.verify()
+    return [v.co.copy() for v in body_bm.verts if where(v.co, mains(v, dl))]
+
+
+def without_arms(bm):
+    """A search tree over a shape without its arms: what the coat tails must stay clear of."""
+    copy = bm.copy()
+    dl = copy.verts.layers.deform.verify()
+    dead = [f for f in copy.faces if sum(arms_weight(mains(v, dl)) for v in f.verts) / len(f.verts) > 0.5]
+    bmesh.ops.delete(copy, geom=dead, context="FACES")
+    return BVHTree.FromBMesh(copy)
+
+
+LEGS_BVH = without_arms(dressed_bm)
+
+
+# ---------------------------------------------------------------- the envelope: one smooth skin over the dressed shape
+def weights_at(point):
+    """The bone weights of the dressed shape at the place nearest to `point`: {bone number: weight}."""
+    loc, _, index, _ = DRESSED_BVH.find_nearest(point)
+    face = dressed_bm.faces[index]
+    shares = poly_3d_calc([fv.co for fv in face.verts], loc)
+    weights = defaultdict(float)
+    for fv, share in zip(face.verts, shares):
+        for g, w in fv[DRESSED_DL].items():
+            weights[g] += w * share
+    best = sorted(weights.items(), key=lambda kv: -kv[1])[:8]
+    whole = sum(w for _, w in best) or 1.0
+    return {g: w / whole for g, w in best if w / whole > 0.004}
+
+
+def build_envelope():
+    """A one-piece figure (trunk, arms to the wrists, legs to the ankles, a neck stub) shrunk onto the dressed shape."""
+    up = UP * CM
+    points, edges = [], []
+
+    def chain(items, start=None):
+        prev = start
+        for pos, radius in items:
+            points.append((pos, radius))
+            if prev is not None:
+                edges.append((prev, len(points) - 1))
+            prev = len(points) - 1
+        return prev
+
+    shoulders = (bone("upperarm_l") + bone("upperarm_r")) / 2.0
+    hips = chain([(bone("pelvis") - up * 5.0, (19.0, 13.5))])
+    hub = chain([(bone("spine_01") + up * 2.0, (18.5, 13.5)), (bone("spine_03"), (19.5, 14.0)),
+                 (bone("spine_04") + up * 8.0, (21.5, 15.5)), (shoulders, (16.0, 12.0))], hips)
+    chain([(NECK_AT, (6.8, 6.8)), (NECK_AT + NECK_DIR * (7.0 * CM), (6.3, 6.3))], hub)
+    for s in "lr":
+        a = ARM[s]
+        shoulder = bone(f"upperarm_{s}")
+        chain([(shoulder, (8.5, 8.5)), ((shoulder + a["elbow"]) / 2.0, (8.0, 8.0)), (a["elbow"], (7.0, 7.0)),
+               ((a["elbow"] + a["hand"]) / 2.0, (6.2, 6.2)), (a["hand"], (5.2, 5.2)), (a["hand"] + a["dir"] * (4.0 * CM), (4.6, 4.6))], hub)
+        hip, knee, ankle = bone(f"thigh_{s}"), bone(f"calf_{s}"), bone(f"foot_{s}")
+        chain([(hip - up * 3.0, (13.0, 13.0)), ((hip + knee) / 2.0, (12.0, 12.0)), (knee, (9.5, 9.5)),
+               ((knee + ankle) / 2.0, (8.5, 8.5)), (ankle + up * 2.0, (6.5, 6.5)), (ankle - up * 4.0, (6.0, 6.0))], hips)
+
+    mesh = bpy.data.meshes.new("Envelope")
+    mesh.from_pydata([p for p, _ in points], edges, [])
+    obj = bpy.data.objects.new("Envelope", mesh)
+    scene.collection.objects.link(obj)
+    obj.matrix_world = body.matrix_world.copy()
+    bpy.context.view_layer.objects.active = obj
+    obj.modifiers.new("Skin", "SKIN")
+    for i, (_, radius) in enumerate(points):
+        mesh.skin_vertices[0].data[i].radius = (radius[0] * CM, radius[1] * CM)
+        mesh.skin_vertices[0].data[i].use_root = (i == 0)
+    sub = obj.modifiers.new("Sub", "SUBSURF")
+    sub.levels = 3
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.ops.object.modifier_apply(modifier="Skin")
+    bpy.ops.object.modifier_apply(modifier="Sub")
+
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bpy.data.objects.remove(obj)
+    bm.normal_update()
+
+    # Shrink: every point moves towards the dressed shape under it, then the whole is smoothed a little.
+    # A point with nothing under it (the neck stub above the shirt's neckline) stays where the figure put it.
+    for step in range(36):
+        for v in bm.verts:
+            loc, nrm, _, dist = DRESSED_BVH.find_nearest(v.co)
+            if loc is None:
+                continue
+            away = v.co - loc
+            inside = away.dot(nrm) < 0.0
+            if not inside and dist > 1e-6 and away.normalized().dot(v.normal) < 0.4:
+                continue
+            v.co = v.co.lerp(loc + nrm * (ENVELOPE_OFF * CM), 0.5)
+        bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.35 if step < 30 else 0.15,
+                              use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        bm.normal_update()
+
+    # Weights: from the triangle of the dressed shape nearest to each point.
+    dl = bm.verts.layers.deform.verify()
+    for v in bm.verts:
+        for g, w in weights_at(v.co).items():
+            v[dl][g] = w
+    gap = sorted(DRESSED_BVH.find_nearest(v.co)[3] / CM for v in bm.verts)
+    log(f"envelope: {len(bm.verts)} verts, {len(bm.faces)} faces; distance to the dressed shape: "
+        f"median {gap[len(gap) // 2]:.2f} cm, largest {gap[-1]:.1f} cm")
+    return prepare(bm)
+
+
+envelope_bm = build_envelope()
+
+
+# ---------------------------------------------------------------- a garment cut from a skin
+class Garment:
+    def __init__(self, name, source):
+        self.name = name
+        self.bm = source.copy()
+        self.dl = self.bm.verts.layers.deform.verify()
+        self.pl = self.bm.verts.layers.int["planes"]
+        self.n0 = self.bm.verts.layers.float_vector["n0"]
+        self.lined = self.bm.faces.layers.int.get("lined") or self.bm.faces.layers.int.new("lined")
+        self.planes = []
+        self.form = None        # form(v) -> the search tree this point must stay clear of (default: the dressed shape)
+
+    # -- cutting
+    def info(self, face):
+        m = defaultdict(float)
+        for v in face.verts:
+            for k, w in mains(v, self.dl).items():
+                m[k] += w / len(face.verts)
+        return face.calc_center_median(), m
+
+    def cut(self, point, normal, where=None):
+        """Cuts the skin along a plane (only the faces `where` accepts). Returns the plane's number."""
+        faces = [f for f in self.bm.faces if where is None or where(*self.info(f))]
+        geom = set(faces)
+        for f in faces:
+            geom.update(f.verts)
+            geom.update(f.edges)
+        bmesh.ops.bisect_plane(self.bm, geom=list(geom), dist=1e-5 * CM, plane_co=point, plane_no=normal)
+        self.planes.append((point.copy(), normal.normalized()))
+        return len(self.planes) - 1
+
+    def side(self, plane, p):
+        co, no = self.planes[plane]
+        return (p - co).dot(no) / CM
+
+    def keep(self, wanted):
+        """Deletes every face `wanted(centre, weights)` rejects, then notes which cut each edge vertex lies on."""
+        dead = [f for f in self.bm.faces if not wanted(*self.info(f))]
+        bmesh.ops.delete(self.bm, geom=dead, context="FACES")
+        for v in self.bm.verts:
+            bits = 0
+            if v.is_boundary:
+                for k, (co, no) in enumerate(self.planes):
+                    if abs((v.co - co).dot(no)) < 2e-3 * CM:
+                        bits |= 1 << k
+                if bits == 0:
+                    bits = 1 << 30          # an edge the source already had, or a ragged edge
+            v[self.pl] = bits
+
+    # -- shaping
+    def hems_to_planes(self):
+        for v in self.bm.verts:
+            bits = v[self.pl] & 0x3FFFFFFF
+            k = 0
+            while bits:
+                if bits & 1:
+                    co, no = self.planes[k]
+                    v.co -= no * (v.co - co).dot(no)
+                bits >>= 1
+                k += 1
+
+    def clear_of_body(self, least):
+        for v in self.bm.verts:
+            tree = self.form(v) if self.form else DRESSED_BVH
+            need = least(v) * CM
+            loc, nrm, _, _ = tree.find_nearest(v.co)
+            # Only a surface facing the way this point faces may push it (in an armpit the nearest surface can
+            # be the other side of the fold), and only from close by.
+            facing = tree is not DRESSED_BVH or nrm.dot(v.normal) > 0.3        # a form of its own is convex: no doubt
+            if loc is not None and (v.co - loc).dot(nrm) < need and (v.co - loc).length < 6.0 * CM and facing:
+                v.co = loc + nrm * need
+            # What he wears underneath may still stand out past this point (a loose fold of his shirt): look outward.
+            hit, nrm, _, _ = tree.ray_cast(v.co, v.normal, 6.0 * CM)
+            if hit is not None and nrm.dot(v.normal) > 0.3:
+                v.co = hit + v.normal * need
+
+    def shell(self, offset, least=None, smooth=0, finish=False):
+        """Pushes the cut skin outward by offset(v) cm, smooths it, keeps it at least least(v) cm off the dressed shape."""
+        for v in self.bm.verts:
+            v.co += Vector(v[self.n0]).normalized() * (offset(v) * CM)
+        self.hems_to_planes()
+        for _ in range(smooth):
+            bmesh.ops.smooth_vert(self.bm, verts=self.bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+            if least:
+                self.bm.normal_update()
+                self.clear_of_body(least)
+            self.hems_to_planes()
+        if finish:                  # the last push leaves small steps: two light passes even them out
+            for _ in range(2):
+                bmesh.ops.smooth_vert(self.bm, verts=self.bm.verts, factor=0.25, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+                self.hems_to_planes()
+
+    def cover(self, points, margin, rounds=5):
+        """Pushes the surface out wherever one of `points` (his skin under it) is not `margin` cm inside it.
+        Returns how many points were still not covered when it stopped. Only for simple shapes (a boot): next to
+        a fold (an armpit) the nearest surface is the wrong one, and the push makes lumps."""
+        left = 0
+        for _ in range(rounds):
+            self.bm.normal_update()
+            self.bm.faces.ensure_lookup_table()
+            tree = BVHTree.FromBMesh(self.bm)
+            push = defaultdict(float)
+            left = 0
+            for point in points:
+                loc, nrm, index, dist = tree.find_nearest(point)
+                if loc is None or dist > 4.0 * CM:
+                    continue
+                depth = (loc - point).dot(nrm)
+                if depth < margin * CM:
+                    left += 1
+                    for v in self.bm.faces[index].verts:
+                        push[v] = max(push[v], margin * CM - depth + 0.2 * CM)
+            if not left:
+                break
+            for v, distance in push.items():
+                v.co += v.normal * distance
+        return left
+
+    # -- edges
+    def edge_runs(self, mask):
+        edges = [e for e in self.bm.edges if e.is_boundary and all(v[self.pl] & mask for v in e.verts)]
+        return sorted(order_chains(edges), key=lambda c: -len(c[0]))
+
+    @staticmethod
+    def runs_with(a, b):
+        """True if the face on the edge a-b goes round from a to b (a new face beside it must go from b to a)."""
+        edge = next(e for e in a.link_edges if e.other_vert(a) is b)
+        loop = next(l for l in edge.link_faces[0].loops if l.vert is a)
+        return loop.link_loop_next.vert is b
+
+    def new_vert(self, co, weights):
+        v = self.bm.verts.new(co)
+        for g, w in weights.items():
+            v[self.dl][g] = w
+        v[self.pl] = 0
+        return v
+
+    def loft(self, rings, closed, flip, material, skip=None):
+        n = len(rings[0])
+        for j in range(len(rings) - 1):
+            for i in range(n if closed else n - 1):
+                if skip and skip(j, i):
+                    continue
+                k = (i + 1) % n
+                a, b, c, d = rings[j][i], rings[j][k], rings[j + 1][k], rings[j + 1][i]
+                quad = (b, a, d, c) if flip else (a, b, c, d)
+                if len(set(quad)) < 4:
+                    continue
+                face = self.bm.faces.new(quad)
+                face.material_index = material(j, i) if callable(material) else material
+                face[self.lined] = 1            # tails, collar and cuffs show their inside: they get the lining
+
+    def weights_of(self, v):
+        return dict(v[self.dl].items())
+
+    # -- finishing
+    def paint(self, index, where=None):
+        for f in self.bm.faces:
+            if where is None or where(*self.info(f)):
+                f.material_index = index
+
+    def to_object(self, slots):
+        return make_object(self.name, self.bm, slots)
+
+
+def make_object(name, bm, slots):
+    bm.normal_update()
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    obj = bpy.data.objects.new(name, mesh)
+    scene.collection.objects.link(obj)
+    obj.matrix_world = body.matrix_world.copy()
+    for bone_name in BONES:
+        obj.vertex_groups.new(name=bone_name)
+    for slot in slots:
+        mesh.materials.append(MATS[slot])
+    mod = obj.modifiers.new("Armature", "ARMATURE")
+    mod.object = arm
+    log(f"{name}: {len(mesh.vertices)} verts, {len(mesh.polygons)} faces")
+    return obj
+
+
+# ---------------------------------------------------------------- materials (for the preview; Unreal has its own)
+def make_material(name, colour, metallic, rough):
+    mat = bpy.data.materials.new(name)
+    if mat.node_tree is None:
+        mat.use_nodes = True
+    bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if bsdf is None:
+        bsdf = mat.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
+        out = next((n for n in mat.node_tree.nodes if n.type == "OUTPUT_MATERIAL"), None) or mat.node_tree.nodes.new("ShaderNodeOutputMaterial")
+        mat.node_tree.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    bsdf.inputs["Base Color"].default_value = (*colour, 1.0)
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = rough
+    mat.diffuse_color = (*colour, 1.0)
+    return mat
+
+
+MATS = {name: make_material(name, srgb(c), m, r) for name, (c, m, r) in MATERIALS.items()}
+for _obj, _colour in ((body, (0.62, 0.50, 0.44)), (head, (0.62, 0.50, 0.44)), (built, srgb("#17171B"))):
+    if _obj is not None:
+        _obj.data.materials.clear()
+        _obj.data.materials.append(make_material("Preview_" + _obj.name, _colour, 0.0, 0.7))
+
+
+# ---------------------------------------------------------------- trousers
+def build_trousers():
+    g = Garment("Trousers", envelope_bm)
+    not_arms = lambda c, m: arms_weight(m) < 0.3
+    top = g.cut(at(0, 0, WAIST + 1.5), UP, not_arms)
+    low = g.cut(at(0, 0, BOOT_TOP - 6.0), UP, lambda c, m: leg_weight(m) > 0.5)
+    g.keep(lambda c, m: arms_weight(m) < 0.3 and g.side(top, c) < 0.0 and g.side(low, c) > 0.0)
+    g.shell(lambda v: TROUSERS_OFF, smooth=6, least=lambda v: TROUSERS_MIN, finish=True)
+    return g.to_object(["Ren_Trousers"])
+
+
+# ---------------------------------------------------------------- boots
+def build_boots():
+    """Returns (the shafts, the feet): two garments, so a strap round the ankle finds only the shaft."""
+    ankle = Z(bone("foot_l")) + 4.0
+    g = Garment("BootShafts", envelope_bm)
+    top = g.cut(at(0, 0, BOOT_TOP), UP, lambda c, m: leg_weight(m) > 0.5)
+    low = g.cut(at(0, 0, ankle - 1.5), UP, lambda c, m: leg_weight(m) > 0.5)
+    g.keep(lambda c, m: leg_weight(m) > 0.5 and g.side(top, c) < 0.0 and g.side(low, c) > 0.0)
+    shaft = lambda v: smoothstep(10.0, 18.0, Z(v.co))
+    g.shell(lambda v: lerp(BOOT_FOOT_OFF + 0.5, BOOT_SHAFT_OFF, shaft(v)), smooth=6,
+            least=lambda v: lerp(BOOT_FOOT_OFF + 0.3, BOOT_SHAFT_OFF * 0.8, shaft(v)))
+    left = g.cover(skin_points(lambda c, m: leg_weight(m) > 0.5 and ankle < Z(c) < BOOT_TOP - 1.5), 0.5)
+
+    # The foot: the hull of his foot pushed outward, open at the top (the shaft comes down over it).
+    feet = Garment("BootFeet", prepare(bmesh.new()))
+    body_dl = body_bm.verts.layers.deform.verify()
+    for sign in (1.0, -1.0):
+        hull = bmesh.new()
+        for v in body_bm.verts:
+            if Z(v.co) < ankle and X(v.co) * sign > 0.0 and leg_weight(mains(v, body_dl)) > 0.5:
+                hull.verts.new(v.co)
+        bmesh.ops.convex_hull(hull, input=hull.verts)
+        bmesh.ops.delete(hull, geom=[v for v in hull.verts if not v.link_faces], context="VERTS")
+        bmesh.ops.recalc_face_normals(hull, faces=hull.faces)
+        lid = [f for f in hull.faces if f.normal.dot(UP) > 0.7 and Z(f.calc_center_median()) > ankle - 1.0]
+        bmesh.ops.delete(hull, geom=lid, context="FACES")
+        bmesh.ops.subdivide_edges(hull, edges=hull.edges[:], cuts=2, use_grid_fill=True)
+        hull.normal_update()
+        for v in hull.verts:
+            v.co += v.normal * ((BOOT_FOOT_OFF + 0.3) * CM)
+        for _ in range(2):          # rounds the hull's flat faces
+            bmesh.ops.smooth_vert(hull, verts=hull.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        copies = {v: feet.new_vert(v.co, weights_at(v.co)) for v in hull.verts}
+        for f in hull.faces:
+            feet.bm.faces.new([copies[v] for v in f.verts])
+        hull.free()
+    left += feet.cover(skin_points(lambda c, m: leg_weight(m) > 0.5 and Z(c) < ankle - 1.5), 0.5)
+    log(f"boots: {left} skin points left uncovered")
+    for v in feet.bm.verts:                 # a flat sole (it sits a centimetre into the floor: under his feet)
+        if Z(v.co) < -1.0:
+            v.co += UP * ((-1.0 - Z(v.co)) * CM)
+    feet.cut(at(0, 0, SOLE_TOP), UP)        # a clean line where the sole meets the leather
+    feet.paint(1, lambda c, m: Z(c) < SOLE_TOP)
+    return g, feet
+
+
+# ---------------------------------------------------------------- gloves
+def build_gloves():
+    g = Garment("Gloves", body_bm)
+    planes = {s: g.cut(ARM[s]["hand"] - ARM[s]["dir"] * (9.0 * CM), ARM[s]["dir"],
+                       lambda c, m, s=s: arm_weight(m, s) > 0.3) for s in "lr"}
+
+    def wanted(c, m):
+        for s in "lr":
+            if arm_weight(m, s) > 0.5:
+                return g.side(planes[s], c) > 0.0
+        return False
+    g.keep(wanted)
+    g.shell(lambda v: GLOVE_OFF, smooth=1, least=lambda v: GLOVE_OFF * 0.7)
+    return g, g.to_object(["Ren_Gloves"])
+
+
+# ---------------------------------------------------------------- coat
+COAT_SLOTS = ["Ren_Coat", "Ren_Lining", "Ren_Accent", "Ren_Lining"]
+C_COAT, C_ACCENT = 0, 2       # the slot after each is what the inside of that face gets (the lining)
+
+
+def build_coat():
+    g = Garment("Coat", envelope_bm)
+    upper = lambda c, m: Z(c) > WAIST + 25.0 and arms_weight(m) < 0.5
+    trunk = lambda c, m: arms_weight(m) < 0.3
+    neck = g.cut(NECK_AT, NECK_DIR, upper)
+    hip = g.cut(at(0, 0, WAIST - 5.0), UP, trunk)
+    wrist = {s: g.cut(ARM[s]["hand"] - ARM[s]["dir"] * (3.0 * CM), ARM[s]["dir"],
+                      lambda c, m, s=s: arm_weight(m, s) > 0.3) for s in "lr"}
+    def wanted(c, m):
+        for s in "lr":
+            if arm_weight(m, s) > 0.5:
+                return g.side(wrist[s], c) < 0.0
+        return g.side(hip, c) >= 0.0 and g.side(neck, c) <= 0.0
+    g.keep(wanted)
+
+    def sleeve(v):
+        """(how much of an arm this point is, how far along the forearm towards the cuff)."""
+        m = mains(v, g.dl)
+        for s in "lr":
+            w = arm_weight(m, s)
+            if w > 0.0:
+                reach = (v.co - ARM[s]["elbow"]).dot(ARM[s]["dir"]) / max((ARM[s]["hand"] - ARM[s]["elbow"]).length, 1e-6)
+                return w, max(0.0, min(1.0, reach))
+        return 0.0, 0.0
+
+    def offset(v):
+        w, reach = sleeve(v)
+        return lerp(COAT_OFF, lerp(SLEEVE_OFF, CUFF_OFF, reach), w)
+
+    def least(v):
+        w, reach = sleeve(v)
+        return lerp(COAT_MIN, lerp(SLEEVE_OFF, CUFF_OFF, reach) * 0.8, w)
+    g.shell(offset, least, smooth=26, finish=True)
+
+    add_skirt(g, 1 << hip)
+    add_collar(g, 1 << neck)
+    for s in "lr":
+        add_cuff(g, 1 << wrist[s], s)
+    return g
+
+
+def add_skirt(g, mask):
+    """The coat below the belt: lofted down from the cut at the hips, flaring, open at the front, split at the back."""
+    runs = g.edge_runs(mask)
+    if not runs:
+        raise SystemExit("[RenOutfit] the coat has no edge at the hips to hang the tails from")
+    chain, closed = runs[0]
+    if closed:      # start on the closing line at the front: the two front edges of the tails are the ends
+        start = max(range(len(chain)), key=lambda i: Y(chain[i].co) - abs(X(chain[i].co) - FRONT_SPLIT) * 2.0)
+        chain = chain[start:] + chain[:start]
+    flip = g.runs_with(chain[0], chain[1])
+    n = len(chain)
+    first_way = 1.0 if X(chain[min(4, n - 1)].co) > X(chain[0].co) else -1.0      # which way the chain sets off
+    top_z = Z(chain[0].co)
+    length = top_z - HEM
+
+    arc = [0.0]
+    for i in range(1, n):
+        arc.append(arc[-1] + (chain[i].co - chain[i - 1].co).length / CM)
+    from_end = [min(a, arc[-1] - a) for a in arc]
+    cols = []
+    for i, v in enumerate(chain):
+        rx, ry = X(v.co), Y(v.co) - HIP_Y
+        radius = math.hypot(rx, ry)
+        cols.append({"x": rx / radius, "y": ry / radius, "r": radius, "side": "l" if rx >= 0.0 else "r",
+                     "angle": math.atan2(rx, ry), "weights": g.weights_of(v), "front": smoothstep(-0.2, 0.5, ry / radius)})
+    # The back vent: between the two columns either side of the middle of his back.
+    back = [i for i in range(n - 1) if cols[i]["y"] < 0.0 and cols[i]["side"] != cols[i + 1]["side"]]
+    vent = back[0] if back else None
+    vent_arc = (arc[vent] + arc[vent + 1]) / 2.0 if vent is not None else None
+
+    depths = [0.0]
+    while depths[-1] + 4.0 < length - 3.0:
+        depths.append(depths[-1] + (2.5 if depths[-1] < 7.0 else 4.0))
+    depths += [length - 1.6, length]
+
+    rings = [list(chain)]
+    radius_above = [c["r"] for c in cols]
+    for depth in depths[1:]:
+        t = depth / length
+        ring = []
+        for i, c in enumerate(cols):
+            radius = c["r"] + SKIRT_FLARE * depth
+            # Clear of the hips and legs: the dressed shape's outermost surface on this spoke, plus the coat's gap.
+            origin = at(c["x"] * 120.0, HIP_Y + c["y"] * 120.0, top_z - depth)
+            hit, _, _, dist = LEGS_BVH.ray_cast(origin, -(LEFT * c["x"] + FWD * c["y"]).normalized(), 120.0 * CM)
+            if hit is not None:
+                radius = max(radius, 120.0 - dist / CM + COAT_MIN + TROUSERS_OFF)
+            radius = max(radius, radius_above[i])           # cloth hangs from its widest point; it does not tuck in
+            radius_above[i] = radius
+            fold = 0.5 + 0.5 * math.sin(SKIRT_FOLDS * c["angle"] + 0.6) + 0.25 * math.sin(SKIRT_FOLDS * 1.9 * c["angle"])
+            radius += SKIRT_FOLD_DEPTH * (t ** 1.2) * max(0.0, fold)
+            x, y = c["x"] * radius, HIP_Y + c["y"] * radius
+            near_front = max(0.0, 1.0 - from_end[i] / 16.0) ** 2
+            sign = 1.0 if c["side"] == "l" else -1.0
+            x += (first_way if arc[i] < arc[-1] / 2.0 else -first_way) * FRONT_OPEN_HEM * t * near_front
+            y -= 3.0 * t * near_front
+            if vent is not None and depth > VENT_FROM:
+                near_vent = max(0.0, 1.0 - abs(arc[i] - vent_arc) / 7.0)
+                x += sign * 1.2 * near_vent * (depth - VENT_FROM) / (length - VENT_FROM)
+            # Weights: the hips, and more and more the thigh on its own side; the calf joins low at the back.
+            thigh = lerp(0.55, 0.85, c["front"]) * smoothstep(0.03, 0.45, t)
+            calf = 0.3 * (1.0 - c["front"]) * smoothstep(0.6, 0.95, t)
+            rule = {GROUP["pelvis"]: 1.0 - thigh, GROUP[f"thigh_{c['side']}"]: thigh - calf * thigh,
+                    GROUP[f"calf_{c['side']}"]: calf * thigh}
+            ring.append(g.new_vert(at(x, y, top_z - depth), mix_weights(c["weights"], rule, smoothstep(0.0, 0.18, t))))
+        rings.append(ring)
+
+    def skip(j, i):
+        return vent is not None and i == vent and depths[j] >= VENT_FROM
+    g.loft(rings, False, flip, C_COAT, skip)
+    log(f"coat tails: {length:.0f} cm long, {n} columns x {len(depths)} rings, "
+        f"{'vent at column ' + str(vent) if vent is not None else 'NO back vent found'}")
+
+
+def add_collar(g, mask):
+    runs = [r for r in g.edge_runs(mask) if Z(r[0][0].co) > WAIST + 30.0]
+    if not runs:
+        raise SystemExit("[RenOutfit] the coat has no edge at the neck to raise the collar from")
+    chain, closed = runs[0]
+    if closed:
+        start = max(range(len(chain)), key=lambda i: Y(chain[i].co))
+        chain = chain[start:] + chain[:start]
+    flip = g.runs_with(chain[0], chain[1])
+    n = len(chain)
+    arc = [0.0]
+    for i in range(1, n):
+        arc.append(arc[-1] + (chain[i].co - chain[i - 1].co).length / CM)
+    from_end = [min(a, arc[-1] - a) for a in arc]
+    centre = NECK_CENTRE
+    level = sum((v.co - centre).dot(NECK_DIR) for v in chain) / n
+    heights = [0.0, 2.2, 4.6, COLLAR_HEIGHT - 1.0, COLLAR_HEIGHT]
+    rings = [list(chain)]
+    outs = []
+    for v in chain:
+        rel = v.co - centre
+        outs.append((rel - NECK_DIR * rel.dot(NECK_DIR)).normalized())
+    for h in heights[1:]:
+        settle = smoothstep(0.0, 4.6, h)        # from the coat's own neck edge to a clean oval round his neck
+        rises, axes, radii = [], [], []
+        for i, out in enumerate(outs):
+            throat = (0.5 + 0.5 * out.dot(FWD)) ** 2                           # lower under the chin, smoothly
+            tip = 0.0 if closed else max(0.0, 1.0 - from_end[i] / 7.0) ** 2    # an open collar's front points
+            rises.append(h * (1.0 - 0.3 * tip) * (1.0 - COLLAR_DIP * throat))
+            axes.append(centre + NECK_DIR * (level + rises[i] * CM))
+            radii.append(max(COLLAR_RADIUS - COLLAR_TAPER * rises[i], head_reach(axes[i], out) + COLLAR_GAP))
+        # His jaw and ears make that radius jump from point to point: widen it to its neighbours, then even it out.
+        wide = [max(radii[(i + k) % n] for k in range(-3, 4)) for i in range(n)]
+        for _ in range(3):
+            wide = [(wide[i - 1] + 2.0 * wide[i] + wide[(i + 1) % n]) / 4.0 for i in range(n)]
+        ring = []
+        for i, v in enumerate(chain):
+            own = v.co + NECK_DIR * (rises[i] * CM) + outs[i] * (0.12 * rises[i] * CM)
+            spot = own.lerp(axes[i] + outs[i] * (wide[i] * CM), settle)
+            reach = head_reach(axes[i], outs[i])        # the settling ring must not cut through his neck either
+            if reach > 0.0 and (spot - axes[i]).dot(outs[i]) / CM < reach + COLLAR_GAP:
+                spot += outs[i] * ((reach + COLLAR_GAP) * CM - (spot - axes[i]).dot(outs[i]))
+            ring.append(g.new_vert(spot, g.weights_of(v)))
+        rings.append(ring)
+    g.loft(rings, closed, flip, C_COAT)
+    table = []
+    for h in (1.0, 3.0, 5.0, 7.0):
+        axis = centre + NECK_DIR * (level + h * CM)
+        table.append(f"+{h:.0f} cm: front {head_reach(axis, FWD):.1f}, side {head_reach(axis, LEFT):.1f}, back {head_reach(axis, -FWD):.1f}")
+    log(f"collar: {n} columns, {COLLAR_HEIGHT:.1f} cm high; his neck reaches (from the collar's middle) {'; '.join(table)}")
+
+
+def add_cuff(g, mask, s):
+    """A turned-back cuff: the sleeve's end folded outward and back up the arm, showing the lining."""
+    runs = [r for r in g.edge_runs(mask) if r[1]]
+    if not runs:
+        raise SystemExit(f"[RenOutfit] the coat's {s} sleeve has no end to fold the cuff from")
+    chain, _ = runs[0]
+    flip = g.runs_with(chain[0], chain[1])
+    axis, hand = ARM[s]["dir"], ARM[s]["hand"]
+    rings = [list(chain)]
+    for back, lift in ((-0.5, 0.8), (CUFF_LENGTH - 1.2, 1.5), (CUFF_LENGTH, 1.6)):
+        ring = []
+        for v in chain:
+            out = v.co - hand
+            out = (out - axis * out.dot(axis)).normalized()
+            ring.append(g.new_vert(v.co - axis * (back * CM) + out * (lift * CM), g.weights_of(v)))
+        rings.append(ring)
+    g.loft(rings, True, flip, lambda j, i: C_COAT if j == 0 else C_ACCENT)
+
+
+# ---------------------------------------------------------------- belts, straps and buckles
+class Extras:
+    """Parts that lie on a garment: belts and buckles. Each takes the weights of the cloth it lies on."""
+
+    def __init__(self):
+        self.bm = bmesh.new()
+        self.dl = self.bm.verts.layers.deform.verify()
+
+    def vert(self, co, weights):
+        v = self.bm.verts.new(co)
+        for g, w in weights.items():
+            v[self.dl][g] = w
+        return v
+
+    def section(self, garment, point, normal, where=None, near=None):
+        """Where a plane cuts a garment: [(position, outward direction, weights)] in order, and whether it closes."""
+        tmp = garment.bm.copy()
+        dl = tmp.verts.layers.deform.verify()
+        tmp.normal_update()
+
+        def face_info(f):
+            m = defaultdict(float)
+            for v in f.verts:
+                for k, w in mains(v, dl).items():
+                    m[k] += w / len(f.verts)
+            return f.calc_center_median(), m
+        faces = [f for f in tmp.faces if where is None or where(*face_info(f))]
+        geom = set(faces)
+        for f in faces:
+            geom.update(f.verts)
+            geom.update(f.edges)
+        cut = bmesh.ops.bisect_plane(tmp, geom=list(geom), dist=1e-5 * CM, plane_co=point, plane_no=normal)["geom_cut"]
+        tmp.normal_update()
+        runs = order_chains([e for e in cut if isinstance(e, bmesh.types.BMEdge)])
+        if not runs:
+            tmp.free()
+            return [], False
+        if near is not None:
+            runs.sort(key=lambda r: (sum((v.co for v in r[0]), Vector()) / len(r[0]) - near).length)
+        else:
+            runs.sort(key=lambda r: -len(r[0]))
+        chain, closed = runs[0]
+        normal = normal.normalized()
+        out = []
+        for v in chain:
+            away = v.normal - normal * v.normal.dot(normal)
+            if away.length < 1e-6:
+                continue
+            if out and (v.co - out[-1][0]).length < 0.35 * CM:
+                continue
+            out.append((v.co.copy(), away.normalized(), dict(v[dl].items())))
+        tmp.free()
+        return out, closed
+
+    def face(self, verts, facing, material):
+        """A face wound so that it looks along `facing`."""
+        a, b, c = verts[0].co, verts[1].co, verts[2].co
+        if (b - a).cross(c - a).dot(facing) < 0.0:
+            verts = list(reversed(verts))
+        if len(set(verts)) == len(verts):
+            self.bm.faces.new(verts).material_index = material
+
+    def strap(self, points, closed, normal, width, lift, material):
+        """A flat band over the points, standing `lift` cm off the cloth."""
+        half = normal.normalized() * (width * 0.5 * CM)
+        rows = []
+        for co, away, weights in points:
+            rows.append([self.vert(co + away * (0.05 * CM) + half, weights), self.vert(co + away * (lift * CM) + half, weights),
+                         self.vert(co + away * (lift * CM) - half, weights), self.vert(co + away * (0.05 * CM) - half, weights)])
+        n = len(rows)
+        for i in range(n if closed else n - 1):
+            a, b = rows[i], rows[(i + 1) % n]
+            away = points[i][1]
+            for k, facing in enumerate((half, away, -half)):
+                self.face([a[k], a[k + 1], b[k + 1], b[k]], facing, material)
+
+    def binding(self, garment, width, lift, material, thickness=0.0, where=None):
+        """A band of even width bound over a garment's open edges: on the outside, round the edge and, if the
+        cloth has a thickness (the coat's lining), back on the inside. where(point) picks which edges."""
+        bm = garment.bm
+        bm.normal_update()
+        edges = [e for e in bm.edges if e.is_boundary and (where is None or where((e.verts[0].co + e.verts[1].co) / 2.0))]
+        count = 0
+        for chain, closed in order_chains(edges):
+            n = len(chain)
+            if n < 3:
+                continue
+            rows = []
+            for i, v in enumerate(chain):
+                before = chain[i - 1] if (i > 0 or closed) else v
+                after = chain[(i + 1) % n] if (i < n - 1 or closed) else v
+                run = (after.co - before.co).normalized()
+                inward = v.normal.cross(run).normalized()
+                centre = sum((f.calc_center_median() for f in v.link_faces), Vector()) / len(v.link_faces)
+                if (centre - v.co).dot(inward) < 0.0:
+                    inward = -inward
+                weights = dict(v[garment.dl].items())
+                out, under = v.normal * (lift * CM), -v.normal * ((thickness + lift) * CM)
+                lip = -inward * (0.12 * CM)
+                row = [self.vert(v.co + inward * (width * CM) + out, weights), self.vert(v.co + lip + out, weights),
+                       self.vert(v.co + lip + under, weights)]
+                if thickness > 0.0:
+                    row.append(self.vert(v.co + inward * (width * CM) + under, weights))
+                rows.append((row, v.normal.copy(), inward))
+            for i in range(n if closed else n - 1):
+                (a, nrm, inward), (b, _, _) = rows[i], rows[(i + 1) % n]
+                for k, facing in enumerate((nrm, -inward, -nrm)[:len(a) - 1]):
+                    self.face([a[k], a[k + 1], b[k + 1], b[k]], facing, material)
+            count += 1
+        return count
+
+    def buckle(self, centre, across, up, away, width, height, bar, depth, weights, material):
+        """A rectangular frame with a centre bar, lying on a strap."""
+        across, up, away = across.normalized(), up.normalized(), away.normalized()
+
+        def box(cx, cy, w, h):
+            corners = []
+            for z in (0.0, depth):
+                for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    corners.append(self.vert(centre + across * ((cx + sx * w / 2) * CM) + up * ((cy + sy * h / 2) * CM)
+                                             + away * (z * CM), weights))
+            middle = sum((c.co for c in corners), Vector()) / 8.0
+            for quad in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+                verts = [corners[i] for i in quad]
+                self.face(verts, sum((c.co for c in verts), Vector()) / 4.0 - middle, material)
+        box(0.0, (height - bar) / 2, width, bar)
+        box(0.0, -(height - bar) / 2, width, bar)
+        box((width - bar) / 2, 0.0, bar, height - 2 * bar)
+        box(-(width - bar) / 2, 0.0, bar, height - 2 * bar)
+        box(0.0, 0.0, bar * 0.7, height - 2 * bar)
+
+    def belt(self, garment, point, normal, width, lift, material, where=None, near=None, close=False,
+             buckle=None, buckle_at=None):
+        points, closed = self.section(garment, point, normal, where, near)
+        if len(points) < 4:
+            raise SystemExit(f"[RenOutfit] a belt on {garment.name} found nothing to lie on")
+        self.strap(points, closed or close, normal, width, lift, material)
+        if buckle:
+            i = max(range(len(points)), key=lambda k: buckle_at(points[k][0]))
+            co, away, weights = points[i]
+            nxt = points[(i + 1) % len(points)][0] if (closed or close or i + 1 < len(points)) else points[i - 1][0]
+            across = (nxt - co) - away * (nxt - co).dot(away)
+            w, h, bar = buckle
+            self.buckle(co + away * (lift * CM), across, normal, away, w, h, bar, 0.45, weights, 1)
+
+    def to_object(self, slots):
+        return make_object("Extras", self.bm, slots)
+
+
+# ---------------------------------------------------------------- build
+trousers = build_trousers()
+boots_g, feet_g = build_boots()
+gloves_g, gloves = build_gloves()
+coat_g = build_coat()
+
+extras = Extras()
+trunk_only = lambda c, m: arms_weight(m) < 0.3
+# The belt that closes the coat, with the large buckle off-centre; the sword belt slants down to his left hip.
+extras.belt(coat_g, at(0, 0, WAIST), UP, BELT_WIDTH, 0.55, 0, trunk_only, close=True,
+            buckle=(6.4, 5.6, 0.9), buckle_at=lambda p: Y(p) - abs(X(p) - 3.5) * 2.0)
+extras.belt(coat_g, at(0, 0, WAIST - 4.5), along(0.26, 0.0, 1.0), SWORD_BELT_WIDTH, 0.5, 0, trunk_only, close=True,
+            buckle=(3.6, 3.4, 0.6), buckle_at=lambda p: Y(p) - abs(X(p) + 9.0) * 2.0)
+for s, sign in (("l", 1.0), ("r", -1.0)):
+    one_leg = lambda c, m, s=s: leg_weight(m, s) > 0.5
+    for z in (12.5, BOOT_TOP - 5.0):
+        extras.belt(boots_g, at(0, 0, z), UP, 1.9, 0.4, 0, one_leg, near=at(sign * 13.0, 0, z),
+                    buckle=(2.6, 2.6, 0.45), buckle_at=lambda p, sign=sign: sign * X(p))
+    one_arm = lambda c, m, s=s: arm_weight(m, s) > 0.5
+    extras.belt(gloves_g, ARM[s]["hand"] - ARM[s]["dir"] * (5.5 * CM), ARM[s]["dir"], 1.7, 0.3, 0, one_arm,
+                buckle=(2.2, 2.2, 0.4), buckle_at=lambda p, sign=sign: sign * X(p) - Y(p))
+# The closing line down the chest, off-centre, with four silver clasps across it.
+chest_front = lambda c, m: arms_weight(m) < 0.3 and Y(c) > SPINE_Y and WAIST - 3.0 < Z(c) < Z(NECK_AT) - 0.4
+seam, _ = extras.section(coat_g, at(FRONT_SPLIT, 0, 0), LEFT, chest_front)
+if len(seam) < 4:
+    raise SystemExit("[RenOutfit] found no chest to lay the closing line on")
+extras.strap(seam, False, LEFT, 1.0, 0.14, 2)
+for z in (WAIST + 9.0, WAIST + 18.0, WAIST + 27.0, WAIST + 36.0):
+    co, away, weights = min(seam, key=lambda point: abs(Z(point[0]) - z))
+    extras.buckle(co + away * (0.3 * CM), LEFT, UP, away, 6.4, 2.0, 0.55, 0.4, weights, 1)
+# Bindings: silver along every edge of the coat; a leather welt on the boot tops and the glove cuffs.
+bound = extras.binding(coat_g, BINDING, 0.08, 2, thickness=COAT_THICK)
+extras.binding(boots_g, 1.6, 0.25, 0, where=lambda p: Z(p) > BOOT_TOP - 3.0)
+extras.binding(gloves_g, 1.0, 0.15, 0)
+log(f"bindings on {bound} coat edges")
+extras_obj = extras.to_object(["Ren_Belt", "Ren_Silver", "Ren_Trim"])
+boots = boots_g.to_object(["Ren_Boots"])
+feet = feet_g.to_object(["Ren_Boots", "Ren_Sole"])
+
+coat = coat_g.to_object(COAT_SLOTS)
+solid = coat.modifiers.new("Solid", "SOLIDIFY")
+solid.thickness = COAT_THICK * CM
+solid.offset = -1.0
+solid.use_rim = True
+solid.use_even_offset = False       # the even offset shoots spikes out of sharp folds
+solid.material_offset = 1
+solid.material_offset_rim = 0
+coat.modifiers.move(len(coat.modifiers) - 1, 0)
+bpy.context.view_layer.objects.active = coat
+bpy.ops.object.modifier_apply(modifier="Solid")
+# The lining stays only where the inside can be seen (tails, collar, cuffs): inside the closed body and the sleeves
+# it would only poke through the leather when he moves.
+_bm = bmesh.new()
+_bm.from_mesh(coat.data)
+_lined = _bm.faces.layers.int.get("lined")
+_dead = [f for f in _bm.faces if COAT_SLOTS[f.material_index] == "Ren_Lining" and not f[_lined]]
+bmesh.ops.delete(_bm, geom=_dead, context="FACES")
+_bm.to_mesh(coat.data)
+_bm.free()
+log(f"coat with its lining: {len(coat.data.vertices)} verts, {len(coat.data.polygons)} faces")
+
+bpy.ops.object.select_all(action="DESELECT")
+for part in (coat, trousers, boots, feet, gloves, extras_obj):
+    part.select_set(True)
+bpy.context.view_layer.objects.active = coat
+bpy.ops.object.join()
+outfit = coat
+outfit.name = "SKM_Ren_Outfit"
+outfit.data.name = "SKM_Ren_Outfit"
+
+
+def tidy(obj):
+    """One slot per material; at most 8 bones per vertex adding up to 1; sharp edges where the surface turns;
+    texture coordinates laid on like a box (each face looks along its nearest axis; UV_SPAN cm per texture square)."""
+    mesh = obj.data
+    first, remap = {}, {}
+    for index, mat in enumerate(mesh.materials):
+        remap[index] = first.setdefault(mat.name, index)
+    used = sorted(set(remap.values()))
+    final = {old: used.index(new) for old, new in remap.items()}
+    indices = [final[poly.material_index] for poly in mesh.polygons]
+    keep = [mesh.materials[i] for i in used]
+    mesh.materials.clear()                  # this also sets every face back to slot 0, so the faces come after
+    for mat in keep:
+        mesh.materials.append(mat)
+    mesh.polygons.foreach_set("material_index", indices)
+
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    dl = bm.verts.layers.deform.verify()
+    most = 0
+    for v in bm.verts:
+        weights = sorted(v[dl].items(), key=lambda kv: -kv[1])
+        most = max(most, len(weights))
+        weights = [(g, w) for g, w in weights[:8] if w > 0.002] or [(GROUP["pelvis"], 1.0)]
+        whole = sum(w for _, w in weights)
+        v[dl].clear()
+        for g, w in weights:
+            v[dl][g] = w / whole
+    for e in bm.edges:
+        e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0.0) > math.radians(55.0))
+    while len(bm.loops.layers.uv) > 1:
+        bm.loops.layers.uv.remove(bm.loops.layers.uv[len(bm.loops.layers.uv) - 1])
+    uv = bm.loops.layers.uv.active or bm.loops.layers.uv.new("UVMap")
+    axes = (LEFT, FWD, UP)
+    for f in bm.faces:
+        f.smooth = True
+        facing = max(range(3), key=lambda k: abs(f.normal.dot(axes[k])))
+        a, b = [axes[k] for k in range(3) if k != facing]
+        for loop in f.loops:
+            loop[uv].uv = (loop.vert.co.dot(a) / (UV_SPAN * CM), loop.vert.co.dot(b) / (UV_SPAN * CM))
+    bm.to_mesh(mesh)
+    bm.free()
+    return most
+
+
+most = tidy(outfit)
+faces_of = defaultdict(int)
+for poly in outfit.data.polygons:
+    faces_of[outfit.data.materials[poly.material_index].name] += 1
+log(f"outfit: {len(outfit.data.vertices)} verts, {len(outfit.data.polygons)} faces, "
+    f"most bones on one vertex before trimming: {most}; faces by material: {dict(faces_of)}")
+
+# ---------------------------------------------------------------- export
+os.makedirs(OUT_DIR, exist_ok=True)
+# Unreal wrote the skeleton's top bone ("root") as the armature object; it goes back out as the top bone.
+bpy.ops.object.select_all(action="DESELECT")
+outfit.select_set(True)
+arm.select_set(True)
+bpy.context.view_layer.objects.active = arm
+bpy.ops.export_scene.fbx(
+    filepath=os.path.join(OUT_DIR, "SKM_Ren_Outfit.fbx"), use_selection=True, object_types={"ARMATURE", "MESH"},
+    apply_scale_options="FBX_SCALE_NONE", add_leaf_bones=False, bake_anim=False, mesh_smooth_type="FACE",
+    use_armature_deform_only=False, primary_bone_axis="Y", secondary_bone_axis="X", armature_nodetype="ROOT")
+with open(os.path.join(OUT_DIR, "Ren_Outfit.json"), "w", encoding="utf-8") as handle:
+    json.dump({"uv_per_cm": 1.0 / UV_SPAN, "slots": [m.name for m in outfit.data.materials],
+               "armature": arm.name, "bones": len(BONES)}, handle, indent=1)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "Ren_Outfit.blend"))
+log(f"exported to {OUT_DIR}")
+
+
+# ---------------------------------------------------------------- preview renders (not saved in the .blend)
+def turn_bone(name, axis, degrees):
+    """Turns a bone about an axis given in the body's own directions (left, forward, up), for a pose test."""
+    pb = arm.pose.bones[name]
+    world = arm.matrix_world @ pb.matrix
+    direction = (body.matrix_world.to_3x3() @ (LEFT * axis[0] + FWD * axis[1] + UP * axis[2])).normalized()
+    pivot = world.translation.copy()
+    turned = Matrix.Translation(pivot) @ Matrix.Rotation(math.radians(degrees), 4, direction) @ Matrix.Translation(-pivot) @ world
+    pb.matrix = arm.matrix_world.inverted() @ turned
+    bpy.context.view_layer.update()
+
+
+if DO_RENDER:
+    if built is not None:       # in the game the outfit replaces the clothes he was built with
+        built.hide_render = True
+    to_world = body.matrix_world
+    upright = to_world.to_3x3().normalized()
+
+    def world_point(x, y, z):
+        return to_world @ at(x, y, z)
+
+    def render(name, turn, look_z=96.0, distance=4.4, lens=70.0):
+        cam_data = bpy.data.cameras.new(name)
+        cam_data.lens = lens
+        cam = bpy.data.objects.new(name, cam_data)
+        target = world_point(0.0, 0.0, look_z)
+        cam.location = target + (upright @ (LEFT * math.sin(turn) + FWD * math.cos(turn))).normalized() * distance
+        cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+        scene.collection.objects.link(cam)
+        scene.camera = cam
+        scene.render.filepath = os.path.join(OUT_DIR, name + ".png")
+        bpy.ops.render.render(write_still=True)
+        log(f"rendered {name}")
+
+    for lname, energy, size, colour, where in (
+        ("Key", 230.0, 3.0, (1.0, 0.97, 0.92), (-2.2, 3.0, 2.6)),
+        ("Fill", 90.0, 4.0, (0.75, 0.85, 1.0), (2.8, 2.4, 1.0)),
+        ("RimL", 280.0, 2.0, (0.6, 0.75, 1.0), (2.0, -2.6, 2.2)),
+        ("RimR", 200.0, 2.0, (0.8, 0.85, 1.0), (-2.4, -2.4, 1.6)),
+    ):
+        light = bpy.data.lights.new(lname, type="AREA")
+        light.energy, light.size, light.color = energy, size, colour
+        lo = bpy.data.objects.new(lname, light)
+        lo.location = upright @ (LEFT * where[0] + FWD * where[1] + UP * where[2]) + world_point(0, 0, 0)
+        lo.rotation_euler = (world_point(0, 0, 100.0) - lo.location).to_track_quat("-Z", "Y").to_euler()
+        scene.collection.objects.link(lo)
+    world = bpy.data.worlds.new("PreviewWorld")
+    scene.world = world
+    if world.node_tree is None:
+        world.use_nodes = True
+    bg = next((n for n in world.node_tree.nodes if n.type == "BACKGROUND"), None)
+    if bg:
+        bg.inputs["Color"].default_value = (0.30, 0.31, 0.34, 1.0)
+        bg.inputs["Strength"].default_value = 1.0
+    scene.render.engine = "BLENDER_EEVEE"
+    scene.eevee.taa_render_samples = 96
+    scene.render.resolution_x, scene.render.resolution_y = 900, 1500
+    render("Ren_Outfit_Front", 0.0)
+    render("Ren_Outfit_Back", math.pi)
+    render("Ren_Outfit_Side", math.pi / 2.0)
+    render("Ren_Outfit_Quarter", -0.7)
+    render("Ren_Outfit_Collar", -0.5, look_z=148.0, distance=1.7)
+    render("Ren_Outfit_Boots", -0.6, look_z=22.0, distance=1.7)
+    # A pose test: a stride and a raised arm, to see how the clothes follow.
+    turn_bone("thigh_l", (1.0, 0.0, 0.0), -45.0)
+    turn_bone("calf_l", (1.0, 0.0, 0.0), 50.0)
+    turn_bone("thigh_r", (1.0, 0.0, 0.0), 20.0)
+    turn_bone("calf_r", (1.0, 0.0, 0.0), 70.0)
+    turn_bone("upperarm_r", (0.0, 1.0, 0.0), -70.0)
+    render("Ren_Outfit_Pose_Quarter", -0.8)
+    render("Ren_Outfit_Pose_Back", math.pi - 0.6)
