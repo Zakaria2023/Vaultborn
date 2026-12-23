@@ -165,7 +165,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] First level with real surfaces: Stage 1 "Forecourt of the Eclipse Gate", first version, the game starts in it (2026-12-23, look test passed on it).
 - [x] Stage 1 light tuned (2026-12-23): fires no longer burn out, colder eclipse light, quieter tiles, start point clear of the sand.
 - [x] Pictures of Stage 1 from fixed viewpoints, taken in the game (2026-12-23): `Saved\Screenshots\WindowsEditor\VBAuto_View_*.png`, eight pictures, the first one is what you see on Play.
-- [ ] Stage 1, the rest: run the parkour route; fire effect, stars, sound; more detail on the walls; then what the Stage 1 document asks for, once it is here.
+- [x] Stage 1's fires look like fire (2026-12-23): a moving fire material on the bowls, mirrored in the pool. Seen in still pictures only; the movement is for you to judge on Play.
+- [ ] Stage 1, the rest: run the parkour route; flickering firelight, sparks, stars, sound; more detail on the walls; then what the Stage 1 document asks for, once it is here.
 - [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).
 - [ ] Wire the sprint start / stop clips and the lean-into-turn clips (already imported).
 - [ ] Jump start, fall and landing clips (P7c, already imported).

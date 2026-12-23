@@ -4,6 +4,30 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (about 15:30): the bowls burn with fire, not with glowing cones
+
+**Done**
+- **A fire material, `M_St1_Flame`**, built by `Tools/Unreal/build_stage01.py` (`flame_material`). It is not a particle effect. The flame mesh is a shell, and the material eats most of it away with two cloud patterns that drift upward at different speeds; what is left is the fire. It is solid low down and breaks into tongues toward the tip, yellow-orange in the middle and low, red where it is thin, and it fades out toward its outline.
+- **Why a solid cut-out surface and not a see-through one:** see-through surfaces do not appear in reflections, and the fires mirrored in the pool are half of this stage's look. The edge is made of single dots (dithering) over a narrow band, so it reads as soft without showing grain.
+- **A cloud picture of our own, `T_St1_FlameNoise`** (512 px, three patterns, repeats without a seam), drawn by `Tools/Blender/build_stage01_kit.py` (`make_flame_noise`). Nothing was downloaded.
+- **The flames are wider and their foot is sunk into the bowl**, so the fire leaves the coals at its widest. The gate viewpoint moved 1.6 m sideways: a fire stood right in front of it.
+
+**Two mistakes on the way, both found in the pictures**
+1. The first run showed no flames at all. Unreal turns a picture's up-down direction over on import, so the material took each flame's foot for its tip and removed nearly everything. The material now measures height the right way round, and the patterns drift up, not down.
+2. The second run showed fire, but burnt out to white and grainy, and as a diamond shape up close. Brightness went from 9 to 2, the colours became deeper, the dotted edge narrower, the pattern more stretched upward.
+
+**Verified**
+- Level rebuilt in command mode four times (20 to 57 s, 2.2 GB), each time "placed 180 pieces and 12 props", "built", "done". No C++ change.
+- Game on `L_Stage01`, level views test, four runs, each "level views done", game memory 6.5 to 6.6 GB. No material error in the log.
+- Pictures viewed after the last run: `VBAuto_View_Start.png` (fires along the pool under the eclipse, what Play shows), `VBAuto_View_5_Pool.png` (fires and their reflections), `VBAuto_View_2_Gate.png` (fires close to the camera), `VBAuto_View_1_Court.png` (the court's twelve fires from above). They read as fire at every distance.
+
+**Not verified, known limits**
+- **The movement was not seen**: the tests take still pictures. That the patterns drift follows from how the material is built; how it looks in motion is for the user to judge on Play.
+- Up close the tips show a few dark red specks, and a flame is still one shell: seen from straight above it is a ring. No sparks, no smoke, no heat shimmer, no sound.
+- The firelight on the walls does not flicker yet.
+
+---
+
 ## 2026-12-23 (about 15:15): pictures of Stage 1 from fixed viewpoints
 
 **Done**

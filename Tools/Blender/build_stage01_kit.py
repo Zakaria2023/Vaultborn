@@ -14,7 +14,7 @@ Options
     --exposure E        exposure of the previews in stops (default 0.45)
     --sun S, --haze H   strength of the eclipse light and density of the haze in the previews
     --no-bloom          previews without the glow pass
-    --skip-textures     keep the tile textures that are already on disk
+    --skip-textures     keep the textures that are already on disk (one that is missing is still made)
     --skip-export       do not write the FBX files (only layout / previews)
     --extra-view V      one more render to check an angle: Name,px,py,pz,tx,ty,tz,lens (Blender metres);
                         may be given several times; --extra-dir FOLDER says where these go
@@ -332,6 +332,14 @@ def make_eclipse(n=1024):
     tint = np.array((0.73, 0.875, 1.0), np.float32)                    # B9DFFF, the design's energy colour
     rgb = light[:, :, None] * (tint * (1.0 - ring[:, :, None] * 0.6) + ring[:, :, None] * 0.6)
     save_png("T_St1_Eclipse", np.concatenate([rgb, np.maximum(disc, light)[:, :, None]], axis=2))
+
+
+def make_flame_noise(n=512):
+    """Three tileable cloud patterns in one image (red: soft shapes, green: finer, blue: large and slow).
+    The fire material in Unreal lets two of them drift up the flame at different speeds and eats the flame away
+    where they are dark."""
+    save_png("T_St1_FlameNoise", np.stack([tile_noise((n, n), 71, 2.7), tile_noise((n, n), 72, 2.1),
+                                           tile_noise((n, n), 73, 3.3)], axis=2))
 
 
 # ====================================================================== 2. mesh building
@@ -937,10 +945,15 @@ def brazier():
     return pc
 
 
+# The flame's outline: radius and height in metres. Its UVs: U goes once round, V runs up the outline (Piece.lathe).
+FLAME_PROFILE = [(0.0, 0.0), (0.17, 0.10), (0.21, 0.28), (0.13, 0.60), (0.04, 0.88), (0.0, 1.0)]
+
+
 def flame():
-    """A still flame shape, 1 m tall, for the fire bowls: a stand-in until a Niagara fire replaces it."""
+    """The shape the fire is drawn on, 1 m tall, for the fire bowls. In Unreal it gets a moving fire material
+    (build_stage01.py, M_St1_Flame); in the Blender previews it is a still glowing shape."""
     pc = Piece("SM_St1_Flame", collision="none")
-    pc.lathe([(0.0, 0.0), (0.17, 0.10), (0.21, 0.28), (0.13, 0.60), (0.04, 0.88), (0.0, 1.0)], FIRE, 12)
+    pc.lathe(FLAME_PROFILE, FIRE, 12)
     return pc
 
 
@@ -1193,7 +1206,9 @@ class Layout:
 
     def brazier(self, x, y, z=0.0, scale=1.0, big=False):
         self.put("SM_St1_Brazier", x, y, z, 0.0, scale, "Braziers")
-        self.put("SM_St1_Flame", x, y, z + 1.44 * scale, 0.0, scale, "Flames")
+        # Wider and taller than the bare shape: the fire material eats most of it away, what stays is the fire.
+        # Its narrow foot is sunk into the bowl, so the fire leaves the coals at its widest (the rim is at 1.53 m).
+        self.put("SM_St1_Flame", x, y, z + 1.15 * scale, 0.0, (2.1 * scale, 2.1 * scale, 1.9 * scale), "Flames")
         self.light("Brazier", x, y, z + 1.75 * scale, 900 if big else 350, 3200 if big else 2000, 2600 if big else 800)
 
 
@@ -1332,6 +1347,12 @@ def write_layout(lay, meshes):
         "player_start": {"location": start, "yaw": 0.0,
                          "note": "the floor is Z 0; faces +X: the pool leads to the stairs and the gate, the eclipse hangs above the gate"},
         "lights": lay.lights,
+        "flame": {"mesh": "SM_St1_Flame", "noise": "Art/Environment/Stage01/T_St1_FlameNoise.png",
+                  "v_at_tip": round(sum(math.hypot(b[0] - a[0], b[1] - a[1])
+                                        for a, b in zip(FLAME_PROFILE, FLAME_PROFILE[1:])) / UV_M, 4),
+                  "note": "the flame mesh's UVs: U once round, V from 0 at its foot to v_at_tip at its tip. Unreal draws "
+                          "it with a moving fire material that uses the noise image; the St1_Fire slot's own look "
+                          "(glowing coals) stays on the bowls"},
         "eclipse": {
             "direction_to_eclipse": [round(math.cos(el), 5), 0.0, round(math.sin(el), 5)],
             "elevation_deg": ECLIPSE_ELEVATION, "azimuth_deg": 0.0, "disc_diameter_deg": ECLIPSE_DIAMETER,
@@ -1366,7 +1387,7 @@ def write_layout(lay, meshes):
         "views": [
             {"name": "1_Court", "location": [350, -1000, 520], "look_at": [4200, 500, 250], "fov": 80,
              "note": "the whole court from above the back wall's foot"},
-            {"name": "2_Gate", "location": [3900, -520, 190], "look_at": [5600, 0, 900], "fov": 75,
+            {"name": "2_Gate", "location": [3900, -360, 190], "look_at": [5600, 0, 900], "fov": 75,
              "note": "up the stairs to the gate, its towers and the eclipse"},
             {"name": "3_Arcade", "location": [500, 1100, 190], "look_at": [4000, 1750, 300], "fov": 70,
              "note": "along the arcade and its lanterns"},
@@ -1821,7 +1842,11 @@ if not SKIP_TEXTURES:
     make_tile_field()
     make_tile_band()
     make_eclipse()
+    make_flame_noise()
     log("tile textures written")
+elif not os.path.isfile(os.path.join(OUT_DIR, "T_St1_FlameNoise.png")):
+    make_flame_noise()
+    log("flame noise written (it was missing)")
 
 kit_collection = bpy.data.collections.new("Kit")
 bpy.context.scene.collection.children.link(kit_collection)

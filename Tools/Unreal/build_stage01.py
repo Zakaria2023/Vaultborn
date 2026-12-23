@@ -74,6 +74,7 @@ SUN_COLOUR = (0.56, 0.74, 1.0)  # instead of the layout file's paler blue
 # to white. At this scale a fire is a warm pool about five times brighter than the eclipse light around it.
 LIGHT_SCALE = 0.18              # multiplies the layout file's brazier lights
 BLOOM = 0.5                     # glow around bright things (fires, the corona)
+FLAME_GLOW = 2.0                # how bright a fire is on screen; from about 3 it burns out to plain pale yellow
 # The eclipse hangs 24 degrees up, just above the gate. Looking straight ahead the camera would cut it off,
 # so the game starts with the view tilted up by this much (the player start's pitch becomes the first view
 # direction; the hero himself always stands upright).
@@ -187,6 +188,74 @@ def sky_card_material():
     return instance
 
 
+def flame_material():
+    """The fire in the bowls. Not a particle effect: a shell of light, eaten away by two cloud patterns that drift
+    upward at different speeds. It is densest at its foot and thins to wisps at its tip, hottest (pale yellow) where
+    it is dense and red where it is thin, and it fades toward its outline so that no hard edge shows.
+    It is a solid, cut-out surface with a dithered edge and not a see-through one: only solid things show in
+    reflections, and the fires mirrored in the pool are half of this stage's look. Rebuilt on every run."""
+    info = LAYOUT["flame"]
+    noise = vb_assets.import_texture(os.path.join(vb_assets.PROJECT_DIR, *info["noise"].split("/")), SURFACE_DIR, "masks")
+    g = vb_assets.Graph(vb_assets.new_material(MATERIAL_DIR, "M_St1_Flame"))
+    material = g.material
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    material.set_editor_property("two_sided", True)
+    material.set_editor_property("dither_opacity_mask", True)       # a soft edge out of single dots, evened out over time
+    material.set_editor_property("opacity_mask_clip_value", 0.5)
+    masks = unreal.MaterialSamplerType.SAMPLERTYPE_MASKS
+
+    def drifting(u_tiles, v_tiles, speed_x, speed_y, channel, share):
+        """One cloud pattern laid round the flame and moving. A positive speed_y moves it up the flame: the
+        import turns the picture's V upside down, so in Unreal V is 1 at the flame's foot and falls toward its tip."""
+        uv = g.node(unreal.MaterialExpressionTextureCoordinate, -9, u_tiling=u_tiles, v_tiling=v_tiles)
+        pan = g.node(unreal.MaterialExpressionPanner, -8, speed_x=speed_x, speed_y=speed_y)
+        g.wire(uv, pan, "Coordinate")
+        sample = g.node(unreal.MaterialExpressionTextureSample, -7, texture=noise, sampler_type=masks)
+        g.wire(pan, sample, "UVs")
+        return g.mul(sample, share, -6, a_out=channel)
+    # U goes once round the flame, so only whole numbers of repeats close without a seam.
+    # Few repeats along the flame's height: the pattern is stretched upward, which gives tongues and not blobs.
+    clouds = g.add(drifting(3.0, 1.2, 0.06, 0.8, "R", 0.6), drifting(5.0, 2.4, -0.09, 1.8, "G", 0.4), -5)
+
+    v = g.node(unreal.MaterialExpressionComponentMask, -8, r=False, g=True, b=False, a=False)
+    g.wire(g.node(unreal.MaterialExpressionTextureCoordinate, -9), v, "")
+    up = g.node(unreal.MaterialExpressionOneMinus, -8)                     # the mesh's own V: 0 at the foot
+    g.wire(v, up, "")
+    height = g.node(unreal.MaterialExpressionSaturate, -6)                 # 0 at the foot, 1 at the tip
+    g.wire(g.mul(up, 1.0 / float(info["v_at_tip"]), -7), height, "")
+    body = g.node(unreal.MaterialExpressionOneMinus, -5)
+    g.wire(height, body, "")
+
+    solid = g.scalar("Body", 1.7)           # how solid the foot of the fire is
+    erode = g.scalar("Erode", 1.0)          # how much the clouds eat away (higher: a thinner fire)
+    sharp = g.scalar("Sharp", 2.6)          # how hard the eaten edges are
+    lump = g.combine(unreal.MaterialExpressionSubtract, g.add(clouds, g.mul(body, solid, -4), -3), erode, -3)
+    dense = g.node(unreal.MaterialExpressionSaturate, -2)
+    g.wire(g.mul(lump, sharp, -2), dense, "")
+    foot = g.node(unreal.MaterialExpressionSaturate, -4)                   # no hard ring where it leaves the coals
+    g.wire(g.mul(height, 12.0, -5), foot, "")
+    rim = g.node(unreal.MaterialExpressionFresnel, -4, exponent=1.5, base_reflect_fraction=0.0)
+    facing = g.node(unreal.MaterialExpressionOneMinus, -3)                 # 1 seen face on, 0 at the outline
+    g.wire(rim, facing, "")
+    there = g.mul(g.mul(dense, foot, -1), facing, -1)                      # how much fire there is at this point
+
+    cool = g.combine(unreal.MaterialExpressionSubtract, 1.0, g.mul(height, 0.75, -4), -3)
+    heat = g.mul(there, cool, -2)                                          # hot in the middle and low down
+    colour = g.lerp(g.colour("Outer", unreal.LinearColor(1.0, 0.10, 0.0, 1.0)),
+                    g.colour("Core", unreal.LinearColor(1.0, 0.52, 0.11, 1.0)), g.mul(heat, heat, -1), -1)
+    glow = g.scalar("Glow", FLAME_GLOW)
+    lit = g.node(unreal.MaterialExpressionSaturate, 0)                     # thin fire is dimmer, but not black
+    g.wire(g.add(g.mul(there, 1.4, 0), 0.45, 0), lit, "")
+    g.out(g.mul(g.mul(colour, lit, 0), glow, 0), unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    # The dotted edge covers only a narrow band (fire from 0.1 to 0.5): a wide band shows as grain.
+    cut = g.node(unreal.MaterialExpressionSaturate, 0)
+    g.wire(g.combine(unreal.MaterialExpressionSubtract, g.mul(there, 2.5, 0), 0.25, 0), cut, "")
+    g.out(cut, unreal.MaterialProperty.MP_OPACITY_MASK)
+    vb_assets.finish_material(material)
+    return material
+
+
 # ----------------------------------------------------------------------------- 2. meshes
 def static_meshes_in(folder):
     found = {}
@@ -272,13 +341,15 @@ def size_text(mesh):
     return (f"min {box.min.x:.0f},{box.min.y:.0f},{box.min.z:.0f} max {box.max.x:.0f},{box.max.y:.0f},{box.max.z:.0f}")
 
 
-def import_kit(materials, card):
+def import_kit(materials, card, flame):
     meshes = {}
     for name, entry in LAYOUT["meshes"].items():
         mesh = import_static(os.path.join(vb_assets.PROJECT_DIR, *entry["file"].split("/")), STAGE_DIR, name, combine=False)
         order = entry["slots"]
 
-        def pick(slot, index, order=order):
+        def pick(slot, index, order=order, name=name):
+            if name == LAYOUT["flame"]["mesh"]:         # the flame shape: its slot is the coals' slot, its look is the fire
+                return flame
             known = slot if slot in materials or slot == "St1_Eclipse" else (order[index] if index < len(order) else None)
             return card if known == "St1_Eclipse" else materials.get(known)
         slots = set_materials(mesh, pick)
@@ -506,7 +577,7 @@ def place_sky(meshes):
 def build():
     materials = stage_materials()
     card = sky_card_material()
-    meshes = import_kit(materials, card)
+    meshes = import_kit(materials, card, flame_material())
     props = import_props()
     open_or_create_level()
     place_pieces(meshes, props)
