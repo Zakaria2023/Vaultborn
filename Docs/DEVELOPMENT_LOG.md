@@ -4,6 +4,34 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (night): Stage 1's light is tuned
+
+The first version's pictures showed the fires burning out to white. This is the fix, built into the level and seen in the game.
+
+**Done** (`Tools/Unreal/build_stage01.py`, `Tools/Blender/build_stage01_kit.py`)
+- **Fires** at 18 % of the layout file's strength, the flames' own glow at a fifth, less bloom (the halo round bright things). Why so much less: the eclipse gives only 2.5 lux, and at full strength a brazier lit the floor 35 times brighter than that. Now a fire is a warm pool about five times brighter than the cold light round it.
+- **Eclipse light** a little weaker (70 %) and bluer: the wall that faces it, behind the player's start, had come out as bright as by day.
+- **Our own tiles** taken back (less colour, a little darker): they were drawn, not photographed, and shouted over the scanned stone beside them.
+- **Start point** 4 m further into the court: he no longer starts standing on a sand drift, and the wall behind him no longer pushes the camera in.
+- **First view tilted up by 7 degrees**, so the eclipse above the gate is in the picture when the game starts. (Unreal takes the first view direction from the player start's tilt; the hero himself always stands upright.)
+
+**Verified**
+- Layout file made again: only three numbers changed (the start point twice, the sky card that follows it).
+- Level rebuilt in command mode, twice (58 s and 77 s, 2.2 GB): "placed 180 pieces and 12 props", "built /Game/Vaultborn/Maps/L_Stage01", "done".
+- Look test in the game on the level after each rebuild: passed.
+- Picture `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`: a court at dusk, a warm pool of light round every brazier, the fires mirrored in the water, the gate lit from below, the black sun with its white corona above it. Nothing burns out to white. `VBAuto_Look_Front.png`: the wall behind the start is dim, the tiled niches read as tiles.
+- Frame rates in the last run: 48 to 58 with the whole figure in view, 28 to 30 close on the face. The PC was short of memory during the run (2 GB free), so these are low readings, not a fair measurement.
+
+**Not verified**
+- **The first view as the player gets it** (tilted up) has not been seen in a picture: the look test sets its own cameras, and its camera still cuts the top of the eclipse off.
+
+**Known limits** (unchanged from the first version)
+- Flames are plain glowing shapes: no fire effect, no smoke, no stars, no sound.
+- The walls are large flat faces of one stone texture; close up they look plain.
+- Nobody has walked the level or run its parkour route. No enemies, no story events, no end of level. The Stage 1 design document is still missing.
+
+---
+
 ## 2026-12-23 (evening, later): the outfit's second version, and its first tests in movement
 
 **Done**

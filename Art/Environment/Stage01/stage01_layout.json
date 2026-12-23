@@ -3640,7 +3640,7 @@
  ],
  "player_start": {
   "location": [
-   300.0,
+   700.0,
    0.0,
    100.0
   ],
@@ -3946,7 +3946,7 @@
    "mesh": "SM_St1_EclipseCard",
    "texture": "Art/Environment/Stage01/T_St1_Eclipse.png",
    "location": [
-    55113.0,
+    55513.0,
     0.0,
     24604.0
    ],
@@ -3981,7 +3981,7 @@
    "step": 1,
    "move": "start",
    "at": [
-    300,
+    700,
     0,
     0
    ],

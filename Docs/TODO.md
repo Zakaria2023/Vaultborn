@@ -160,10 +160,11 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] Sword hand: the fingers close around the grip (2026-12-23, autopilot-tested).
 - [ ] Sword handling, the rest: draw / sheathe / change-of-form animations (need a source); particles; ribbon as real cloth (since 2026-12-23 it hangs and flows as a bending chain).
 - [x] Stand-in outfit in the design's colours: black, royal-blue stitching (2026-12-23). Trousers and shoes from the old stand-in were tried and dropped (they do not fit his body).
-- [x] Hero's costume, first version: coat, trousers, boots, gloves, belts, modelled on his body and shown in the game (2026-12-23, look test passed; movement not tested yet).
-- [ ] Costume, the rest: movement tests and fixes where skin shows, inner shirt, looser coat body, tails that swing, embroidery, silver armour.
+- [x] Hero's costume, second version: coat with standing collar, shirt band, arm plates and forearm guard, trousers, boots, gloves, belts, modelled on his body and shown in the game (2026-12-23; look, weapon, sprint and course tests passed).
+- [ ] Costume, the rest: a close look at it in climb and wall run, looser coat body, tails that swing, embroidery, ornament on the armour.
 - [x] First level with real surfaces: Stage 1 "Forecourt of the Eclipse Gate", first version, the game starts in it (2026-12-23, look test passed on it).
-- [ ] Stage 1, the rest: rebuild with the lighting fix (fires are too bright) and look at it in the game; run the parkour route; fire effect, stars, sound; then what the Stage 1 document asks for, once it is here.
+- [x] Stage 1 light tuned (2026-12-23): fires no longer burn out, colder eclipse light, quieter tiles, start point clear of the sand.
+- [ ] Stage 1, the rest: pictures of the stage from fixed viewpoints, starting with the player's first view; run the parkour route; fire effect, stars, sound; more detail on the walls; then what the Stage 1 document asks for, once it is here.
 - [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).
 - [ ] Wire the sprint start / stop clips and the lean-into-turn clips (already imported).
 - [ ] Jump start, fall and landing clips (P7c, already imported).

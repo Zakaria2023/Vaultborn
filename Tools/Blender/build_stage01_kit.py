@@ -1313,7 +1313,8 @@ def build_layout():
 
 def write_layout(lay, meshes):
     el = math.radians(ECLIPSE_ELEVATION)
-    start = [300.0, 0.0, 100.0]
+    start = [700.0, 0.0, 100.0]                       # 7 m in from the back wall: clear of the sand drift there,
+                                                      # and the follow camera (4 m behind him) is not pushed in
     dist = 60000.0                                    # the sky card stands 600 m away
     disc = 2 * dist * math.tan(math.radians(ECLIPSE_DIAMETER / 2))
     data = {
@@ -1345,7 +1346,7 @@ def write_layout(lay, meshes):
         "sky": {"zenith": [0.010, 0.016, 0.050], "mid": [0.035, 0.045, 0.110], "horizon": [0.30, 0.15, 0.09],
                 "note": "deep indigo above, a low ember band at the horizon; fog thin and blue-grey"},
         "route": [
-            {"step": 1, "move": "start", "at": [300, 0, 0], "note": "run along the left of the pool toward the gate"},
+            {"step": 1, "move": "start", "at": [700, 0, 0], "note": "run along the left of the pool toward the gate"},
             {"step": 2, "move": "vault", "at": [1000, -1200, 0], "then": [1350, -1400, 0],
              "size": "two low walls 100 cm high, 60 cm thick, 350 cm apart (the gym's low wall)"},
             {"step": 3, "move": "wall run", "from": [1500, -1900, 0], "to": [2600, -1900, 0],

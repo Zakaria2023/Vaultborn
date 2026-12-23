@@ -50,8 +50,10 @@ SCREENSHOT = "--screenshot" in sys.argv or SHOTS_ONLY
 LOOKS = {
     "St1_Wall": {"RoughnessScale": 1.0},
     "St1_Trim": {"Tint": "#FFF1DC"},
-    "St1_Tile": {"Occlusion": 0.0, "MapMetallic": 0.0},         # our own maps: the packed map is only roughness
-    "St1_TileBand": {"Occlusion": 0.0, "MapMetallic": 0.0},
+    # Our own maps: the packed map is only roughness. Their colours are drawn, not photographed: taken back a
+    # little (OwnColour, Brightness) so the tiles sit beside the scanned stone instead of shouting over it.
+    "St1_Tile": {"Occlusion": 0.0, "MapMetallic": 0.0, "OwnColour": 0.7, "Brightness": 0.8},
+    "St1_TileBand": {"Occlusion": 0.0, "MapMetallic": 0.0, "OwnColour": 0.7, "Brightness": 0.8},
     "St1_Floor": {"RoughnessScale": 0.75},
     "St1_Paving": {"Tint": "#C9C4BC"},
     "St1_Wood": {"Tint": "#8C6F55"},
@@ -59,12 +61,23 @@ LOOKS = {
                   "Brightness": 2.2},                             # old bronze from a rust scan
     "St1_Sand": {},
     "St1_Water": {"Tint": "#04161A", "RoughnessScale": 0.03},
-    "St1_Fire": {"Tint": "#200C04", "GlowColor": "#FF8A2E", "Glow": 60.0},
+    "St1_Fire": {"Tint": "#200C04", "GlowColor": "#FF8A2E", "Glow": 12.0},
 }
 SKY_CARD_STRENGTH = 14.0        # how bright the eclipse's corona is on screen
 EXPOSURE = 0.55                 # fixed exposure: the brightness (cd/m2) that comes out mid-grey
-SUN_LUX_SCALE = 1.0             # multiplies the layout file's eclipse light
-LIGHT_SCALE = 1.0               # multiplies the layout file's brazier lights
+# The eclipse light. At the layout's full strength the wall that faces the eclipse (behind the player start) came
+# out as bright as by day; a little weaker and bluer keeps the dusk and sets the cold light against the warm fires.
+SUN_LUX_SCALE = 0.7             # multiplies the layout file's eclipse light
+SUN_COLOUR = (0.56, 0.74, 1.0)  # instead of the layout file's paler blue
+# The layout file's fire strengths were tuned for the Blender previews. In the game the eclipse gives only
+# 2.5 lux, so at full strength a brazier (350 cd) lit the floor 35 times brighter than that and burned out
+# to white. At this scale a fire is a warm pool about five times brighter than the eclipse light around it.
+LIGHT_SCALE = 0.18              # multiplies the layout file's brazier lights
+BLOOM = 0.5                     # glow around bright things (fires, the corona)
+# The eclipse hangs 24 degrees up, just above the gate. Looking straight ahead the camera would cut it off,
+# so the game starts with the view tilted up by this much (the player start's pitch becomes the first view
+# direction; the hero himself always stands upright).
+START_LOOK_UP = 7.0
 # Nanite (Unreal's system for very dense meshes) stays off: the kit is light, the importer would switch it on
 # for every mesh by default, a see-through material (the eclipse card) cannot be drawn by it, and its extra
 # shaders cost memory this PC does not have. Dense scanned props can get it later, one mesh at a time.
@@ -429,7 +442,7 @@ def place_sky(meshes):
     light = spawn(unreal.DirectionalLight, unreal.Vector(0, 0, 2500), unreal.Rotator(roll, pitch, yaw))
     comp = light.light_component
     comp.set_intensity(sun["intensity_lux"] * SUN_LUX_SCALE)
-    comp.set_light_color(unreal.LinearColor(*sun["color"], 1.0))
+    comp.set_light_color(unreal.LinearColor(*(SUN_COLOUR or sun["color"]), 1.0))
     comp.set_editor_property("atmosphere_sun_light", True)
     comp.set_editor_property("light_source_angle", 2.0)
     tag(light, "Eclipse_DirectionalLight", "Lighting")
@@ -470,7 +483,7 @@ def place_sky(meshes):
     s.set_editor_property("override_auto_exposure_max_brightness", True)
     s.set_editor_property("auto_exposure_max_brightness", EXPOSURE)
     s.set_editor_property("override_bloom_intensity", True)
-    s.set_editor_property("bloom_intensity", 0.9)
+    s.set_editor_property("bloom_intensity", BLOOM)
     s.set_editor_property("override_vignette_intensity", True)
     s.set_editor_property("vignette_intensity", 0.4)
     ppv.settings = s
@@ -487,7 +500,8 @@ def build():
     place_lights()
     place_sky(meshes)
     start = LAYOUT["player_start"]
-    tag(spawn(unreal.PlayerStart, unreal.Vector(*start["location"]), unreal.Rotator(0.0, 0.0, start["yaw"])),
+    # unreal.Rotator(roll, pitch, yaw)
+    tag(spawn(unreal.PlayerStart, unreal.Vector(*start["location"]), unreal.Rotator(0.0, START_LOOK_UP, start["yaw"])),
         "PlayerStart", "Play")
     if not levels.save_current_level():
         raise RuntimeError("saving the level failed")
