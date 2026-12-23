@@ -4,6 +4,35 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (afternoon, later): Stage 1 exists as a level, and the game starts in it
+
+**Done**
+- **`L_Stage01`, the Forecourt of the Eclipse Gate** (asset registry A-012): a palace court of Vareth, 56 x 40 m, under a black sun with a white corona. A long pool down the middle with braziers along it, an arcade with tiled walls on one side, a raised terrace with stairs, and at the far end the domed gate between two towers. Ruin dressing: broken wall bays, fallen and broken columns, rubble, sand drifts, boulders, jars, lanterns. Along the west wall a parkour route sized from the gym's measured moves: two low walls to vault, a flat wall to run along, plinths with gaps to jump, the terrace edge.
+- `Tools/Unreal/build_stage01.py` (D-027) builds all of it from `Art/Environment/Stage01/stage01_layout.json`: 11 materials from Poly Haven scans and our own tiles, 29 kit meshes, 6 scanned props, then 180 pieces, 12 props, 15 fire lights, the eclipse (one shadow-casting light and a sky card), sky, fog, a fixed exposure and the player start.
+- **The game and the editor now start in Stage 1** (`Config/DefaultEngine.ini`). The grey gym `L_ParkourGym` stays in the project as the test level; the automatic tests name it themselves.
+
+**Found on the way**
+- **Nanite.** Unreal's importer switches Nanite (its system for very dense meshes) on for every mesh. The eclipse card's see-through material cannot be drawn by it (log: "Invalid material [MI_St1_Eclipse] used on Nanite static mesh"), and preparing 36 meshes for it at game start took the first game run over the memory limit (7.5 GB after 22 seconds). It is now off for the kit and the props (`NANITE = False`); a dense prop can get it back later, one mesh at a time.
+- **A boulder in four copies.** Poly Haven's `boulder_01` holds its four detail levels as four objects in one file; imported as one mesh they lie on top of each other. The script now reads the object names from the file and builds one mesh with real detail levels (37,393 / 19,805 / 10,625 / 5,818 points).
+- **Command mode** (D-028): the mesh helper is only there after its module is loaded (`editor_tool()`), and an actor must be placed by class, not "from an asset".
+- Two pieces (the stairs and the lattice screen) arrive without their own collision shape; the script uses the mesh itself as collision and says so in its log.
+- The memory guard stopped several builds. Every run keeps what it has imported, so short repeated runs finished the job (3, then 15, then 29 meshes, then the props, then the level).
+
+**Verified**
+- Build log (`Saved/Logs/VBStage01.log`): 11 materials, "kit: 29 meshes", six props with their sizes, "placed 180 pieces and 12 props", "built /Game/Vaultborn/Maps/L_Stage01", "done"; no piece's size differs from the layout file. Last run: 21 seconds, 2.3 GB.
+- Standalone game on `L_Stage01`, look test (`vb.Debug.AutoRun 6`): passed, eight pictures. Game memory 6.7 GB at its peak. Frame rate with the whole figure in view: 68, 73, 69.
+- Picture `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`: he stands in his coat at the head of the pool, the braziers lead to the stairs and the gate, the black sun hangs above the gate. It reads as a place, not a test room.
+
+**Known limits (what the pictures show is wrong, and what is missing)**
+- **The fires are far too bright**: the floor round the braziers and the front of the gate burn out to white, and the warm light drowns the cold eclipse light. The fix (fires at 18 % strength, weaker flame glow and bloom) is written in the script but the level has not been rebuilt with it yet: Unreal did not fit into memory any more that afternoon.
+- The test camera cuts the eclipse off at the top; he starts standing on a sand drift. Also fixed in the script (start point 4 m further in, first view tilted up), also waiting for the rebuild.
+- Our own tiles look more drawn than the scanned stone beside them.
+- Flames are plain glowing shapes: no fire effect, no smoke, no stars, no sound.
+- Nobody has walked the level yet. The parkour route is sized from the gym's measurements but has not been run in the game (the autopilot's course is made for the gym).
+- No enemies, no story events, no end of level. It was built before the Stage 1 design document arrived (still missing).
+
+---
+
 ## 2026-12-23 (afternoon): the hero wears his coat
 
 **From the user:** "Do not go tiny tiny steps every single time i want to start to see the stage one and the char design ... i want to see something visual now". In the question that followed: "Claude builds them now" for the hero's clothes and "Yes, download" for free Poly Haven scans. So this step is a big one: the whole outfit at once, on his real body, instead of waiting for a bought asset.

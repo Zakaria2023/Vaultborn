@@ -23,6 +23,7 @@
 - [x] **Steel-blue eyes** (2026-12-23). Picture: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Eyes.png`.
 - [x] All work merged into `main` (2026-12-23, your request).
 - [x] **Left hand on the scabbard** (2026-12-23): when he stands or walks with the sword at his hip, his left hand holds the scabbard; it lets go when he runs, jumps, climbs or draws. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_HandFront.png` and `VBAuto_Look_HandBack.png`.
+- [x] **Stage 1 is a level, and the game starts in it** (2026-12-23, first version): the Forecourt of the Eclipse Gate, a palace court with a pool, braziers, an arcade and a domed gate under the black sun. Picture: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`; design views: `Art\Environment\Stage01\Preview_*.png`.
 - [x] **The hero wears his coat** (2026-12-23, first version): long black leather coat with blue lining and silver clasps, trousers, boots, gloves, belts, modelled by Claude on his own body. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`, `VBAuto_Look_Upper.png`, `VBAuto_Look_Front.png`; design views in `Art\Characters\Ren\Outfit\`.
 
 ## Now (You): five things only you can do
@@ -78,10 +79,12 @@ Claude read these Fab pages for you on 2026-12-23. Prices are what the pages sho
 
 If you search further yourself: the page must say **"MetaHuman Creator"** with **"parametric"**, **"Outfit Asset"** or **"fits any body"**, for Unreal 5.6 or newer. Clothes that only say "for MetaHuman male medium" or "UE4 / UE5 mannequin" will not fit him without an artist's work.
 
-### 5. Fab assets for the world and for sword animations (free ones first)
+### 5. Sword animations (free ones first), and Fab assets for the world if you want more
 
-1. **Megascans** (free): search for stone walls, cobblestone, ruins, wooden beams, sand and rock. On each item click **Add to My Library**.
-2. **Architecture pack:** look at these and check the **price** before anything else: "Tancen - Fantasy Persian Temple & Shrine Architecture Kit", "Middle Eastern Town Gigapack", "The Middle East - An Arabic Persian Environment, Building Kit", "Arabian Palace - A Middle Eastern Environment". Paid packs are your decision.
+The world no longer waits for Fab: Stage 1 is built from free Poly Haven scans (you said yes to the download on 2026-12-23) and from pieces Claude modelled. Fab assets would be an upgrade on top.
+
+1. **Megascans** (free, optional): search for stone walls, cobblestone, ruins, wooden beams, sand and rock. On each item click **Add to My Library**.
+2. **Architecture pack** (optional): look at these and check the **price** before anything else: "Tancen - Fantasy Persian Temple & Shrine Architecture Kit", "Middle Eastern Town Gigapack", "The Middle East - An Arabic Persian Environment, Building Kit", "Arabian Palace - A Middle Eastern Environment". Paid packs are your decision.
 3. **Sword animations** (combat needs them: draw, sheathe, combos, parry). Claude read these Fab pages on 2026-12-23:
    - **Free, start here:** ["Paragon: Kwang"](https://www.fab.com/listings/f4c67e92-b976-4b5b-ab9f-4c25b010f6f3) by Epic Games. A sword fighter from Epic's own free library, with his animations. Click **Add to My Library**. Claude then copies his sword swings onto our hero and reports which ones are usable (the page does not list them). Epic's one rule: the name "Paragon" may not be used to name or advertise a game.
    - Paid, your decision: ["Katana Animation Set"](https://www.fab.com/listings/7b673da8-07ad-48aa-992f-300aa91ac83b) by Hammerhead, about €42: 55 clips with **unsheathe and sheathe**, two combos, block, dodge. From where Claude looked the page said "not available in your region"; check from your PC.
@@ -119,8 +122,9 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 
 ## Play-test (You, any time)
 
-1. Open `Vaultborn.uproject`. The editor opens straight into **L_ParkourGym**.
+1. Open `Vaultborn.uproject`. The editor opens straight into **L_Stage01**, the Forecourt of the Eclipse Gate (since 2026-12-23). The first start takes a few minutes while Unreal prepares the new materials; it needs about 9 GB of free memory, so close other programs first.
 2. Press **Play** (green ▶ in the toolbar) or **Alt+P**. Click inside the viewport so it takes the mouse.
+   - The grey test gym is still there: **File → Open Level...**, then **Content → Vaultborn → Maps → L_ParkourGym**. All parkour moves are laid out there.
 3. Controls:
 
    | Action | Keyboard / mouse | Gamepad |
@@ -157,7 +161,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] Stand-in outfit in the design's colours: black, royal-blue stitching (2026-12-23). Trousers and shoes from the old stand-in were tried and dropped (they do not fit his body).
 - [x] Hero's costume, first version: coat, trousers, boots, gloves, belts, modelled on his body and shown in the game (2026-12-23, look test passed; movement not tested yet).
 - [ ] Costume, the rest: movement tests and fixes where skin shows, inner shirt, looser coat body, tails that swing, embroidery, silver armour.
-- [ ] First level with real assets. Waits for the Fab assets and the Stage 1 document (above).
+- [x] First level with real surfaces: Stage 1 "Forecourt of the Eclipse Gate", first version, the game starts in it (2026-12-23, look test passed on it).
+- [ ] Stage 1, the rest: rebuild with the lighting fix (fires are too bright) and look at it in the game; run the parkour route; fire effect, stars, sound; then what the Stage 1 document asks for, once it is here.
 - [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).
 - [ ] Wire the sprint start / stop clips and the lean-into-turn clips (already imported).
 - [ ] Jump start, fall and landing clips (P7c, already imported).
@@ -170,7 +175,7 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 
 ## Realistic graphics (You + Claude)
 
-The Blender pieces are a **blockout**: grey shapes used to test sizes and gameplay. They are not the final art. Realistic, DMC5-level visuals come from:
+The grey gym is a **blockout**: grey shapes used to test sizes and gameplay. Stage 1 is the first level with real surfaces: photo-scanned stone, sand, wood and props from Poly Haven on pieces Claude modelled. It is a first version, not yet DMC5 level. Getting closer comes from:
 
 - **Quixel Megascans**: photo-scanned stone, cobbles, wood and ruins, free on Fab.
 - **A gothic architecture pack from Fab.** Pick it together; check price and license first.

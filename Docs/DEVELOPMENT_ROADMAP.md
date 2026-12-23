@@ -15,10 +15,10 @@
 | P6 | Climbing and ledges | **Mechanics done**: grab, hang, shimmy, climb up, drop, run up a wall. Remaining: free climb, corners, ledge jumps, slide, balance. |
 | P7 | Parkour animations and camera | **P7a done** (autopilot-tested, waiting for the user's play-test): 27 GASP clips, clip-driven vault / climb onto / grab / climb up. Next: P7c jumps and landings, camera modes. |
 | P8 | Traversal test environment | Gothic gray-box gym exists. To rebuild as a Persian-kit gray-box gym with multiple routes. |
-| P9 | Final visual assets | Hero's body and face in game (our own MetaHuman); **sword Eclipse Fang in game** (2026-12-23); **costume, first version, in game** (2026-12-23, modelled by script on his body). World: waiting for assets (user choices and logins needed). |
+| P9 | Final visual assets | Hero's body and face in game (our own MetaHuman); **sword Eclipse Fang in game** (2026-12-23); **costume, first version, in game** (2026-12-23, modelled by script on his body); **Stage 1 level, first version** (2026-12-23, Poly Haven scans on our own kit). Both need polish; Fab assets stay possible as an upgrade. |
 | P10 | Polish, optimise, test | 60 FPS at 1080p High on the dev laptop; scalability menu. |
 | C1–C3 | Combat track (old M3/M4/M6): sword combo, enemy AI, advanced combat | **Not started.** Now the main blocker for everything story-related: the sword's two forms, the four abilities and all of Stage 2 need it. |
-| S1, S2… | Story stages (levels with enemies, bosses, cutscenes) | Stage 2 design received (`STAGE_02_DESIGN.md`), not started. Stage 1 and the later stages: documents not received yet. |
+| S1, S2… | Story stages (levels with enemies, bosses, cutscenes) | **Stage 1 exists as a level** (`L_Stage01`, "Forecourt of the Eclipse Gate", 2026-12-23): the place and a parkour route, no enemies or story yet; built before its design document arrived. Stage 2 design received (`STAGE_02_DESIGN.md`), not started. Stage 1 and the later stages: documents not received yet. |
 
 ## Next milestones (small and verifiable)
 
