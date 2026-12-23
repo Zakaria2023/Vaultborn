@@ -9,11 +9,22 @@ hair colour and cloth colours live there, not in the meshes) and writes
 
 which AVBCharacter shows on top of the hidden, animated mannequin (decisions D-020, D-021).
 
+If the outfit built by Tools/Blender/build_ren_outfit.py is there (Art/Characters/Ren/Outfit/SKM_Ren_Outfit.fbx), it
+is imported onto the body's own skeleton, given its materials, and worn instead of the built T-shirt and shorts.
+
 Run with the editor and the game closed. It compiles a material, so it needs a graphics device (no -nullrhi):
   UnrealEditor-Cmd.exe Vaultborn.uproject -ExecutePythonScript="Tools/Unreal/setup_ren_look.py" -unattended -nosplash -RenderOffscreen
 """
 
+import json
+import math
+import os
+import sys
+
 import unreal
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vb_assets  # noqa: E402  (the folder has to be on the path first)
 
 BUILD_DIR = "/Game/MetaHumans/Ren"
 LOOK_DIR = "/Game/Vaultborn/Characters/Ren"
@@ -75,6 +86,36 @@ ROYAL_BLUE = (0.017, 0.074, 0.328, 1.0)         # linear colour of the design's 
 OUTFIT_COLOURS = {
     "_Shirt": ("MI_VB_Ren_Shirt", {"diffuse_color_1": CLOTH_BLACK, "diffuse_color_2": ROYAL_BLUE}),
     "_Short": ("MI_VB_Ren_Shorts", {"diffuse_color_1": CLOTH_BLACK, "diffuse_color_2": CLOTH_BLACK}),
+}
+
+# The outfit: Kael's coat, trousers, boots, gloves and belts as one skinned mesh, made in Blender around his own
+# dressed body (Tools/Blender/build_ren_outfit.py). It replaces the built T-shirt and shorts; False keeps those,
+# in the colours of OUTFIT_COLOURS.
+OUTFIT = True
+OUTFIT_SRC = os.path.join(vb_assets.PROJECT_DIR, "Art", "Characters", "Ren", "Outfit")
+OUTFIT_DIR = f"{LOOK_DIR}/Outfit"
+OUTFIT_MESH = "SKM_Ren_Outfit"
+# Scanned surfaces from Poly Haven (CC0; Art/Environment/PolyHaven/MANIFEST.md). Only their light and dark is used:
+# the colour comes from the design sheet. "span": centimetres of clothing one repeat of the map covers.
+# "brightness": 1 / the map's average brightness, so a tint comes out as the tint.
+SURFACE_SRC = os.path.join(vb_assets.PROJECT_DIR, "Art", "Characters", "Ren", "PolyHaven")
+SURFACE_SETS = {
+    "brown_leather": {"span": 22.0, "brightness": 25.0},
+    "denim_fabric_06": {"span": 14.0, "brightness": 65.0},
+}
+LEATHER, CLOTH = "brown_leather", "denim_fabric_06"
+OUTFIT_SURFACES = {
+    # material slot of the mesh: (surface set or None, colour on the design sheet, values of M_VB_Surface)
+    "Ren_Coat": (LEATHER, "#101114", {"RoughnessScale": 0.62}),
+    "Ren_Lining": (CLOTH, "#234D9B", {"RoughnessScale": 0.72, "NormalStrength": 0.6}),
+    "Ren_Accent": (LEATHER, "#101D42", {"RoughnessScale": 0.70}),
+    "Ren_Trim": (CLOTH, "#B8BEC8", {"Metallic": 1.0, "RoughnessScale": 0.45}),
+    "Ren_Trousers": (CLOTH, "#0E0E11", {"RoughnessScale": 0.98}),
+    "Ren_Boots": (LEATHER, "#141316", {"RoughnessScale": 0.60}),
+    "Ren_Sole": (LEATHER, "#060607", {"RoughnessScale": 1.30, "NormalStrength": 0.3}),
+    "Ren_Gloves": (LEATHER, "#121114", {"RoughnessScale": 0.68}),
+    "Ren_Belt": (LEATHER, "#252328", {"RoughnessScale": 0.75}),
+    "Ren_Silver": (None, "#B8BEC8", {"Metallic": 1.0, "RoughnessScale": 0.30}),
 }
 
 asset_lib = unreal.EditorAssetLibrary
@@ -260,6 +301,112 @@ def library_hair(style, face_mesh):
     return groom, binding
 
 
+def bind_pose(mesh):
+    """{bone: where it sits in the mesh's own bind pose, in the mesh's space}. Read from the asset: needs no level."""
+    component = unreal.new_object(unreal.SkeletalMeshComponent)
+    component.set_skeletal_mesh_asset(mesh)
+    pose = {}
+    for index in range(component.get_num_bones()):       # a parent always comes before its children
+        name = str(component.get_bone_name(index))
+        parent = str(component.get_parent_bone(name))
+        local = component.get_ref_pose_transform(index)
+        pose[name] = unreal.MathLibrary.compose_transforms(local, pose[parent]) if parent in pose else local
+    return pose
+
+
+def bind_pose_gap(body_mesh, other_mesh):
+    """Largest difference between two meshes' own bind poses, over the bones they share: (cm, bone, degrees, bone).
+    The clothes follow the same animated bones as the body, so their bind poses must agree bone for bone."""
+    poses = [bind_pose(body_mesh), bind_pose(other_mesh)]
+    shared = sorted(set(poses[0]) & set(poses[1]))
+    far, turned = (0.0, ""), (0.0, "")
+    for name in shared:
+        a, b = poses[0][name], poses[1][name]
+        far = max(far, ((a.translation - b.translation).length(), name))
+        angle = math.degrees(unreal.MathLibrary.quat_angular_distance(a.rotation, b.rotation))
+        turned = max(turned, (angle, name))
+    return len(shared), len(poses[1]), far, turned
+
+
+def setup_outfit(body_mesh):
+    """Imports the outfit onto the body's skeleton, makes its materials and returns it as a clothing part."""
+    fbx = os.path.join(OUTFIT_SRC, OUTFIT_MESH + ".fbx")
+    if not os.path.isfile(fbx):
+        raise RuntimeError(f"missing {fbx}: run Tools/Blender/build_ren_outfit.py first (or set OUTFIT = False)")
+    skeleton = body_mesh.get_editor_property("skeleton")
+
+    pipeline = unreal.InterchangeGenericAssetsPipeline()
+    vb_assets.set_if_present(pipeline.get_editor_property("material_pipeline"), "import_materials", False)
+    vb_assets.set_if_present(pipeline.get_editor_property("animation_pipeline"), "import_animations", False)
+    pipeline.get_editor_property("common_skeletal_meshes_and_animations_properties").set_editor_property("skeleton", skeleton)
+    common = pipeline.get_editor_property("common_meshes_properties")
+    vb_assets.set_if_present(common, "force_all_mesh_as_type", unreal.InterchangeForceMeshType.IFMT_SKELETAL_MESH)
+    vb_assets.set_if_present(common, "recompute_normals", False)        # the normals Blender wrote
+    options = pipeline.get_editor_property("mesh_pipeline")
+    vb_assets.set_if_present(options, "import_morph_targets", False)
+    vb_assets.set_if_present(options, "create_physics_asset", False)
+    vb_assets.set_if_present(options, "update_skeleton_reference_pose", False)
+    override = unreal.InterchangePipelineStackOverride()
+    override.add_pipeline(pipeline)
+    task = unreal.AssetImportTask()
+    task.set_editor_property("filename", fbx)
+    task.set_editor_property("destination_path", OUTFIT_DIR)
+    task.set_editor_property("automated", True)
+    task.set_editor_property("replace_existing", True)
+    task.set_editor_property("save", False)
+    task.set_editor_property("options", override)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+
+    found = [asset_lib.load_asset(p) for p in asset_lib.list_assets(OUTFIT_DIR, recursive=False, include_folder=False)]
+    meshes = [a for a in found if isinstance(a, unreal.SkeletalMesh)]
+    if len(meshes) != 1:
+        raise RuntimeError(f"expected one skeletal mesh in {OUTFIT_DIR} after the import, found {[a.get_name() for a in found]}")
+    outfit = meshes[0]
+    if outfit.get_editor_property("skeleton") != skeleton:
+        raise RuntimeError(f"the outfit was imported on {outfit.get_editor_property('skeleton').get_path_name()}, "
+                           f"not on the body's skeleton {skeleton.get_path_name()}")
+
+    shared, bones, far, turned = bind_pose_gap(body_mesh, outfit)
+    log(f"outfit bind pose: {bones} bones, {shared} shared with the body; largest gap {far[0]:.3f} cm ({far[1]}), "
+        f"largest turn {turned[0]:.2f} degrees ({turned[1]})")
+    if far[0] > 0.1 or turned[0] > 1.0:
+        raise RuntimeError("the outfit's bones do not sit where the body's do: it would tear in motion. "
+                           "Check the FBX round trip through Blender (axes, scale, the Armature root)")
+
+    with open(os.path.join(OUTFIT_SRC, "Ren_Outfit.json"), encoding="utf-8") as handle:
+        uv_per_cm = json.load(handle)["uv_per_cm"]
+    maps = {name: vb_assets.import_surface_set(os.path.join(SURFACE_SRC, name), name, f"{OUTFIT_DIR}/Surfaces")
+            for name in SURFACE_SETS}
+    instances = {}
+    for slot, (surface, colour, values) in OUTFIT_SURFACES.items():
+        scalars = dict(values)
+        if surface:
+            scalars.update({"Tiling": 1.0 / (uv_per_cm * SURFACE_SETS[surface]["span"]), "OwnColour": 0.0,
+                            "Brightness": SURFACE_SETS[surface]["brightness"]})
+        instances[slot] = vb_assets.surface_instance(
+            MATERIAL_DIR, "MI_VB_" + slot, maps=maps[surface] if surface else None, scalars=scalars,
+            colours={"Tint": vb_assets.srgb_to_linear(colour)})
+    slots = list(outfit.get_editor_property("materials"))
+    missing = []
+    for entry in slots:
+        slot = str(entry.get_editor_property("material_slot_name"))
+        if slot in instances:
+            entry.set_editor_property("material_interface", instances[slot])
+        else:
+            missing.append(slot)
+    if missing:
+        raise RuntimeError(f"the outfit has material slots this script does not know: {missing}")
+    outfit.set_editor_property("materials", slots)
+    asset_lib.save_loaded_asset(outfit, False)
+    log(f"outfit: {outfit.get_path_name()}, {len(slots)} material slots "
+        f"({', '.join(str(e.get_editor_property('material_slot_name')) for e in slots)})")
+
+    part = unreal.VBSkinnedPart()
+    part.set_editor_property("mesh", outfit)
+    part.set_editor_property("materials", [])
+    return part
+
+
 def main():
     blueprint = find_blueprint()
     log(f"blueprint: {blueprint.get_path_name()}")
@@ -322,7 +469,12 @@ def main():
         log(f"eyes: our copies of the eye materials on {count} slot(s) of the face, "
             + ", ".join(f"{n.replace('Iris ', '')}={v}" for n, v in EYE_VALUES.items()))
 
-    if OUTFIT_COLOURS:
+    if OUTFIT:
+        # Instead of the built T-shirt and shorts: loose cloth under the coat would show through it in motion.
+        built = [part.get_editor_property("mesh").get_name() for part in clothes]
+        clothes = [setup_outfit(body.get_editor_property("mesh"))]
+        log(f"clothes: the outfit instead of the built {built}")
+    elif OUTFIT_COLOURS:
         copies = {}     # built material's name -> our recoloured copy (the outfit uses each on several slots)
 
         def recolour(material):
@@ -336,7 +488,8 @@ def main():
         changed = sum(replace_materials(part, recolour) for part in clothes)
         if len(copies) != len(OUTFIT_COLOURS):
             raise RuntimeError(f"expected the built outfit to have materials ending in {list(OUTFIT_COLOURS)}, found {list(copies)}")
-        log(f"outfit colours: {', '.join(c.get_name() for c in copies.values())} on {changed} slot(s)")
+        log(f"built clothes' colours: {', '.join(c.get_name() for c in copies.values())} on {changed} slot(s)")
+
 
     path = f"{LOOK_DIR}/{LOOK_NAME}"
     if asset_lib.does_asset_exist(path):

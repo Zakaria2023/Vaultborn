@@ -4,6 +4,37 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (afternoon): the hero wears his coat
+
+**From the user:** "Do not go tiny tiny steps every single time i want to start to see the stage one and the char design ... i want to see something visual now". In the question that followed: "Claude builds them now" for the hero's clothes and "Yes, download" for free Poly Haven scans. So this step is a big one: the whole outfit at once, on his real body, instead of waiting for a bought asset.
+
+**Done**
+- **The outfit is in the game.** `SKM_Ren_Outfit` (asset registry A-013): long black leather coat with a standing collar, a closing off to one side with a silver strap and four clasps, royal-blue lining on tails, collar and turned-back cuffs, silver edge bindings, black trousers, boots with straps, gloves, a main belt and a slanted sword belt. It replaces MetaHuman's T-shirt and shorts. The Blender side (`Tools/Blender/build_ren_outfit.py`, D-025) was the commit before this one; this is the Unreal side.
+- `Tools/Unreal/setup_ren_look.py`: imports the outfit onto the body's own skeleton, **refuses it unless its bind pose matches the body's bone by bone**, makes its ten materials and puts it into `DA_Ren_Look` instead of the built clothes.
+- **One material for every scanned surface** (D-026): `M_VB_Surface`, built by the new shared helper `Tools/Unreal/vb_assets.py` (texture import, the material, its instances). The coat is Poly Haven's leather scan with its brown taken out and black put in (the value `OwnColour`), the trousers a heavy cloth scan; the silver, the blue lining and the soles are instances of the same material. Stage 1 uses the same helper.
+- **Asset scripts now run in Unreal's command mode** (D-028): about 2 GB of memory and under a minute, instead of the editor's 8 to 9 GB. Without that, nothing of this day could have been built next to the other programs on this PC.
+
+**Found on the way**
+- Without a graphics device Unreal refuses to compile a material ("this editor has no renderer"). `vb_assets.finish_material` then saves it uncompiled; it is compiled the first time a run with graphics loads it, and a mistake in its graph would show up there.
+- In command mode a skinned mesh cannot be placed in a level to measure its bones. The bind-pose check reads the bones from the mesh asset itself.
+
+**Verified**
+- Script (`Saved/Logs/VBRen_look.log`): "outfit bind pose: 342 bones, 342 shared with the body; largest gap 0.000 cm, largest turn 0.14 degrees"; "10 material slots (Ren_Coat, Ren_Lining, Ren_Accent, Ren_Trousers, Ren_Gloves, Ren_Belt, Ren_Silver, Ren_Trim, Ren_Boots, Ren_Sole)"; "clothes: the outfit instead of the built ['MHC_Ren_Outfits']"; "done".
+- Standalone game, look test (`vb.Debug.AutoRun 6`), run on the new Stage 1 level: "body look DA_Ren_Look applied (8 parts)", all eight pictures taken.
+- Pictures (`Saved\Screenshots\WindowsEditor\VBAuto_Look_*.png`): from behind, the long coat falls to mid-calf with the split tails, silver binding and a blue edge at the split; from the front and close up, the standing collar with blue inside and a silver rim, the silver closing strap and clasps, blue cuffs with a silver edge, the sword at the hip with his left hand on the scabbard. It reads as the design's figure: black, royal blue, silver, white hair.
+- Frame rate in those pictures: 68, 73, 69 (whole figure), 60 (upper body), 43 (face), 29 (eyes), 60, 60 (hand). Measured on the stage, which costs more than the gym, so the numbers cannot be compared with the earlier look tests.
+
+**Not tested yet**
+- **Movement.** The course, sprint and weapon tests have not been run with the outfit. Each needs about 9 GB of free memory and the PC had 1 to 5 GB (VS Code 7.5 GB, a Node dev server 4 GB, VS Code's C++ checker 3 GB). So it is **not known yet** whether skin shows when he runs, climbs or hangs. In Blender's stride pose a small triangle of skin shows at the right shoulder beside the collar and a sliver at the left ankle between boot and shaft.
+
+**Known limits**
+- A patch of skin shows at the throat inside the collar: there is no inner shirt yet.
+- The coat's body is cut close (it reads as tight leather). The tails follow the leg bones and do not swing: no cloth simulation yet.
+- No embroidery, no silver shoulder plate or forearm guard, no scars.
+- The fingers of his left hand were posed for the scabbard without a coat (see the entry below); against the thick coat they have not been looked at closely.
+
+---
+
 ## 2026-12-23 (late night): his left hand rests on the scabbard; false errors in `Vaultborn.Build.cs`
 
 The design says: with the sword at the hip, the left hand rests on the scabbard (`CHARACTER_DESIGN.md` §8). Until now the left arm hung straight down across the hilt. No download was needed for this one.

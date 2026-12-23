@@ -2,7 +2,7 @@
 
 > Status: **v2.0** (2026-12-23), written from the user's brief of 2026-12-22 ("Main character design, sword design & Unreal Engine integration") and its concept sheet.
 > It **replaces v1.0** (Ren Ashvale: charcoal coat with ember-orange lining, six chest Seals, the two-part sword Oathsplitter). Files and assets made before the change still carry the name "Ren"; renaming them is an open housekeeping item (`TODO.md`).
-> This is a **written specification**. What exists as a real 3D asset today is listed honestly in §10: the sword does, the costume does not.
+> This is a **written specification**. What exists as a real 3D asset today is listed honestly in §10: the sword and a first version of the costume do; the inner shirt, embroidery, armour and moving cloth do not.
 > Story: `GAME_DESIGN_DOCUMENT.md` (being revised) and `STAGE_02_DESIGN.md`. World: `ART_DIRECTION.md`.
 
 ---
@@ -60,6 +60,20 @@ Design choices added here to make it ours (proposals, yours to change):
 
 **Practicality rule (for parkour):** nothing may block the arms going above the head, and nothing loose may hang below mid-calf. Every piece must survive the hang, climb-up and wall-run animations without visible clipping.
 
+**As built, first version (2026-12-23, `SKM_Ren_Outfit`, asset registry A-013):**
+
+| Part of the brief | In the game | Missing |
+|---|---|---|
+| Coat | Long black leather coat to mid-calf, standing collar, royal-blue lining (tails, collar, turned-back cuffs), closing off to one side with a silver strap and four clasps, back split into two tails, silver edge bindings | The coat's body is cut close; a looser cut with folds needs cloth simulation |
+| Embroidery | Nothing | All of it |
+| Inner layer | Nothing: skin shows at the throat inside the collar | The fitted black shirt |
+| Legs | Black trousers (heavy cloth scan) | Reinforced knees |
+| Hands, feet | Black leather gloves; black boots with straps and soles | |
+| Fittings | Main belt with buckle, slanted sword belt | The two hanging straps for the scabbard |
+| Armour | Nothing | Shoulder plate, forearm guard |
+
+Made by script on his own body (D-025), so it can be made again when his body is rebuilt. Checked standing; **not yet checked in movement** (development log, 2026-12-23).
+
 ## 5. Colour palette (from the brief)
 
 | Use | Colour | Hex |
@@ -78,7 +92,7 @@ About 75 % black and charcoal, 15 % blue, 10 % silver. The white-blue glow is re
 
 Required by the brief: the coat, the sword's ribbon and the hair react to every movement (run, jump, wall run, climb, attacks) **without clipping** through the body. Tool: Chaos Cloth for the coat and ribbon, the groom's own physics for the hair.
 
-Status: **none of this exists yet.** The ribbon is a stiff strip that swings as a whole (a stand-in). The coat needs a real coat model first (§10).
+Status: **none of this exists yet.** The ribbon is a stiff strip that swings as a whole (a stand-in). The coat exists since 2026-12-23 but follows the leg bones only: the tails do not swing. Next for the coat: swinging bones in the tails or Chaos Cloth.
 
 ## 7. Weapon — Eclipse Fang
 
@@ -129,7 +143,7 @@ The full list with sources and status is in `ANIMATION_REGISTRY.md`. Character-s
 | Body and face | **In game**: our own MetaHuman (`MHC_Ren`), light skin, a face blended from two of Epic's presets | Rebuild by script with the hair, eyes and height of §1 and §3 | Claude; needs about 16 GB of free memory on this PC |
 | Hair | **In game**: silver-white, swept back (`S_SlickBack`, taken from MetaHuman Creator's library and bound to his head by `setup_ren_look.py`, 2026-12-23). The foil look is fixed (D-023). | The rebuild makes the same style part of the MetaHuman itself, with its far-distance versions (needed before a game is packaged). Hair physics: not started. | Claude |
 | Eyes, scars | Eyes **in game**: steel blue (our own copies of the eye materials, `setup_ren_look.py`, 2026-12-23). No scars. | The rebuild writes the same colour into the MetaHuman itself; scars need a skin-texture edit (to be worked out) | Claude |
-| Clothes | **Stand-in**: a plain T-shirt and shorts, barefoot (all MetaHuman Creator offers), in the design's colours since 2026-12-23: black, royal-blue stitching | A real coat, trousers, gloves and boots: an outfit that MetaHuman Creator fits to his body (from Fab), or an artist. Scripted clothing was tried and judged ugly; it will not be tried again. Clothes cut for Epic's old fixed bodies do not fit him (tested 2026-12-23: his legs showed through). | You choose the source; Claude fits it, colours it and sets up the cloth |
+| Clothes | **In game, first version** (2026-12-23): coat, trousers, boots, gloves and belts as one outfit modelled by script on his own body (`SKM_Ren_Outfit`, §4 "As built"). You chose this on 2026-12-23 ("Claude builds them now"). Seen standing in the game; not yet tested in movement | Movement tests and fixes where skin shows; inner shirt; looser coat body; swinging tails; embroidery; armour. A bought outfit that MetaHuman Creator fits to his body stays possible as an upgrade (`TODO.md`). Clothes cut for Epic's old fixed bodies do not fit him (tested 2026-12-23: his legs showed through) | Claude; you say what looks wrong |
 | Sword, both forms, scabbard, ribbons | **In game and tested** (§7), held in a closed fist; left hand on the scabbard at the hip | Animations, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |
 | Combat and abilities | Nothing | Combat track | Claude |
 | Face animation | Nothing | Later | Claude + you |

@@ -23,6 +23,7 @@
 - [x] **Steel-blue eyes** (2026-12-23). Picture: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Eyes.png`.
 - [x] All work merged into `main` (2026-12-23, your request).
 - [x] **Left hand on the scabbard** (2026-12-23): when he stands or walks with the sword at his hip, his left hand holds the scabbard; it lets go when he runs, jumps, climbs or draws. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_HandFront.png` and `VBAuto_Look_HandBack.png`.
+- [x] **The hero wears his coat** (2026-12-23, first version): long black leather coat with blue lining and silver clasps, trousers, boots, gloves, belts, modelled by Claude on his own body. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`, `VBAuto_Look_Upper.png`, `VBAuto_Look_Front.png`; design views in `Art\Characters\Ren\Outfit\`.
 
 ## Now (You): five things only you can do
 
@@ -39,9 +40,10 @@
 
 Known and not done yet: he has no animation for drawing or changing the sword (it changes place at once).
 
-### 3. Free memory so Claude can rebuild the hero for the new design (5 minutes)
+### 3. Free memory so Claude can test in the game and rebuild the hero (5 minutes)
 
-The swept-back hair and the steel-blue eyes are already in the game. The rebuild makes them a full part of the character (needed before the game can be packaged for other PCs) and sets his height. It needs about **16 GB** of free memory; on 2026-12-23 the PC had 10 to 13 GB.
+- **Game tests need about 9 GB of free memory.** On the afternoon of 2026-12-23 the PC had 1 to 5 GB: VS Code used 7.5 GB (many windows), a Node dev server 4 GB, VS Code's C++ checker 3 GB. Until there is room, Claude cannot test the new coat in movement or take new pictures of the stage.
+- **The hero's rebuild needs about 16 GB.** The swept-back hair and the steel-blue eyes are already in the game. The rebuild makes them a full part of the character (needed before the game can be packaged for other PCs) and sets his height.
 
 1. Save your work in your other projects.
 2. Close what you can do without for about 30 minutes: other VS Code windows (keep the one with Claude), running dev servers and builds (`npm run dev`, `tsc`), Chrome, Steam, ChatGPT, Telegram.
@@ -50,11 +52,16 @@ The swept-back hair and the steel-blue eyes are already in the game. The rebuild
 
 Game tests alone need about 9 GB free.
 
-### 4. Choose where the hero's clothes come from
+### 4. Look at the hero's clothes and say what you think (10 minutes)
 
-MetaHuman Creator only has a plain shirt and shorts (now black with blue stitching). The long black coat, trousers, gloves and boots of your brief need a real clothing asset (Claude's generated clothing was ugly and will not be tried again).
+You chose "Claude builds them now" on 2026-12-23, and he now wears a first version: long black leather coat, blue lining, silver clasps, trousers, boots, gloves, belts.
 
-On 2026-12-23 Claude tried the trousers and shoes of the old stand-in character on him: his legs and feet showed through, because those clothes are cut for one fixed body. So the kind of asset matters:
+1. Open the pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`, `VBAuto_Look_Upper.png`, `VBAuto_Look_Front.png`. Or press **Play**.
+2. Tell Claude what to change (length, cut, collar, how much silver and blue, the boots).
+
+Known and not done yet: skin shows at his throat (no inner shirt yet); the coat is cut close; the tails do not swing; no embroidery, no silver armour. It has not been tested in movement yet (item 3).
+
+**If you would rather have a bought outfit**, it stays possible as an upgrade. The kind of asset matters: on 2026-12-23 Claude tried the trousers and shoes of the old stand-in character on him, and his legs and feet showed through, because those clothes are cut for one fixed body.
 
 Claude read these Fab pages for you on 2026-12-23. Prices are what the pages showed that day, in euros; check them again before paying.
 
@@ -148,7 +155,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] Sword hand: the fingers close around the grip (2026-12-23, autopilot-tested).
 - [ ] Sword handling, the rest: draw / sheathe / change-of-form animations (need a source); particles; ribbon as cloth.
 - [x] Stand-in outfit in the design's colours: black, royal-blue stitching (2026-12-23). Trousers and shoes from the old stand-in were tried and dropped (they do not fit his body).
-- [ ] Hero's costume and cloth for the coat. Waits for the clothing asset (above).
+- [x] Hero's costume, first version: coat, trousers, boots, gloves, belts, modelled on his body and shown in the game (2026-12-23, look test passed; movement not tested yet).
+- [ ] Costume, the rest: movement tests and fixes where skin shows, inner shirt, looser coat body, tails that swing, embroidery, silver armour.
 - [ ] First level with real assets. Waits for the Fab assets and the Stage 1 document (above).
 - [ ] Tune the last ~10 % of foot slide at run and sprint (`vb.Debug.FootSlide 1`).
 - [ ] Wire the sprint start / stop clips and the lean-into-turn clips (already imported).
