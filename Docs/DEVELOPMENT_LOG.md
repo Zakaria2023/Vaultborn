@@ -4,7 +4,7 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
-## 2026-12-23 (night): Stage 1's light is tuned
+## 2026-12-23 (about 15:00, 3 of 3): Stage 1's light is tuned
 
 The first version's pictures showed the fires burning out to white. This is the fix, built into the level and seen in the game.
 
@@ -32,7 +32,7 @@ The first version's pictures showed the fires burning out to white. This is the 
 
 ---
 
-## 2026-12-23 (evening, later): the outfit's second version, and its first tests in movement
+## 2026-12-23 (about 15:00, 2 of 3): the outfit's second version, and its first tests in movement
 
 **Done**
 - **Collar.** A real standing collar, 8 cm high at the back, sweeping down under his chin to an open V where the coat closes; silver edge, blue inside.
@@ -65,7 +65,7 @@ The first version's pictures showed the fires burning out to white. This is the 
 
 ---
 
-## 2026-12-23 (evening): the sword's ribbon hangs and flows
+## 2026-12-23 (about 15:00, 1 of 3): the sword's ribbon hangs and flows
 
 **Done**
 - The ribbon on the pommel was one stiff strip that swung as a whole. It is now **a chain of seven points** pinned to the pommel ring: each point falls, is held back by the air, and stays one link's length from the point above it. The ribbon's mesh is bent along that chain (Unreal's "spline mesh"), so it hangs in a curve and trails behind the hilt when he moves (`AVBWeapon::UpdateRibbon`, D-022).

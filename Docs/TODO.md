@@ -43,8 +43,8 @@ Known and not done yet: he has no animation for drawing or changing the sword (i
 
 ### 3. Free memory so Claude can test in the game and rebuild the hero (5 minutes)
 
-- **Game tests need about 9 GB of free memory.** On the afternoon of 2026-12-23 the PC had 1 to 5 GB: VS Code used 7.5 GB (many windows), a Node dev server 4 to 9 GB, VS Code's C++ checker 3 GB. In the evening about 10 GB was free and all the waiting tests ran. When memory is short again, Claude can build but not test.
-- **Drive C: is nearly full** (4 GB free on the evening of 2026-12-23). Windows grows its swap file there when memory runs short. Freeing space on C: helps as much as closing programs.
+- **Game tests need about 9 GB of free memory.** On the afternoon of 2026-12-23 the PC had 1 to 5 GB: VS Code used 7.5 GB (many windows), a Node dev server 4 to 9 GB, VS Code's C++ checker 3 GB. At about 14:45 some 10 GB was free and all the waiting tests ran. When memory is short again, Claude can build but not test.
+- **Drive C: is nearly full** (4 GB free at 14:40 on 2026-12-23). Windows grows its swap file there when memory runs short. Freeing space on C: helps as much as closing programs.
 - **The hero's rebuild needs about 16 GB.** The swept-back hair and the steel-blue eyes are already in the game. The rebuild makes them a full part of the character (needed before the game can be packaged for other PCs) and sets his height.
 
 1. Save your work in your other projects.
