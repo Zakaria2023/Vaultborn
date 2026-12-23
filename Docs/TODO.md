@@ -56,18 +56,33 @@ MetaHuman Creator only has a plain shirt and shorts (now black with blue stitchi
 
 On 2026-12-23 Claude tried the trousers and shoes of the old stand-in character on him: his legs and feet showed through, because those clothes are cut for one fixed body. So the kind of asset matters:
 
-1. Go to <https://www.fab.com> and sign in with your Epic account.
-2. Search "MetaHuman outfit", "MetaHuman Creator outfit", "long coat MetaHuman", "trench coat MetaHuman".
-3. Check the **price** first.
-4. On the page, look for words like **"MetaHuman Creator"**, **"Outfit Asset"**, **"fits any MetaHuman body"** and **Unreal Engine 5.6 or newer**. That kind is fitted to his body automatically. Clothes that only say "for MetaHuman male medium" or "UE4 / UE5 mannequin" will not fit him without an artist's work.
-5. **Before you buy anything, tell Claude the name or paste the link.** Claude checks whether it can fit him, then tells you when to open Unreal and click **Add to Project**, and recolours it to black, royal blue and silver.
+Claude read these Fab pages for you on 2026-12-23. Prices are what the pages showed that day, in euros; check them again before paying.
+
+| | Asset (seller) | Price | What the page says | Claude's view |
+| --- | --- | --- | --- | --- |
+| A | ["Casual formal Dark Urban Outfit Long Coat, Tactical Boots Metahuman compatible"](https://www.fab.com/listings/c478ff45-2aee-44fe-b504-6c16493bae81) (LeBaronMarket) | about €18 | A whole outfit with a long dark coat and boots. "Parametric garment, fits onto any body shape in MetaHumanCreator". The colour can be changed | **First choice**: closest to your design, and it is the kind that fits his body. Weak points: only 2 ratings (3.5 of 5), and the page does not say which Unreal versions it supports |
+| B | ["Coat for MetaHuman, Rigged 3D Model 113"](https://www.fab.com/listings/f385f551-056f-4848-8e36-8f661c58839b) (Nice Pictures) | about €33 | A dark grey belted trench coat, **coat only**. Made for MetaHuman Creator in Unreal 5.6, 5.7 and 5.8 | Clearer about versions, but dearer, and trousers and boots would still be missing |
+| C | ["Futuristic coat wear Outfit Metahuman Wardrobe cloth"](https://www.fab.com/listings/51aaaa53-1a20-4844-bccd-68ad461816b5) (elements-vfx) | about €5 | "You can't change color"; rated 1 of 5; the page itself describes texture problems | Not recommended |
+
+1. Open the link of the one you like and sign in with your Epic account. Look at its pictures and check the price.
+2. Buying is your decision and your click: Claude never buys anything. No page says "Unreal 5.9", so there is a risk that an asset needs fixing or does not work in our version; Claude cannot test that before it is in the project.
+3. When you have it, tell Claude. Claude then tells you when to open Unreal and click **Add to Project**, fits it to him and recolours it to black, royal blue and silver.
+4. Fitting happens while the hero is rebuilt, so it also needs the free memory of item 3.
+
+If you search further yourself: the page must say **"MetaHuman Creator"** with **"parametric"**, **"Outfit Asset"** or **"fits any body"**, for Unreal 5.6 or newer. Clothes that only say "for MetaHuman male medium" or "UE4 / UE5 mannequin" will not fit him without an artist's work.
 
 ### 5. Fab assets for the world and for sword animations (free ones first)
 
 1. **Megascans** (free): search for stone walls, cobblestone, ruins, wooden beams, sand and rock. On each item click **Add to My Library**.
 2. **Architecture pack:** look at these and check the **price** before anything else: "Tancen - Fantasy Persian Temple & Shrine Architecture Kit", "Middle Eastern Town Gigapack", "The Middle East - An Arabic Persian Environment, Building Kit", "Arabian Palace - A Middle Eastern Environment". Paid packs are your decision.
-3. **Sword animations:** search "katana animation", "sword animation pack", "greatsword animation"; set **Format: Unreal Engine**. Combat needs these (draw, sheathe, combos, parry). Check the price.
-4. Tell Claude the names.
+3. **Sword animations** (combat needs them: draw, sheathe, combos, parry). Claude read these Fab pages on 2026-12-23:
+   - **Free, start here:** ["Paragon: Kwang"](https://www.fab.com/listings/f4c67e92-b976-4b5b-ab9f-4c25b010f6f3) by Epic Games. A sword fighter from Epic's own free library, with his animations. Click **Add to My Library**. Claude then copies his sword swings onto our hero and reports which ones are usable (the page does not list them). Epic's one rule: the name "Paragon" may not be used to name or advertise a game.
+   - Paid, your decision: ["Katana Animation Set"](https://www.fab.com/listings/7b673da8-07ad-48aa-992f-300aa91ac83b) by Hammerhead, about €42: 55 clips with **unsheathe and sheathe**, two combos, block, dodge. From where Claude looked the page said "not available in your region"; check from your PC.
+   - Paid: ["Katana Animation Pack"](https://www.fab.com/listings/81c4944e-f7e5-4990-b659-d4aa8218a011) by 9CG, about €56: about 270 clips, 66 attacks with air combos; no draw or sheathe; rated 4.4 of 5 by 13 buyers.
+   - Paid: ["Katana Sword Animations Pack"](https://www.fab.com/listings/ff7ab465-30b3-4020-8e57-2b70e6d93d31) by Raise Creation, about €14: 38 clips, five combos; no draw or sheathe; the page does not say which skeleton it uses, so it may need extra work.
+   - Free with an Adobe login: Mixamo (see "Next download" below) has "draw sword" and "sheath sword" clips.
+   - Do not download "free" copies of paid packs from other websites: they are pirated and can carry malware.
+4. Tell Claude what you added.
 
 Keep the Unreal Editor closed while Claude is testing (only one copy of Unreal fits in this PC's memory).
 
