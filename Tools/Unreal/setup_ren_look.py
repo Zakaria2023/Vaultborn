@@ -499,11 +499,14 @@ def main():
         factory.set_editor_property("data_asset_class", unreal.VBBodyLook)
         look = unreal.AssetToolsHelpers.get_asset_tools().create_asset(LOOK_NAME, LOOK_DIR, unreal.VBBodyLook, factory)
     look.set_editor_property("body", body)
+    # The outfit covers all of the body mesh (his head and neck are the face mesh): the game leaves the body out.
+    look.set_editor_property("body_covered", bool(OUTFIT))
     look.set_editor_property("face", face)
     look.set_editor_property("clothes", clothes)
     look.set_editor_property("grooms", grooms)
     asset_lib.save_loaded_asset(look, False)
-    log(f"{path}: body, face, {len(clothes)} clothing part(s), {len(grooms)} groom(s)")
+    log(f"{path}: body{' (covered by the clothes: not drawn)' if OUTFIT else ''}, face, "
+        f"{len(clothes)} clothing part(s), {len(grooms)} groom(s)")
 
     # Do the parts share the mannequin's bone names and proportions? (They follow the mannequin bone by bone.)
     def ref_pose(mesh):

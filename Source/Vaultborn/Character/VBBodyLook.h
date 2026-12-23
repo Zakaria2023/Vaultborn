@@ -60,6 +60,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FVBSkinnedPart Body;
 
+	/**
+	 * True when the clothes cover every part of the body mesh. The hero's coat, trousers, boots and gloves do:
+	 * his head and neck are the face mesh. The body is then not drawn at all; under the clothes it could only
+	 * poke through them when he moves.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	bool bBodyCovered = false;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FVBSkinnedPart Face;
 

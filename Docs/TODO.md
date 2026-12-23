@@ -24,7 +24,7 @@
 - [x] All work merged into `main` (2026-12-23, your request).
 - [x] **Left hand on the scabbard** (2026-12-23): when he stands or walks with the sword at his hip, his left hand holds the scabbard; it lets go when he runs, jumps, climbs or draws. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_HandFront.png` and `VBAuto_Look_HandBack.png`.
 - [x] **Stage 1 is a level, and the game starts in it** (2026-12-23, first version): the Forecourt of the Eclipse Gate, a palace court with a pool, braziers, an arcade and a domed gate under the black sun. Picture: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`; design views: `Art\Environment\Stage01\Preview_*.png`.
-- [x] **The hero wears his coat** (2026-12-23, first version): long black leather coat with blue lining and silver clasps, trousers, boots, gloves, belts, modelled by Claude on his own body. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`, `VBAuto_Look_Upper.png`, `VBAuto_Look_Front.png`; design views in `Art\Characters\Ren\Outfit\`.
+- [x] **The hero wears his coat** (2026-12-23, second version): long black leather coat with a standing collar, blue lining and silver clasps, a black shirt at the throat, silver plates on the right arm and a guard on the left forearm, trousers, boots, gloves, belts, modelled by Claude on his own body. Tested in the game standing, sprinting and climbing. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Drawn_Right.png`, `VBAuto_Look_Upper.png`, `VBAuto_Look_Back.png`; design views in `Art\Characters\Ren\Outfit\`.
 
 ## Now (You): five things only you can do
 
@@ -43,7 +43,8 @@ Known and not done yet: he has no animation for drawing or changing the sword (i
 
 ### 3. Free memory so Claude can test in the game and rebuild the hero (5 minutes)
 
-- **Game tests need about 9 GB of free memory.** On the afternoon of 2026-12-23 the PC had 1 to 5 GB: VS Code used 7.5 GB (many windows), a Node dev server 4 GB, VS Code's C++ checker 3 GB. Until there is room, Claude cannot test the new coat in movement or take new pictures of the stage.
+- **Game tests need about 9 GB of free memory.** On the afternoon of 2026-12-23 the PC had 1 to 5 GB: VS Code used 7.5 GB (many windows), a Node dev server 4 to 9 GB, VS Code's C++ checker 3 GB. In the evening about 10 GB was free and all the waiting tests ran. When memory is short again, Claude can build but not test.
+- **Drive C: is nearly full** (4 GB free on the evening of 2026-12-23). Windows grows its swap file there when memory runs short. Freeing space on C: helps as much as closing programs.
 - **The hero's rebuild needs about 16 GB.** The swept-back hair and the steel-blue eyes are already in the game. The rebuild makes them a full part of the character (needed before the game can be packaged for other PCs) and sets his height.
 
 1. Save your work in your other projects.
@@ -55,12 +56,12 @@ Game tests alone need about 9 GB free.
 
 ### 4. Look at the hero's clothes and say what you think (10 minutes)
 
-You chose "Claude builds them now" on 2026-12-23, and he now wears a first version: long black leather coat, blue lining, silver clasps, trousers, boots, gloves, belts.
+You chose "Claude builds them now" on 2026-12-23, and he now wears the second version: long black leather coat with a standing collar, blue lining, silver clasps, a black shirt at the throat, silver plates on his right arm, a guard on his left forearm, trousers, boots, gloves, belts.
 
-1. Open the pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`, `VBAuto_Look_Upper.png`, `VBAuto_Look_Front.png`. Or press **Play**.
-2. Tell Claude what to change (length, cut, collar, how much silver and blue, the boots).
+1. Open the pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Drawn_Right.png` (whole figure), `VBAuto_Look_Upper.png` (close), `VBAuto_Look_Back.png` (in the stage). Or press **Play**.
+2. Tell Claude what to change (length, cut, collar, how much silver and blue, the armour, the boots).
 
-Known and not done yet: skin shows at his throat (no inner shirt yet); the coat is cut close; the tails do not swing; no embroidery, no silver armour. It has not been tested in movement yet (item 3).
+Known and not done yet: the coat's chest still looks fitted; the tails do not swing; no embroidery; the armour is plain and sits on the upper arm, not on the shoulder (a shoulder plate cut into the coat when he lifted his arm).
 
 **If you would rather have a bought outfit**, it stays possible as an upgrade. The kind of asset matters: on 2026-12-23 Claude tried the trousers and shoes of the old stand-in character on him, and his legs and feet showed through, because those clothes are cut for one fixed body.
 

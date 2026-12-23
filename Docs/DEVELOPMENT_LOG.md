@@ -4,6 +4,39 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (evening, later): the outfit's second version, and its first tests in movement
+
+**Done**
+- **Collar.** A real standing collar, 8 cm high at the back, sweeping down under his chin to an open V where the coat closes; silver edge, blue inside.
+- **Shirt.** A fitted black neck band, 4 cm high, closes the throat inside the collar (skin showed there before). A thin layer of the same cloth lies over his collarbones and shoulder tops under the coat.
+- **Armour, asymmetric as the brief asks.** On the right, the sword arm: two overlapping silver plates on the upper arm. On the left: a guard round the forearm. Each has a raised rim.
+- **The coat's body hangs.** It no longer follows every muscle: between chest, belt and hips it is pulled taut like leather (up to 3 cm further out than before).
+- Boots overlap more at the ankle (skin showed there with a bent knee). The coat bends more softly at the joints.
+- **His body under the clothes is no longer drawn** (`UVBBodyLook::bBodyCovered`): the outfit covers all of it, and drawn it could only poke through. The game now builds him from 7 parts instead of 8.
+
+**Found on the way**
+- **His body has no neck.** MetaHuman removed the body's skin above 144 cm (under the T-shirt it built), and the neck and a piece over the collarbones belong to the head's model. The first collar had nothing to shape itself on and crumpled. The script now counts the head's neck as part of his shape.
+- **A fault in my test, not in the outfit.** For a long while the previews showed skin at both shoulders when he lifted his arms. The cause: in Blender his head arrives with a skeleton of its own, and the pose test moved only the body's skeleton, so the head's piece over the collarbones stood still while the coat moved. The test now moves every skeleton, and the patches are gone. In the game all parts share one skeleton, so it never happened there.
+- **No plate on the shoulder joint.** Three versions were tried; each cut into the coat or tore as soon as the arm went up, which it does in every climb. The plates sit on the upper arm instead, starting 10 cm below the joint. This departs from the design sheet's shoulder plate.
+- The silver edge of the collar had small bites in it where a flat band dipped into curved leather. The band is now laid onto the leather and ends at the collar's front corners.
+
+**Verified**
+- Blender build: "outfit: 35670 verts, 51995 faces"; "boots: 0 skin points left uncovered"; both arms lifted 120 degrees: 2 of the head's points below the neck have no cloth over them (deep in the fold).
+- Unreal import in command mode (147 s, 2.3 GB): "outfit bind pose: 342 bones, 342 shared with the body; largest gap 0.000 cm, largest turn 0.14 degrees"; "DA_Ren_Look: body (covered by the clothes: not drawn), face, 1 clothing part(s), 5 groom(s)".
+- C++ build: succeeded.
+- **Game, for the first time in movement:** look test on Stage 1 ("body look DA_Ren_Look applied (7 parts)"), weapon test, sprint test and the parkour course in the gym (vault, climb up, wall climb): all four passed. Game memory 6.6 to 7.4 GB.
+- Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Upper.png` (collar, shirt, clasps, forearm guard), `VBAuto_Weapon_Drawn_Right.png` and `VBAuto_Weapon_Awakened_Right.png` (the whole figure in good light: arm plates, guard, blue cuffs, belts, tails with the blue lining), `VBAuto_Look_Back.png` (in the stage). Design views: `Art\Characters\Ren\Outfit\Ren_Outfit_*.png`.
+
+**Known limits**
+- The coat's chest still reads as fitted leather, not as a loose coat. A looser cut with folds needs cloth simulation.
+- Under a lifted arm the coat makes a few sharp creases at the armpit.
+- The tails follow the legs; they do not swing.
+- No embroidery. The armour is plain plates without ornament, and there is no shoulder plate (see above).
+- The pictures taken in movement are small and blurred. Nobody has yet looked closely at the outfit in a climb or a wall run, and you have not played with it yet.
+- His hair looks grey, not silver-white, in the warm firelight of the stage.
+
+---
+
 ## 2026-12-23 (evening): the sword's ribbon hangs and flows
 
 **Done**

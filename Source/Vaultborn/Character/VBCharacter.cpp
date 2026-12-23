@@ -237,7 +237,10 @@ void AVBCharacter::ApplyBodyLook()
 		return Part;
 	};
 
-	AddSkinned(BodyLook->Body);
+	if (!BodyLook->bBodyCovered)
+	{
+		AddSkinned(BodyLook->Body);
+	}
 	USkeletalMeshComponent* Face = AddSkinned(BodyLook->Face);
 	for (const FVBSkinnedPart& Cloth : BodyLook->Clothes)
 	{
