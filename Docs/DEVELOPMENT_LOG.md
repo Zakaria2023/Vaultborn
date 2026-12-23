@@ -26,6 +26,9 @@ The user's answer to "what first?": "Yes fix the hair and face".
 - **The face is smoothed, not replaced.** The lines are drawn weaker; the skin underneath is still the older man's, and the shape of the face (brow, eyes) did not change.
 - A first game test was stopped by the memory guard (free memory fell to 1.1 GB). It ran once the user had closed programs.
 
+**Prepared, not run**
+- `Tools/Unreal/build_ren_metahuman.py` has a new setting, `FACE_TEXTURE = 28`: the skin of the younger of the two preset faces. It takes effect at the next rebuild of his MetaHuman (design, cloud and build stage; about 16 GB of free memory, which the PC did not have: 10.6 GB at 17:40). That rebuild should also carry the swept-back hair, the eye colour and his height, so it is one job and not two. After it, raise `SKIN_VALUES` in the look script again: a young skin does not need its lines weakened.
+
 ---
 
 ## 2026-12-23 (about 15:30): the bowls burn with fire, not with glowing cones

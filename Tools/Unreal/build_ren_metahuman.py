@@ -50,6 +50,12 @@ FACE_BLEND = 0.4
 # Skin tone on MetaHuman Creator's colour square: U runs light (0) to dark (1), V is the undertone.
 SKIN_U = 0.08
 SKIN_V = 0.35
+# The skin's fine detail (pores, lines, blemishes): MetaHuman Creator's "face texture", one per scanned person.
+# None keeps the one the character has. He was built with 85, which came with the preset Orlando: the skin of a man
+# in his forties (forehead lines, crow's feet). 28 is the preset Victor's, a younger man's. The design says 25 to 30.
+# A changed number means new full-resolution textures: run the cloud stage (VB_REN_RIG=0 is enough, the face's
+# shape does not change) and the build stage after the design stage.
+FACE_TEXTURE = 28
 
 # Hair: which style goes in which slot, and its colour. Colour values are 0 to 1. In the built hair
 # materials they become hairMelanin, hairRedness, WhiteAmount (share of white strands), LightAmount
@@ -188,10 +194,12 @@ def stage_design():
             f"body texture {skin.body_texture_index} roughness {skin.roughness:.2f}")
         skin.u = SKIN_U
         skin.v = SKIN_V
+        if FACE_TEXTURE is not None:
+            skin.face_texture_index = FACE_TEXTURE
         settings.skin = skin
         subsystem.commit_skin_settings(character, settings)
         skin = character.get_editor_property("skin_settings").skin
-        log(f"skin after: U={skin.u:.3f} V={skin.v:.3f}")
+        log(f"skin after: U={skin.u:.3f} V={skin.v:.3f} face texture {skin.face_texture_index}")
 
         iris = character.get_editor_property("eyes_settings").eye_left.iris
         log(f"eyes (unchanged): pattern {iris.pattern}, primary U={iris.primary_color_u:.3f} V={iris.primary_color_v:.3f}, "
