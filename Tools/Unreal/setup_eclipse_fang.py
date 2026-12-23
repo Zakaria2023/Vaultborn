@@ -181,6 +181,7 @@ def surface_material(glyphs, detail):
     turns everything to light for a transformation.
     """
     g = Graph(new_material("M_VB_WeaponSurface"))
+    g.material.set_editor_property("used_with_spline_meshes", True)     # the ribbon is drawn as a bent (spline) mesh
     masks = unreal.MaterialSamplerType.SAMPLERTYPE_MASKS
 
     base = g.colour("BaseColor", unreal.LinearColor(0.05, 0.05, 0.06, 1.0))
@@ -324,6 +325,9 @@ def import_meshes(instances):
     asset_tools.import_asset_tasks(tasks)
 
     mesh_tools = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    if mesh_tools is None:      # the low-memory command run does not load this editor module by itself
+        unreal.load_module("StaticMeshEditor")
+        mesh_tools = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     meshes = {}
     for name in MESHES:
         path = f"{DST}/{name}"

@@ -6,6 +6,7 @@
 #include "Animation/AnimMontage.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/SplineMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -25,9 +26,10 @@ namespace VBWeaponNames
 
 namespace
 {
-	UStaticMeshComponent* MakeMeshPart(AActor* Owner, const TCHAR* Name)
+	template <typename PartType = UStaticMeshComponent>
+	PartType* MakeMeshPart(AActor* Owner, const TCHAR* Name)
 	{
-		UStaticMeshComponent* Part = Owner->CreateDefaultSubobject<UStaticMeshComponent>(Name);
+		PartType* Part = Owner->CreateDefaultSubobject<PartType>(Name);
 		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Part->SetGenerateOverlapEvents(false);
 		Part->SetCanEverAffectNavigation(false);
@@ -53,9 +55,16 @@ AVBWeapon::AVBWeapon()
 	Blade = MakeMeshPart(this, TEXT("Blade"));
 	Blade->SetupAttachment(Root);
 
-	Ribbon = MakeMeshPart(this, TEXT("Ribbon"));
+	// The ribbon's mesh is bent along a curve that UpdateRibbon gives in world directions, measured from the ring:
+	// so the component follows the ring's place but neither the weapon's rotation nor its size.
+	Ribbon = MakeMeshPart<USplineMeshComponent>(this, TEXT("Ribbon"));
 	Ribbon->SetupAttachment(Blade);
-	Ribbon->SetUsingAbsoluteRotation(true);     // it hangs by gravity, whichever way the weapon points (UpdateRibbon)
+	Ribbon->SetMobility(EComponentMobility::Movable);       // a spline mesh is static unless told otherwise
+	Ribbon->SetUsingAbsoluteRotation(true);
+	Ribbon->SetUsingAbsoluteScale(true);
+	Ribbon->SetForwardAxis(ESplineMeshAxis::Z, false);      // the ribbon is modelled hanging along -Z
+	Ribbon->SetStartRoll(UE_HALF_PI, false);                // lays its width across the way it hangs out (UpdateRibbon)
+	Ribbon->SetEndRoll(UE_HALF_PI, false);
 
 	Scabbard = MakeMeshPart(this, TEXT("Scabbard"));
 	Scabbard->SetupAttachment(Root);
@@ -133,14 +142,20 @@ void AVBWeapon::ApplyForm(EVBWeaponForm NewForm)
 	Ribbon->SetStaticMesh(Data.Ribbon);
 	Ribbon->EmptyOverrideMaterials();
 	Ribbon->SetVisibility(Data.Ribbon != nullptr);
+	RibbonLength = RibbonTop = 0.f;
 	if (Data.Ribbon)
 	{
 		Ribbon->AttachToComponent(Blade, FAttachmentTransformRules::SnapToTargetNotIncludingScale, VBWeaponNames::RibbonSocket);
+		// The mesh hangs from its pivot (the ring) along -Z; the knot reaches a little above it.
+		const FBox Box = Data.Ribbon->GetBoundingBox();
+		RibbonLength = static_cast<float>(-Box.Min.Z);
+		RibbonTop = static_cast<float>(FMath::Max(Box.Max.Z, 0.0));
+		bRibbonNew = true;
 	}
 
 	// Every surface gets its own material instance, so the glow can be driven while the game runs.
 	GlowMaterials.Reset();
-	for (UStaticMeshComponent* Part : { Blade.Get(), Ribbon.Get() })
+	for (UStaticMeshComponent* Part : { Blade.Get(), static_cast<UStaticMeshComponent*>(Ribbon.Get()) })
 	{
 		for (int32 Slot = 0; Slot < Part->GetNumMaterials(); ++Slot)
 		{
@@ -163,6 +178,7 @@ void AVBWeapon::UpdateMount()
 	const FVBWeaponMount& Mount = bInHand ? Data.Hand : Data.Carried;
 	AttachToComponent(CarrierMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, Mount.Bone);
 	SetActorRelativeTransform(Mount.Offset);
+	bRibbonCarried = true;
 }
 
 void AVBWeapon::SetInHand(bool bNewInHand)
@@ -236,30 +252,126 @@ void AVBWeapon::Tick(float DeltaSeconds)
 
 void AVBWeapon::UpdateRibbon(float DeltaSeconds)
 {
-	if (!Ribbon->GetStaticMesh() || !CarrierMesh || DeltaSeconds <= KINDA_SMALL_NUMBER)
+	if (!Ribbon->GetStaticMesh() || !CarrierMesh || RibbonLength <= KINDA_SMALL_NUMBER || DeltaSeconds <= KINDA_SMALL_NUMBER)
 	{
 		return;
 	}
-	const FVector Anchor = Ribbon->GetComponentLocation();
-	if (!bRibbonHasPrev || FVector::DistSquared(Anchor, RibbonAnchorPrev) > FMath::Square(150.f))
+	const FVector Ring = Ribbon->GetComponentLocation();
+	const float Link = RibbonLength / RibbonLinks;
+	if (bRibbonNew)
 	{
-		// First frame, or the weapon changed place (hand, hip, back): no swing from that jump.
-		bRibbonHasPrev = true;
-		RibbonVelocity = FVector::ZeroVector;
+		for (int32 Index = 0; Index <= RibbonLinks; ++Index)
+		{
+			RibbonPoints[Index] = RibbonPointsBefore[Index] = Ring - FVector(0.f, 0.f, Link * Index);
+		}
+		RibbonTimeOwed = 0.f;
 	}
-	else
+	else if (bRibbonCarried)
 	{
-		RibbonVelocity = FMath::VInterpTo(RibbonVelocity, (Anchor - RibbonAnchorPrev) / DeltaSeconds, DeltaSeconds, 10.f);
+		const FVector Jump = Ring - RibbonPoints[0];
+		for (int32 Index = 0; Index <= RibbonLinks; ++Index)
+		{
+			RibbonPoints[Index] += Jump;
+			RibbonPointsBefore[Index] += Jump;
+		}
 	}
-	RibbonAnchorPrev = Anchor;
+	bRibbonNew = bRibbonCarried = false;
 
-	// It hangs straight down and leans away from where the hilt is going, like cloth dragged through air.
-	const float Lean = FMath::Min(RibbonVelocity.Size() * 0.01f * RibbonTrail, RibbonMaxLean);
-	const FVector Away = -RibbonVelocity.GetSafeNormal();
-	const FVector Hang = (FVector::DownVector * FMath::Cos(FMath::DegreesToRadians(Lean)) + Away * FMath::Sin(FMath::DegreesToRadians(Lean))).GetSafeNormal();
-	// The strip is modelled hanging along -Z; its flat side keeps facing the way the carrier faces.
-	const FQuat Target = FRotationMatrix::MakeFromZX(-Hang, CarrierMesh->GetRightVector()).ToQuat();
-	Ribbon->SetWorldRotation(FMath::QInterpTo(Ribbon->GetComponentQuat(), Target, DeltaSeconds, RibbonFollowSpeed));
+	// The carrier's body, as an upright cylinder from the feet to the shoulders around the middle of their capsule.
+	const AActor* Carrier = CarrierMesh->GetOwner();
+	const FVector Middle = Carrier ? Carrier->GetActorLocation() : FVector::ZeroVector;
+	const bool bBody = Carrier && RibbonBodyRadius > 0.f;
+	constexpr float ShouldersAboveMiddle = 60.f;
+
+	// Keeps every point out of the body and one link's length from the point above it.
+	const auto Hold = [&]()
+	{
+		for (int32 Pass = 0; Pass < 3; ++Pass)
+		{
+			for (int32 Index = 1; Index <= RibbonLinks; ++Index)
+			{
+				FVector& Point = RibbonPoints[Index];
+				if (bBody && Point.Z < Middle.Z + ShouldersAboveMiddle)
+				{
+					const FVector Out = FVector(Point.X - Middle.X, Point.Y - Middle.Y, 0.0);
+					const double Distance = Out.Size();
+					if (Distance < RibbonBodyRadius && Distance > UE_KINDA_SMALL_NUMBER)
+					{
+						Point += Out * ((RibbonBodyRadius - Distance) / Distance);
+					}
+				}
+				const FVector FromAbove = Point - RibbonPoints[Index - 1];
+				const double Length = FromAbove.Size();
+				if (Length > UE_KINDA_SMALL_NUMBER)
+				{
+					Point = RibbonPoints[Index - 1] + FromAbove * (Link / Length);
+				}
+			}
+		}
+	};
+
+	// Steps of a fixed length keep the chain steady at any frame rate. Each point keeps going the way it went,
+	// loses a part of that speed to the air, and falls.
+	constexpr float StepSeconds = 1.f / 120.f;
+	constexpr int32 MostSteps = 8;
+	RibbonTimeOwed = FMath::Min(RibbonTimeOwed + DeltaSeconds, MostSteps * StepSeconds);
+	const int32 Steps = FMath::FloorToInt32(RibbonTimeOwed / StepSeconds);
+	RibbonTimeOwed -= Steps * StepSeconds;
+	const FVector RingBefore = RibbonPoints[0];
+	const float Kept = FMath::Max(0.f, 1.f - RibbonDrag * StepSeconds);
+	const FVector Fall(0.f, 0.f, GetWorld()->GetGravityZ() * StepSeconds * StepSeconds);
+	for (int32 Step = 1; Step <= Steps; ++Step)
+	{
+		RibbonPoints[0] = FMath::Lerp(RingBefore, Ring, static_cast<float>(Step) / Steps);
+		for (int32 Index = 1; Index <= RibbonLinks; ++Index)
+		{
+			const FVector Now = RibbonPoints[Index];
+			RibbonPoints[Index] += (Now - RibbonPointsBefore[Index]) * Kept + Fall;
+			RibbonPointsBefore[Index] = Now;
+		}
+		Hold();
+	}
+	RibbonPoints[0] = Ring;
+	if (Steps == 0)
+	{
+		Hold();     // a frame shorter than one step: the chain still follows the ring
+	}
+
+	// The mesh, bent along one curve from the free end (the mesh's lowest point) up to the top of the knot. The
+	// component's own space is the world's directions measured from the ring (see the constructor).
+	const FVector End = RibbonPoints[RibbonLinks];
+	const FVector UpAtRing = (RibbonPoints[0] - RibbonPoints[1]).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+	const FVector UpAtEnd = (RibbonPoints[RibbonLinks - 1] - End).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+	const float Span = RibbonLength + RibbonTop;
+	Ribbon->SetStartAndEnd(End - Ring, UpAtEnd * Span, UpAtRing * RibbonTop, UpAtRing * Span, false);
+
+	// Its width lies level, across the direction it hangs out to. That direction is followed without ever turning
+	// it around, or the ribbon would flip over each time it swings through straight-down.
+	FVector Toward(End.X - Ring.X, End.Y - Ring.Y, 0.0);
+	if (Toward.SizeSquared() > 4.0)
+	{
+		Toward.Normalize();
+		if ((Toward | RibbonHangsToward) < 0.0)
+		{
+			Toward = -Toward;
+		}
+		RibbonHangsToward = FMath::Lerp(RibbonHangsToward, Toward, FMath::Min(1.f, DeltaSeconds * 8.f)).GetSafeNormal2D(UE_SMALL_NUMBER, RibbonHangsToward);
+	}
+	// The engine builds each slice's frame from this direction and the curve's own; the level direction across
+	// the swing is never parallel to a curve that lies in the swing's plane.
+	Ribbon->SetSplineUpDir(FVector(-RibbonHangsToward.Y, RibbonHangsToward.X, 0.0), false);
+	Ribbon->UpdateMesh();
+	Ribbon->UpdateBounds();
+}
+
+float AVBWeapon::GetRibbonLean() const
+{
+	if (!Ribbon->GetStaticMesh() || RibbonLength <= KINDA_SMALL_NUMBER)
+	{
+		return 0.f;
+	}
+	const FVector Hangs = (RibbonPoints[RibbonLinks] - RibbonPoints[0]).GetSafeNormal(UE_SMALL_NUMBER, FVector::DownVector);
+	return static_cast<float>(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(-Hangs.Z, -1.0, 1.0))));
 }
 
 void AVBWeapon::TickTransform(float DeltaSeconds)

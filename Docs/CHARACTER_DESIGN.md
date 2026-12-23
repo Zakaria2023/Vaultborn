@@ -92,7 +92,7 @@ About 75 % black and charcoal, 15 % blue, 10 % silver. The white-blue glow is re
 
 Required by the brief: the coat, the sword's ribbon and the hair react to every movement (run, jump, wall run, climb, attacks) **without clipping** through the body. Tool: Chaos Cloth for the coat and ribbon, the groom's own physics for the hair.
 
-Status: **none of this exists yet.** The ribbon is a stiff strip that swings as a whole (a stand-in). The coat exists since 2026-12-23 but follows the leg bones only: the tails do not swing. Next for the coat: swinging bones in the tails or Chaos Cloth.
+Status: **no cloth simulation exists yet.** The ribbon hangs and flows as a chain of points that bends its mesh (2026-12-23); it does not fold or flutter as cloth would. The coat exists since 2026-12-23 but follows the leg bones only: the tails do not swing. Next for the coat: swinging bones in the tails or Chaos Cloth.
 
 ## 7. Weapon — Eclipse Fang
 
@@ -119,7 +119,7 @@ One sword with two forms. **Built and in the game** (2026-12-23); details of how
 
 **At the hip:** while he stands or walks, his left hand holds the scabbard just below the guard, elbow bent back (also computed, D-024). The hand lets go when he runs, jumps, climbs, dodges or draws.
 
-Not done for the weapon: the hero's own animations for drawing, sheathing and transforming (he does not move; the sword changes place at once), particles (the slots exist, no Niagara effect is made), cloth for the ribbon.
+Not done for the weapon: the hero's own animations for drawing, sheathing and transforming (he does not move; the sword changes place at once), particles (the slots exist, no Niagara effect is made), real cloth for the ribbon (it flows as a bending chain, §6).
 
 ## 8. Combat style and abilities (from the brief; none built yet)
 

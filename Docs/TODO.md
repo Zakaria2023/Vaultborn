@@ -157,7 +157,7 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [ ] Hero rebuild for the new brief: hair and eye colour as part of the MetaHuman, height; then scars. Waits for free memory (above).
 - [x] Sprint and course tests with the new hero and the sword (2026-12-23, passed).
 - [x] Sword hand: the fingers close around the grip (2026-12-23, autopilot-tested).
-- [ ] Sword handling, the rest: draw / sheathe / change-of-form animations (need a source); particles; ribbon as cloth.
+- [ ] Sword handling, the rest: draw / sheathe / change-of-form animations (need a source); particles; ribbon as real cloth (since 2026-12-23 it hangs and flows as a bending chain).
 - [x] Stand-in outfit in the design's colours: black, royal-blue stitching (2026-12-23). Trousers and shoes from the old stand-in were tried and dropped (they do not fit his body).
 - [x] Hero's costume, first version: coat, trousers, boots, gloves, belts, modelled on his body and shown in the game (2026-12-23, look test passed; movement not tested yet).
 - [ ] Costume, the rest: movement tests and fixes where skin shows, inner shirt, looser coat body, tails that swing, embroidery, silver armour.

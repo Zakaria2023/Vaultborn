@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-23 (evening): the sword's ribbon hangs and flows
+
+**Done**
+- The ribbon on the pommel was one stiff strip that swung as a whole. It is now **a chain of seven points** pinned to the pommel ring: each point falls, is held back by the air, and stays one link's length from the point above it. The ribbon's mesh is bent along that chain (Unreal's "spline mesh"), so it hangs in a curve and trails behind the hilt when he moves (`AVBWeapon::UpdateRibbon`, D-022).
+- The chain keeps 16 cm away from his upright middle line, so the ribbon does not pass through his body. When the sword changes place at once (hand, hip, back) the chain goes with it and feels no jerk.
+- `Tools/Unreal/setup_eclipse_fang.py`: the weapon material is marked for bent meshes (without it Unreal draws the ribbon with a grey default material and logs "missing usage flag SplineMeshes"), and the script loads the mesh tools itself when it runs in command mode (D-028).
+- The sprint test now also logs how far the ribbon leans from hanging straight down.
+
+**Verified**
+- C++ build: succeeded.
+- Weapon test (`vb.Debug.AutoRun 7`, gym): passed, 20 pictures; no "missing usage flag" line in the log any more. Pictures `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Drawn_Right.png` (short ribbon on the sealed sword), `VBAuto_Weapon_Awakened_Right.png` (the long ribbon hangs from the pommel down past his knee in a soft curve), `VBAuto_Weapon_Sheathed_Left.png`.
+- Sprint test (`vb.Debug.AutoRun 5`): the ribbon leans 24 degrees standing, 73 at the start of the sprint, 162 at full speed (850 cm/s), 76 slowing down, 37 two seconds after he stops.
+
+**Known limits**
+- It is not cloth: the ribbon bends as one smooth curve and does not fold, flutter or wrap round things.
+- 162 degrees at full sprint means the short ribbon whips up above the hilt for a moment. Nobody has watched it in motion yet; if it looks restless, the air drag (`RibbonDrag`) is the value to raise.
+- Standing, it rests against his hip (24 to 37 degrees) and does not hang quite straight.
+
+---
+
 ## 2026-12-23 (afternoon, later): Stage 1 exists as a level, and the game starts in it
 
 **Done**

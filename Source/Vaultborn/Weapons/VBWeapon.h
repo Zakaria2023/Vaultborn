@@ -14,6 +14,7 @@
 class UMaterialInstanceDynamic;
 class UPointLightComponent;
 class USkeletalMeshComponent;
+class USplineMeshComponent;
 class UStaticMeshComponent;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FVBWeaponFormChangedNative, EVBWeaponForm);
@@ -51,18 +52,20 @@ public:
 
 	UStaticMeshComponent* GetBlade() const { return Blade; }
 
+	/** How far the ribbon's free end has swung away from hanging straight down, in degrees. 0 without a ribbon. */
+	float GetRibbonLean() const;
+
 protected:
-	/** How strongly the ribbon trails behind movement: its lean, in degrees, per 100 cm/s of hilt speed. */
-	UPROPERTY(EditDefaultsOnly, Category = "Weapon|Ribbon", meta = (ClampMin = "0"))
-	float RibbonTrail = 7.f;
+	/** How strongly the air holds the ribbon back, per second: the higher, the further it trails behind a moving hilt. */
+	UPROPERTY(EditDefaultsOnly, Category = "Weapon|Ribbon", meta = (ClampMin = "0", ClampMax = "20"))
+	float RibbonDrag = 1.5f;
 
-	/** The most the ribbon leans away from hanging straight down (degrees). */
-	UPROPERTY(EditDefaultsOnly, Category = "Weapon|Ribbon", meta = (ClampMin = "0", ClampMax = "89"))
-	float RibbonMaxLean = 70.f;
-
-	/** How quickly the ribbon follows (higher = stiffer). */
+	/**
+	 * The ribbon keeps this far (cm) from the carrier's upright middle line, from the feet to the shoulders, so it
+	 * does not pass through the body. 0 = no check.
+	 */
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon|Ribbon", meta = (ClampMin = "0"))
-	float RibbonFollowSpeed = 7.f;
+	float RibbonBodyRadius = 16.f;
 
 private:
 	/** Meshes, ribbon and materials of a form. */
@@ -75,8 +78,11 @@ private:
 	/** Glow and light of the current form when nothing is happening: full in the hand, asleep when put away. */
 	void ApplyRest();
 	/**
-	 * Lets the ribbon hang down and trail behind the hilt's movement. A stand-in for cloth simulation:
-	 * the ribbon is a rigid strip that swings as a whole (Docs/TODO.md).
+	 * Lets the ribbon hang and flow. It is a chain of points pinned to the pommel ring: each point falls, is held
+	 * back by the air and stays one link's length from the point above. The ribbon mesh is then bent along a
+	 * curve from the ring to the free end (a spline mesh).
+	 *
+	 * Not cloth simulation: the ribbon bends as one smooth curve; it does not fold, flutter or wrap around things.
 	 */
 	void UpdateRibbon(float DeltaSeconds);
 	void TickTransform(float DeltaSeconds);
@@ -88,7 +94,7 @@ private:
 	TObjectPtr<UStaticMeshComponent> Blade;
 
 	UPROPERTY(VisibleAnywhere, Category = "Weapon")
-	TObjectPtr<UStaticMeshComponent> Ribbon;
+	TObjectPtr<USplineMeshComponent> Ribbon;
 
 	/** Stays on the carrier's body, not on the weapon. */
 	UPROPERTY(VisibleAnywhere, Category = "Weapon")
@@ -120,7 +126,20 @@ private:
 	bool bSwapped = false;
 	float GlowAtStart = 0.f;
 	float LightAtStart = 0.f;
-	FVector RibbonAnchorPrev = FVector::ZeroVector;
-	FVector RibbonVelocity = FVector::ZeroVector;
-	bool bRibbonHasPrev = false;
+
+	/** The ribbon's chain, in world space: [0] is the ring, the last one the free end; and where each was a step ago. */
+	static constexpr int32 RibbonLinks = 6;
+	FVector RibbonPoints[RibbonLinks + 1];
+	FVector RibbonPointsBefore[RibbonLinks + 1];
+	/** Level direction toward which the ribbon hangs out; its width lies across it. */
+	FVector RibbonHangsToward = FVector::ForwardVector;
+	/** Read from the ribbon's mesh (cm): from the ring down to the free end, and from the ring up to the top of the knot. */
+	float RibbonLength = 0.f;
+	float RibbonTop = 0.f;
+	/** Time not yet played by the chain's fixed steps. */
+	float RibbonTimeOwed = 0.f;
+	/** A new ribbon: hang the chain straight down from the ring. */
+	bool bRibbonNew = true;
+	/** The weapon changed place at once (hand, hip, back): the chain goes with it and feels no jerk. */
+	bool bRibbonCarried = false;
 };

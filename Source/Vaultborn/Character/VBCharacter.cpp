@@ -880,7 +880,8 @@ void AVBCharacter::TickAutoSprintTest()
 	// Timeline (seconds after world time 2.5, once loading hitches are over):
 	// 0 jog -> 2.0 hold sprint -> 4.5 release (jog) -> 6.0 let go of the stick (stop) -> 8.0 done.
 	// Each phase change also logs how far the free hand lies on the put-away sword (0 = arm swings free, 1 = on
-	// the scabbard): it must be off while he runs and back once he stands.
+	// the scabbard): it must be off while he runs and back once he stands. And how far the sword's ribbon leans
+	// away from hanging straight down: it must trail while he runs and hang again once he stands.
 	static const TCHAR* PhaseNames[] = { TEXT("jog"), TEXT("sprint"), TEXT("release"), TEXT("stop"), TEXT("done") };
 	const float T = GetWorldTime() - 2.5f;
 	if (T < 0.f)
@@ -892,8 +893,9 @@ void AVBCharacter::TickAutoSprintTest()
 	{
 		AutoSprintPhase = Phase;
 		const UVBAnimInstance* Anim = Cast<UVBAnimInstance>(GetMesh()->GetAnimInstance());
-		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: sprint test phase %s (speed %.0f, hand on the scabbard %.2f)"), PhaseNames[Phase],
-			GetVBMovement()->Velocity.Size2D(), Anim ? Anim->GetWeaponRestAlpha() : -1.f);
+		const AVBWeapon* Sword = WeaponComponent->GetWeapon();
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: sprint test phase %s (speed %.0f, hand on the scabbard %.2f, ribbon leans %.0f degrees)"), PhaseNames[Phase],
+			GetVBMovement()->Velocity.Size2D(), Anim ? Anim->GetWeaponRestAlpha() : -1.f, Sword ? Sword->GetRibbonLean() : -1.f);
 		bSprintHeld = Phase == 1;
 		UpdateWantsToSprint();
 	}
