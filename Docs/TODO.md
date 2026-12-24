@@ -67,7 +67,7 @@ You chose "Claude builds them now" on 2026-12-23, and he now wears the second ve
 1. Open the pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Drawn_Right.png` (whole figure), `VBAuto_Look_Upper.png` (close), `VBAuto_Look_Back.png` (in the stage). Or press **Play**.
 2. Tell Claude what to change (length, cut, collar, how much silver and blue, the armour, the boots).
 
-Known and not done yet: the coat's chest still looks fitted; the tails swing since 2026-12-24 but are strips of bones, not simulated cloth; no embroidery; the armour is plain and sits on the upper arm, not on the shoulder (a shoulder plate cut into the coat when he lifted his arm).
+Known and not done yet: the coat's chest still looks fitted; the tails swing since 2026-12-24 but are strips of bones, not simulated cloth; the embroidery (since 2026-12-24) is three bold motifs, nothing on sleeves or collar; the armour is plain and sits on the upper arm, not on the shoulder (a shoulder plate cut into the coat when he lifted his arm).
 
 **If you would rather have a bought outfit**, it stays possible as an upgrade. The kind of asset matters: on 2026-12-23 Claude tried the trousers and shoes of the old stand-in character on him, and his legs and feet showed through, because those clothes are cut for one fixed body.
 
@@ -169,7 +169,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] Stand-in outfit in the design's colours: black, royal-blue stitching (2026-12-23). Trousers and shoes from the old stand-in were tried and dropped (they do not fit his body).
 - [x] Hero's costume, second version: coat with standing collar, shirt band, arm plates and forearm guard, trousers, boots, gloves, belts, modelled on his body and shown in the game (2026-12-23; look, weapon, sprint and course tests passed).
 - [x] Coat tails that swing (2026-12-24): 12 strips of bones in the skirt, held back by the air in a run, kept off his legs (D-030; sprint, course, look and weapon tests passed).
-- [ ] Costume, the rest: your look at the tails in motion on Play, a close look in climb and wall run, looser coat body, embroidery, ornament on the armour, tails that also stay off the scabbard.
+- [x] Silver embroidery (2026-12-24): the mark of the eclipse on his back, a small mark on the chest, a band of arches round the hem. Pictures: `Art\Characters\Ren\Outfit\Ren_Outfit_Back.png`, `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Sheathed_Back.png`.
+- [ ] Costume, the rest: your look at the tails in motion and at the embroidery, a close look in climb and wall run, looser coat body, ornament on the armour, tails that also stay off the scabbard, light on his back in Stage 1.
 - [x] First level with real surfaces: Stage 1 "Forecourt of the Eclipse Gate", first version, the game starts in it (2026-12-23, look test passed on it).
 - [x] Stage 1 light tuned (2026-12-23): fires no longer burn out, colder eclipse light, quieter tiles, start point clear of the sand.
 - [x] Pictures of Stage 1 from fixed viewpoints, taken in the game (2026-12-23): `Saved\Screenshots\WindowsEditor\VBAuto_View_*.png`, eight pictures, the first one is what you see on Play.

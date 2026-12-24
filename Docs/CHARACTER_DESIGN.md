@@ -46,7 +46,7 @@ From the brief:
 | Part | Detail | Material |
 |---|---|---|
 | Coat | Long black combat coat to mid-calf, **high standing collar**, deep royal-blue lining | Black leather, satin sheen, worn lighter at the edges |
-| Embroidery | Silver thread with **original ornamental symbols** | The moon-sign script of the sword (§7), along the collar, cuffs and hem |
+| Embroidery | Silver thread with **original ornamental symbols** | The mark of the eclipse on the back and a band of pointed arches round the hem (built 2026-12-24, "As built" below); the moon-sign script of the sword (§7) along the collar and cuffs is still to come |
 | Inner layer | Fitted black shirt | Matte cloth |
 | Legs | Black tactical trousers | Heavy cloth, reinforced knees |
 | Hands | Leather gloves | Black leather |
@@ -66,8 +66,8 @@ Design choices added here to make it ours (proposals, yours to change):
 
 | Part of the brief | In the game | Missing |
 |---|---|---|
-| Coat | Long black leather coat to mid-calf; standing collar, high at the back and open in a V at the front; royal-blue lining (tails, collar, turned-back cuffs); closing off to one side with a silver strap and four clasps; back split into two tails; silver edge bindings. Its body hangs taut between chest and belt | Still reads as fitted; a looser cut with folds needs cloth simulation. The tails do not swing |
-| Embroidery | Nothing | All of it |
+| Coat | Long black leather coat to mid-calf; standing collar, high at the back and open in a V at the front; royal-blue lining (tails, collar, turned-back cuffs); closing off to one side with a silver strap and four clasps; back split into two tails; silver edge bindings. Its body hangs taut between chest and belt | Still reads as fitted; a looser cut with folds needs cloth simulation. The tails swing since 2026-12-24 (strips of bones, not cloth) |
+| Embroidery | Since 2026-12-24, as raised silver cord: **the mark of the eclipse** on the back (sun's rim, crescent, sixteen rays, a fang pointing down, two horns; 23 x 31 cm, our own design), a small mark on the right chest, a band of pointed arches round the hem | Your opinion on the design. Nothing yet on sleeves and collar; no fine script along the edges |
 | Inner layer | A fitted black neck band inside the collar, and the shirt's top over the collarbones | The rest of the shirt (never seen under the closed coat) |
 | Legs | Black trousers (heavy cloth scan) | Reinforced knees |
 | Hands, feet | Black leather gloves; black boots with straps and soles | |
@@ -145,7 +145,7 @@ The full list with sources and status is in `ANIMATION_REGISTRY.md`. Character-s
 | Body and face | **In game**: our own MetaHuman (`MHC_Ren`), light skin, a face blended from two of Epic's presets; clean-shaven, skin lines softened (2026-12-23) | Rebuild by script with a younger skin and the hair, eyes and height of §1 and §3 | Claude; its last stage needs about 24 GB of free memory, which this PC only has with VS Code closed (`TODO.md`, "Now" item 3) |
 | Hair | **In game**: silver-white, swept back (`S_SlickBack`, taken from MetaHuman Creator's library and bound to his head by `setup_ren_look.py`, 2026-12-23). The foil look is fixed (D-023); grey turned to silver (2026-12-23). | The rebuild makes the same style part of the MetaHuman itself, with its far-distance versions (needed before a game is packaged). Hair physics: not started. | Claude |
 | Eyes, scars | Eyes **in game**: steel blue (our own copies of the eye materials, `setup_ren_look.py`, 2026-12-23). No scars. | The rebuild writes the same colour into the MetaHuman itself; scars need a skin-texture edit (to be worked out) | Claude |
-| Clothes | **In game, second version** (2026-12-23): coat with standing collar, shirt band, arm plates and forearm guard, trousers, boots, gloves and belts as one outfit modelled by script on his own body (`SKM_Ren_Outfit`, §4 "As built"). You chose this on 2026-12-23 ("Claude builds them now"). Tested in the game standing and in movement | Your opinion; looser coat body; embroidery; ornament on the armour. The tails swing since 2026-12-24 (strips of bones, D-030); real cloth simulation stays an upgrade. A bought outfit that MetaHuman Creator fits to his body stays possible as an upgrade (`TODO.md`). Clothes cut for Epic's old fixed bodies do not fit him (tested 2026-12-23: his legs showed through) | Claude; you say what looks wrong |
+| Clothes | **In game, second version** (2026-12-23): coat with standing collar, shirt band, arm plates and forearm guard, trousers, boots, gloves and belts as one outfit modelled by script on his own body (`SKM_Ren_Outfit`, §4 "As built"). You chose this on 2026-12-23 ("Claude builds them now"). Tested in the game standing and in movement | Your opinion; looser coat body; ornament on the armour. Silver embroidery since 2026-12-24 (§4 "As built"). The tails swing since 2026-12-24 (strips of bones, D-030); real cloth simulation stays an upgrade. A bought outfit that MetaHuman Creator fits to his body stays possible as an upgrade (`TODO.md`). Clothes cut for Epic's old fixed bodies do not fit him (tested 2026-12-23: his legs showed through) | Claude; you say what looks wrong |
 | Sword, both forms, scabbard, ribbons | **In game and tested** (§7), held in a closed fist; left hand on the scabbard at the hip | Animations, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |
 | Combat and abilities | Nothing | Combat track | Claude |
 | Face animation | Nothing | Later | Claude + you |

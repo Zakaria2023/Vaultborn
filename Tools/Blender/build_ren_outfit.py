@@ -21,6 +21,8 @@ How it works:
     blender -b --factory-startup --python Tools/Blender/build_ren_outfit.py
     options after "--":  --body <fbx>   --clothes <fbx or "none">   --out <folder>   --no-render
 
+     Silver embroidery is laid on the coat as raised cord: our own mark of the eclipse on the back, a small one
+     on the chest, and a band of pointed arches round the hem. It takes the weights of the leather under it.
   4. The coat tails hang on chains of bones of their own (tail_*), added to the body's skeleton below the hips.
      The game moves those chains (UVBSwingingMeshComponent): they hang, swing, trail behind him and stay off his
      legs. Here they only rest in the shape the tails were built in.
@@ -97,6 +99,14 @@ PLATE_OFF, PLATE_THICK = 0.8, 0.3      # armour: how far a plate stands off the 
 CUFF_LENGTH = 6.5
 BELT_WIDTH, SWORD_BELT_WIDTH = 4.6, 2.6
 BINDING = 0.9              # width of the silver binding along the coat's edges
+EMBROIDERY = True           # silver cord laid on the coat: the eclipse mark on the back, a small one on the chest, arches round the hem
+CORD = 0.7                  # width of an embroidered cord; much thinner and it vanishes at the distance the game's camera keeps
+CORD_LIFT = 0.16            # how far a cord stands off the leather
+BAND_BASE = 2.0             # the hem's row of arches starts this far above the hem,
+BAND_ARCH = 2.8             # each arch is this high
+BAND_PERIOD = 4.4           # and about this wide;
+BAND_TOP = 6.0              # the straight cord above them
+BAND_INSET = 1.8            # the band stops this far short of the tails' front edges and of the back vent
 SOLE_TOP = 1.8             # the boot's sole is this thick
 UV_SPAN = 100.0             # centimetres of cloth one texture square covers (Unreal tiles it from there)
 
@@ -1467,6 +1477,28 @@ class Extras:
             for k, facing in enumerate((half, away, -half)):
                 self.face([a[k], a[k + 1], b[k + 1], b[k]], facing, material)
 
+    def cord(self, points, closed, width, lift, material):
+        """A narrow raised cord over the points, each (place, the cloth's outward direction, weights): embroidery.
+        Unlike a strap it may turn any way on the cloth; its width lies across its own run. It is widest where it
+        lies on the cloth and narrower on top."""
+        n = len(points)
+        rows = []
+        for i, (co, away, weights) in enumerate(points):
+            before = points[i - 1][0] if (i > 0 or closed) else co
+            after = points[(i + 1) % n][0] if (i < n - 1 or closed) else co
+            side = away.cross(after - before)
+            if side.length < 1e-9:
+                continue
+            side = side.normalized() * (width * 0.5 * CM)
+            top = co + away * (lift * CM)
+            rows.append(([self.vert(co + side, weights), self.vert(top + side * 0.6, weights),
+                          self.vert(top - side * 0.6, weights), self.vert(co - side, weights)], side, away))
+        m = len(rows)
+        for i in range(m if closed else m - 1):
+            (a, side, away), (b, _, _) = rows[i], rows[(i + 1) % m]
+            for k, facing in enumerate((side, away, -side)):
+                self.face([a[k], a[k + 1], b[k + 1], b[k]], facing, material)
+
     def binding(self, garment, width, lift, material, thickness=0.0, where=None):
         """A band of even width bound over a garment's open edges: on the outside, round the edge and, if the
         cloth has a thickness (the coat's lining), back on the inside. where(point) picks which edges."""
@@ -1595,6 +1627,185 @@ extras.binding(shirt_g, 0.45, 0.06, 2, where=lambda p: (p - NECK_AT).dot(NECK_DI
 for _plate in plates_g:                                  # a raised rim round every plate
     extras.binding(_plate, 0.5, PLATE_THICK + 0.12, 1)
 log(f"bindings on {bound} coat edges")
+# ---------------------------------------------------------------- embroidery
+class Cloth:
+    """A garment's outside as something embroidery can be laid on."""
+
+    def __init__(self, garment):
+        self.bm = garment.bm.copy()
+        self.bm.faces.ensure_lookup_table()
+        self.bm.normal_update()
+        self.dl = self.bm.verts.layers.deform.verify()
+        self.tree = BVHTree.FromBMesh(self.bm)
+
+    def under(self, point, away, reach=4.0):
+        """The cloth under a point, looked for from `reach` cm outside it (outside is `away`): the place, the
+        cloth's outward direction there and its bone weights (those of the face's corners, by nearness), or None."""
+        hit, normal, index, _ = self.tree.ray_cast(point + away * (reach * CM), -away, 2.0 * reach * CM)
+        if hit is None:
+            return None
+        face = self.bm.faces[index]
+        weights = defaultdict(float)
+        for v, share in zip(face.verts, poly_3d_calc([v.co for v in face.verts], hit)):
+            for g, w in v[self.dl].items():
+                weights[g] += w * share
+        return hit, (normal if normal.dot(away) > 0.0 else -normal).normalized(), dict(weights)
+
+    def lay(self, points, away, reach=4.0):
+        """A line of points laid on the cloth. A point that finds no cloth breaks the line: returns the whole pieces."""
+        runs, run = [], []
+        for point in points:
+            found = self.under(point, away, reach)
+            if found is None:
+                if len(run) > 1:
+                    runs.append(run)
+                run = []
+            else:
+                run.append(found)
+        if len(run) > 1:
+            runs.append(run)
+        return runs
+
+
+def polyline(points, step=0.45, closed=False):
+    """Points every `step` cm along the straight pieces through the given (u, v) points. A closed line does not
+    repeat its first point."""
+    pts = list(points) + ([points[0]] if closed else [])
+    out = []
+    for (u0, v0), (u1, v1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(u1 - u0, v1 - v0) / step + 0.5))
+        out.extend((lerp(u0, u1, i / n), lerp(v0, v1, i / n)) for i in range(n))
+    if not closed:
+        out.append(pts[-1])
+    return out
+
+
+def arc(cu, cv, radius, start, end, step=0.45):
+    """Points along a circle's arc; angles in degrees, counted from +u toward +v."""
+    n = max(2, int(abs(math.radians(end - start)) * radius / step + 0.5))
+    return [(cu + radius * math.cos(math.radians(lerp(start, end, i / n))),
+             cv + radius * math.sin(math.radians(lerp(start, end, i / n)))) for i in range(n + 1)]
+
+
+def lune(ca, ra, cb, rb, step=0.45):
+    """The crescent that is inside circle a and outside circle b, as a closed line."""
+    def part(c, r, keep):
+        n = max(24, int(2.0 * math.pi * r / step))
+        pts = [(c[0] + r * math.cos(2.0 * math.pi * i / n), c[1] + r * math.sin(2.0 * math.pi * i / n)) for i in range(n)]
+        kept = [keep(p) for p in pts]
+        if all(kept) or not any(kept):
+            raise SystemExit("[RenOutfit] the two circles of a crescent do not cross")
+        i = next(i for i in range(n) if kept[i] and not kept[i - 1])
+        run = []
+        while kept[i % n]:
+            run.append(pts[i % n])
+            i += 1
+        return run
+    outer = part(ca, ra, lambda p: math.hypot(p[0] - cb[0], p[1] - cb[1]) >= rb)
+    inner = part(cb, rb, lambda p: math.hypot(p[0] - ca[0], p[1] - ca[1]) <= ra)
+    return outer + inner[::-1]
+
+
+def eclipse_mark(whole=True):
+    """The mark of the eclipse, our own design: the sun's rim with the moon across it, so that a crescent of sun is
+    left; a crown of sixteen rays, long and short in turn; below it a fang, the blade he carries, pointing down;
+    and two horns that cradle the sun from below. whole=False: rim and crescent only (the small mark on the chest).
+    Returns [(points, closed)] in cm about the sun's centre, v upward."""
+    lines = [(arc(0.0, 0.0, 4.6, 0.0, 360.0)[:-1], True),
+             (lune((0.0, 0.0), 3.5, (1.15, 0.55), 3.1), True)]
+    if not whole:
+        return lines
+    for k in range(16):
+        if k == 8:                              # straight down: the fang's place
+            continue
+        angle = math.radians(90.0 + k * 22.5)
+        c, s = math.cos(angle), math.sin(angle)
+        if k % 2 == 0:                          # a long ray: a narrow leaf
+            r0, r1, half = 5.7, 9.3, 0.6
+            rm = lerp(r0, r1, 0.3)
+            leaf = [(c * r0, s * r0), (c * rm - s * half, s * rm + c * half), (c * r1, s * r1), (c * rm + s * half, s * rm - c * half)]
+            lines.append((polyline(leaf, closed=True), True))
+        else:                                   # a short ray: one stitch
+            lines.append((polyline([(c * 5.7, s * 5.7), (c * 7.2, s * 7.2)]), False))
+    blade = [(0.0, -5.7), (1.7, -7.6), (1.0, -14.5), (0.0, -21.5), (-1.0, -14.5), (-1.7, -7.6)]
+    lines.append((polyline(blade, closed=True), True))
+    lines.append((polyline([(0.0, -9.2), (0.0, -17.5)]), False))
+    for start, end in ((196.0, 257.0), (344.0, 283.0)):
+        lower = arc(0.0, 0.0, 12.0, start, end)             # thin at its outer tip, 1.4 cm thick beside the fang
+        upper = arc(0.0, 1.4, 12.0, end, start)
+        lines.append((lower + upper, True))
+    return lines
+
+
+def embroider(cloth, lines, centre, right, up, away, scale, width, reach=40.0):
+    """Lays a drawing on the cloth as silver cord: (u, v) is u cm along `right` and v cm along `up` from `centre`,
+    and the cloth is looked for along -away. Returns the length laid, in cm."""
+    laid = 0.0
+    for pts, closed in lines:
+        runs = cloth.lay([centre + right * (u * scale * CM) + up * (v * scale * CM) for u, v in pts], away, reach)
+        for run in runs:
+            extras.cord(run, closed and len(runs) == 1 and len(run) == len(pts), width, CORD_LIFT, 2)
+            laid += sum((b[0] - a[0]).length for a, b in zip(run, run[1:])) / CM
+    return laid
+
+
+def hem_band(cloth, near):
+    """Round one half of the tails, above the binding: a row of pointed arches under one straight cord. The arches
+    are fitted so that a whole number of them fills the half, from front edge to back vent."""
+    def line_at(height):
+        points, _ = extras.section(coat_g, at(0, 0, HEM + height), UP, None, near)
+        if len(points) < 4:
+            raise SystemExit("[RenOutfit] found no tails to lay the hem's embroidery on")
+        lengths = [0.0]
+        for a, b in zip(points, points[1:]):
+            lengths.append(lengths[-1] + (b[0] - a[0]).length / CM)
+        return points, lengths
+    laid = 0.0
+    # The straight cord, kept off the bindings of the two edges.
+    points, lengths = line_at(BAND_TOP)
+    run = [p for p, s in zip(points, lengths) if BAND_INSET <= s <= lengths[-1] - BAND_INSET]
+    extras.cord(run, False, CORD * 0.85, CORD_LIFT, 2)
+    laid += lengths[-1] - 2.0 * BAND_INSET
+    # The arches: measured along the cloth at their middle height, each point then moved up or down on the cloth.
+    middle = BAND_BASE + BAND_ARCH * 0.5
+    points, lengths = line_at(middle)
+    span = lengths[-1] - 2.0 * BAND_INSET
+    arches = max(1, int(round(span / BAND_PERIOD)))
+    samples = arches * 18
+    run, k = [], 0
+    for i in range(samples + 1):
+        s = BAND_INSET + span * i / samples
+        while k < len(lengths) - 2 and lengths[k + 1] < s:
+            k += 1
+        t = (s - lengths[k]) / max(lengths[k + 1] - lengths[k], 1e-9)
+        co = points[k][0].lerp(points[k + 1][0], t)
+        away = points[k][1].lerp(points[k + 1][1], t).normalized()
+        from_tip = abs(2.0 * ((i / 18.0) % 1.0) - 1.0)          # 1 where two arches meet, 0 at an arch's point
+        height = BAND_BASE + BAND_ARCH * (1.0 - from_tip) ** 0.55
+        found = cloth.under(co + UP * ((height - middle) * CM), away)
+        if found is not None:
+            run.append(found)
+    extras.cord(run, False, CORD * 0.7, CORD_LIFT, 2)
+    laid += sum((b[0] - a[0]).length for a, b in zip(run, run[1:])) / CM
+    return laid, arches
+
+
+if EMBROIDERY:
+    _cloth = Cloth(coat_g)
+    # The mark on the back, between the belt and the collar, as large as fits there (at most its drawn size).
+    _low, _high = WAIST + BELT_WIDTH * 0.5 + 3.0, Z(NECK_AT) - 3.0
+    _scale = min(1.0, (_high - _low) / (9.3 + 21.5))
+    _laid = embroider(_cloth, eclipse_mark(), at(0, SPINE_Y, _high - 9.3 * _scale), LEFT, UP, -FWD, _scale, CORD)
+    # A small one on his right chest (the coat closes to his left of centre; the armour is on his right arm).
+    _laid += embroider(_cloth, eclipse_mark(False), at(-9.5, SPINE_Y, Z(NECK_AT) - 15.0), LEFT, UP, FWD, 0.5, CORD * 0.6)
+    _arches = 0
+    for _side in (-1.0, 1.0):
+        _length, _count = hem_band(_cloth, at(_side * 18.0, HIP_Y, HEM + BAND_TOP))
+        _laid += _length
+        _arches += _count
+    log(f"embroidery: {_laid:.0f} cm of silver cord; the mark on the back at {_scale:.2f} of its drawn size "
+        f"({23.2 * _scale:.0f} x {30.8 * _scale:.0f} cm); {_arches} arches round the hem")
+
 extras_obj = extras.to_object(["Ren_Belt", "Ren_Silver", "Ren_Trim"])
 boots = boots_g.to_object(["Ren_Boots"])
 feet = feet_g.to_object(["Ren_Boots", "Ren_Sole"])

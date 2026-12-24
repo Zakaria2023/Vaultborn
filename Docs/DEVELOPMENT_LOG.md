@@ -4,6 +4,32 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-24 (about 03:45): silver embroidery on the coat
+
+The brief asks for "silver embroidery with original ornamental symbols". The coat was plain black leather.
+
+**Done**
+- **The mark of the eclipse on his back**, our own design, 23 x 31 cm between collar and belt: the sun's rim with the moon across it so that a crescent of sun is left, a crown of sixteen rays (long and short in turn), a fang pointing down below it (the blade he carries), and two horns that cradle the sun.
+- **A small mark on his right chest** (rim and crescent only). His right, because the coat closes to his left of centre.
+- **A band round the hem** on both halves of the tails: a row of 33 pointed arches under one straight cord, stopping short of the front edges and the back slit.
+- How it is made (`Tools/Blender/build_ren_outfit.py`, `EMBROIDERY`): every line is a raised silver cord (0.5 to 0.7 cm wide, 0.16 cm high) laid on the coat's surface. Each drawing is a list of lines in centimetres; each point is dropped onto the leather by a ray and takes the bone weights of the leather under it, so the embroidery bends with his back and swings with the tails. It uses the silver trim material the edge bindings already use. 628 cm of cord, about 5,000 more points (the outfit has 40,626).
+- Why cord and not a painted texture: the outfit's surfaces are tiled scans (one texture square per metre), so there is no place on a texture for a single drawing. Cord is real shape: it catches the light and stays sharp close up.
+- Why 0.7 cm: at the camera's distance one screen dot covers about 0.5 cm of the hero. Thinner lines would flicker or vanish.
+
+**Verified**
+- Blender build: exit 0, 14 pictures; "embroidery: 628 cm of silver cord; the mark on the back at 1.00 of its drawn size (23 x 31 cm); 33 arches round the hem". `Ren_Outfit_Back.png` and `Ren_Outfit_Front.png` viewed: the mark is clean and whole, the band runs round both halves.
+- Look script in command mode (99 s, 4.1 GB): bind-pose check passed (0.000 cm, 0.14 degrees), 10 material slots, "done".
+- Game, weapon test (gym): `VBAuto_Weapon_Sheathed_Back.png` shows the mark on his back and the hem band at the game's camera distance; `VBAuto_Weapon_Drawn_Right.png` shows the chest mark and the band from the front.
+- Game, sprint test: the band stays on the hem while the tails stream behind him (`VBAuto_SprintSide.png`, `VBAuto_Jog.png`). Tails from rest / lifted: 31 / 13 cm at 600 cm/s, 23 / 17 cm at 850 cm/s.
+- Game, look test on `L_Stage01`: passed, "body look DA_Ren_Look applied (5 parts)".
+
+**Limits, stated plainly**
+- **In Stage 1 his back is mostly in shadow** from where the camera starts (the fires are in front of him), so the mark on the back is hard to see there. It shows well in the gym's light. That is a matter of the stage's light, not of the coat.
+- The embroidery is bold cord, not fine thread: three motifs, no small script along the edges, nothing on the sleeves or the collar.
+- The design is Claude's reading of the brief (eclipse, fang). The user has not seen it yet.
+
+---
+
 ## 2026-12-24 (about 03:30): the runner scripts are in the project; the hero rebuild waits for memory
 
 **Done**
