@@ -9,10 +9,12 @@ hair colour and cloth colours live there, not in the meshes) and writes
 
 which AVBCharacter shows on top of the hidden, animated mannequin (decisions D-020, D-021).
 
-If the outfit built by Tools/Blender/build_ren_outfit.py is there (Art/Characters/Ren/Outfit/SKM_Ren_Outfit.fbx), it
-is imported, given its materials, and worn instead of the built T-shirt and shorts. It has the body's bones plus
-chains of loose bones for the coat's tails, so it gets a skeleton asset of its own (the MetaHuman's stays as Epic
-made it); the look asset tells the game how those chains swing (FVBClothSwing; UVBSwingingMeshComponent).
+The outfit built by Tools/Blender/build_ren_outfit.py is imported, given its materials, and worn instead of the
+built T-shirt and shorts. There are two revisions of it, side by side: the open coat (the default,
+Art/Characters/Ren/OutfitOpen/) and the closed coat (the fallback, Art/Characters/Ren/Outfit/); the environment
+variable VB_OUTFIT_REVISION picks one (see REVISION below). The outfit has the body's bones plus chains of loose
+bones for the coat's tails, so it gets a skeleton asset of its own (the MetaHuman's stays as Epic made it); the
+look asset tells the game how those chains swing (FVBClothSwing; UVBSwingingMeshComponent).
 
 Run with the editor and the game closed. It compiles a material, so it needs a graphics device (no -nullrhi):
   UnrealEditor-Cmd.exe Vaultborn.uproject -ExecutePythonScript="Tools/Unreal/setup_ren_look.py" -unattended -nosplash -RenderOffscreen
@@ -120,9 +122,27 @@ OUTFIT_COLOURS = {
 # dressed body (Tools/Blender/build_ren_outfit.py). It replaces the built T-shirt and shorts; False keeps those,
 # in the colours of OUTFIT_COLOURS.
 OUTFIT = True
-OUTFIT_SRC = os.path.join(vb_assets.PROJECT_DIR, "Art", "Characters", "Ren", "Outfit")
-OUTFIT_DIR = f"{LOOK_DIR}/Outfit"
-OUTFIT_MESH = "SKM_Ren_Outfit"
+# Two revisions of the outfit live side by side in the project (the user's visual correction of 2026-12-24):
+#   open    the coat worn open over a complete shirt, lapels, four long tails, no plates (02_Kael.png)
+#   closed  the outfit as it was until then (clasps, blue cuffs, arm plates): the fallback
+# Each has its own source folder, its own mesh and skeleton assets and its own material instances, so making or
+# changing one never touches the other. The game reads one look asset (DA_Ren_Look); this script writes the
+# chosen revision into it. To go back to the closed coat (in PowerShell, with the editor and the game closed):
+#   $env:VB_OUTFIT_REVISION = "closed"
+#   Tools\Run\run_cmdlet_py.ps1 -Script D:\work\prince-of-persia\Tools\Unreal\setup_ren_look.py -Log VBRenLook.log -Render
+# and the same with "open" (or without the variable) to return. A mesh asset that is newer than its FBX file is
+# not imported again; VB_OUTFIT_REIMPORT=1 imports it anyway.
+REVISION = os.environ.get("VB_OUTFIT_REVISION", "open").strip().lower()
+REVISIONS = {
+    # source folder under Art/Characters/Ren, asset folder, mesh, the numbers' file, ending of its material instances
+    "closed": ("Outfit", f"{LOOK_DIR}/Outfit", "SKM_Ren_Outfit", "Ren_Outfit.json", ""),
+    "open": ("OutfitOpen", f"{LOOK_DIR}/OutfitOpen", "SKM_Ren_OutfitOpen", "Ren_OutfitOpen.json", "_Open"),
+}
+if REVISION not in REVISIONS:
+    raise RuntimeError(f"VB_OUTFIT_REVISION is '{REVISION}': use one of {sorted(REVISIONS)}")
+_SRC, OUTFIT_DIR, OUTFIT_MESH, OUTFIT_FACTS, MATERIAL_ENDING = REVISIONS[REVISION]
+OUTFIT_SRC = os.path.join(vb_assets.PROJECT_DIR, "Art", "Characters", "Ren", _SRC)
+SURFACE_DIR = f"{LOOK_DIR}/Outfit/Surfaces"      # the scanned surfaces' textures: one set, used by both revisions
 # How the coat's tails swing (FVBClothSwing in Source/Vaultborn/Character/VBBodyLook.h). Which bones are loose, how
 # thick his legs are and how far the tails stay off them come from the outfit's own file (Ren_Outfit.json).
 #   trail_speed    the running speed (cm/s) at which the air holds a tail back as hard as its weight pulls it
@@ -159,6 +179,16 @@ OUTFIT_SURFACES = {
     "Ren_Belt": (LEATHER, "#252328", {"RoughnessScale": 0.75}),
     "Ren_Silver": (None, "#B8BEC8", {"Metallic": 1.0, "RoughnessScale": 0.30}),
 }
+if REVISION == "open":
+    # The open revision's own surfaces (the correction: matte, grainy leather instead of the gloss the closed coat
+    # had; navy only inside the coat, darker than before; a shirt of its own cloth). Slots not named stay as above.
+    OUTFIT_SURFACES.update({
+        "Ren_Coat": (LEATHER, "#0F1013", {"RoughnessScale": 0.92}),
+        "Ren_Lining": (CLOTH, "#15275F", {"RoughnessScale": 0.80, "NormalStrength": 0.6}),
+        "Ren_Shirt": (CLOTH, "#0C0C0F", {"RoughnessScale": 1.05}),
+        "Ren_Boots": (LEATHER, "#121114", {"RoughnessScale": 0.82}),
+        "Ren_Gloves": (LEATHER, "#111013", {"RoughnessScale": 0.86}),
+    })
 
 asset_lib = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
@@ -400,6 +430,25 @@ def setup_outfit(body_mesh):
                 raise RuntimeError(f"could not take the earlier outfit asset off the body's skeleton ({'; '.join(how)})")
             log(f"outfit: the earlier asset sat on the body's skeleton; taken off it before the import (by {how[0]})")
 
+    # An asset that was imported after its FBX file was written is the same outfit: it is used as it is (going
+    # back to the other revision then changes nothing but the look asset).
+    asset_file = os.path.join(vb_assets.PROJECT_DIR, "Content", *existing.split("/")[2:]) + ".uasset"
+    fresh = (os.path.isfile(asset_file) and os.path.getmtime(asset_file) >= os.path.getmtime(fbx)
+             and os.environ.get("VB_OUTFIT_REIMPORT", "0") != "1")
+    if fresh:
+        log(f"outfit ({REVISION}): {existing} is newer than its FBX file; not imported again")
+    else:
+        import_outfit(fbx)
+
+    found = [asset_lib.load_asset(p) for p in asset_lib.list_assets(OUTFIT_DIR, recursive=False, include_folder=False)]
+    meshes = [a for a in found if isinstance(a, unreal.SkeletalMesh)]
+    if len(meshes) != 1:
+        raise RuntimeError(f"expected one skeletal mesh in {OUTFIT_DIR} after the import, found {[a.get_name() for a in found]}")
+    outfit = meshes[0]
+    return finish_outfit(outfit, body_mesh, body_skeleton, body_bones)
+
+
+def import_outfit(fbx):
     pipeline = unreal.InterchangeGenericAssetsPipeline()
     vb_assets.set_if_present(pipeline.get_editor_property("material_pipeline"), "import_materials", False)
     vb_assets.set_if_present(pipeline.get_editor_property("animation_pipeline"), "import_animations", False)
@@ -421,11 +470,9 @@ def setup_outfit(body_mesh):
     task.set_editor_property("options", override)
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
 
-    found = [asset_lib.load_asset(p) for p in asset_lib.list_assets(OUTFIT_DIR, recursive=False, include_folder=False)]
-    meshes = [a for a in found if isinstance(a, unreal.SkeletalMesh)]
-    if len(meshes) != 1:
-        raise RuntimeError(f"expected one skeletal mesh in {OUTFIT_DIR} after the import, found {[a.get_name() for a in found]}")
-    outfit = meshes[0]
+
+def finish_outfit(outfit, body_mesh, body_skeleton, body_bones):
+    """Checks the imported outfit against the body, gives it its materials and returns it as a clothing part."""
     skeleton = outfit.get_editor_property("skeleton")
     if skeleton is None or skeleton == body_skeleton:
         raise RuntimeError(f"the outfit should have a skeleton of its own in {OUTFIT_DIR}; it has "
@@ -443,8 +490,10 @@ def setup_outfit(body_mesh):
         raise RuntimeError("the outfit's bones do not sit where the body's do: it would tear in motion. "
                            "Check the FBX round trip through Blender (axes, scale, the Armature root)")
 
-    with open(os.path.join(OUTFIT_SRC, "Ren_Outfit.json"), encoding="utf-8") as handle:
+    with open(os.path.join(OUTFIT_SRC, OUTFIT_FACTS), encoding="utf-8") as handle:
         facts = json.load(handle)
+    if facts.get("revision", "closed") != REVISION:
+        raise RuntimeError(f"{OUTFIT_FACTS} describes the '{facts.get('revision')}' revision, not '{REVISION}'")
     uv_per_cm = facts["uv_per_cm"]
     # The tails: every chain bone and every leg rod's end the file names must have arrived.
     tails = facts.get("tails")
@@ -474,7 +523,7 @@ def setup_outfit(body_mesh):
             f"kept {tails['gap']} cm off them; " + ", ".join(f"{n}={v}" for n, v in TAIL_SWING.items()))
     else:
         log("tails: the outfit's file names none; the coat only follows the body")
-    maps = {name: vb_assets.import_surface_set(os.path.join(SURFACE_SRC, name), name, f"{OUTFIT_DIR}/Surfaces")
+    maps = {name: vb_assets.import_surface_set(os.path.join(SURFACE_SRC, name), name, SURFACE_DIR)
             for name in SURFACE_SETS}
     instances = {}
     for slot, (surface, colour, values) in OUTFIT_SURFACES.items():
@@ -483,7 +532,7 @@ def setup_outfit(body_mesh):
             scalars.update({"Tiling": 1.0 / (uv_per_cm * SURFACE_SETS[surface]["span"]), "OwnColour": 0.0,
                             "Brightness": SURFACE_SETS[surface]["brightness"]})
         instances[slot] = vb_assets.surface_instance(
-            MATERIAL_DIR, "MI_VB_" + slot, maps=maps[surface] if surface else None, scalars=scalars,
+            MATERIAL_DIR, "MI_VB_" + slot + MATERIAL_ENDING, maps=maps[surface] if surface else None, scalars=scalars,
             colours={"Tint": vb_assets.srgb_to_linear(colour)})
     slots = list(outfit.get_editor_property("materials"))
     missing = []
@@ -587,7 +636,7 @@ def main():
         # Instead of the built T-shirt and shorts: loose cloth under the coat would show through it in motion.
         built = [part.get_editor_property("mesh").get_name() for part in clothes]
         clothes = [setup_outfit(body.get_editor_property("mesh"))]
-        log(f"clothes: the outfit instead of the built {built}")
+        log(f"clothes: the outfit ({REVISION} revision, {OUTFIT_MESH}) instead of the built {built}")
     elif OUTFIT_COLOURS:
         copies = {}     # built material's name -> our recoloured copy (the outfit uses each on several slots)
 
