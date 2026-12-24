@@ -1,0 +1,115 @@
+Continue the existing Vaultborn master overhaul.
+
+I have reviewed the latest GitHub commit 8a672cf.
+
+Read Docs/VisualOverhaul/PROGRESS.md and continue from
+the current implementation.
+
+Do not restart the analysis or repeat completed work.
+
+PRIORITY 1 — FINISH MILESTONE 1
+
+Run the following existing automated tests individually
+when sufficient memory is available:
+
+- Mode 6: Character appearance.
+- Mode 5: Sprint and foot sliding.
+- Mode 1: Course traversal.
+- Mode 2: Wall running.
+- Mode 7: Weapon handling.
+- Mode 12: Stage wall running.
+
+Inspect actual screenshots and consecutive movement frames.
+
+Check the corrected coat for penetration against the
+legs, torso, scabbard, sword and environment.
+
+Implement appropriate scabbard clearance for the
+existing swinging coat physics.
+
+Inspect the boots again. The previous pleating has
+improved, but the new geometry appears excessively
+rounded and raised around the toes.
+
+Investigate the boot instep shaping, toe profile,
+sole silhouette and remaining surface distortions.
+
+Improve the anatomical shape using realistic fitted
+leather combat boots as the design target.
+
+PRIORITY 2 — CONTINUE WITHOUT UNNECESSARY WAITING
+
+If Unreal testing is blocked by available memory,
+continue independent implementation immediately.
+
+Do not spend the entire session waiting for memory.
+
+Continue with:
+
+- Garment UV layout.
+- Baked material maps.
+- Leather grain and roughness variation.
+- Silver vine embroidery.
+- Clothing seams and stitching.
+- Facial blinking.
+- Eye movement.
+- Idle breathing.
+- Existing unused locomotion animations.
+- Animation asset inventory.
+- Independent combat architecture.
+
+Preserve all existing memory protections.
+
+PRIORITY 3 — ANIMATION REQUIREMENTS
+
+Create Docs/ANIMATION_ACQUISITION_PLAN.md.
+
+Identify every missing animation required for:
+
+- Realistic sprinting.
+- Wall running.
+- Advanced parkour.
+- Sword drawing and sheathing.
+- One-handed combat.
+- Two-handed combat.
+- Parrying.
+- Counterattacks.
+- Unarmed martial arts.
+- Aerial combat.
+- Demonic transformation.
+- Flight.
+
+For each missing animation, specify:
+
+- Required animation name.
+- Purpose.
+- Compatible skeleton.
+- Free licensed source if available.
+- Paid alternative if necessary.
+- Exact source URL.
+- Retargeting requirements.
+- Whether an original procedural solution is practical.
+
+Do not purchase anything.
+
+PRIORITY 4 — CONTINUE THE MASTER OVERHAUL
+
+Continue systematically through all remaining milestones.
+
+Do not stop after completing the outfit.
+
+Do not treat unavailable animations as a reason to
+stop developing independent gameplay logic.
+
+Maintain PROGRESS.md with accurate implementation
+and verification status.
+
+Before finishing each session, clearly distinguish:
+
+- Implemented and tested.
+- Implemented but untested.
+- Missing assets.
+- Hardware limitations.
+- Remaining implementation.
+
+Continue working now.
