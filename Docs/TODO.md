@@ -1,6 +1,6 @@
 # TODO
 
-> Last updated: 2026-12-23. Owner: **You** = needs you, **Claude** = I can do it (with your approval where noted).
+> Last updated: 2026-12-24. Owner: **You** = needs you, **Claude** = I can do it (with your approval where noted).
 > The hero is **Kael, the Exiled Heir** since your brief of 2026-12-22 (`CHARACTER_DESIGN.md`). Files made earlier still say "Ren" in their names.
 
 ## Done
@@ -24,6 +24,7 @@
 - [x] All work merged into `main` (2026-12-23, your request).
 - [x] **Left hand on the scabbard** (2026-12-23): when he stands or walks with the sword at his hip, his left hand holds the scabbard; it lets go when he runs, jumps, climbs or draws. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_HandFront.png` and `VBAuto_Look_HandBack.png`.
 - [x] **Stage 1 is a level, and the game starts in it** (2026-12-23): the Forecourt of the Eclipse Gate, a palace court with a pool, braziers, an arcade and a domed gate under the black sun. Pictures from the game: `Saved\Screenshots\WindowsEditor\VBAuto_View_Start.png` (what you see on Play), `VBAuto_View_5_Pool.png`, `VBAuto_View_1_Court.png` and five more `VBAuto_View_*.png`.
+- [x] **The coat's tails swing** (2026-12-24): they hang when he stands, stream behind him when he runs, and open at the slits. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_SprintSide.png`, `VBAuto_Jog.png`, `VBAuto_Stop.png`.
 - [x] **The hero wears his coat** (2026-12-23, second version): long black leather coat with a standing collar, blue lining and silver clasps, a black shirt at the throat, silver plates on the right arm and a guard on the left forearm, trousers, boots, gloves, belts, modelled by Claude on his own body. Tested in the game standing, sprinting and climbing. Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Drawn_Right.png`, `VBAuto_Look_Upper.png`, `VBAuto_Look_Back.png`; design views in `Art\Characters\Ren\Outfit\`.
 
 ## Now (You): five things only you can do
@@ -41,18 +42,23 @@
 
 Known and not done yet: he has no animation for drawing or changing the sword (it changes place at once).
 
-### 3. Free memory so Claude can test in the game and rebuild the hero (5 minutes)
+### 3. Run the hero's rebuild once (10 minutes)
 
-- **Game tests need about 9 GB of free memory.** On the afternoon of 2026-12-23 the PC had 1 to 5 GB: VS Code used 7.5 GB (many windows), a Node dev server 4 to 9 GB, VS Code's C++ checker 3 GB. At about 14:45 some 10 GB was free and all the waiting tests ran. When memory is short again, Claude can build but not test.
-- **Drive C: is nearly full** (4 GB free at 14:40 on 2026-12-23). Windows grows its swap file there when memory runs short. Freeing space on C: helps as much as closing programs.
-- **The hero's rebuild needs about 16 GB.** The swept-back hair and the steel-blue eyes are already in the game. The rebuild makes them a full part of the character (needed before the game can be packaged for other PCs) and sets his height.
+What it is: the hero gets the skin of a younger face (the design says 25 to 30). Two of its three stages are done. The last one needs about **24 GB of free memory**, and this PC only has that with VS Code closed, so Claude cannot start it from inside VS Code. On 2026-12-23 it was stopped twice for lack of memory; nothing broke.
 
 1. Save your work in your other projects.
-2. Close what you can do without for about 30 minutes: other VS Code windows (keep the one with Claude), running dev servers and builds (`npm run dev`, `tsc`), Chrome, Steam, ChatGPT, Telegram.
-3. Keep the Unreal Editor closed.
-4. Tell Claude: "memory is free".
+2. Close **all** VS Code windows, running dev servers and builds (`npm run dev`, `tsc`), Chrome, Steam, ChatGPT, Telegram. Keep the Unreal Editor closed.
+3. Press the **Windows key**, type `PowerShell`, press **Enter**. A blue or black window opens.
+4. Copy this line, paste it into that window (right-click pastes) and press **Enter**:
+   `powershell -ExecutionPolicy Bypass -File "D:\work\prince-of-persia\Tools\Run\rebuild_ren.ps1" -From build`
+5. Wait. It first waits until enough memory is free, then works for about 6 minutes. It is finished when it prints `finished through the build stage`.
+   - If it prints `gave up`: too little memory was free for 40 minutes. Close more programs and run the line again.
+   - If it prints `did NOT finish`: tell Claude; the log says why.
+6. Open VS Code again and tell Claude: "rebuild done". Claude then checks the new face in the game and shows you pictures.
 
-Game tests alone need about 9 GB free.
+Other things to know about memory:
+- **Game tests need about 9 GB free.** When memory is short, Claude can build but not test.
+- **Drive C: is nearly full** (4 GB free at 14:40 on 2026-12-23). Windows grows its swap file there when memory runs short. Freeing space on C: helps as much as closing programs.
 
 ### 4. Look at the hero's clothes and say what you think (10 minutes)
 
@@ -156,7 +162,7 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] Swept-back hair from MetaHuman Creator's library, bound to his head (2026-12-23, look test passed).
 - [x] Steel-blue eyes through our own copies of the eye materials (2026-12-23, look test passed).
 - [x] Hair silver instead of grey, stubble removed, the skin's lines drawn weaker (2026-12-23, look test passed). Pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Face.png`, `VBAuto_Look_Upper.png`.
-- [ ] Hero rebuild for the new brief: a younger skin, hair and eye colour as part of the MetaHuman, height; then scars. Needs about 16 GB of free memory (above).
+- [ ] Hero rebuild for the new brief: a younger skin, hair and eye colour as part of the MetaHuman, height; then scars. Its last stage needs about 24 GB of free memory, which only fits with VS Code closed: "Now" item 3 above.
 - [x] Sprint and course tests with the new hero and the sword (2026-12-23, passed).
 - [x] Sword hand: the fingers close around the grip (2026-12-23, autopilot-tested).
 - [ ] Sword handling, the rest: draw / sheathe / change-of-form animations (need a source); particles; ribbon as real cloth (since 2026-12-23 it hangs and flows as a bending chain).
