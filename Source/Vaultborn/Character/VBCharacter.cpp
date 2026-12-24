@@ -24,11 +24,14 @@
 #include "AnimationRuntime.h"
 #include "Character/VBAttachmentSet.h"
 #include "Character/VBBodyLook.h"
+#include "Core/VBGraphics.h"
 #include "GroomComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/App.h"
+#include "ProfilingDebugging/CsvProfiler.h"
 #include "ReferenceSkeleton.h"
 #include "Movement/VBCharacterMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
@@ -59,8 +62,19 @@ namespace VBCharacterCVars
 		TEXT("7 = weapon test: the sword put away, drawn, changing form and on the back, one screenshot each.\n")
 		TEXT("8 = hair probe: a close-up of the hair while lighting parts are switched off one at a time.\n")
 		TEXT("9 = level views: a screenshot of the game as it starts, then one through every camera actor tagged VBView.\n")
+		TEXT("10 = preset sweep: Low to Cinematic at the start view, a screenshot and the measured frame time of each.\n")
+		TEXT("11 = run to the level's goal (an actor tagged VBGoal): jump where the floor ends and when blocked.\n")
+		TEXT("12 = the wall run of 2, from the level's test spot (an actor tagged VBTestWallRun, the wall on its left).\n")
 		TEXT("Every mode stands still for the first 2.5 seconds (loading hitches), then starts.\n")
 		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall / dodges (Saved/Screenshots)."),
+		ECVF_Cheat);
+
+	static int32 AutoRunGpuProfile = 0;
+	static FAutoConsoleVariableRef CVarAutoRunGpuProfile(
+		TEXT("vb.Debug.AutoRunGpuProfile"),
+		AutoRunGpuProfile,
+		TEXT("1 = the level views test (AutoRun 9) also writes the graphics card's time per render pass to the log,\n")
+		TEXT("once per view, right after the view's screenshot (the engine's ProfileGPU)."),
 		ECVF_Cheat);
 
 	static int32 FootSlide = 0;
@@ -406,6 +420,49 @@ float AVBCharacter::GetWorldTime() const
 	return World ? World->GetTimeSeconds() : 0.f;
 }
 
+void AVBCharacter::RememberSafeGround()
+{
+	// Twice in the time a jog covers four metres: the older sample then lies a few steps back from any edge.
+	const float SafeGroundInterval = 0.35f;
+	const UVBCharacterMovementComponent* Move = GetVBMovement();
+	const float Now = GetWorldTime();
+	if (Now - SafeGroundTime < SafeGroundInterval || !Move->IsMovingOnGround() || !Move->CurrentFloor.IsWalkableFloor())
+	{
+		return;
+	}
+	// Ground that can move away (a platform, a crate) is no place to come back to.
+	const UPrimitiveComponent* Floor = Move->CurrentFloor.HitResult.GetComponent();
+	if (!Floor || Floor->Mobility != EComponentMobility::Static)
+	{
+		return;
+	}
+	SafeGroundTime = Now;
+	SafeGroundLocation[1] = SafeGroundCount > 0 ? SafeGroundLocation[0] : GetActorLocation();
+	SafeGroundRotation[1] = SafeGroundCount > 0 ? SafeGroundRotation[0] : GetActorRotation();
+	SafeGroundLocation[0] = GetActorLocation();
+	SafeGroundRotation[0] = GetActorRotation();
+	SafeGroundCount = FMath::Min(SafeGroundCount + 1, 2);
+}
+
+void AVBCharacter::FellOutOfWorld(const UDamageType& DmgType)
+{
+	if (SafeGroundCount == 0)
+	{
+		Super::FellOutOfWorld(DmgType);   // never stood anywhere: nothing to return to
+		return;
+	}
+	const FVector FellAt = GetActorLocation();
+	UVBCharacterMovementComponent* Move = GetVBMovement();
+	Move->StopMovementImmediately();
+	Move->SetMovementMode(MOVE_Falling);   // also ends a hang, a wall run or a vault he fell out of the world in
+	// A finger above where he stood, so he settles onto the ground instead of starting inside it.
+	TeleportTo(SafeGroundLocation[1] + FVector(0.f, 0.f, 2.f), SafeGroundRotation[1], false, true);
+	// The newer sample may be the edge he went over: forget it, so a second fall right away comes back here too.
+	SafeGroundLocation[0] = SafeGroundLocation[1];
+	SafeGroundRotation[0] = SafeGroundRotation[1];
+	UE_LOG(LogVaultborn, Display, TEXT("Fell out of the world at %s; back on the ground at %s"), *FellAt.ToCompactString(), *SafeGroundLocation[1].ToCompactString());
+}
+
 void AVBCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
@@ -645,6 +702,11 @@ void AVBCharacter::Tick(float DeltaSeconds)
 	}
 
 	UpdateMeshOffset(DeltaSeconds);
+	RememberSafeGround();
+
+	// The player's motion blur option (vb.Graphics.MotionBlur) is a setting of this camera, not of the level.
+	FollowCamera->PostProcessSettings.bOverride_MotionBlurAmount = true;
+	FollowCamera->PostProcessSettings.MotionBlurAmount = VBGraphics::GetMotionBlurAmount();
 
 	// Sprint camera: slightly wider, slightly further back, trailing a little more. All three blend together.
 	SprintCameraAlpha = FMath::FInterpTo(SprintCameraAlpha, Move->IsSprinting() ? 1.f : 0.f, DeltaSeconds, FOVInterpSpeed);
@@ -765,7 +827,7 @@ void AVBCharacter::DrawMovementDebug() const
 }
 
 #if !UE_BUILD_SHIPPING
-void AVBCharacter::AutoRunScreenshot(const TCHAR* Name, uint16 Bit)
+void AVBCharacter::AutoRunScreenshot(const TCHAR* Name, uint32 Bit)
 {
 	if ((AutoRunShotsTaken & Bit) == 0)
 	{
@@ -792,7 +854,7 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 			DisableInput(Player);
 		}
 	}
-	const int32 Mode = VBCharacterCVars::AutoRun;
+	int32 Mode = VBCharacterCVars::AutoRun;
 	if (Mode == 5)
 	{
 		TickAutoSprintTest();
@@ -817,6 +879,71 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	{
 		TickAutoLevelViews();
 		return;
+	}
+	if (Mode == 10)
+	{
+		TickAutoPresetSweep();
+		return;
+	}
+	if (Mode == 11)
+	{
+		// Straight at the level's goal, wherever he stands: a fall that put him back somewhere else changes nothing.
+		static const FName GoalTag(TEXT("VBGoal"));
+		if (!bAutoRunGoalSearched)
+		{
+			bAutoRunGoalSearched = true;
+			for (TActorIterator<AActor> It(GetWorld()); It && !AutoRunGoal.IsValid(); ++It)
+			{
+				if (It->Tags.Contains(GoalTag))
+				{
+					AutoRunGoal = *It;
+				}
+			}
+			if (!AutoRunGoal.IsValid())
+			{
+				UE_LOG(LogVaultborn, Warning, TEXT("AutoRun: this level has no actor tagged VBGoal; nothing to run to"));
+			}
+		}
+		if (!AutoRunGoal.IsValid() || bAutoRunGoalReached)
+		{
+			return;
+		}
+		const FVector ToGoal = AutoRunGoal->GetActorLocation() - GetActorLocation();
+		if (ToGoal.Size2D() < 150.f)
+		{
+			bAutoRunGoalReached = true;
+			AutoRunScreenshot(TEXT("Goal"), 16384);
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: goal reached after %.1f s"), GetWorldTime() - 2.5f);
+			return;
+		}
+		AutoRunDirection = ToGoal.GetSafeNormal2D();
+		// What the player sees on the way: a picture every 3 seconds.
+		if (GetWorldTime() - AutoRunSeriesTime >= 3.f && GetWorldTime() > 4.f)
+		{
+			AutoRunSeriesTime = GetWorldTime();
+			const FString Name = FString::Printf(TEXT("VBAuto_Run_%02d"), ++AutoRunSeriesCount);
+			FScreenshotRequest::RequestScreenshot(Name, false, false);
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot %s at X %.0f"), *Name, GetActorLocation().X);
+		}
+	}
+	if (Mode == 12)
+	{
+		// The wall-run test of mode 2, from the level's own test spot.
+		static const FName SpotTag(TEXT("VBTestWallRun"));
+		if (AutoRunDirection.IsNearlyZero())
+		{
+			for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+			{
+				if (It->Tags.Contains(SpotTag))
+				{
+					TeleportTo(It->GetActorLocation(), It->GetActorRotation(), false, true);
+					Controller->SetControlRotation(It->GetActorRotation());
+					UE_LOG(LogVaultborn, Display, TEXT("AutoRun: wall-run test from %s"), *It->GetActorLocation().ToCompactString());
+					break;
+				}
+			}
+		}
+		Mode = 2;
 	}
 	if (AutoRunDirection.IsNearlyZero())
 	{
@@ -899,7 +1026,7 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 		return;   // let traversal finish
 	}
 	// Wall tests (2/3) are one-shot: once the move is done and we are back on the ground, stand still.
-	if (Mode >= 2 && bAutoRunDidTraversal && Move->IsMovingOnGround())
+	if (Mode >= 2 && Mode <= 4 && bAutoRunDidTraversal && Move->IsMovingOnGround())
 	{
 		return;
 	}
@@ -920,11 +1047,20 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 
 	if (!Move->IsMovingOnGround())
 	{
-		if (Mode == 1)
+		if (Mode == 1 || Mode == 11)
 		{
 			AutoRunTimer = 0.f;
 		}
+		if (Mode == 11 && AutoRunGapJumpTime > 0.f && GetWorldTime() - AutoRunGapJumpTime > 0.3f)
+		{
+			AutoRunScreenshot(TEXT("Gap"), 8192);
+		}
 		return;
+	}
+	if (Mode == 11 && AutoRunGapJumpTime > 0.f)
+	{
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: landed at X %.0f, %.2f s after the jump"), GetActorLocation().X, GetWorldTime() - AutoRunGapJumpTime);
+		AutoRunGapJumpTime = 0.f;
 	}
 
 	// Modes 2/3: jump once a wall is close ahead. Mode 1: jump when blocked for a moment.
@@ -937,7 +1073,7 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: dodge"));
 		}
 	}
-	else if (Mode >= 2)
+	else if (Mode == 2 || Mode == 3)
 	{
 		FHitResult Hit;
 		const FVector Start = GetActorLocation();
@@ -950,6 +1086,20 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 		if (Move->Velocity.Size2D() >= 100.f)
 		{
 			AutoRunTimer = 0.f;
+		}
+		if (Mode == 11 && !bJump)
+		{
+			// Where the floor ends a step ahead: jump.
+			FHitResult Hit;
+			const FVector Ahead = GetActorLocation() + AutoRunDirection * 70.f;
+			const float Down = GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 150.f;
+			const FCollisionQueryParams Params(SCENE_QUERY_STAT(VBAutoRunFloor), false, this);
+			if (!GetWorld()->LineTraceSingleByChannel(Hit, Ahead, Ahead - FVector(0.f, 0.f, Down), ECC_Visibility, Params))
+			{
+				bJump = true;
+				AutoRunGapJumpTime = GetWorldTime();
+				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: the floor ends ahead, jump at X %.0f (speed %.0f)"), GetActorLocation().X, Move->Velocity.Size2D());
+			}
 		}
 	}
 	if (bJump)
@@ -1118,6 +1268,8 @@ void AVBCharacter::TickAutoLevelViews()
 			return ViewName(A.Get()) < ViewName(B.Get());
 		});
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: level views: the start view and %d camera(s)"), AutoViewCameras.Num());
+		// The engine's own frame recorder runs alongside (Saved/Profiling/CSV): game, render and GPU time per frame.
+		GEngine->Exec(GetWorld(), TEXT("csvprofile start"));
 	}
 	const int32 Views = AutoViewCameras.Num() + 1;
 	const int32 Step = FMath::FloorToInt32(T / StepSeconds);       // 0 = the start view, then the cameras
@@ -1126,21 +1278,117 @@ void AVBCharacter::TickAutoLevelViews()
 		if (AutoTestStep <= Views)
 		{
 			AutoTestStep = Views + 1;
+			GEngine->Exec(GetWorld(), TEXT("csvprofile stop"));
+		}
+		// The recorder writes its file over the next frames: the test's end is announced once that has had time.
+		if (AutoTestStep == Views + 1 && T > Views * StepSeconds + 4.f)
+		{
+			AutoTestStep = Views + 2;
 			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: level views done"));
 		}
 		return;
 	}
 	AActor* Camera = Step > 0 ? AutoViewCameras[Step - 1].Get() : nullptr;
+	const FString Name = Camera ? FString::Printf(TEXT("View_%s"), *ViewName(Camera)) : FString(TEXT("View_Start"));
 	if (Camera && Player->GetViewTarget() != Camera)
 	{
 		Player->SetViewTarget(Camera);
 	}
-	if (T - Step * StepSeconds > 2.f && AutoTestStep <= Step)
+	// Frame time: measured over the second second of each view, once the view has settled and before its picture.
+	const float InStep = T - Step * StepSeconds;
+	if (InStep < 1.f)
+	{
+		if (AutoPerfFrames != 0)
+		{
+			AutoPerfSeconds = 0.0;
+			AutoPerfFrames = 0;
+		}
+	}
+	else if (AutoTestStep <= Step)
+	{
+		if (AutoPerfFrames == 0)
+		{
+			CSV_EVENT_GLOBAL(TEXT("%s"), *Name);
+		}
+		AutoPerfSeconds += FApp::GetDeltaTime();
+		++AutoPerfFrames;
+	}
+	if (InStep > 2.f && AutoTestStep <= Step)
 	{
 		AutoTestStep = Step + 1;
-		const FString Name = Camera ? FString::Printf(TEXT("View_%s"), *ViewName(Camera)) : FString(TEXT("View_Start"));
+		const double Ms = AutoPerfFrames > 0 ? 1000.0 * AutoPerfSeconds / AutoPerfFrames : 0.0;
 		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("VBAuto_%s"), *Name), false, false);
-		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot VBAuto_%s"), *Name);
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot VBAuto_%s (%.1f ms a frame, %.0f fps, over %d frames)"), *Name, Ms, Ms > 0.0 ? 1000.0 / Ms : 0.0, AutoPerfFrames);
+	}
+	// Where the graphics card's time goes, per render pass: after the picture, so that it disturbs neither.
+	if (VBCharacterCVars::AutoRunGpuProfile != 0 && InStep > 2.2f && AutoGpuProfiledStep != Step)
+	{
+		AutoGpuProfiledStep = Step;
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: GPU profile of %s"), *Name);
+		GEngine->Exec(GetWorld(), TEXT("ProfileGPU"));
+	}
+}
+
+void AVBCharacter::TickAutoPresetSweep()
+{
+	// From world time 8 s, six seconds per preset, Low first: switch, let the picture settle for 3.5 s (the
+	// lighting rebuilds itself after a change of quality), measure frame times for 2 s, then the screenshot.
+	const float StepSeconds = 6.f;
+	const float T = GetWorldTime() - 8.f;
+	if (T < 0.f)
+	{
+		return;
+	}
+	if (AutoTestStep < 0)
+	{
+		AutoTestStep = 0;
+		AutoPresetAtStart = VBGraphics::GetPreset();
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: preset sweep; in use at the start: %s"), VBGraphics::GetPresetName(AutoPresetAtStart));
+		GEngine->Exec(GetWorld(), TEXT("csvprofile start"));
+	}
+	const int32 Step = FMath::FloorToInt32(T / StepSeconds);
+	if (Step >= VBGraphics::PresetCount)
+	{
+		if (AutoTestStep < 100)
+		{
+			AutoTestStep = 100;
+			GEngine->Exec(GetWorld(), TEXT("csvprofile stop"));
+			if (AutoPresetAtStart >= 0)
+			{
+				VBGraphics::SetPreset(AutoPresetAtStart, false);
+			}
+		}
+		if (AutoTestStep == 100 && T > VBGraphics::PresetCount * StepSeconds + 4.f)
+		{
+			AutoTestStep = 101;
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: preset sweep done"));
+		}
+		return;
+	}
+	const float InStep = T - Step * StepSeconds;
+	if (AutoTestStep == Step * 2)
+	{
+		AutoTestStep = Step * 2 + 1;
+		VBGraphics::SetPreset(Step, false);
+		AutoPerfSeconds = 0.0;
+		AutoPerfFrames = 0;
+	}
+	if (InStep > 3.5f && AutoTestStep == Step * 2 + 1)
+	{
+		if (AutoPerfFrames == 0)
+		{
+			CSV_EVENT_GLOBAL(TEXT("Preset_%s"), VBGraphics::GetPresetName(Step));
+		}
+		AutoPerfSeconds += FApp::GetDeltaTime();
+		++AutoPerfFrames;
+		if (InStep > 5.5f)
+		{
+			AutoTestStep = Step * 2 + 2;
+			const double Ms = 1000.0 * AutoPerfSeconds / AutoPerfFrames;
+			const FString Name = FString::Printf(TEXT("VBAuto_Preset_%d_%s"), Step, VBGraphics::GetPresetName(Step));
+			FScreenshotRequest::RequestScreenshot(Name, false, false);
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot %s (%.1f ms a frame, %.0f fps, over %d frames)"), *Name, Ms, 1000.0 / Ms, AutoPerfFrames);
+		}
 	}
 }
 

@@ -33,6 +33,12 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
+	/**
+	 * The engine calls this when an actor drops below the level's kill height (World Settings > Kill Z), and its
+	 * own answer is to destroy the actor. The hero is put back on the ground he last stood on instead.
+	 */
+	virtual void FellOutOfWorld(const UDamageType& DmgType) override;
+
 	UFUNCTION(BlueprintPure, Category = "Vaultborn|Movement")
 	UVBCharacterMovementComponent* GetVBMovement() const;
 
@@ -207,10 +213,20 @@ private:
 	/** Current lean back while running up a wall (degrees), smoothed. */
 	float MeshPitch = 0.f;
 
+	/**
+	 * Where he last stood on solid ground: two samples, the newer first, one every SafeGroundInterval seconds.
+	 * A fall out of the world returns him to the older one: the newer may be the very edge he fell from.
+	 */
+	void RememberSafeGround();
+	FVector SafeGroundLocation[2];
+	FRotator SafeGroundRotation[2];
+	int32 SafeGroundCount = 0;
+	float SafeGroundTime = 0.f;
+
 #if !UE_BUILD_SHIPPING
 	/** Developer test pilot (vb.Debug.AutoRun). */
 	void TickAutoRun(float DeltaSeconds);
-	void AutoRunScreenshot(const TCHAR* Name, uint16 Bit);
+	void AutoRunScreenshot(const TCHAR* Name, uint32 Bit);
 	/** AutoRun 5: jog, hold sprint, release, stop - along the open lane. */
 	void TickAutoSprintTest();
 	/** AutoRun 6: stand still while the camera looks at the hero from the front, the side and the back. */
@@ -226,6 +242,23 @@ private:
 	 */
 	void TickAutoLevelViews();
 	TArray<TWeakObjectPtr<AActor>> AutoViewCameras;
+	/**
+	 * AutoRun 10: the five graphics presets one after the other at the start view; a screenshot and the measured
+	 * frame time of each. The preset that was in use comes back at the end and nothing is written to the settings.
+	 */
+	void TickAutoPresetSweep();
+	int32 AutoPresetAtStart = -1;
+	int32 AutoGpuProfiledStep = -1;
+	/** Frame times of the current measuring window (modes 9 and 10): real seconds and frames. */
+	double AutoPerfSeconds = 0.0;
+	int32 AutoPerfFrames = 0;
+	/** AutoRun 11: the level's goal (an actor tagged VBGoal), when the pilot last jumped because the floor ended. */
+	TWeakObjectPtr<AActor> AutoRunGoal;
+	float AutoRunGapJumpTime = 0.f;
+	float AutoRunSeriesTime = 0.f;
+	int32 AutoRunSeriesCount = 0;
+	bool bAutoRunGoalSearched = false;
+	bool bAutoRunGoalReached = false;
 	/**
 	 * Points the camera for a test shot. ArmLength 0 = the gameplay camera; otherwise a portrait lens aimed
 	 * Height above the capsule centre and Forward in front of it (for what the hero holds out).
@@ -252,7 +285,7 @@ private:
 	float AutoRunTimer = 0.f;
 	float AutoRunWallRunTime = 0.f;
 	float AutoRunWallClimbTime = 0.f;
-	uint16 AutoRunShotsTaken = 0;
+	uint32 AutoRunShotsTaken = 0;
 	bool bAutoRunInputOff = false;
 	bool bAutoRunDidTraversal = false;
 	bool bAutoRunWasHanging = false;
