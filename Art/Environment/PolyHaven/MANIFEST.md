@@ -6,6 +6,7 @@ Downloaded by `Tools/download_polyhaven.py`; run it again to restore missing fil
 
 Texture maps (2K JPG): `diff` base colour (sRGB) | `nor_dx` normal map, DirectX convention, as Unreal
 expects | `arm` packed AO (R), roughness (G), metallic (B), linear | `disp` height, linear.
+Skies (`HDRIs/`): one 4K Radiance `.hdr` file, the whole sky in one picture.
 
 | Asset id | What it is / use | Page | Licence | Author | Folder | Files | Size |
 |---|---|---|---|---|---|---|---|
@@ -28,7 +29,15 @@ expects | `arm` packed AO (R), roughness (G), metallic (B), linear | `disp` heig
 | `brass_vase_03` | Brass vase (20 cm tall; scale up for a floor urn) | https://polyhaven.com/a/brass_vase_03 | CC0 | Rico Cilliers | `Art/Environment/PolyHaven/Models/brass_vase_03/` | brass_vase_03_2k.fbx, brass_vase_03_diff_2k.jpg, brass_vase_03_nor_dx_2k.jpg, brass_vase_03_arm_2k.jpg | 5.3 MB |
 | `planter_pot_clay` | Clay planter pot (27 cm wide) | https://polyhaven.com/a/planter_pot_clay | CC0 | Amal Kumar | `Art/Environment/PolyHaven/Models/planter_pot_clay/` | planter_pot_clay_2k.fbx, planter_pot_clay_diff_2k.jpg, planter_pot_clay_nor_dx_2k.jpg, planter_pot_clay_arm_2k.jpg | 6.0 MB |
 | `brass_diya_lantern` | Brass oil lantern (38 cm tall) | https://polyhaven.com/a/brass_diya_lantern | CC0 | Bhargav Kubal | `Art/Environment/PolyHaven/Models/brass_diya_lantern/` | brass_diya_lantern_2k.fbx, brass_diya_lantern_diff_2k.jpg, brass_diya_lantern_nor_dx_2k.jpg, brass_diya_lantern_arm_2k.jpg, brass_diya_lantern_emissive_2k.jpg, brass_diya_lantern_opacity_2k.png | 6.4 MB |
+| `medieval_blocks_03` | Large grey ashlar blocks: the city's walls, gatehouse, towers (FK_Wall) | https://polyhaven.com/a/medieval_blocks_03 | CC0 | Rob Tuytel | `Art/Environment/PolyHaven/Textures/medieval_blocks_03/` | medieval_blocks_03_diff_2k.jpg, medieval_blocks_03_nor_dx_2k.jpg, medieval_blocks_03_arm_2k.jpg, medieval_blocks_03_disp_2k.jpg | 11.2 MB |
+| `rock_wall_08` | Dark rough coursed stone: bridge piers, wall foot, buttresses (FK_Rough) | https://polyhaven.com/a/rock_wall_08 | CC0 | Amal Kumar | `Art/Environment/PolyHaven/Textures/rock_wall_08/` | rock_wall_08_diff_2k.jpg, rock_wall_08_nor_dx_2k.jpg, rock_wall_08_arm_2k.jpg, rock_wall_08_disp_2k.jpg | 11.3 MB |
+| `cobblestone_floor_08` | Grey cobbles: the bridge deck and the streets (FK_Cobble) | https://polyhaven.com/a/cobblestone_floor_08 | CC0 | Rob Tuytel | `Art/Environment/PolyHaven/Textures/cobblestone_floor_08/` | cobblestone_floor_08_diff_2k.jpg, cobblestone_floor_08_nor_dx_2k.jpg, cobblestone_floor_08_arm_2k.jpg, cobblestone_floor_08_disp_2k.jpg | 7.7 MB |
+| `patterned_slate_tiles` | Black slate slabs: the court before the gates (FK_Slate) | https://polyhaven.com/a/patterned_slate_tiles | CC0 | Dimitrios Savva | `Art/Environment/PolyHaven/Textures/patterned_slate_tiles/` | patterned_slate_tiles_diff_2k.jpg, patterned_slate_tiles_nor_dx_2k.jpg, patterned_slate_tiles_arm_2k.jpg, patterned_slate_tiles_disp_2k.jpg | 9.3 MB |
+| `roof_slates_03` | Grey roof slates: spires and roofs (FK_Roof) | https://polyhaven.com/a/roof_slates_03 | CC0 | Rob Tuytel | `Art/Environment/PolyHaven/Textures/roof_slates_03/` | roof_slates_03_diff_2k.jpg, roof_slates_03_nor_dx_2k.jpg, roof_slates_03_arm_2k.jpg, roof_slates_03_disp_2k.jpg | 8.6 MB |
+| `velour_velvet` | Red velvet: the kingdom's banners and market cloth (FK_Banner) | https://polyhaven.com/a/velour_velvet | CC0 | Rico Cilliers, colormass | `Art/Environment/PolyHaven/Textures/velour_velvet/` | velour_velvet_diff_2k.jpg, velour_velvet_nor_dx_2k.jpg, velour_velvet_arm_2k.jpg, velour_velvet_disp_2k.jpg | 12.0 MB |
+| `medieval_wood` | Dark studded planks: the gate's doors (FK_Door) | https://polyhaven.com/a/medieval_wood | CC0 | Rob Tuytel | `Art/Environment/PolyHaven/Textures/medieval_wood/` | medieval_wood_diff_2k.jpg, medieval_wood_nor_dx_2k.jpg, medieval_wood_arm_2k.jpg, medieval_wood_disp_2k.jpg | 7.2 MB |
+| `kloppenheim_07_puresky` | Night sky, the moon behind broken cloud: the sky and the sky's light | https://polyhaven.com/a/kloppenheim_07_puresky | CC0 | Greg Zaal, Jarod Guest | `Art/Environment/PolyHaven/HDRIs/kloppenheim_07_puresky/` | kloppenheim_07_puresky_4k.hdr | 19.4 MB |
 | `brown_leather` | Fine-grained dark leather; tint it to black in the material (coat, boots, gloves) | https://polyhaven.com/a/brown_leather | CC0 | Rob Tuytel | `Art/Characters/Ren/PolyHaven/brown_leather/` | brown_leather_albedo_2k.jpg, brown_leather_nor_dx_2k.jpg, brown_leather_arm_2k.jpg, brown_leather_disp_2k.jpg | 8.2 MB |
 | `denim_fabric_06` | Dark navy woven cloth (coat lining, trousers) | https://polyhaven.com/a/denim_fabric_06 | CC0 | Greg Zaal, Rico Cilliers | `Art/Characters/Ren/PolyHaven/denim_fabric_06/` | denim_fabric_06_diff_2k.jpg, denim_fabric_06_nor_dx_2k.jpg, denim_fabric_06_arm_2k.jpg, denim_fabric_06_disp_2k.jpg | 16.3 MB |
 
-**Total: 162.9 MB in 86 files (21 assets).**
+**Total: 249.5 MB in 115 files (29 assets).**

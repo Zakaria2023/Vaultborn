@@ -1,4 +1,4 @@
-"""Download the Poly Haven assets used by Vaultborn (Stage 1 environment and the hero's clothes).
+"""Download the Poly Haven assets used by Vaultborn (the stages' surfaces, props and sky, and the hero's clothes).
 
 Everything on polyhaven.com is CC0 (public domain): free for any use, no account, no attribution
 required. The authors are still listed in the manifest as a courtesy.
@@ -13,6 +13,7 @@ What it does
   * downloads the 2K files from https://dl.polyhaven.org into
         Art/Environment/PolyHaven/Textures/<asset id>/      tiling surface textures
         Art/Environment/PolyHaven/Models/<asset id>/        models (FBX) with a textures/ folder
+        Art/Environment/PolyHaven/HDRIs/<asset id>/         photographed skies (one 4K .hdr file each)
         Art/Characters/Ren/PolyHaven/<asset id>/            cloth and leather for the hero's outfit
   * skips every file that is already there with the right size, so it can be run again at any time;
   * refuses to start if the whole set would be larger than CAP_MB;
@@ -36,6 +37,7 @@ FILE_HOST = "https://dl.polyhaven.org/"
 USER_AGENT = "polyhaven-asset-fetcher/1.0"      # generic on purpose: no personal data is sent
 CAP_MB = 450
 RES = "2k"
+SKY_RES = "4k"                                  # a sky is seen all round: 2K would be a blur
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV_DIR = os.path.join(PROJECT_DIR, "Art", "Environment", "PolyHaven")
@@ -70,6 +72,15 @@ ASSETS = [
     ("brass_vase_03", "model", "Brass vase (20 cm tall; scale up for a floor urn)"),
     ("planter_pot_clay", "model", "Clay planter pot (27 cm wide)"),
     ("brass_diya_lantern", "model", "Brass oil lantern (38 cm tall)"),
+    # ---- Stage 1 "The Fallen Kingdom": a Gothic city at midnight in the rain
+    ("medieval_blocks_03", "texture", "Large grey ashlar blocks: the city's walls, gatehouse, towers (FK_Wall)"),
+    ("rock_wall_08", "texture", "Dark rough coursed stone: bridge piers, wall foot, buttresses (FK_Rough)"),
+    ("cobblestone_floor_08", "texture", "Grey cobbles: the bridge deck and the streets (FK_Cobble)"),
+    ("patterned_slate_tiles", "texture", "Black slate slabs: the court before the gates (FK_Slate)"),
+    ("roof_slates_03", "texture", "Grey roof slates: spires and roofs (FK_Roof)"),
+    ("velour_velvet", "texture", "Red velvet: the kingdom's banners and market cloth (FK_Banner)"),
+    ("medieval_wood", "texture", "Dark studded planks: the gate's doors (FK_Door)"),
+    ("kloppenheim_07_puresky", "hdri", "Night sky, the moon behind broken cloud: the sky and the sky's light"),
     # ---- hero outfit
     ("brown_leather", "cloth", "Fine-grained dark leather; tint it to black in the material (coat, boots, gloves)"),
     ("denim_fabric_06", "cloth", "Dark navy woven cloth (coat lining, trousers)"),
@@ -78,6 +89,7 @@ ASSETS = [
 GROUP_DIR = {
     "texture": lambda aid: os.path.join(ENV_DIR, "Textures", aid),
     "model": lambda aid: os.path.join(ENV_DIR, "Models", aid),
+    "hdri": lambda aid: os.path.join(ENV_DIR, "HDRIs", aid),
     "cloth": lambda aid: os.path.join(CLOTH_DIR, aid),
 }
 
@@ -114,7 +126,9 @@ def plan_asset(asset_id, group):
         wanted.append({"url": entry["url"], "dest": os.path.join(dest_dir, name),
                        "size": int(entry["size"]), "md5": entry.get("md5")})
 
-    if group == "model":
+    if group == "hdri":
+        add(files["hdri"][SKY_RES]["hdr"], out_dir)
+    elif group == "model":
         add(files["fbx"][RES]["fbx"], out_dir)
         for key, fmt in MODEL_MAPS:
             entry = files.get(key, {}).get(RES, {}).get(fmt)
@@ -158,6 +172,7 @@ def write_manifest(planned):
         "",
         "Texture maps (2K JPG): `diff` base colour (sRGB) | `nor_dx` normal map, DirectX convention, as Unreal",
         "expects | `arm` packed AO (R), roughness (G), metallic (B), linear | `disp` height, linear.",
+        "Skies (`HDRIs/`): one 4K Radiance `.hdr` file, the whole sky in one picture.",
         "",
         "| Asset id | What it is / use | Page | Licence | Author | Folder | Files | Size |",
         "|---|---|---|---|---|---|---|---|",

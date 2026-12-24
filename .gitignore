@@ -55,6 +55,7 @@ __pycache__/
 # --- Downloaded source art: restore with Tools/download_polyhaven.py (list: Art/Environment/PolyHaven/MANIFEST.md) ---
 Art/Environment/PolyHaven/Textures/
 Art/Environment/PolyHaven/Models/
+Art/Environment/PolyHaven/HDRIs/
 Art/Characters/Ren/PolyHaven/
 
 # --- Exports from Unreal that feed the Blender builds: write again with Tools/Unreal/export_ren_body.py ---
