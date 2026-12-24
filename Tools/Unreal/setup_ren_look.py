@@ -50,8 +50,11 @@ METALLIC_ATTRIBUTE = "57C3A161"      # first part of the engine's id for the Met
 # strand, WhiteMelininLow 0.15 for the darkest; function MF_Hair_SaltAndPeper), which the engine's hair colour
 # turns into a mid grey of about 0.3. Close to no pigment gives 0.8 to 0.9: silver-white. "Desat" takes the
 # remaining cream tint out of the white strands (1 = none left).
+# 2026-12-24: a little pigment again (0.02 for the lightest strand, 0.09 for the darkest; before: 0.0003 and
+# 0.0012). With next to none the hair was one chalk-white shape; the concept sheet (02_Kael.png) shows silver
+# with darker strands in it.
 HAIR_VALUES = {"Scatter": 1.0, "HairRoughness": 0.85, "RoughnessVariation": 0.0,
-               "WhiteMelininHigh": 0.0003, "WhiteMelininLow": 0.0012, "Desat": 1.0}
+               "WhiteMelininHigh": 0.02, "WhiteMelininLow": 0.09, "Desat": 1.0}
 
 # Facial hair left out of the look. The built MetaHuman has stubble (beard and moustache): the design sheet shows
 # a clean-shaven man of 25 to 30, and stubble adds years. () brings it back.
@@ -67,7 +70,12 @@ SKIN_INSTANCES = {"MI_Face_Skin_Baked_LOD1_VT": "MI_VB_Ren_Skin_LOD1", "MI_Face_
 SKIN_VALUES = {"Normal Global Strength Post-Bake": 0.45}
 
 # Head hair style. None keeps the style the MetaHuman was built with ("Hair_S_Messy", brushed up).
-# The design wants the hair swept back (Docs/CHARACTER_DESIGN.md, section 3). The complete way is to rebuild the
+# The concept sheet (Docs/Source/Kael_Visual_Fix/02_Kael.png) shows medium-length layered locks, swept back, with
+# loose strands over the forehead and longer hair at the neck. Of the 38 styles in MetaHuman Creator's library
+# "Hair_M_SideSweptFringe" is the nearest (tried on 2026-12-24: "Hair_M_Layered" is a centre-parted bob).
+# "Hair_S_SlickBack" was the style until then; its copy stays in the project, so naming it here and running
+# this script again brings the earlier look back.
+# The complete way is to rebuild the
 # MetaHuman with that style (build_ren_metahuman.py): the build shapes the hair to his head and makes its
 # far-distance versions, but it needs about 16 GB of free memory. Until this PC has that, the style is taken
 # straight from MetaHuman Creator's library: a copy of the groom, bound to his face mesh, with the engine
@@ -75,7 +83,7 @@ SKIN_VALUES = {"Normal Global Strength Post-Bake": 0.45}
 # Limits of this shortcut: only the full-detail strands are right (the hero's hair is held at full detail
 # anyway, decision D-021), and the copy still points at the library's card meshes and textures, which only an
 # editor build of the game can find.
-HAIR_STYLE = "Hair_S_SlickBack"
+HAIR_STYLE = "Hair_M_SideSweptFringe"
 HAIR_LIBRARY = "/MetaHumanCharacter/Optional/Grooms"
 HAIR_DIR = f"{LOOK_DIR}/Grooms"
 
