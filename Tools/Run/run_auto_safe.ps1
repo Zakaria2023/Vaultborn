@@ -1,5 +1,5 @@
-param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 2, [double]$MinFreeCommitGB = 1.5, [string]$Exec = "", [string]$Map = "/Game/Vaultborn/Maps/L_ParkourGym", [double]$WaitFreeGB = 0, [int]$WaitMinutes = 30, [int]$Tries = 3)
-# One game test: starts the standalone game (1280x720) with the test pilot "vb.Debug.AutoRun <Mode>", waits for a
+param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 2, [double]$MinFreeCommitGB = 1.5, [string]$Exec = "", [string]$Map = "/Game/Vaultborn/Maps/L_ParkourGym", [double]$WaitFreeGB = 0, [int]$WaitMinutes = 30, [int]$Tries = 3, [int]$ResX = 1280, [int]$ResY = 720)
+# One game test: starts the standalone game (1280x720, or -ResX / -ResY) with the test pilot "vb.Debug.AutoRun <Mode>", waits for a
 # marker line in the log, then closes the game. The log is Saved\Logs\vb_auto<Mode>.log, the pictures are in
 # Saved\Screenshots\WindowsEditor\. Stops the game early if the PC's free memory drops below the floor.
 # -WaitFreeGB: first wait (up to -WaitMinutes) until that much memory is free, and try again (up to -Tries)
@@ -21,7 +21,7 @@ function Invoke-GameTest {
     if (Test-Path $log) { Remove-Item $log -Force -Confirm:$false }
     $cmds = "vb.Debug.AutoRun $Mode"
     if ($Exec) { $cmds = "$cmds,$Exec" }     # extra console commands, comma separated
-    $gameArgs = "`"$proj\Vaultborn.uproject`" $Map -game -windowed -ResX=1280 -ResY=720 -log=$logName -ExecCmds=`"$cmds`""
+    $gameArgs = "`"$proj\Vaultborn.uproject`" $Map -game -windowed -ResX=$ResX -ResY=$ResY -log=$logName -ExecCmds=`"$cmds`""
     $p = Start-Process -FilePath $exe -ArgumentList $gameArgs -PassThru
     $found = $false; $peak = 0.0; $lowest = 999.0; $guard = $false
     for ($i = 0; $i -lt $MaxSeconds; $i++) {
