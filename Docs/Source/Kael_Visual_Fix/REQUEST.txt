@@ -1,0 +1,50 @@
+I have added a folder named Kael_Visual_Fix
+inside our project.
+
+Open and visually inspect ALL four reference images.
+
+Read START_HERE.md completely and execute its instructions.
+
+The current character and graphics are far below
+our intended visual quality.
+
+I am specifically rejecting the current character's
+visual appearance.
+
+The original 02_Kael.png concept is our primary
+character design reference.
+
+I want you to identify why the actual playable character
+does not match this design.
+
+Inspect the actual runtime character model, geometry,
+face, hair, clothing, materials, textures, skeleton,
+lighting and rendering configuration.
+
+You are authorized to redesign and replace the visual
+character assets inside the project while preserving
+the working gameplay systems and original assets.
+
+Do not simply change colors.
+Do not simply increase graphics settings.
+Do not simply add post-processing effects.
+Do not create another low-quality placeholder character.
+
+If the current model cannot achieve the required visual
+quality, prepare and implement a proper replacement
+pipeline using suitable 3D assets, Blender or MetaHuman
+where appropriate.
+
+Preserve all existing combat, parkour, movement,
+weapons, physics and progression systems.
+
+I want actual improvements inside the playable game.
+
+Provide real before-and-after in-engine screenshots
+when the editor is available.
+
+If professional character assets are missing,
+tell me exactly which assets we need and how
+to integrate them.
+
+Start implementing now.
