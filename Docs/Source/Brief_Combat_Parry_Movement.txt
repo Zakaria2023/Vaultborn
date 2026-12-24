@@ -1,0 +1,739 @@
+# MASTER TASK: COMPLETE STYLISH COMBAT, PARRYING AND CHARACTER MOVEMENT SYSTEM
+
+You are a senior Unreal Engine 5 gameplay programmer,
+combat designer, animation engineer, technical animator,
+and character physics specialist.
+
+We are developing an original realistic dark fantasy
+third-person action-adventure game called The Eclipse Saga.
+
+I want to completely upgrade the character's combat,
+parrying, defensive abilities, animation quality, weapon
+handling, and stylish movements.
+
+GAMEPLAY REFERENCES:
+
+- Devil May Cry 5: stylish combat and weapon switching.
+- Sekiro: precise defensive timing and parrying.
+- Prince of Persia: acrobatic combat and parkour.
+- God of War: weapon weight and impactful attacks.
+- Black Myth: Wukong: fluid supernatural combat.
+
+Use these games as gameplay references only.
+Create original animations, abilities and combat designs.
+
+Preserve all existing working gameplay systems.
+
+==================================================
+1. ADVANCED PARRYING SYSTEM
+==================================================
+
+Create a professional directional parrying system.
+
+DEFAULT CONTROLS:
+
+Q = Guard / Parry
+Left Ctrl = Dodge
+Left Mouse = Light Attack
+Right Mouse = Heavy Attack
+Space = Jump
+Shift = Sprint
+Middle Mouse = Lock-on
+1 / 2 = Switch equipped weapons
+X = Weapon transformation
+Alt + Light Attack = Equipped fighting style
+R = Throw shuriken
+F = Recall shuriken
+V = Devil transformation
+G = Flight
+
+Use Enhanced Input and preserve remappable controls.
+
+Implement four defensive outcomes:
+
+A. NORMAL BLOCK
+
+When the player holds Q:
+
+- Enter defensive stance.
+- Raise the equipped weapon or arms.
+- Reduce incoming blockable damage.
+- Apply appropriate posture damage.
+- React physically to the attack direction.
+- Slide backward slightly against powerful attacks.
+- Trigger guard break when posture is exhausted.
+
+B. PERFECT PARRY
+
+When the player presses Q immediately before impact:
+
+- Deflect the incoming attack.
+- Prevent damage from eligible attacks.
+- Stagger the attacker appropriately.
+- Open a counterattack window.
+- Generate Fury.
+- Trigger a unique defensive animation.
+- Generate directional impact particles.
+- Apply subtle camera feedback and hit-stop.
+
+Initial configurable timing:
+
+- Perfect parry window: 150 milliseconds.
+- Counterattack window: 600 milliseconds.
+- Failed parry recovery: 300 milliseconds.
+- Hit-stop: approximately 40–70 milliseconds.
+
+Treat these values as starting points for playtesting.
+
+Holding Q must not repeatedly generate perfect parries.
+
+Require a fresh guard input for each perfect parry.
+
+C. PERFECT DODGE
+
+When dodging immediately before an incoming attack:
+
+- Activate a brief perfect dodge effect.
+- Move naturally around the attacker.
+- Preserve player control.
+- Award appropriate Fury.
+- Enable Phantom Counter if unlocked.
+
+D. UNBLOCKABLE ATTACKS
+
+Certain heavy enemy attacks must require movement,
+jumping, dodging or repositioning.
+
+Provide readable visual and animation telegraphs.
+
+Never create unavoidable damage.
+
+==================================================
+2. DIRECTIONAL COMBAT REACTIONS
+==================================================
+
+Calculate attack direction relative to the character.
+
+Support:
+
+- Front attacks.
+- Left attacks.
+- Right attacks.
+- Rear attacks.
+- Overhead attacks.
+- Low attacks.
+- Projectile attacks.
+- Aerial attacks.
+
+Each direction should produce an appropriate defensive
+pose and physical reaction.
+
+The character must rotate shoulders, spine, pelvis,
+arms and legs naturally.
+
+Do not instantly rotate the entire character to face
+an attacker behind them.
+
+Validate defensive facing angles and attack eligibility.
+
+==================================================
+3. UNIQUE PARRY ANIMATIONS FOR EVERY WEAPON
+==================================================
+
+Every combat kit must have its own defensive identity.
+
+OPEN HAND:
+
+- Palm deflection.
+- Forearm guard.
+- Shoulder slip.
+- Attack redirection.
+- Elbow counterattack.
+- Spinning heel counter.
+- Supernatural palm guard against eligible blades.
+
+ECLIPSE FANG — SEALED FORM:
+
+- One-handed blade deflection.
+- Elegant quick-draw counter.
+- Side-step sword counter.
+- Reverse-direction slash.
+- Controlled sheath animation.
+
+ECLIPSE FANG — AWAKENED FORM:
+
+- Two-handed heavy guard.
+- Powerful weapon clash.
+- Heavy counterattack.
+- Ground-impact counter.
+- Supernatural energy deflection.
+
+BELLHOOK — CHAIN SICKLE:
+
+- Chain redirection.
+- Circular defensive sweep.
+- Weapon interception.
+- Enemy pull counter.
+- Spinning chain retaliation.
+
+KILN HAMMER:
+
+- Heavy defensive stance.
+- Reinforced weapon block.
+- Ground shockwave counter.
+- Powerful upward retaliation.
+- Armor-breaking counterattack.
+
+PRISM STARS — SHURIKEN:
+
+- Projectile reflection.
+- Returning-star interception.
+- Defensive star orbit.
+- Directional supernatural counterthrow.
+
+DEVIL FORM:
+
+- Supernatural energy guard.
+- Energy absorption where allowed.
+- Explosive counterattack.
+- Short supernatural displacement.
+- Demonic arm manifestation.
+- Enhanced weapon-specific defensive animations.
+
+Avoid using one identical parry animation for every
+weapon.
+
+==================================================
+4. PROFESSIONAL HAND-TO-HAND COMBAT
+==================================================
+
+Create a complete martial arts fighting system.
+
+Support:
+
+- Straight punches.
+- Rapid punch combinations.
+- Hooks.
+- Uppercuts.
+- Elbow attacks.
+- Palm strikes.
+- Knee attacks.
+- Front kicks.
+- Side kicks.
+- Spinning kicks.
+- Roundhouse kicks.
+- Sweeping attacks.
+- Jumping kicks.
+- Flying kicks.
+- Ground slams.
+- Aerial combinations.
+- Wall-assisted attacks.
+- Enemy redirection.
+- Contextual throws against eligible enemies.
+
+The character must use the entire body during combat.
+
+Implement:
+
+- Hip rotation.
+- Shoulder rotation.
+- Correct foot positioning.
+- Weight transfer.
+- Natural anticipation.
+- Impact recovery.
+- Balance adjustment.
+
+Example combinations:
+
+Light + Light + Heavy:
+Two punches followed by a spinning kick.
+
+Light + Light + Hold Heavy:
+Punch combination followed by a launching knee.
+
+Jump + Light + Heavy:
+Aerial elbow followed by a downward kick.
+
+Perfect Parry + Heavy:
+Attack redirection followed by a powerful counter.
+
+Sprint + Heavy:
+Running flying kick.
+
+Wall Run + Light:
+Wall-assisted spinning heel attack.
+
+The player must be able to complete the entire campaign
+without equipping a sword.
+
+==================================================
+5. ECLIPSE FANG — STYLISH SWORD COMBAT
+==================================================
+
+SEALED FORM:
+
+Focus on speed, elegance and precision.
+
+Implement:
+
+- Quick-draw attacks.
+- Rapid directional slashes.
+- Reverse slashes.
+- Sliding sword attacks.
+- Spinning attacks.
+- Rising slash.
+- Aerial sword combinations.
+- Precision dash attacks.
+- Counter slashes.
+- Sword sheathing.
+- Charged supernatural cuts.
+
+AWAKENED FORM:
+
+Focus on power, weight and area control.
+
+Implement:
+
+- Heavy horizontal sweeps.
+- Vertical strikes.
+- Powerful overhead attacks.
+- Wide circular attacks.
+- Ground shockwaves.
+- Charged energy slashes.
+- Enemy launching.
+- Aerial downward strikes.
+- Armor-breaking attacks.
+- Transformation attacks.
+
+The two forms must have different:
+
+- Attack animations.
+- Combat stances.
+- Attack speed.
+- Attack range.
+- Recovery timing.
+- Momentum.
+- Visual effects.
+- Movement characteristics.
+
+Allow transformation during appropriate combo windows
+when the required upgrade is owned.
+
+==================================================
+6. BELLHOOK — CHAIN COMBAT
+==================================================
+
+Create a fighting style focused on range, movement
+and crowd control.
+
+Implement:
+
+- Circular chain attacks.
+- Mid-range sweeping attacks.
+- Enemy pulling.
+- Pulling the character toward large enemies.
+- Aerial chain attacks.
+- Chain-assisted movement.
+- Enemy launching.
+- Chain reversal.
+- Multi-enemy control.
+- Environmental grapple interaction.
+
+The chain must respond naturally to:
+
+- Gravity.
+- Momentum.
+- Character movement.
+- Obstacles.
+- Walls.
+- Enemy movement.
+
+Use reliable gameplay traces for hit detection.
+
+Use visual chain simulation separately where appropriate.
+
+Prevent the chain from behaving like a rigid stick,
+stretching infinitely or passing through solid walls.
+
+==================================================
+7. KILN HAMMER — HEAVY COMBAT
+==================================================
+
+The hammer must feel extremely heavy and powerful.
+
+Implement:
+
+- Slow attacks with clear anticipation.
+- Short handle strikes.
+- Two-handed swings.
+- Spinning momentum attacks.
+- Charged overhead attacks.
+- Ground slams.
+- Shockwaves.
+- Armor breaking.
+- Aerial smash.
+- Heavy parry counters.
+
+The character's legs, back, shoulders and hips must
+communicate the weapon's weight.
+
+A missed heavy attack must have meaningful recovery.
+
+Ground impacts should generate appropriate environmental
+responses based on the surface material.
+
+==================================================
+8. PRISM STARS — SHURIKEN COMBAT
+==================================================
+
+Implement a supernatural ranged combat system.
+
+Support:
+
+- Single shuriken throw.
+- Triple shuriken throw.
+- Returning shuriken.
+- Target tracking within controlled limits.
+- Aerial throwing.
+- Wall-running throws.
+- Defensive orbit.
+- Projectile interception.
+- Charged supernatural throw.
+- Recall attacks.
+- Multi-target attacks.
+
+Maintain three base shuriken charges.
+
+The player should be able to throw a star, dodge behind
+an enemy, then recall it through the enemy's position.
+
+Prevent duplicate damage from the same attack pass.
+
+Prevent infinite projectile reflection loops.
+
+==================================================
+9. DEVIL TRANSFORMATION — CINDER CROWN
+==================================================
+
+Create a complete supernatural transformation system.
+
+Preserve our existing progression rules.
+
+When the player activates Devil Form:
+
+- Change combat stance.
+- Change idle animation.
+- Change walking animation.
+- Change sprint animation.
+- Change dodge animation.
+- Enhance weapon-specific attacks.
+- Add supernatural arm manifestations.
+- Add realistic energy effects.
+- Add controlled afterimages.
+- Enhance eligible aerial attacks.
+
+Use the existing Fury system:
+
+- Base maximum Fury: 100.
+- Upgraded maximum Fury: 180.
+- Minimum activation requirement: 50.
+- Base consumption: 10 per second.
+- Prevent passive Fury generation while transformed.
+
+Each weapon must retain its unique identity during
+Devil Form.
+
+Do not turn every weapon into the same energy attack.
+
+==================================================
+10. STYLISH MOVEMENTS AND CHARACTER PERSONALITY
+==================================================
+
+Kael is calm, confident, elegant and extremely skilled.
+
+Implement original contextual animations.
+
+IDLE ANIMATIONS:
+
+- Natural breathing.
+- Looking around.
+- Adjusting gloves.
+- Adjusting clothing.
+- Inspecting the equipped weapon.
+- Relaxed combat stance.
+- Subtle supernatural energy interaction.
+
+AFTER COMBAT:
+
+- Controlled sword sheathing.
+- Relaxing shoulders.
+- Adjusting gloves.
+- Recalling shuriken.
+- Resting the hammer on the shoulder.
+- Retracting the chain.
+- Returning to a calm walking stance.
+
+MOVEMENT DETAILS:
+
+- Smooth 180-degree turns.
+- Stylish sprint stops.
+- Natural acceleration.
+- Controlled sliding.
+- Directional combat stepping.
+- Leaning during turns.
+- Combat footwork.
+- Backward evasive movement.
+- Controlled landing poses.
+
+These animations must be interruptible whenever
+the player needs immediate control.
+
+Never force the player to wait for unnecessary
+cosmetic animations.
+
+==================================================
+11. ADVANCED ACROBATIC COMBAT
+==================================================
+
+Connect combat directly with parkour.
+
+Support:
+
+- Wall-running attacks.
+- Wall-assisted kicks.
+- Wall-jump attacks.
+- Vault attacks.
+- Sliding attacks.
+- Ledge attacks.
+- Grapple attacks.
+- Sprint attacks.
+- Air dash attacks.
+- Enemy launching.
+- Aerial pursuit.
+- Aerial weapon switching.
+- Aerial finishers.
+- Flying attacks.
+- Ground-to-air combinations.
+- Air-to-ground combinations.
+
+Example advanced combo:
+
+1. Sprint toward an enemy.
+2. Slide underneath an attack.
+3. Launch the enemy with an uppercut.
+4. Jump after the enemy.
+5. Perform two aerial punches.
+6. Switch to Eclipse Fang.
+7. Perform an aerial slash.
+8. Throw Prism Stars.
+9. Switch to Kiln Hammer.
+10. Finish with a downward ground smash.
+11. Recall the previously thrown stars.
+
+Respect loadout restrictions.
+
+For combinations requiring more than two melee kits,
+use a dedicated training preset or adapt the combo
+to the two currently equipped kits.
+
+Do not reset airborne resources through weapon switching.
+
+==================================================
+12. FLYING COMBAT
+==================================================
+
+When Nightwing is unlocked:
+
+- Allow airborne movement in approved flight areas.
+- Allow aerial punches.
+- Allow diving kicks.
+- Allow aerial sword attacks.
+- Allow shuriken attacks.
+- Allow supernatural aerial dodges.
+- Allow controlled banking.
+- Allow air-to-ground finishers.
+
+Preserve the independent flight meter:
+
+- 6 seconds at base.
+- 8 seconds fully upgraded.
+
+Wings must respond naturally to acceleration,
+braking, turning, diving and landing.
+
+Do not allow infinite flight through animation cancels.
+
+==================================================
+13. STYLE RANKING SYSTEM
+==================================================
+
+Create an original dynamic combat ranking system.
+
+Proposed ranks:
+
+- Initiate
+- Hunter
+- Duelist
+- Executioner
+- Phantom
+- Eclipse
+- Sovereign
+
+Increase style through:
+
+- Different attack combinations.
+- Perfect parries.
+- Perfect dodges.
+- Weapon switching.
+- Air combos.
+- Parkour attacks.
+- Successful counters.
+- Multiple enemy engagement.
+- Creative use of supernatural powers.
+
+Reduce style through:
+
+- Repeating identical attacks.
+- Taking damage.
+- Remaining inactive during combat.
+- Missing repeated attacks.
+
+Create a premium animated HUD with restrained effects.
+
+Integrate style performance with optional rewards
+without breaking our existing Crown economy.
+
+==================================================
+14. FINISHER SYSTEM
+==================================================
+
+Create contextual finishing animations for eligible
+staggered enemies.
+
+Each weapon must have unique finishers.
+
+Support:
+
+- Front finishers.
+- Rear finishers.
+- Aerial finishers.
+- Wall-assisted finishers.
+- Devil Form finishers.
+- Boss-specific cinematic finishers.
+
+Validate:
+
+- Available space.
+- Character positioning.
+- Enemy size.
+- Nearby walls.
+- Ground height.
+- Camera visibility.
+- Character collision.
+
+Use Motion Warping and synchronized animations
+where appropriate.
+
+If insufficient space exists, use a compact
+alternative animation.
+
+Never teleport characters through walls to execute
+a finisher.
+
+==================================================
+15. TECHNICAL IMPLEMENTATION
+==================================================
+
+Inspect the existing architecture first.
+
+Use appropriate existing Unreal Engine systems:
+
+- Enhanced Input.
+- Animation Blueprints.
+- Animation Montages.
+- Animation Notifies.
+- Motion Warping.
+- Control Rig.
+- Full Body IK.
+- Gameplay Tags.
+- Data Assets.
+- Weapon traces.
+- Niagara.
+- Gameplay Ability System if already justified.
+
+Implement configurable attack definitions containing:
+
+- Attack ID.
+- Weapon type.
+- Animation reference.
+- Damage.
+- Posture damage.
+- Attack direction.
+- Active frames.
+- Recovery duration.
+- Parry eligibility.
+- Guard-break properties.
+- Combo transitions.
+- Cancel windows.
+- Input buffer duration.
+- Movement displacement.
+- Fury cost.
+- Hit reactions.
+
+Do not implement every attack using a separate
+hardcoded conditional statement.
+
+Separate gameplay logic, animation presentation
+and visual effects.
+
+==================================================
+16. TESTING AND EXECUTION
+==================================================
+
+Test:
+
+- Perfect parrying at different frame rates.
+- Holding guard.
+- Repeated parry attempts.
+- Multiple simultaneous attackers.
+- Projectile reflection.
+- Boss attacks.
+- Weapon switching during combos.
+- Airborne combat.
+- Devil transformation during combat.
+- Combat near walls.
+- Combat near ledges.
+- Combat in shallow water.
+- Finisher interruption.
+- Death during an attack.
+- Unlock and purchase requirements.
+
+Preserve all Lantern Exchange purchases,
+existing progression and save data.
+
+Do not automatically unlock every fighting style.
+
+Identify missing animation assets and provide an
+exact animation acquisition or creation list.
+
+Do not claim that animation work is complete if
+only gameplay logic exists.
+
+START NOW.
+
+First inspect the project.
+
+Then implement:
+
+1. Perfect parrying.
+2. Directional defensive reactions.
+3. Hand-to-hand combat.
+4. Weapon-specific combos.
+5. Weapon switching.
+6. Parkour combat.
+7. Devil and flying combat.
+8. Style ranking and finishers.
+
+Build and test each system before proceeding.
+
+Do not stop after creating documentation.

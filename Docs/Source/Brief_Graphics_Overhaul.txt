@@ -1,0 +1,909 @@
+# TASK: COMPLETE AAA REALISTIC GRAPHICS OVERHAUL
+
+You are acting as a senior Unreal Engine 5 rendering engineer,
+AAA environment artist, character artist, lighting artist,
+technical artist, and animation engineer.
+
+Our existing game, The Eclipse Saga, currently looks too
+cartoonish, artificial, simplistic, and visually unrealistic.
+
+I want you to perform a comprehensive visual overhaul of
+the existing game.
+
+Our target is PHOTOREALISTIC DARK FANTASY.
+
+The game should feel like a modern, high-budget,
+third-person action-adventure game.
+
+Visual references:
+
+- Devil May Cry 5
+- Black Myth: Wukong
+- Elden Ring
+- God of War Ragnarök
+- Senua's Saga: Hellblade II
+
+Use these games as visual quality references only.
+Maintain our original characters, weapons, environments,
+story, architecture, and artistic identity.
+
+==================================================
+1. INSPECT THE CURRENT GAME
+==================================================
+
+Before modifying anything, inspect:
+
+- Existing Unreal Engine version.
+- Rendering configuration.
+- Project graphics settings.
+- Existing maps and levels.
+- Character models.
+- Environment models.
+- Materials and material instances.
+- Texture resolutions.
+- Lighting configuration.
+- Animation systems.
+- Post-processing settings.
+- Particle effects.
+- Camera configuration.
+- Available GPU and hardware capabilities, if accessible.
+
+Identify exactly why the current game looks cartoonish.
+
+Check specifically for:
+
+- Simplistic geometry.
+- Low-poly models.
+- Flat materials.
+- Missing normal maps.
+- Incorrect roughness.
+- Excessively saturated colors.
+- Unrealistic proportions.
+- Basic placeholder assets.
+- Missing contact shadows.
+- Artificial lighting.
+- Excessive emissive materials.
+- Unrealistic character animations.
+- Repetitive environment assets.
+
+Do not stop after providing an analysis.
+
+Implement the improvements that are technically possible.
+
+==================================================
+2. REALISTIC RENDERING SYSTEM
+==================================================
+
+Inspect and configure the appropriate Unreal Engine
+rendering technologies.
+
+Evaluate:
+
+- DirectX 12.
+- Shader Model 6.
+- Lumen Global Illumination.
+- Lumen Reflections.
+- Nanite Virtualized Geometry.
+- Virtual Shadow Maps.
+- Temporal Super Resolution.
+- Ambient Occlusion.
+- Contact Shadows.
+- Volumetric Fog.
+- Sky Atmosphere.
+- Hardware Ray Tracing where supported.
+- Anisotropic texture filtering.
+- High-quality anti-aliasing.
+
+Verify compatibility with the actual Unreal Engine version
+and available hardware.
+
+Do not blindly enable expensive rendering features.
+
+Create scalable graphics presets:
+
+- Low
+- Medium
+- High
+- Epic
+- Cinematic
+
+The game must maintain visual consistency across presets.
+
+==================================================
+3. COMPLETE MATERIAL OVERHAUL
+==================================================
+
+Replace simplistic, flat, cartoon-like materials with
+physically based rendering materials.
+
+Create reusable master materials and material instances.
+
+Every important surface should support appropriate maps:
+
+- Base Color
+- Normal
+- Roughness
+- Metallic
+- Ambient Occlusion
+- Height where appropriate
+- Detail Normal
+- Surface Imperfections
+
+Create professional materials for:
+
+- Ancient stone.
+- Wet stone.
+- Marble.
+- Cobblestone.
+- Concrete.
+- Weathered wood.
+- Rusted iron.
+- Brushed steel.
+- Obsidian.
+- Leather.
+- Woven fabric.
+- Human skin.
+- Hair.
+- Glass.
+- Mud.
+- Water.
+- Moss.
+- Corrupted organic surfaces.
+
+Avoid uniform roughness across entire objects.
+
+Add believable imperfections:
+
+- Scratches.
+- Cracks.
+- Dust.
+- Dirt accumulation.
+- Edge wear.
+- Water stains.
+- Corrosion.
+- Fabric stitching.
+- Material aging.
+- Surface damage.
+
+Use real-world texture scale.
+
+Implement texture variation to reduce visible repetition.
+
+Use texture resolutions based on object importance:
+
+- 4K for hero assets where justified.
+- 2K for important environment assets.
+- 1K or lower for smaller props where appropriate.
+
+Do not upscale low-quality textures and claim they
+are genuinely detailed assets.
+
+==================================================
+4. REALISTIC MAIN CHARACTER
+==================================================
+
+Completely improve the visual presentation of Kael Vareth.
+
+Preserve his established identity:
+
+- Silver-white hair.
+- Athletic body.
+- Dark fantasy clothing.
+- Black and midnight-blue outfit.
+- Detailed metallic accessories.
+- Supernatural abilities.
+- Original facial identity.
+
+Remove cartoon-like proportions and simplified anatomy.
+
+CHARACTER BODY:
+
+- Realistic human proportions.
+- Anatomically believable muscles.
+- Correct shoulder proportions.
+- Natural hands and fingers.
+- Realistic joint deformation.
+- Proper elbow and knee bending.
+- Correct character scale.
+- Realistic weight distribution.
+
+FACE:
+
+- High-quality facial geometry.
+- Realistic skin pores.
+- Subtle wrinkles.
+- Natural facial asymmetry.
+- Skin subsurface scattering.
+- Detailed eyebrows.
+- Realistic eyelashes.
+- Physically believable eyes.
+- Corneal reflections.
+- Natural facial expressions.
+- Blinking and breathing animations.
+
+HAIR:
+
+- Realistic silver-white hair.
+- Individual strand detail where supported.
+- Natural hair density.
+- Proper hair shading.
+- Secondary motion.
+- Realistic response to wind and movement.
+
+Evaluate Unreal Groom or optimized hair cards
+depending on performance requirements.
+
+CLOTHING:
+
+- Physically believable leather.
+- Detailed fabric weave.
+- Realistic folds.
+- Natural stitching.
+- Metal buckles.
+- Clothing thickness.
+- Appropriate wear and damage.
+- Cloth simulation.
+- Correct collision with the body.
+
+The character must never look like a plastic toy,
+cartoon character, or basic mannequin.
+
+If the current character mesh cannot support this
+quality, identify the necessary replacement or
+remodeling workflow.
+
+==================================================
+5. REALISTIC ENVIRONMENT OVERHAUL
+==================================================
+
+Transform all existing environments into believable,
+highly detailed dark fantasy locations.
+
+Preserve our Gothic and ancient Persian-inspired
+architectural direction.
+
+Improve:
+
+- Buildings.
+- Castles.
+- Cathedrals.
+- Underground temples.
+- Bridges.
+- Towers.
+- Streets.
+- Courtyards.
+- Caves.
+- Mountains.
+- Rooftops.
+- Combat arenas.
+- Parkour sections.
+
+Avoid flat walls, basic cubes, perfectly clean surfaces,
+and repetitive architecture.
+
+Every environment should have three levels of detail:
+
+LARGE DETAILS:
+
+- Architectural silhouettes.
+- Large structures.
+- Towers.
+- Mountains.
+- Major landmarks.
+- Collapsed buildings.
+
+MEDIUM DETAILS:
+
+- Windows.
+- Doors.
+- Columns.
+- Balconies.
+- Staircases.
+- Wooden beams.
+- Statues.
+- Broken structures.
+- Architectural decorations.
+
+SMALL DETAILS:
+
+- Loose stones.
+- Leaves.
+- Dirt.
+- Cracks.
+- Chains.
+- Broken glass.
+- Candles.
+- Ropes.
+- Torn banners.
+- Dust.
+- Debris.
+- Vegetation.
+- Water puddles.
+- Environmental decals.
+
+Add realistic bevels to visible hard edges.
+
+Avoid perfectly sharp artificial geometry.
+
+Use environmental storytelling to show that this
+kingdom was once inhabited and later destroyed.
+
+Maintain readable gameplay routes.
+
+Do not place decorative objects where they interfere
+with combat, wall running, climbing, or camera movement.
+
+==================================================
+6. CINEMATIC REALISTIC LIGHTING
+==================================================
+
+Rebuild the lighting direction.
+
+The game should have dramatic, realistic illumination
+with believable light sources.
+
+EXTERIOR LIGHTING:
+
+- Physically motivated moonlight.
+- Atmospheric sky.
+- Moving clouds.
+- Volumetric fog.
+- Natural indirect lighting.
+- Soft distance-based atmospheric perspective.
+- Realistic lightning flashes.
+- Wet surface reflections.
+
+INTERIOR LIGHTING:
+
+- Candlelight.
+- Firelight.
+- Torches.
+- Light entering through windows.
+- Natural light bounce.
+- Volumetric light shafts.
+- Glowing supernatural objects.
+
+Use warm and cold lighting contrast.
+
+Cold moonlight should contrast with warm firelight.
+
+Avoid:
+
+- Flat ambient illumination.
+- Excessively bright environments.
+- Completely black shadows.
+- Random lights without a visible source.
+- Excessive blue lighting.
+- Excessive purple lighting.
+- Overexposed highlights.
+- Excessive bloom.
+
+Characters and objects must feel grounded through
+accurate shadows and indirect illumination.
+
+Ensure enemies and traversal surfaces remain readable.
+
+==================================================
+7. REALISTIC COLOR GRADING
+==================================================
+
+Create a professional cinematic color grading system.
+
+Visual palette:
+
+- Desaturated stone gray.
+- Charcoal black.
+- Midnight blue.
+- Muted crimson.
+- Weathered bronze.
+- Cold silver.
+- Warm amber.
+- Restrained supernatural energy colors.
+
+Avoid overly colorful cartoon-style palettes.
+
+Configure appropriate:
+
+- Exposure.
+- Contrast.
+- Saturation.
+- White balance.
+- Highlight response.
+- Shadow response.
+- Filmic tonemapping.
+- Color grading.
+- Subtle bloom.
+- Subtle vignette.
+
+Use depth of field primarily during cinematics.
+
+Avoid excessive motion blur during gameplay.
+
+Do not use post-processing to hide poor-quality
+models or textures.
+
+==================================================
+8. REALISTIC WEATHER AND ATMOSPHERE
+==================================================
+
+Implement immersive environmental effects where
+appropriate for each stage.
+
+RAIN:
+
+- Niagara rain particles.
+- Rain splashes.
+- Surface wetness.
+- Water droplets.
+- Ground puddles.
+- Wet clothing response.
+- Water flowing from rooftops.
+- Rain occlusion inside buildings.
+
+WIND:
+
+- Moving vegetation.
+- Moving banners.
+- Dynamic clothing.
+- Hair movement.
+- Wind-driven particles.
+- Environmental debris.
+
+ATMOSPHERE:
+
+- Dust particles.
+- Floating ash.
+- Smoke.
+- Mist.
+- Ground fog.
+- Distant environmental activity.
+- Falling leaves.
+- Embers near fire sources.
+
+Weather must respond naturally to the environment.
+
+Do not apply identical weather to every stage.
+
+==================================================
+9. REALISTIC CHARACTER MOVEMENT AND PHYSICS
+==================================================
+
+Improve the character's entire animation system.
+
+Movement must communicate:
+
+- Body weight.
+- Momentum.
+- Acceleration.
+- Deceleration.
+- Balance.
+- Muscle tension.
+- Physical interaction with the environment.
+
+Improve animations for:
+
+- Idle.
+- Breathing.
+- Walking.
+- Jogging.
+- Sprinting using Shift.
+- Starting movement.
+- Stopping movement.
+- Turning.
+- Jumping.
+- Falling.
+- Landing.
+- Dodging.
+- Climbing.
+- Vaulting.
+- Sliding.
+- Wall running.
+- Wall jumping.
+- Flying.
+- Devil transformation.
+
+Evaluate:
+
+- Motion Matching.
+- Animation Blueprints.
+- Blend Spaces.
+- Animation Montages.
+- Root Motion.
+- Motion Warping.
+- Control Rig.
+- Full Body IK.
+- Distance Matching.
+- Stride Warping.
+- Orientation Warping.
+- Selective physical animation.
+
+Use the techniques appropriate for the existing assets.
+
+Eliminate visible:
+
+- Foot sliding.
+- Floating feet.
+- Robotic movement.
+- Sudden animation snapping.
+- Unnatural body rotation.
+- Incorrect limb placement.
+- Mesh penetration.
+
+==================================================
+10. REALISTIC PARKOUR
+==================================================
+
+Preserve and improve all existing parkour mechanics.
+
+During wall running:
+
+- Detect the actual wall geometry.
+- Calculate wall orientation.
+- Adapt pelvis position.
+- Adjust hips.
+- Rotate the spine naturally.
+- Bend the knees.
+- Alternate foot contact.
+- Align planted foot soles with the wall.
+- Move arms for balance.
+- Maintain natural head orientation.
+- Simulate clothing momentum.
+
+During climbing:
+
+- Hands must properly contact the ledge.
+- Fingers should wrap around suitable surfaces.
+- Arms should visibly support the body.
+- Feet should search for appropriate support.
+- Body weight should transfer naturally.
+
+During landing:
+
+- Knees must absorb the impact.
+- Pelvis must lower.
+- Upper body must respond to momentum.
+- Heavy landings must differ from small jumps.
+
+During flight:
+
+- Wings must respond to acceleration.
+- Banking must influence body orientation.
+- Clothing must react to airflow.
+- Flying must have believable inertia.
+- Landing must smoothly transition into locomotion.
+
+Do not simulate parkour by simply moving an
+unchanged running animation through the air.
+
+==================================================
+11. REALISTIC WEAPONS AND COMBAT
+==================================================
+
+Improve the visual quality and physical response
+of all existing combat systems.
+
+WEAPONS:
+
+- Eclipse Fang.
+- Awakened Eclipse Fang.
+- Bellhook.
+- Kiln Hammer.
+- Prism Stars.
+- Hand-to-hand combat equipment.
+
+Each weapon must have:
+
+- Detailed geometry.
+- Correct scale.
+- Realistic materials.
+- Surface imperfections.
+- Appropriate reflections.
+- Correct attachment sockets.
+- Distinct weight and handling.
+
+HAND-TO-HAND COMBAT:
+
+- Realistic punching mechanics.
+- Hip rotation.
+- Shoulder movement.
+- Weight transfer.
+- Natural kicking.
+- Guard positioning.
+- Impact reactions.
+- Recovery animations.
+
+HEAVY WEAPONS:
+
+- Visible anticipation.
+- Realistic momentum.
+- Body rotation.
+- Weight-dependent recovery.
+- Appropriate environmental impact.
+
+SUPERNATURAL COMBAT:
+
+- Cinematic energy effects.
+- Controlled emissive intensity.
+- Environmental light interaction.
+- Appropriate particles.
+- Realistic enemy reactions.
+- Ground impact effects.
+- Environmental debris.
+
+Avoid excessive neon trails and oversized
+cartoon-style visual effects.
+
+Supernatural powers should feel physically present
+inside the realistic environment.
+
+==================================================
+12. REALISTIC MONSTER DESIGN
+==================================================
+
+Improve every enemy and boss.
+
+Monsters must have:
+
+- Believable anatomy.
+- Detailed skeletons.
+- Realistic muscle deformation.
+- Distinct material properties.
+- Detailed skin.
+- Damaged armor.
+- Natural movement.
+- Weight-dependent animation.
+- Appropriate physical interaction.
+
+Avoid enemies that look like plastic models,
+simple geometric shapes, or cartoon creatures.
+
+Large bosses must communicate their size through:
+
+- Movement speed.
+- Ground impacts.
+- Environmental reactions.
+- Dust.
+- Debris.
+- Camera feedback.
+- Animation timing.
+- Appropriate collision.
+
+Preserve readable attack telegraphs.
+
+==================================================
+13. REALISTIC THIRD-PERSON CAMERA
+==================================================
+
+Improve the gameplay camera.
+
+Requirements:
+
+- Cinematic third-person framing.
+- Smooth movement.
+- Natural camera acceleration.
+- Collision avoidance.
+- Appropriate field of view.
+- Subtle camera response during sprinting.
+- Dynamic framing during combat.
+- Improved parkour visibility.
+- Appropriate framing during flight.
+- Smooth transitions during boss encounters.
+
+Avoid:
+
+- Excessive camera shake.
+- Fast artificial zooms.
+- Camera clipping.
+- Excessive camera lag.
+- Uncomfortable camera rotation.
+- Constant cinematic black bars.
+
+Provide options to disable motion blur,
+camera shake and excessive camera effects.
+
+==================================================
+14. ASSET QUALITY AND ACQUISITION
+==================================================
+
+Inspect the available asset library.
+
+Identify suitable existing assets from:
+
+- Fab.
+- Quixel Megascans.
+- MetaHuman.
+- Existing Blender files.
+- Existing Unreal Engine assets.
+- Licensed animation libraries.
+
+Use compatible, properly licensed assets.
+
+When existing assets are insufficient, create a
+detailed missing asset list containing:
+
+- Asset name.
+- Required visual quality.
+- Purpose.
+- Recommended source.
+- Required texture resolution.
+- Skeleton compatibility.
+- Import settings.
+- Integration steps.
+- Licensing requirements.
+
+Do not replace a low-quality cube with a slightly
+more detailed cube and claim the environment
+is photorealistic.
+
+Use Blender automation where appropriate for
+procedural modeling and geometry improvements.
+
+Never purchase or download unapproved external assets.
+
+==================================================
+15. PERFORMANCE AND OPTIMIZATION
+==================================================
+
+Maintain a balance between graphics and performance.
+
+Target smooth 60 FPS gameplay on suitable hardware.
+
+Profile:
+
+- GPU frame time.
+- CPU frame time.
+- Draw calls.
+- VRAM usage.
+- Texture streaming.
+- Shadow rendering.
+- Lumen performance.
+- Animation costs.
+- Niagara costs.
+- Cloth simulation.
+- Character rendering.
+
+Implement appropriate optimization:
+
+- LODs.
+- Nanite where supported.
+- Mesh instancing.
+- Occlusion culling.
+- Texture streaming.
+- Scalable effects.
+- Distance-based detail.
+- Level streaming where appropriate.
+
+Do not claim performance targets have been achieved
+without actual profiling.
+
+==================================================
+16. BEFORE AND AFTER VALIDATION
+==================================================
+
+This is extremely important.
+
+Create a visual comparison of the current game
+and the improved game.
+
+Capture identical camera positions before and after
+the graphics overhaul where editor access permits.
+
+Compare:
+
+1. Main character face.
+2. Main character full body.
+3. Character clothing.
+4. Environment architecture.
+5. Ground materials.
+6. Lighting.
+7. Shadows.
+8. Weapon materials.
+9. Enemy appearance.
+10. Parkour animation.
+11. Combat effects.
+12. Devil transformation.
+13. Flying animation.
+14. Overall atmosphere.
+
+Use actual in-engine screenshots.
+
+Do not generate fake screenshots and present them
+as working in-engine results.
+
+==================================================
+17. IMPLEMENTATION PRIORITIES
+==================================================
+
+PHASE 1:
+Inspect the existing game and identify the causes
+of its cartoon-like appearance.
+
+PHASE 2:
+Improve rendering configuration, lighting,
+shadows and exposure.
+
+PHASE 3:
+Create realistic master materials and replace
+low-quality environment surfaces.
+
+PHASE 4:
+Improve environment geometry, architecture,
+props and environmental detail.
+
+PHASE 5:
+Improve the main character model, skin,
+hair, clothing and equipment.
+
+PHASE 6:
+Improve animations, movement physics,
+IK and parkour interactions.
+
+PHASE 7:
+Improve monsters, weapons, combat effects,
+devil transformation and flying.
+
+PHASE 8:
+Improve weather, atmosphere and color grading.
+
+PHASE 9:
+Profile performance and optimize.
+
+PHASE 10:
+Validate the complete visual overhaul.
+
+==================================================
+18. CRITICAL EXECUTION RULES
+==================================================
+
+- Preserve all existing working gameplay systems.
+- Preserve the existing 20-stage campaign.
+- Preserve the Lantern Exchange upgrade system.
+- Preserve all unlocked powers and weapons.
+- Do not recreate the project from scratch.
+- Do not remove working mechanics.
+- Do not introduce unnecessary dependencies.
+- Do not invent Unreal Engine APIs.
+- Do not make destructive changes without approval.
+- Do not stop after writing documentation.
+- Implement actual improvements.
+- Compile and validate all changes.
+- Fix errors introduced by your modifications.
+- Report missing assets honestly.
+- Explain manual Unreal Editor operations step by step.
+
+Use Unreal Editor scripting and automation where
+available and appropriate.
+
+Never manually corrupt or rewrite binary .uasset
+or .umap files through ordinary text editing.
+
+==================================================
+START NOW
+==================================================
+
+Start with Stage 01 — The Fallen Kingdom.
+
+Select one representative playable area containing:
+
+- The main character.
+- A detailed stone courtyard.
+- Ancient architecture.
+- A wall-running surface.
+- One enemy.
+- One combat encounter.
+- Environmental lighting.
+- Realistic materials.
+- Weather effects.
+
+Transform this area into our visual quality benchmark.
+
+First establish the best achievable realistic graphics
+within our hardware and asset limitations.
+
+Then reuse the approved rendering, material, lighting
+and animation standards throughout the remaining stages.
+
+Do not simply explain how to do it.
+
+Inspect the existing project and begin implementing
+the actual visual improvements now.

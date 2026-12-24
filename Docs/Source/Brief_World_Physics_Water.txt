@@ -1,0 +1,972 @@
+# MASTER TASK: REALISTIC WORLD PHYSICS, OBJECT COLLISION,
+CHARACTER INTERACTION AND WATER SIMULATION
+
+You are a senior Unreal Engine 5 physics engineer,
+gameplay programmer, technical animator,
+environment engineer and collision specialist.
+
+Our game currently needs a complete inspection
+and improvement of its physical interaction systems.
+
+The character must interact naturally with the world.
+
+Fix any existing problems involving:
+
+- Passing through walls.
+- Passing through objects.
+- Getting stuck inside geometry.
+- Floating above the ground.
+- Falling through floors.
+- Running in place against obstacles.
+- Unrealistic object movement.
+- Incorrect collision responses.
+- Broken physics interactions.
+- Unnatural water behavior.
+- Camera clipping.
+- Weapon clipping.
+- Character limbs penetrating geometry.
+
+Preserve existing gameplay, combat, parkour,
+weapons, animations and progression.
+
+==================================================
+1. COMPLETE COLLISION AUDIT
+==================================================
+
+Inspect all existing:
+
+- Character collision capsules.
+- CharacterMovementComponent settings.
+- Skeletal mesh collision.
+- Physics Assets.
+- Static mesh collision.
+- Dynamic object collision.
+- Collision channels.
+- Collision profiles.
+- Trace channels.
+- Overlap events.
+- World geometry.
+- Landscape collision.
+- Water volumes.
+- Invisible blocking volumes.
+- Custom movement modes.
+
+Identify incorrect collision settings and fix them.
+
+Create a consistent collision architecture for:
+
+- Player.
+- Enemies.
+- World static objects.
+- Dynamic objects.
+- Physics objects.
+- Weapons.
+- Projectiles.
+- Traversal surfaces.
+- Water.
+- Interaction triggers.
+- Camera.
+
+Create a collision response matrix documenting
+which object types block, overlap or ignore each other.
+
+Avoid unnecessary collision calculations.
+
+==================================================
+2. CHARACTER COLLISION SYSTEM
+==================================================
+
+The character must never unintentionally pass through:
+
+- Walls.
+- Buildings.
+- Doors.
+- Columns.
+- Trees.
+- Rocks.
+- Stairs.
+- Floors.
+- Bridges.
+- Large furniture.
+- Solid obstacles.
+- Closed gates.
+- Moving platforms.
+
+Use appropriate collision sweeps and movement validation.
+
+Inspect and configure:
+
+- Capsule radius.
+- Capsule half-height.
+- Walkable floor angle.
+- Maximum step height.
+- Ground detection.
+- Floor tolerance.
+- Movement braking.
+- Collision response.
+- Penetration recovery.
+
+Use collision-aware movement.
+
+Do not use unrestricted position changes that bypass
+collision detection.
+
+Validate movement during:
+
+- Walking.
+- Sprinting.
+- Jumping.
+- Dodging.
+- Sliding.
+- Wall running.
+- Climbing.
+- Grappling.
+- Flying.
+- Devil dashing.
+- Knockback.
+- Combat lunges.
+- Weapon transformations.
+
+All custom movement systems must respect world collision.
+
+==================================================
+3. INTELLIGENT OBSTACLE INTERACTION
+==================================================
+
+When the player approaches an obstacle,
+the character must respond based on:
+
+- Obstacle height.
+- Obstacle width.
+- Surface angle.
+- Character speed.
+- Movement direction.
+- Available landing space.
+- Current character state.
+
+Implement configurable obstacle classifications.
+
+INITIAL DESIGN TARGETS:
+
+Small obstacle:
+Approximately 0–25 cm.
+Step over naturally.
+
+Low obstacle:
+Approximately 25–80 cm.
+Vault when moving at appropriate speed.
+
+Medium obstacle:
+Approximately 80–140 cm.
+Use a suitable mantle or assisted climb.
+
+High obstacle:
+Approximately 140–240 cm.
+Require a valid ledge grab or climbing action.
+
+Very high obstacle:
+Require a designated climbing surface,
+wall-running route or supernatural ability.
+
+Measure actual character proportions and animation
+capabilities before finalizing these values.
+
+Validate clearance before initiating traversal.
+
+Never force the character through an obstacle.
+
+==================================================
+4. WALL IMPACT AND BODY REACTIONS
+==================================================
+
+When the character runs directly into a wall:
+
+- Stop forward acceleration appropriately.
+- Reduce running animation based on actual velocity.
+- Blend into a stopping or bracing animation.
+- Adjust foot placement.
+- Raise a hand toward the wall when appropriate.
+- Adjust the torso naturally.
+- Preserve immediate directional control.
+
+When approaching at an angle:
+
+- Slide naturally along the wall.
+- Preserve valid tangential velocity.
+- Allow wall running only when its conditions are met.
+- Prevent unnatural rotation or snapping.
+
+When hitting a wall at high speed:
+
+- Detect impact strength.
+- Trigger an appropriate impact reaction.
+- Apply controlled recovery movement.
+- Prevent excessive bouncing.
+- Prevent the character from becoming embedded.
+
+Do not continue playing a full-speed sprint animation
+while the character is physically stationary.
+
+==================================================
+5. ADVANCED BODY AND LIMB COLLISION
+==================================================
+
+The collision capsule alone does not guarantee
+correct visual contact for the animated mesh.
+
+Implement appropriate procedural animation for:
+
+- Hands.
+- Feet.
+- Knees.
+- Elbows.
+- Shoulders.
+- Head.
+- Pelvis.
+- Spine.
+
+Use appropriate combinations of:
+
+- Control Rig.
+- Full Body IK.
+- Two Bone IK.
+- Surface traces.
+- Animation curves.
+- Physics Assets.
+- Motion Warping.
+
+Requirements:
+
+- Feet adapt to uneven ground.
+- Feet align with stairs.
+- Feet align with slopes.
+- Hands contact ledges naturally.
+- Knees bend when stepping over objects.
+- Upper body adjusts near walls.
+- Head avoids nearby low ceilings.
+- Arms adapt when moving through narrow spaces.
+
+Do not continuously enable full skeletal ragdoll
+simulation for standard movement.
+
+Keep procedural adjustments anatomically plausible.
+
+==================================================
+6. REALISTIC OBJECT PHYSICS
+==================================================
+
+Use Unreal Engine Chaos Physics where appropriate.
+
+Create distinct physical behavior for:
+
+- Wooden crates.
+- Barrels.
+- Chairs.
+- Tables.
+- Small stones.
+- Large rocks.
+- Metal objects.
+- Chains.
+- Hanging lamps.
+- Broken architecture.
+- Wooden doors.
+- Destructible objects.
+- Environmental debris.
+
+Assign physically reasonable:
+
+- Mass.
+- Density.
+- Friction.
+- Restitution.
+- Linear damping.
+- Angular damping.
+- Center of mass.
+- Collision shapes.
+- Sleep thresholds.
+- Physical materials.
+
+Examples:
+
+A small wooden crate can move when pushed.
+
+A heavy stone statue must remain stable.
+
+A barrel can roll down a slope.
+
+A metal object should react differently from wood.
+
+A hanging lamp should swing after an impact.
+
+A wooden chair can fall when struck.
+
+A massive rock should not fly away when the
+player casually walks into it.
+
+Prevent objects from exploding, vibrating,
+spinning infinitely or launching the character.
+
+Limit character push forces and validate physics
+interaction settings.
+
+==================================================
+7. REALISTIC DESTRUCTION SYSTEM
+==================================================
+
+Implement controlled environmental destruction.
+
+Destructible objects may include:
+
+- Wooden boxes.
+- Barrels.
+- Damaged doors.
+- Wooden fences.
+- Fragile stone walls.
+- Selected pillars.
+- Breakable platforms.
+- Glass windows.
+- Small environmental props.
+
+Use Geometry Collections and Chaos Destruction
+where justified.
+
+Different attacks should produce different effects.
+
+Hand attacks:
+
+- Small object movement.
+- Light destruction.
+
+Sword attacks:
+
+- Appropriate cuts and breakage on eligible objects.
+
+Hammer attacks:
+
+- Heavy destruction.
+- Local debris.
+- Dust.
+- Ground impact.
+
+Devil attacks:
+
+- Strong supernatural environmental effects.
+- Controlled impact radius.
+
+Do not allow destruction of required level geometry
+unless explicitly designed for gameplay.
+
+Avoid breaking essential progression routes.
+
+Limit debris lifetime and expensive physics simulation.
+
+==================================================
+8. MOVING PLATFORM PHYSICS
+==================================================
+
+Implement reliable interaction with:
+
+- Elevators.
+- Moving bridges.
+- Rotating platforms.
+- Moving wooden beams.
+- Mechanical structures.
+- Collapsing platforms.
+- Boats.
+- Floating objects.
+
+When standing on a moving platform:
+
+- Character follows its movement.
+- Feet remain visually stable.
+- Character does not slide unnaturally.
+- Jumping inherits appropriate platform velocity.
+- Landing is validated correctly.
+
+Handle rotating platforms and changes in direction.
+
+Prevent moving platforms from pushing the character
+through walls or ceilings.
+
+Implement safe stopping, reversal or intentional
+crushing rules for moving machinery.
+
+==================================================
+9. REALISTIC WATER SYSTEM
+==================================================
+
+Create a complete water interaction system.
+
+Inspect the existing Unreal Engine project and
+evaluate the Water plugin and compatible alternatives.
+
+Support:
+
+- Puddles.
+- Shallow water.
+- Rivers.
+- Lakes.
+- Deep water.
+- Flooded rooms.
+- Waterfalls.
+- Underground water.
+- Oceans where appropriate.
+
+Water must have realistic visual properties:
+
+- Reflections.
+- Refraction.
+- Surface displacement.
+- Depth-based color.
+- Water absorption.
+- Foam.
+- Ripples.
+- Shoreline interaction.
+- Surface waves.
+- Underwater visibility.
+
+Do not create water using only a transparent blue plane.
+
+Ensure visual water height and gameplay water
+queries remain consistent.
+
+==================================================
+10. CHARACTER WATER INTERACTION
+==================================================
+
+Create water depth detection using appropriate
+water queries and collision volumes.
+
+Determine water depth relative to the character's:
+
+- Feet.
+- Knees.
+- Waist.
+- Chest.
+- Head.
+
+Implement water movement states.
+
+STATE 01: DRY GROUND
+
+- Normal movement.
+- Standard friction.
+- Normal footsteps.
+
+STATE 02: SHALLOW WATER
+
+- Appropriate splash effects.
+- Water ripples.
+- Wet footsteps.
+- Slight movement resistance.
+- Normal combat where appropriate.
+
+STATE 03: KNEE-DEEP WATER
+
+- Increased movement resistance.
+- Higher stepping animation.
+- Larger splash effects.
+- Reduced acceleration.
+- Appropriate leg movement.
+
+STATE 04: WAIST-DEEP WATER
+
+- Wading animation.
+- Reduced movement speed.
+- Greater drag.
+- Reduced jumping effectiveness.
+- Restricted heavy combat where appropriate.
+
+STATE 05: DEEP WATER
+
+- Transition into swimming.
+- Swimming animation.
+- Floating idle.
+- Directional swimming.
+- Controlled acceleration and drag.
+- Water surface height adaptation.
+
+STATE 06: UNDERWATER
+
+- Diving.
+- Ascending.
+- Descending.
+- Underwater movement.
+- Underwater camera effects.
+- Reduced visibility.
+- Bubbles.
+- Optional oxygen system.
+
+Add configurable depth thresholds and hysteresis
+to avoid rapid state switching near shorelines.
+
+Do not introduce a mandatory drowning mechanic
+without checking existing stage requirements.
+
+==================================================
+11. SWIMMING SYSTEM
+==================================================
+
+Proposed controls:
+
+WASD = Swim direction.
+Shift = Fast swimming.
+Space = Ascend.
+Ctrl = Dive / Descend.
+E = Climb out of water.
+
+Implement:
+
+- Surface swimming.
+- Fast swimming.
+- Underwater swimming.
+- Floating.
+- Treading water.
+- Diving transitions.
+- Surface transitions.
+- Entering water from jumps.
+- Entering water from flight.
+- Climbing out of water.
+
+The character must react appropriately to entry height
+and velocity.
+
+A small step into water should create a small splash.
+
+A high-speed dive should create a larger displaced
+water effect and appropriate recovery animation.
+
+Validate shore and ledge clearance before exiting.
+
+Prevent swimming through solid walls, rocks,
+underwater architecture or closed gates.
+
+==================================================
+12. PHYSICAL WATER REACTIONS
+==================================================
+
+Implement localized water interaction effects.
+
+When the character:
+
+- Walks through water.
+- Sprints through water.
+- Jumps into water.
+- Lands in water.
+- Swims.
+- Attacks.
+- Dodges.
+- Falls.
+- Uses supernatural abilities.
+
+Generate appropriate:
+
+- Ripples.
+- Splashes.
+- Surface disturbances.
+- Foam.
+- Water displacement effects.
+- Bubbles.
+- Water droplets.
+- Wetness effects.
+
+Evaluate Niagara, interactive water materials,
+render targets and local fluid simulation.
+
+Use lightweight visual techniques for normal gameplay.
+
+Reserve expensive fluid simulation for situations
+where it materially improves the result.
+
+Do not simulate an entire ocean using expensive
+real-time fluid particles.
+
+==================================================
+13. WATER BUOYANCY AND OBJECT INTERACTION
+==================================================
+
+Implement buoyancy for appropriate objects.
+
+Examples:
+
+- Wooden crates should float.
+- Barrels should float or partially submerge.
+- Boats should respond to waves.
+- Heavy stones should sink.
+- Metal objects should sink unless designed to float.
+- Floating objects should respond to characters
+  standing on them.
+
+Calculate buoyancy using appropriate volume,
+mass and water-level information.
+
+Include:
+
+- Water drag.
+- Angular damping.
+- Current forces.
+- Wave response.
+- Partial submersion.
+- Surface interaction.
+- Stable flotation.
+
+Prevent unrealistic oscillations and excessive bouncing.
+
+Use simplified collision and buoyancy representations
+for performance.
+
+==================================================
+14. WET CHARACTER AND CLOTHING
+==================================================
+
+Implement dynamic material wetness.
+
+When entering water or heavy rain:
+
+- Clothing darkens appropriately.
+- Leather becomes slightly more reflective.
+- Hair receives a wet appearance.
+- Skin receives controlled wetness.
+- Boots become wet.
+- Water droplets appear where appropriate.
+
+Track wetness by body region when practical.
+
+When leaving water:
+
+- Wetness gradually decreases.
+- Water drips from clothing.
+- Wet footprints appear temporarily.
+- Clothing responds to movement and gravity.
+
+Use configurable material parameters.
+
+Avoid changing every material into an excessively
+reflective plastic surface.
+
+==================================================
+15. SUPERNATURAL WATER ABILITIES
+==================================================
+
+Preserve our existing Tidewalk ability.
+
+TIDEWALK:
+
+Unlocked after Stage 14.
+
+When the player holds Shift over eligible enchanted
+water surfaces:
+
+- Enter water-running state.
+- Maintain appropriate contact with the water surface.
+- Generate supernatural footprints.
+- Generate ripples beneath every footstep.
+- Produce subtle blue-white energy effects.
+- Preserve forward momentum.
+
+Base duration: 3 seconds.
+
+Restore the ability only on valid dry ground.
+
+If the ability expires over deep water:
+
+- Transition smoothly into swimming.
+
+If it expires over shallow water:
+
+- Transition smoothly into wading.
+
+Do not allow Tidewalk to bypass locked progression
+or unexplored areas unintentionally.
+
+Also support appropriate visual interactions for:
+
+- Frostbind near water.
+- Devil Form entering water.
+- Electricity effects near water.
+- Flight landing on water.
+- Hammer ground slams in shallow water.
+
+Keep these interactions configurable and balanced.
+
+==================================================
+16. WEAPON AND ENVIRONMENT COLLISION
+==================================================
+
+Prevent weapons from visibly passing through
+nearby solid geometry where practical.
+
+When the character is close to a wall:
+
+- Adjust weapon position.
+- Use compact attack variations.
+- Validate available attack space.
+- Generate appropriate impact reactions.
+- Prevent damage to enemies behind solid objects.
+
+Sword impacts against stone:
+- Sparks and controlled weapon reaction.
+
+Hammer impacts:
+- Heavy impact particles and eligible destruction.
+
+Chain attacks:
+- Detect obstacles and interrupt blocked pulls.
+
+Shuriken:
+- Detect walls and valid targets.
+- Prevent attacks through solid geometry.
+- Validate return paths.
+
+Do not allow weapon collision to push the character
+violently or destabilize movement.
+
+==================================================
+17. CAMERA COLLISION
+==================================================
+
+Improve third-person camera behavior.
+
+Prevent the camera from entering:
+
+- Walls.
+- Buildings.
+- Floors.
+- Rocks.
+- Closed doors.
+- Large objects.
+- Character geometry.
+
+Implement appropriate:
+
+- Spring arm collision.
+- Camera probe size.
+- Obstacle avoidance.
+- Smooth camera distance adjustment.
+- Camera recovery.
+- Narrow-space behavior.
+- Underwater camera transitions.
+
+During parkour, combat and flying, maintain
+visibility of the character and nearby threats.
+
+Avoid sudden camera snapping.
+
+==================================================
+18. FALLING AND LANDING PHYSICS
+==================================================
+
+Implement realistic landing behavior based on:
+
+- Vertical velocity.
+- Fall distance.
+- Surface material.
+- Character movement state.
+- Available supernatural abilities.
+
+Support:
+
+- Soft landing.
+- Normal landing.
+- Heavy landing.
+- Forward roll.
+- Hard impact.
+- Water landing.
+- Recovery animation.
+
+Knees, pelvis, spine and arms must react to impact.
+
+Use controlled physical animation where appropriate.
+
+Implement configurable fall damage and safe
+recovery zones consistent with existing parkour design.
+
+Do not introduce unavoidable damage into previously
+valid traversal routes.
+
+==================================================
+19. PHYSICS PERFORMANCE AND STABILITY
+==================================================
+
+Optimize all physics systems.
+
+Evaluate:
+
+- Chaos Physics.
+- Physics substepping where required.
+- Continuous Collision Detection for fast objects.
+- Collision filtering.
+- Simplified collision meshes.
+- Object sleeping.
+- Distance-based simulation.
+- Physics object pooling.
+- Trace frequency.
+- Animation update optimization.
+
+Avoid running expensive physics calculations on
+every environmental object continuously.
+
+Use appropriate collision detection for fast-moving
+weapons, projectiles and supernatural dashes.
+
+Test at different frame rates.
+
+Target stable gameplay at 30, 60 and 120 FPS.
+
+==================================================
+20. CREATE A DEDICATED PHYSICS TEST LEVEL
+==================================================
+
+Create a separate development testing map containing:
+
+- Solid walls.
+- Corners.
+- Narrow corridors.
+- Low ceilings.
+- Different stair heights.
+- Slopes.
+- Uneven floors.
+- Vaultable objects.
+- Climbable objects.
+- Wooden crates.
+- Metal barrels.
+- Destructible props.
+- Moving platforms.
+- Rotating platforms.
+- Elevators.
+- Shallow water.
+- Deep water.
+- Waterfalls.
+- Floating objects.
+- Swimming exit ledges.
+- Enchanted Tidewalk surfaces.
+- Flying obstacles.
+
+Provide debug visualization for:
+
+- Character capsule.
+- Collision sweeps.
+- Surface normals.
+- Foot IK targets.
+- Water depth.
+- Movement state.
+- Object mass.
+- Current velocity.
+- Buoyancy points.
+- Traversal detection.
+- Landing clearance.
+
+Keep debugging tools disabled during normal gameplay.
+
+==================================================
+21. ACCEPTANCE TESTS
+==================================================
+
+Verify all of the following:
+
+1. Sprint directly toward a wall.
+2. Sprint diagonally into a wall.
+3. Dodge toward a solid obstacle.
+4. Perform a supernatural dash toward a wall.
+5. Jump beneath a low ceiling.
+6. Walk up and down stairs.
+7. Walk across uneven terrain.
+8. Push a small wooden crate.
+9. Attempt to push a heavy statue.
+10. Attack a wall with every weapon.
+11. Fight an enemy beside a wall.
+12. Execute a finisher in a narrow corridor.
+13. Stand on a moving platform.
+14. Jump from a moving platform.
+15. Use a grappling ability near obstacles.
+16. Fly directly toward a building.
+17. Enter shallow water.
+18. Enter deep water.
+19. Dive underwater.
+20. Swim toward a solid wall.
+21. Climb out of water.
+22. Jump into water from a high platform.
+23. Stand on a floating object.
+24. Use Tidewalk until its duration expires.
+25. Transform while standing in water.
+26. Change weapons while swimming.
+27. Fall from flight into water.
+28. Die and respawn during a physics interaction.
+29. Load a checkpoint near a moving platform.
+30. Repeat critical tests at different frame rates.
+
+Check for:
+
+- Geometry penetration.
+- Unintended movement.
+- Floating objects.
+- Character clipping.
+- Infinite falling.
+- Unstable physics.
+- Animation errors.
+- Broken collision.
+- Progression blockers.
+- Performance issues.
+
+==================================================
+22. EXECUTION RULES
+==================================================
+
+Inspect the existing project before modifying anything.
+
+Preserve all existing gameplay and campaign systems.
+
+Do not disable collision globally to solve local bugs.
+
+Do not replace working systems unnecessarily.
+
+Do not directly modify binary Unreal assets using
+ordinary text editing.
+
+Use supported Unreal Editor automation where available.
+
+Do not install dependencies without approval.
+
+Do not claim features are functional without testing.
+
+Report missing animations and required assets.
+
+Provide exact manual Unreal Editor instructions
+where automation is unavailable.
+
+START NOW.
+
+Execute in this order:
+
+PHASE 1:
+Fix character collision and geometry penetration.
+
+PHASE 2:
+Improve obstacle detection and movement reactions.
+
+PHASE 3:
+Implement object physics and moving platforms.
+
+PHASE 4:
+Improve body IK and weapon collision.
+
+PHASE 5:
+Implement water movement and swimming.
+
+PHASE 6:
+Implement buoyancy and water interaction effects.
+
+PHASE 7:
+Implement wetness and supernatural water abilities.
+
+PHASE 8:
+Validate all systems in the dedicated physics map.
+
+PHASE 9:
+Integrate validated improvements into campaign levels.
+
+PHASE 10:
+Profile, optimize and document actual test results.
+
+Do not stop after planning.
+Implement the necessary changes in the existing project.
