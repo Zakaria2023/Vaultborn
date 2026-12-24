@@ -1,0 +1,120 @@
+# VAULTBORN — CHARACTER PRODUCTION PIPELINE INVESTIGATION
+
+I noticed that our existing project contains:
+
+- Content/MetaHumans/
+- Content/Characters/
+- Content/Vaultborn/
+- Art/Characters/
+- Art/Environment/
+- Tools/Blender/
+- Tools/Unreal/
+- Tools/Run/
+- Tools/download_polyhaven.py
+
+I want you to investigate the actual asset creation
+pipeline used in our game.
+
+Answer these questions using verified project evidence:
+
+1. Are we actually using MetaHuman for our playable
+   character?
+
+2. What assets exist inside Content/MetaHumans?
+
+3. Is the current character generated procedurally
+   using Blender Python scripts?
+
+4. Which exact Blender scripts created the current
+   character, clothing, hair and weapons?
+
+5. Are we using handmade 3D assets, imported professional
+   assets, or procedurally generated geometry?
+
+6. Are we using actual PBR textures from Poly Haven,
+   Megascans or another asset library?
+
+7. Why does the current character look simplistic,
+   artificial and cartoonish?
+
+8. Is PlayVaultborn.bat launching the final playable
+   stage or a visual testing environment?
+
+9. Are we using the highest available character LOD
+   during close-up inspection?
+
+10. Is the runtime character different from the
+    character assets available in the project?
+
+# NEW CHARACTER QUALITY DIRECTION
+
+I want to change our character production pipeline
+if the existing one cannot achieve realistic quality.
+
+Prioritize:
+
+- Professional human base mesh.
+- Realistic facial geometry.
+- MetaHuman integration where suitable.
+- Realistic skin shading.
+- Detailed individual hair strands or hair cards.
+- Professionally modeled clothing.
+- Physically believable leather and fabric.
+- Detailed embroidery.
+- Realistic boots and gloves.
+- Proper anatomical proportions.
+- High-quality skeletal deformation.
+- Facial expressions and blinking.
+- Natural secondary motion.
+
+Do not generate another simplistic character using
+basic geometric primitives.
+
+Blender Python automation should assist professional
+asset creation, importing, rigging, material setup
+and optimization.
+
+If professional source assets are required, clearly
+identify them.
+
+# ENVIRONMENT QUALITY
+
+Investigate whether our environments are still built
+using prototype geometry.
+
+Identify all placeholder assets.
+
+Evaluate replacing them with detailed realistic
+modular architecture, scanned materials, realistic
+stone surfaces and professionally modeled props.
+
+Preserve all gameplay collision and parkour routes.
+
+# IMPORTANT
+
+Preserve the existing:
+
+- Character controller.
+- Parkour system.
+- Combat system.
+- Weapons.
+- Devil transformation.
+- Flight system.
+- Water physics.
+- Lantern Exchange.
+- Campaign progression.
+- Save data.
+
+Provide a detailed report containing the actual asset
+paths, current implementation, identified problems,
+recommended replacements and required manual actions.
+
+Implement safe improvements immediately.
+
+Do not claim that MetaHuman integration is complete
+unless the actual playable character uses it.
+
+Do not spend additional development time creating
+low-quality procedural character replacements.
+
+Our priority is realistic visual quality.

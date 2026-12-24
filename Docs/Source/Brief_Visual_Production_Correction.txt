@@ -1,0 +1,495 @@
+# VAULTBORN — CRITICAL VISUAL PRODUCTION CORRECTION
+
+I have reviewed our project documentation, including:
+
+- CHARACTER_DESIGN.md
+- TECHNICAL_ARCHITECTURE.md
+- ASSET_REGISTRY.md
+- ANIMATION_REGISTRY.md
+- DEVELOPMENT_LOG.md
+- DEVELOPMENT_ROADMAP.md
+- STAGE_01_DESIGN.md
+- CAMPAIGN_AND_COMBAT_DESIGN.md
+- TODO.md
+
+I am making the following creative and technical decisions.
+
+These decisions supersede conflicting older design choices.
+
+==================================================
+1. APPROVED CREATIVE DECISIONS
+==================================================
+
+- The protagonist's narrative name is Kael Vareth.
+- Keep existing Ren asset names internally to avoid
+  breaking references.
+- The kingdom is Vareth.
+- The game universe is The Eclipse Saga.
+- Keep Vaultborn as the internal project name.
+- Use Combat and Campaign Vol. 02 as the authority
+  for combat, abilities, controls and progression.
+- Use the individual stage documents for environments,
+  story, enemies and level design.
+- Keep the existing palace courtyard and adapt it
+  into Chapter 04, The Courtyard of Souls.
+- Change the protagonist's coat to an OPEN coat.
+- Preserve the original silver-haired protagonist
+  concept as our primary appearance reference.
+
+==================================================
+2. PRESERVE THE EXISTING METAHUMAN
+==================================================
+
+We already have a MetaHuman character.
+
+Preserve:
+
+- MHC_Ren
+- DA_Ren_Look
+- UVBBodyLook
+- AVBCharacter
+- SKM_Ren_Outfit
+- ABP_VB_Hero
+- Existing movement systems.
+- Existing parkour systems.
+- Existing sword systems.
+
+Do not recreate the entire character from scratch.
+
+Inspect the actual runtime implementation.
+
+Identify all visual quality limitations.
+
+Create a new reversible appearance revision.
+
+==================================================
+3. COMPLETELY REDESIGN THE OUTFIT
+==================================================
+
+The current outfit generated using:
+
+Tools/Blender/build_ren_outfit.py
+
+does not match our original concept art.
+
+The existing outfit looks too rigid, too simple,
+too glossy and too bulky.
+
+Create a new outfit revision while preserving
+the current version as a fallback.
+
+REQUIRED DESIGN:
+
+- Long, open black leather combat coat.
+- High structured standing collar.
+- Separate fitted black inner shirt.
+- Detailed layered clothing.
+- Deep midnight-blue internal lining.
+- Narrow tailored waist.
+- Natural shoulder proportions.
+- Long separated flowing coat tails.
+- Detailed black leather gloves.
+- Detailed fitted trousers.
+- Realistic leather combat boots.
+- Silver ornamental embroidery.
+- Detailed leather belts and buckles.
+
+Remove the oversized blue cuff appearance.
+
+Remove unnecessary bulky arm plates.
+
+Replace simplistic front clasps with the open
+coat design from the concept artwork.
+
+The character must retain an athletic silhouette.
+
+IMPORTANT:
+
+The existing implementation hides the covered
+MetaHuman body.
+
+Before opening the coat, create the necessary
+complete inner clothing geometry and ensure
+there are no empty body regions, missing torso
+surfaces or visible holes.
+
+Review bBodyCovered and the actual runtime
+body visibility logic.
+
+==================================================
+4. PROFESSIONAL CLOTHING GEOMETRY
+==================================================
+
+Improve the actual geometry of the outfit.
+
+Implement or author:
+
+- Clothing thickness.
+- Realistic seams.
+- Natural leather folds.
+- Fabric tension.
+- Elbow folds.
+- Shoulder folds.
+- Waist compression.
+- Collar thickness.
+- Natural coat curvature.
+- Detailed stitching.
+- Separate garment layers.
+
+Do not simply increase subdivision on the
+existing mesh without improving its shape.
+
+Do not assume higher polygon counts automatically
+produce realistic clothing.
+
+If the current procedural approach cannot achieve
+the required quality, identify the necessary
+professional clothing assets or manual Blender
+modeling workflow.
+
+Provide exact requirements for any replacement.
+
+==================================================
+5. SILVER EMBROIDERY REDESIGN
+==================================================
+
+The existing outfit has three large decorative
+motifs.
+
+Our original character reference contains
+intricate silver ornamentation.
+
+Add original ornamental details along:
+
+- Collar.
+- Coat front edges.
+- Lapels.
+- Forearms.
+- Sleeves.
+- Lower coat edges.
+- Upper back.
+- Spine area.
+- Shoulder seams.
+
+Use appropriate combinations of:
+
+- Custom UV layouts.
+- Embroidery masks.
+- Normal maps.
+- Roughness maps.
+- Selective raised geometry.
+- Material layering.
+
+Avoid excessive geometry for tiny threads.
+
+The embroidery must look integrated into the
+garment.
+
+==================================================
+6. MATERIAL QUALITY
+==================================================
+
+Inspect the existing Poly Haven clothing textures
+and all 10 outfit material slots.
+
+Check actual:
+
+- Base Color.
+- Roughness.
+- Normal maps.
+- Metallic values.
+- Texture resolution.
+- UV scale.
+- Texture streaming.
+- Material instance parameters.
+
+The current outfit appears excessively reflective.
+
+Create distinct material responses for:
+
+- Matte black fabric.
+- Worn black leather.
+- Satin midnight-blue lining.
+- Brushed silver.
+- Embroidered silver thread.
+- Dark metallic accessories.
+- Leather boots.
+
+Avoid plastic-looking materials.
+
+Leather must have visible grain and localized
+roughness variation.
+
+Compare the material response under neutral
+studio lighting and the actual Stage 01 lighting.
+
+==================================================
+7. CHARACTER HAIR REDESIGN
+==================================================
+
+The existing S_SlickBack hairstyle does not
+match our original concept sufficiently.
+
+Inspect all available compatible MetaHuman
+hairstyles and groom assets.
+
+Our target:
+
+- Medium-length silver-white hair.
+- Layered individual locks.
+- Natural swept-back direction.
+- Loose strands over the forehead.
+- Visible hair volume.
+- Slightly longer hair around the neck.
+- Natural root shading.
+
+Use appropriate groom bindings and LODs.
+
+Do not permanently force the highest hair LOD
+without measuring performance and memory.
+
+Create a solution for packaged builds and
+distance-based rendering.
+
+Add subtle hair movement if supported.
+
+==================================================
+8. METAHUMAN FACE AND REBUILD
+==================================================
+
+Inspect the existing incomplete MetaHuman rebuild.
+
+Review:
+
+Tools/Run/rebuild_ren.ps1
+Tools/Unreal/build_ren_metahuman.py
+Tools/Unreal/setup_ren_look.py
+
+Check whether the latest younger-skin rebuild
+has actually completed.
+
+Preserve the existing working character.
+
+Do not repeat failed memory-intensive operations
+without checking available memory.
+
+Do not disable the existing memory guard.
+
+Provide exact instructions for completing
+the remaining build safely.
+
+Improve:
+
+- Facial anatomy.
+- Skin realism.
+- Eyebrows.
+- Steel-blue eyes.
+- Subtle facial scars.
+- Natural facial expression.
+- Defined jawline.
+- Younger adult appearance.
+
+Target age: 25–30.
+
+==================================================
+9. FACIAL ANIMATION
+==================================================
+
+The current architecture uses a hidden Manny
+animation driver and visible MetaHuman components.
+
+Preserve the working locomotion pipeline.
+
+Investigate the correct method to support
+independent MetaHuman facial animation.
+
+Implement where supported:
+
+- Natural blinking.
+- Eye movement.
+- Breathing.
+- Subtle facial expressions.
+- Combat expressions.
+- Pain reactions.
+- Focused combat gaze.
+
+Ensure facial animation does not break head
+alignment or existing body animation.
+
+==================================================
+10. CLOTH PHYSICS
+==================================================
+
+Preserve the existing UVBSwingingMeshComponent
+as a working fallback.
+
+Improve the current coat movement system.
+
+The coat must respond to:
+
+- Walking.
+- Sprinting.
+- Turning.
+- Jumping.
+- Falling.
+- Vaulting.
+- Wall running.
+- Climbing.
+- Environmental wind.
+- Sword movement.
+
+Improve collision with:
+
+- Legs.
+- Arms.
+- Hands.
+- Sword.
+- Scabbard.
+- Walls.
+- Ground.
+
+Evaluate Chaos Cloth for the final garment.
+
+Do not remove the existing working solution
+until an improved replacement has been tested.
+
+==================================================
+11. LIGHTING AND GRAPHICS
+==================================================
+
+Inspect AVBCharacter::HeroLight and its current
+lighting channel implementation.
+
+Compare the hero with this light enabled and disabled.
+
+The existing camera-relative light may contribute
+to an artificial appearance.
+
+Evaluate physically motivated lighting,
+environmental bounce, rim lighting and exposure.
+
+Maintain character readability without making
+the hero look disconnected from the environment.
+
+Verify the actual launcher resolution,
+render resolution and scalability configuration.
+
+Target native 1920x1080 where supported by
+the current display and performance budget.
+
+Do not blindly enable expensive graphics features.
+
+==================================================
+12. STAGE 01 VISUAL CORRECTION
+==================================================
+
+The current L_Stage01 does not match the approved
+Stage 01 design document.
+
+Preserve the existing level.
+
+Reuse it as the foundation for Chapter 04.
+
+Create the correct Chapter 01 environment:
+
+THE RETURN
+
+Required visual direction:
+
+- Midnight.
+- Realistic rain.
+- Gothic dark fantasy city.
+- Ancient Persian architectural influence.
+- Massive stone entrance bridge.
+- Deep chasms.
+- Wet stone materials.
+- Distant cathedral.
+- Damaged royal statues.
+- Crimson banners.
+- Warm torchlight.
+- Cold moonlight.
+- Atmospheric fog.
+- Detailed architecture.
+- Waterfalls.
+- Environmental destruction.
+
+Prioritize one visually impressive playable area.
+
+Do not build all seven chapters simultaneously.
+
+==================================================
+13. REQUIRED VISUAL VALIDATION
+==================================================
+
+Use the existing automation infrastructure.
+
+Capture real Unreal Engine screenshots:
+
+- VBAuto_Look_Face.png
+- VBAuto_Look_Front.png
+- VBAuto_Look_Back.png
+- VBAuto_Look_Upper.png
+- VBAuto_SprintSide.png
+
+Add additional captures where necessary.
+
+Create before-and-after comparisons using
+identical camera positions and lighting.
+
+Verify:
+
+- Outfit silhouette.
+- Coat opening.
+- Inner shirt visibility.
+- Hair quality.
+- Skin quality.
+- Material realism.
+- Embroidery.
+- Clothing deformation.
+- Weapon attachment.
+- Animation compatibility.
+
+Use actual rendered screenshots only.
+
+==================================================
+14. EXECUTION ORDER
+==================================================
+
+Priority 1:
+Inspect current runtime assets and rebuild status.
+
+Priority 2:
+Redesign the open coat and complete inner clothing.
+
+Priority 3:
+Improve materials and embroidery.
+
+Priority 4:
+Improve hair and facial appearance.
+
+Priority 5:
+Validate cloth movement and existing animations.
+
+Priority 6:
+Correct lighting and rendering quality.
+
+Priority 7:
+Build the Stage 01 entrance environment.
+
+Priority 8:
+Capture and compare actual gameplay screenshots.
+
+Do not continue adding unrelated gameplay features
+during this visual improvement milestone.
+
+Do not overwrite existing working assets destructively.
+
+Do not purchase external assets without approval.
+
+Do not claim professional visual quality without
+actual in-engine verification.
+
+Implement the improvements, compile, test,
+and report real results.
+
+START NOW WITH THE CHARACTER VISUAL OVERHAUL.

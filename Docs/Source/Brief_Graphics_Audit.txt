@@ -1,0 +1,155 @@
+# VAULTBORN — CRITICAL CHARACTER AND GRAPHICS AUDIT
+
+Our existing Unreal Engine project is located at:
+
+D:/work/prince-of-persia/
+
+Project file:
+Vaultborn.uproject
+
+I am dissatisfied with the current character model
+and overall graphical quality.
+
+Before implementing any additional gameplay features,
+I want you to investigate the actual visual quality
+of our existing game.
+
+Inspect the following:
+
+- Vaultborn.uproject
+- PlayVaultborn.bat
+- Art/
+- Content/
+- Config/
+- Source/
+- Tools/
+- Docs/
+- Kael_Visual_Fix/ if available
+
+==================================================
+1. CHARACTER MODEL INVESTIGATION
+==================================================
+
+Find the exact character model currently being used
+by the playable character at runtime.
+
+Tell me:
+
+- What is the character model filename?
+- Where is the original source model?
+- How was this character created?
+- Was it generated using Blender Python scripts?
+- Is it a procedural model?
+- Is it a placeholder?
+- What is its actual polygon count?
+- What skeleton does it use?
+- What texture resolutions does it use?
+- Does it have proper UV mapping?
+- Does it have normal and roughness maps?
+- Does it have realistic skin shading?
+- Does it have individual hair geometry or hair cards?
+- Does it have actual clothing geometry?
+- Does it support facial animation?
+- Does it use proper cloth simulation?
+
+Verify these through actual asset inspection wherever
+possible. Report unavailable measurements honestly.
+
+==================================================
+2. GRAPHICS INVESTIGATION
+==================================================
+
+Inspect the actual rendering configuration.
+
+Check:
+
+- Unreal Engine version.
+- Rendering API.
+- Graphics scalability.
+- Screen percentage.
+- Native rendering resolution.
+- Anti-aliasing.
+- Texture streaming.
+- Active character LOD.
+- Lumen.
+- Nanite.
+- Virtual Shadow Maps.
+- Ambient occlusion.
+- Post-processing.
+- Exposure.
+- Lighting.
+- Material quality.
+
+Inspect PlayVaultborn.bat carefully.
+
+Determine whether the startup script is forcing
+low-quality rendering, reduced resolution,
+specific graphics settings, or a development test map.
+
+Check whether the game is loading the correct
+character and intended environment.
+
+==================================================
+3. CHARACTER REPLACEMENT STRATEGY
+==================================================
+
+Our current visual quality is unacceptable.
+
+Evaluate the feasibility of using:
+
+- MetaHuman for realistic facial geometry.
+- Professionally modeled character assets.
+- Custom Blender sculpting and retopology.
+- Unreal-compatible humanoid skeletons.
+- Realistic hair grooms or optimized hair cards.
+- High-quality PBR clothing materials.
+- Chaos Cloth.
+- Detailed leather, fabric and metal textures.
+
+Do not continue generating simplistic procedural
+humanoid models if the current approach cannot
+achieve realistic character quality.
+
+Preserve existing character movement, combat,
+parkour, abilities, weapons and animation logic.
+
+Separate character appearance from gameplay systems.
+
+==================================================
+4. REQUIRED REPORT
+==================================================
+
+Create:
+
+Docs/GRAPHICS_AUDIT.md
+
+Include:
+
+1. Current character asset information.
+2. Current rendering configuration.
+3. Identified visual quality problems.
+4. Missing professional assets.
+5. Existing asset limitations.
+6. Recommended character creation pipeline.
+7. Recommended rendering improvements.
+8. Required manual Unreal Editor operations.
+9. Assets that need replacement.
+10. Estimated implementation priorities.
+
+Provide actual file paths and evidence.
+
+After the audit, implement all safe and verified
+graphics configuration improvements.
+
+Do not purchase assets, install dependencies,
+or destructively replace existing character assets
+without approval.
+
+Do not claim AAA quality has been achieved
+without actual in-engine visual verification.
+
+START NOW.
+
+First give me the exact technical explanation
+of how our current character was created and
+why it looks so different from our concept art.
