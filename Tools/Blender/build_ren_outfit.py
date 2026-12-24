@@ -936,6 +936,26 @@ def upper_hull(values):
     return out
 
 
+def taut(places, values):
+    """values[i] at places[i] (rising, not evenly spaced): the same list pulled taut from above."""
+    hull = []
+    for place, value in zip(places, values):
+        while len(hull) >= 2:
+            (p0, v0), (p1, v1) = hull[-2], hull[-1]
+            if (v1 - v0) * (place - p0) <= (value - v0) * (p1 - p0):       # the middle point lies under the string
+                hull.pop()
+            else:
+                break
+        hull.append((place, value))
+    out, k = [], 0
+    for place in places:
+        while k + 2 < len(hull) and hull[k + 1][0] < place:
+            k += 1
+        (p0, v0), (p1, v1) = hull[k], hull[min(k + 1, len(hull) - 1)]
+        out.append(v0 if p1 <= p0 else v0 + (v1 - v0) * (place - p0) / (p1 - p0))
+    return out
+
+
 def drape_trunk(g, least):
     """Leather does not cling. Across his body the coat spans from one high point to the next (no hollow between
     the chest muscles or down the spine), and from the chest and the shoulder blades it falls in a straight line
@@ -1088,6 +1108,29 @@ def build_trousers():
 
 
 # ---------------------------------------------------------------- boots
+def even_mesh(bm, size):
+    """The same closed shape in faces of one size, `size` cm (a voxel remesh). Returns a new bmesh; frees the old."""
+    mesh = bpy.data.meshes.new("even")
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new("even", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    remesh = obj.modifiers.new("even", "REMESH")
+    remesh.mode = "VOXEL"
+    remesh.voxel_size = size * CM
+    bpy.context.view_layer.update()
+    done = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    out = bmesh.new()
+    out.from_mesh(done.to_mesh())
+    done.to_mesh_clear()
+    bpy.data.objects.remove(obj)
+    bpy.data.meshes.remove(mesh)
+    if not out.faces:
+        raise SystemExit("[RenOutfit] the remesh of a boot's foot gave no faces")
+    bmesh.ops.recalc_face_normals(out, faces=out.faces)
+    return out
+
+
 def build_boots():
     """Returns (the shafts, the feet): two garments, so a strap round the ankle finds only the shaft."""
     ankle = Z(bone("foot_l")) + 4.0
@@ -1112,9 +1155,14 @@ def build_boots():
         bmesh.ops.convex_hull(hull, input=hull.verts)
         bmesh.ops.delete(hull, geom=[v for v in hull.verts if not v.link_faces], context="VERTS")
         bmesh.ops.recalc_face_normals(hull, faces=hull.faces)
+        if OPEN:
+            # A hull is made of long thin triangles that fan out from his ankle. Shaped and smoothed, they showed as
+            # pleats over the instep, like gathered cloth. In faces of one size the leather comes out even.
+            hull = even_mesh(hull, 0.7)
         lid = [f for f in hull.faces if f.normal.dot(UP) > 0.7 and Z(f.calc_center_median()) > ankle + 0.3]
         bmesh.ops.delete(hull, geom=lid, context="FACES")
-        bmesh.ops.subdivide_edges(hull, edges=hull.edges[:], cuts=2, use_grid_fill=True)
+        if not OPEN:
+            bmesh.ops.subdivide_edges(hull, edges=hull.edges[:], cuts=2, use_grid_fill=True)
         hull.normal_update()
         for v in hull.verts:
             v.co += v.normal * ((BOOT_FOOT_OFF + 0.3) * CM)
@@ -1182,10 +1230,13 @@ def build_boots():
         feet.cut(at(0, 0, SOLE_TOP - 0.3), UP)
         feet.bm.normal_update()
         for v in feet.bm.verts:
-            if Z(v.co) < SOLE_TOP - 0.25:
+            # A point between the two lines goes part of the way, so the step is a clean bevel all round. (All or
+            # nothing there left small notches along the sole wherever a point happened to lie between the lines.)
+            step = 1.0 - smoothstep(SOLE_TOP - 0.3, SOLE_TOP - 0.02, Z(v.co))
+            if step > 0.0:
                 out = v.normal - UP * v.normal.dot(UP)
                 if out.length > 0.3:
-                    v.co += out.normalized() * (0.45 * CM)
+                    v.co += out.normalized() * (0.45 * step * CM)
     feet.paint(1, lambda c, m: Z(c) < SOLE_TOP)
     return g, feet
 
@@ -1485,18 +1536,33 @@ def add_skirt(g, mask):
                     rule[GROUP[tail_name(half, k, l)]] += part * share
         return dict(rule)
 
+    def needed(c, depth):
+        """How far out column c must be at this depth: the flare, and clear of the hips and legs."""
+        radius = c["r"] + SKIRT_FLARE * depth
+        # Clear of the hips and legs: the dressed shape's outermost surface on this spoke, plus the coat's gap.
+        origin = at(c["x"] * 120.0, HIP_Y + c["y"] * 120.0, top_z - depth)
+        hit, _, _, dist = LEGS_BVH.ray_cast(origin, -(LEFT * c["x"] + FWD * c["y"]).normalized(), 120.0 * CM)
+        if hit is not None:
+            radius = max(radius, 120.0 - dist / CM + COAT_MIN + TROUSERS_OFF)
+        return radius
+    profile = [[c["r"]] + [needed(c, depth) for depth in depths[1:]] for c in cols]
+    if OPEN:
+        # The open coat falls like a string pulled taut from the seam over his seat (or thigh) to the hem. Following
+        # him instead, it went into the hollow of his lower back and round his seat: leather that clings.
+        raw_profile = profile
+        profile = [taut(depths, row) for row in profile]
+        log(f"coat tails: pulled taut, at most {max(b - a for old, new in zip(raw_profile, profile) for a, b in zip(old, new)):.1f} cm "
+            f"further out than his shape asks")
+
     rings = [list(chain)]
     radius_above = [c["r"] for c in cols]
-    for depth in depths[1:]:
+    for j, depth in enumerate(depths):
+        if j == 0:
+            continue
         t = depth / length
         ring = []
         for i, c in enumerate(cols):
-            radius = c["r"] + SKIRT_FLARE * depth
-            # Clear of the hips and legs: the dressed shape's outermost surface on this spoke, plus the coat's gap.
-            origin = at(c["x"] * 120.0, HIP_Y + c["y"] * 120.0, top_z - depth)
-            hit, _, _, dist = LEGS_BVH.ray_cast(origin, -(LEFT * c["x"] + FWD * c["y"]).normalized(), 120.0 * CM)
-            if hit is not None:
-                radius = max(radius, 120.0 - dist / CM + COAT_MIN + TROUSERS_OFF)
+            radius = profile[i][j]
             radius = max(radius, radius_above[i])           # cloth hangs from its widest point; it does not tuck in
             radius_above[i] = radius
             fold = 0.5 + 0.5 * math.sin(SKIRT_FOLDS * c["angle"] + 0.6) + 0.25 * math.sin(SKIRT_FOLDS * 1.9 * c["angle"])
@@ -2176,9 +2242,13 @@ if OPEN:
         _seams += welt(f"side {s}", coat_g, at(0, HIP_Y, 0), FWD,
                        lambda c, m, sign=sign: arms_weight(m) < 0.2 and X(c) * sign > 6.0 and WAIST - 5.0 < Z(c) < _armpit)
         _shoulder = bone(f"upperarm_{s}")
-        _down = (ARM[s]["elbow"] - _shoulder).normalized()
-        _seams += welt(f"armhole {s}", coat_g, _shoulder + _down * (3.0 * CM), _down,
-                       lambda c, m, s=s, p=_shoulder: arm_weight(m, s) > 0.35 and (c - p).length < 16.0 * CM, near=_shoulder)
+        # A set-in sleeve's seam lies in the tailor's armhole plane: upright, over the tip of the shoulder and down
+        # through the armpit, leaning in toward the body as it goes down. Its top moves with the body and its foot
+        # with the arm. (It was a ring square to the arm: that turns into a ridge across the upper arm as soon as
+        # the arm hangs, like the hem of a short sleeve.)
+        _armhole = (LEFT * (sign * 12.0) - UP * 5.0).normalized()
+        _seams += welt(f"armhole {s}", coat_g, _shoulder + LEFT * (sign * 1.5 * CM), _armhole,
+                       lambda c, m, p=_shoulder: (c - p).length < 17.0 * CM)       # the longest cut: the armhole itself
     log(f"shirt: button band with {_buttons} buttons; half belt across the back over {len(half_belt)} points; {_seams} seams")
     # Bindings: silver along every edge of the coat; a leather welt on the boot tops and the glove cuffs.
     bound = extras.binding(coat_g, BINDING, 0.2, 2, thickness=COAT_THICK)
@@ -2724,6 +2794,7 @@ if DO_RENDER:
         render("Stand_Back", math.pi)
         render("Stand_Shoulder", -1.2, look_z=146.0, distance=1.4)
         render("Stand_Armpit", math.pi - 0.7, look_z=140.0, distance=1.4)
+        render("Stand_Seat", math.pi - 0.75, look_z=100.0, distance=1.9)
         turn_bone("upperarm_r", (0.0, 1.0, 0.0), -32.0)
         turn_bone("upperarm_l", (0.0, 1.0, 0.0), 32.0)
     # The tails, swung outward by hand at every link (the game moves them; nothing is simulated here): this shows
