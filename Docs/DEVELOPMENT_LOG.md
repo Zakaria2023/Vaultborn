@@ -4,6 +4,19 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-24 (about 03:30): the runner scripts are in the project; the hero rebuild waits for memory
+
+**Done**
+- The four scripts that start Unreal for Claude's work are now in git, in `Tools/Run/` (D-028): `run_cmdlet_py.ps1`, `run_editor_py.ps1`, `run_auto_safe.ps1`, `rebuild_ren.ps1`. Each one watches the PC's free memory and stops its own Unreal process, and only that, when memory runs short. They used to sit in a temporary folder that Windows emptied in the middle of a session. All four have been used for real runs.
+
+**The hero rebuild with the younger skin: not finished**
+- The first two stages (design, cloud) ran on 2026-12-23 and are saved in `MHC_Ren.uasset`, which is **not committed**.
+- The last stage (build) was stopped by the memory guard twice: started with 16.3 GB free (stopped after 243 s) and with 22.3 GB free (stopped after 240 s, 1.0 GB left). Nothing was saved by either run, and nothing is broken: the hero in the game is the one from before.
+- The build needs about 24 GB in all. With everything closed except VS Code the PC has about 22 GB, so it does not fit while VS Code is open. The earlier figure of 16 to 17.5 GB in this log was too low.
+- How to run it: close VS Code and the other programs, open PowerShell, run `powershell -ExecutionPolicy Bypass -File D:\work\prince-of-persia\Tools\Run\rebuild_ren.ps1 -From build` (about 6 minutes), then open VS Code again. Claude then runs the look script and the look test and judges the face from the pictures.
+
+---
+
 ## 2026-12-24 (about 03:15): the coat's tails swing
 
 The user's direction: big visible steps. Until now the coat's tails were glued to the leg bones.
