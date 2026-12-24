@@ -4,6 +4,41 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-24 (about 03:15): the coat's tails swing
+
+The user's direction: big visible steps. Until now the coat's tails were glued to the leg bones.
+
+**Done**
+- **The coat's skirt carries its own bones**: 12 chains of 5 links (13.3 cm each, 67 cm from hip to hem), six round each half of the coat (the coat is split at the front and at the back). `Tools/Blender/build_ren_outfit.py` builds them, weights the skirt to them and measures a rod down each thigh and shin (9 to 14 cm thick), all written into `Ren_Outfit.json`.
+- **A new component moves them in the game**: `UVBSwingingMeshComponent` (D-030). It takes the body's pose bone by bone and swings the chains on top of it: they hang from the hips, fall, are held back by the air, stay joined side by side like one sheet, bend without folding, and are kept off his legs and above the floor.
+- The outfit now has **a skeleton asset of its own** (`SKM_Ren_Outfit_Skeleton`, 422 bones, 342 shared with the body), so Epic's MetaHuman skeleton stays untouched.
+- How the tails behave is data in the look asset (`FVBClothSwing`), set in `Tools/Unreal/setup_ren_look.py` (`TAIL_SWING`).
+- The sprint test now reads how far the tails' ends are from rest and how far they are lifted, turns off the real keyboard and mouse while it runs (a key pressed by the user had slowed the hero to a walk in one run), and takes a side picture and a picture from behind after the stop.
+
+**What went wrong on the way, and the fixes**
+- First version: every leg push gave a tail the leg's full speed, so the tails flew up to hip height at a walk. Fixed: of a push the tail keeps 15 % as speed (`bounce`).
+- Second version: in a run his heels tucked the hems up link by link, and the coat looked like a short jacket (pictures of 2026-12-23 18:30). Cause: a push moved only the point that was hit, so a chain could fold up on itself. Fixed in three parts: a chain may bend at most 35 degrees from link to link (`max_bend`); a push travels up the chain, so a leg swings the whole strip out; and every link is set to its exact length last, so the coat is never drawn shorter than it is.
+- The air now holds a tail back by the square of its speed (`trail_speed` 700 cm/s): hardly anything at a walk, a clear trail at a run. Before, it held back in proportion to the speed and the tails hung on his heels.
+- A stalled frame (taking a picture stalls the game) made the tails hang anew. Now they only do that after a jump to another place.
+
+**Verified**
+- Blender build: exit 0, 51 s, 14 pictures; "12 loose chains of 5 links of 13.3 cm", "skeleton: 421 bones, 80 of them new", 35,670 points. Pictures `Ren_Outfit_Tails_Quarter.png` and `Ren_Outfit_Tails_Back.png` viewed: the skirt opens like a bell and bends smoothly, no tears.
+- C++ build: succeeded, no errors or warnings from project code.
+- Look script in command mode: "outfit bind pose: 422 bones, 342 shared with the body; largest gap 0.000 cm, largest turn 0.14 degrees", "tails: 12 chains of 5 links (67.4 cm), 4 leg rods, kept 0.3 cm off them", "done" (91 s, 4.2 GB).
+- Sprint test (gym, 7.4 GB): "follows CharacterMesh0 on 80 of 422 bones; 12 loose chain(s) of 72 bone(s), 4 blocker(s)". Tails' ends from rest / lifted: standing 5 / 0 cm; run at 600 cm/s 18 / 9 cm; sprint at 850 cm/s 31 / 19 cm; 17 / 4 cm two seconds after the stop.
+- Pictures viewed: `VBAuto_SprintSide.png` (the coat is long and its tails stream behind him to the knee), `VBAuto_Jog.png` (long coat from behind, the back slit opens as a leg swings back, the lining shows), `VBAuto_Stop.png` (standing, the coat hangs to mid-calf).
+- Course test (vault, mantle, run up a wall): marker found, pictures viewed, the tails fan out and stay whole. Look test on `L_Stage01` and weapon test: passed, "body look DA_Ren_Look applied (5 parts)".
+
+**Limits, stated plainly**
+- **This is not cloth simulation.** The skirt is moved by 12 strips of bones. It swings, trails and opens, but it does not wrinkle or flutter, and only the skirt moves: the coat's body, sleeves and collar still follow the body's bones.
+- **Only the legs and the floor block the tails.** The sword on his hip, his hands, walls and enemies do not. A tail can pass through the scabbard.
+- A strip can lie a little way inside a leg for a moment in a fast move (the length of the coat wins over the leg).
+- After a stop the right half rests against his right leg in the stance he stops in (17 cm from the built shape); it looks natural, but it is not the built shape.
+- Judged from still pictures only. How it looks in motion is the user's call on Play.
+- One importer note stays: "Imported skeleton has some invalid bind poses"; the bind-pose check of the look script passes all the same.
+
+---
+
 ## 2026-12-23 (about 17:30): silver hair, a younger face, no stubble
 
 The user's answer to "what first?": "Yes fix the hair and face".

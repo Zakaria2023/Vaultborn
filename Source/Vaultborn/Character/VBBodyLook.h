@@ -2,7 +2,8 @@
 //
 // A MetaHuman is several skinned meshes (body, face, clothes) plus hair grooms. Our animation runs on the
 // UE5 mannequin skeleton, whose bones have the same names, so the mannequin stays as the hidden "driver"
-// and every part follows its pose (AVBCharacter::ApplyBodyLook). Data only; written by
+// and every part follows its pose (AVBCharacter::ApplyBodyLook). A part may also carry chains of loose bones
+// that swing (the hero's coat tails; UVBSwingingMeshComponent). Data only; written by
 // Tools/Unreal/setup_ren_look.py (the hero) and Tools/Unreal/setup_kellan.py (the earlier stand-in).
 
 #pragma once
@@ -16,6 +17,85 @@ class UGroomBindingAsset;
 class UMaterialInterface;
 class USkeletalMesh;
 
+/** A rod that loose chains must stay out of (a thigh, a shin): between two bones of the part's own mesh. */
+USTRUCT(BlueprintType)
+struct FVBSwingBlocker
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blocker")
+	FName FromBone;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blocker")
+	FName ToBone;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blocker", meta = (ClampMin = "0", Units = "cm"))
+	float FromRadius = 8.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blocker", meta = (ClampMin = "0", Units = "cm"))
+	float ToRadius = 8.f;
+};
+
+/** How the chains of loose bones of a part (coat tails) hang and swing. */
+USTRUCT(BlueprintType)
+struct FVBClothSwing
+{
+	GENERATED_BODY()
+
+	/**
+	 * Bones named <prefix>_<half><chain>_<link> are loose, e.g. tail_a03_2: half is one letter (chains of one
+	 * half are joined side by side like one sheet of cloth), chain and link are numbers counted from 0, link 0
+	 * hangs from the body and the last link is the chain's free end. None: nothing swings, the part only follows.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing")
+	FName BonePrefix;
+
+	/**
+	 * The air holds a moving chain back, the harder the faster it moves (by the square of the speed). This is the
+	 * speed at which the air pulls as hard as the chain's own weight: running that fast, tails trail behind at
+	 * 45 degrees; at half of it they hardly lift (14 degrees). 0: no air.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing", meta = (ClampMin = "0", Units = "cm/s"))
+	float TrailSpeed = 700.f;
+
+	/** Part of its swinging against the body a chain loses each second: heavy leather settles quickly. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing", meta = (ClampMin = "0"))
+	float SwingDamping = 3.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing", meta = (ClampMin = "0"))
+	float GravityScale = 1.f;
+
+	/** How far a chain's free end may be from where it hangs at rest. Higher up the chain may move less. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing", meta = (ClampMin = "0", Units = "cm"))
+	float MaxSwing = 60.f;
+
+	/**
+	 * How far a chain may bend from one link to the next: leather bends, it does not fold. A leg that pushes
+	 * the hem swings the whole strip out, it does not tuck the hem up.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing", meta = (ClampMin = "5", ClampMax = "120", Units = "deg"))
+	float MaxBend = 35.f;
+
+	/** How far a chain's free end may come in toward the body from where it hangs at rest. Higher up: less. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing", meta = (ClampMin = "0", Units = "cm"))
+	float MaxInward = 4.f;
+
+	/**
+	 * How much of the speed a leg (or the body behind the cloth) pushes a chain with stays in the chain:
+	 * 0 = the cloth lies on the leg and slides off it, 1 = it is kicked away like a ball.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing", meta = (ClampMin = "0", ClampMax = "1"))
+	float Bounce = 0.15f;
+
+	/** The chains stay this far off the blockers. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing", meta = (ClampMin = "0", Units = "cm"))
+	float BlockerGap = 1.5f;
+
+	/** The legs. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Swing")
+	TArray<FVBSwingBlocker> Blockers;
+};
+
 /** One skinned mesh of the look. */
 USTRUCT(BlueprintType)
 struct FVBSkinnedPart
@@ -24,6 +104,10 @@ struct FVBSkinnedPart
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
 	TObjectPtr<USkeletalMesh> Mesh = nullptr;
+
+	/** Set (a bone prefix) when the mesh carries chains of loose bones that swing: a coat with tails. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	FVBClothSwing Swing;
 
 	/**
 	 * Materials by slot, replacing the mesh's own; an empty entry keeps the mesh's material.

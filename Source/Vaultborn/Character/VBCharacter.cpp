@@ -6,6 +6,7 @@
 #include "Camera/CameraComponent.h"
 #include "Character/VBInputConfig.h"
 #include "Character/VBPlayerController.h"
+#include "Character/VBSwingingMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
@@ -240,6 +241,22 @@ void AVBCharacter::ApplyBodyLook()
 		return Part;
 	};
 
+	// A part with chains of loose bones (a coat with tails): it takes the mannequin's pose itself and swings its
+	// chains on top (UVBSwingingMeshComponent); a leader pose would leave those bones where they were built.
+	auto AddSwinging = [this, Driver, &SetMaterials](const FVBSkinnedPart& Entry)
+	{
+		UVBSwingingMeshComponent* Part = NewObject<UVBSwingingMeshComponent>(this);
+		Part->SetSkinnedAsset(Entry.Mesh);
+		SetMaterials(Part, Entry.Materials);
+		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Part->SetGenerateOverlapEvents(false);
+		Part->SetCanEverAffectNavigation(false);
+		Part->SetupAttachment(Driver);
+		Part->RegisterComponent();
+		Part->Follow(Driver, Entry.Swing);
+		LookComponents.Add(Part);
+	};
+
 	if (!BodyLook->bBodyCovered)
 	{
 		AddSkinned(BodyLook->Body);
@@ -247,7 +264,14 @@ void AVBCharacter::ApplyBodyLook()
 	USkeletalMeshComponent* Face = AddSkinned(BodyLook->Face);
 	for (const FVBSkinnedPart& Cloth : BodyLook->Clothes)
 	{
-		AddSkinned(Cloth);
+		if (Cloth.Mesh && !Cloth.Swing.BonePrefix.IsNone())
+		{
+			AddSwinging(Cloth);
+		}
+		else
+		{
+			AddSkinned(Cloth);
+		}
 	}
 	if (Face)
 	{
@@ -719,6 +743,16 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	{
 		return;
 	}
+	// The pilot steers by code; the real keyboard and mouse must not. A key pressed while the test window has the
+	// focus reaches the game: Left Alt is slow walk, and one Alt+Tab turned a sprint test into a walk.
+	if (!bAutoRunInputOff)
+	{
+		bAutoRunInputOff = true;
+		if (APlayerController* Player = Cast<APlayerController>(Controller))
+		{
+			DisableInput(Player);
+		}
+	}
 	const int32 Mode = VBCharacterCVars::AutoRun;
 	if (Mode == 5)
 	{
@@ -892,7 +926,13 @@ void AVBCharacter::TickAutoSprintTest()
 	// 0 jog -> 2.0 hold sprint -> 4.5 release (jog) -> 6.0 let go of the stick (stop) -> 8.0 done.
 	// Each phase change also logs how far the free hand lies on the put-away sword (0 = arm swings free, 1 = on
 	// the scabbard): it must be off while he runs and back once he stands. And how far the sword's ribbon leans
-	// away from hanging straight down: it must trail while he runs and hang again once he stands.
+	// away from hanging straight down: it must trail while he runs and hang again once he stands. And how far the
+	// free ends of the coat's tails are from where they hang at rest (-1: the look has no swinging part), and
+	// how far above it: far while he runs, back near nothing once he stands. Tails that trail lift a hand or two;
+	// tails that lift much more than that ride up on his legs.
+	// Pictures: the sprint from behind, then from the side (where trailing tails show), then the jog from behind
+	// and to one side, then the stop from almost straight behind (further along, the gym's blocks stand between a
+	// side camera and him; the lane behind him is clear, he just ran along it).
 	static const TCHAR* PhaseNames[] = { TEXT("jog"), TEXT("sprint"), TEXT("release"), TEXT("stop"), TEXT("done") };
 	const float T = GetWorldTime() - 2.5f;
 	if (T < 0.f)
@@ -905,8 +945,14 @@ void AVBCharacter::TickAutoSprintTest()
 		AutoSprintPhase = Phase;
 		const UVBAnimInstance* Anim = Cast<UVBAnimInstance>(GetMesh()->GetAnimInstance());
 		const AVBWeapon* Sword = WeaponComponent->GetWeapon();
-		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: sprint test phase %s (speed %.0f, hand on the scabbard %.2f, ribbon leans %.0f degrees)"), PhaseNames[Phase],
-			GetVBMovement()->Velocity.Size2D(), Anim ? Anim->GetWeaponRestAlpha() : -1.f, Sword ? Sword->GetRibbonLean() : -1.f);
+		const UVBSwingingMeshComponent* Coat = nullptr;
+		for (int32 Index = 0; Index < LookComponents.Num() && !Coat; ++Index)
+		{
+			Coat = Cast<UVBSwingingMeshComponent>(LookComponents[Index]);
+		}
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: sprint test phase %s (speed %.0f, hand on the scabbard %.2f, ribbon leans %.0f degrees, coat tails %.0f cm from rest and %.0f cm up)"), PhaseNames[Phase],
+			GetVBMovement()->Velocity.Size2D(), Anim ? Anim->GetWeaponRestAlpha() : -1.f, Sword ? Sword->GetRibbonLean() : -1.f,
+			Coat ? Coat->GetSwingAtEnds() : -1.f, Coat ? Coat->GetLiftAtEnds() : 0.f);
 		bSprintHeld = Phase == 1;
 		UpdateWantsToSprint();
 	}
@@ -916,9 +962,20 @@ void AVBCharacter::TickAutoSprintTest()
 		const float SteerY = FMath::Clamp((200.f - GetActorLocation().Y) / 150.f, -1.f, 1.f);
 		AddMovementInput(FVector(1.f, SteerY, 0.f).GetSafeNormal(), 1.f);
 	}
-	if (Phase == 1 && T > 4.f)
+	if (Phase == 1 && T > 3.4f)
 	{
 		AutoRunScreenshot(TEXT("Sprint"), 128);
+	}
+	if (T > 3.5f && Phase <= 3)
+	{
+		// From the side, a second after the last picture (taking one stalls the game for a moment, and the tails
+		// need that second to trail again). The boom must not pull in for the gym's blocks beside the lane.
+		CameraBoom->bDoCollisionTest = false;
+		AutoRunView((AutoRunShotsTaken & 256) != 0 ? 12.f : (AutoRunShotsTaken & 4096) != 0 ? 35.f : 90.f, 520.f, 0.f);
+	}
+	if (Phase == 1 && T > 4.4f)
+	{
+		AutoRunScreenshot(TEXT("SprintSide"), 4096);
 	}
 	if (Phase == 2 && T > 5.8f)
 	{

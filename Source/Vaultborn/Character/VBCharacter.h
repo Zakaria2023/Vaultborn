@@ -241,6 +241,7 @@ private:
 	float AutoRunWallRunTime = 0.f;
 	float AutoRunWallClimbTime = 0.f;
 	uint16 AutoRunShotsTaken = 0;
+	bool bAutoRunInputOff = false;
 	bool bAutoRunDidTraversal = false;
 	bool bAutoRunWasHanging = false;
 #endif

@@ -21,11 +21,16 @@ How it works:
     blender -b --factory-startup --python Tools/Blender/build_ren_outfit.py
     options after "--":  --body <fbx>   --clothes <fbx or "none">   --out <folder>   --no-render
 
-Output (Art/Characters/Ren/Outfit/): SKM_Ren_Outfit.fbx (skinned to the body's skeleton; material slots Ren_*),
-Ren_Outfit.json (numbers the Unreal script needs), Ren_Outfit.blend, Ren_Outfit_*.png (previews).
+  4. The coat tails hang on chains of bones of their own (tail_*), added to the body's skeleton below the hips.
+     The game moves those chains (UVBSwingingMeshComponent): they hang, swing, trail behind him and stay off his
+     legs. Here they only rest in the shape the tails were built in.
 
-Honest limits: the coat tails follow the hips and thighs by weights; they do not swing or collide yet (that needs
-simulated tail bones in the game). Surfaces are plain materials here; Unreal has its own (setup_ren_look.py).
+Output (Art/Characters/Ren/Outfit/): SKM_Ren_Outfit.fbx (skinned to the body's skeleton plus the tail chains;
+material slots Ren_*), Ren_Outfit.json (numbers the Unreal script needs: texture scale, the tail chains, how thick
+his legs are), Ren_Outfit.blend, Ren_Outfit_*.png (previews).
+
+Honest limits: the previews do not simulate the tails; in the posed pictures they are only swung outward by hand
+to show how they bend. Surfaces are plain materials here; Unreal has its own (setup_ren_look.py).
 """
 
 import json
@@ -75,6 +80,9 @@ SKIRT_FOLDS, SKIRT_FOLD_DEPTH = 9, 1.5
 FRONT_SPLIT = 4.0           # the coat closes on a line this far to his left of centre; the tails part there
 FRONT_OPEN_HEM = 10.0       # how far each front edge has swept aside at the hem
 VENT_FROM = 12.0            # the back vent starts this far below the belt
+TAIL_CHAINS = 6             # chains of loose bones down each half of the tails (from a front edge round to the vent)
+TAIL_LINKS = 5              # links in a chain; the game swings them
+TAIL_PREFIX = "tail"        # bones tail_<half: a or b><chain>_<link>; a chain's last bone is its free end, with no cloth on it
 COLLAR_HEIGHT = 8.0
 COLLAR_RADIUS, COLLAR_TAPER = 8.2, 0.08   # the collar's oval at its foot; cm narrower per cm up
 COLLAR_GAP = 1.3            # at least this far off his neck and jaw
@@ -243,6 +251,22 @@ for _name in BONES:
     while _b is not None and _b.name not in MAIN_BONES:
         _b = _b.parent
     GROUP_MAIN.append(_b.name if _b else None)
+
+
+def tail_name(half, chain, link):
+    return f"{TAIL_PREFIX}_{'ab'[half]}{chain:02d}_{link}"
+
+
+# The tails' own chains join the list now (the cloth is weighted to them by name) and the skeleton once the tails
+# are built and it is known where they hang (add_tail_bones). For every rule that sorts cloth by body part they
+# count as the hips.
+TAILS = []                  # per chain: {"names": bones from the belt down, "points": where each starts, "out": outward}
+for _half in range(2):
+    for _chain in range(TAIL_CHAINS):
+        for _link in range(TAIL_LINKS + 1):
+            GROUP[tail_name(_half, _chain, _link)] = len(BONES)
+            BONES.append(tail_name(_half, _chain, _link))
+            GROUP_MAIN.append("pelvis")
 
 
 def skinned_bmesh(obj, into=None, matrix=None, other_bones=None):
@@ -1020,6 +1044,38 @@ def add_skirt(g, mask):
         depths.append(depths[-1] + (2.5 if depths[-1] < 7.0 else 4.0))
     depths += [length - 1.6, length]
 
+    # The loose chains the tails hang on: TAIL_CHAINS down each half, the first and the last on the half's two edges
+    # (the front edge and the vent), the others evenly between. A column of cloth is carried by the chains either
+    # side of it, and along them by the two links whose middles it lies between: it bends smoothly both ways.
+    if vent is None:
+        raise SystemExit("[RenOutfit] the tails have no back vent: the loose chains need the two halves it parts")
+    link = length / TAIL_LINKS
+    chain_cols, carried = [], {}
+    for half, columns in enumerate((list(range(0, vent + 1)), list(range(vent + 1, n)))):
+        picked = []
+        for k in range(TAIL_CHAINS):
+            want = lerp(arc[columns[0]], arc[columns[-1]], k / (TAIL_CHAINS - 1.0))
+            picked.append(min((i for i in columns if i not in picked), key=lambda i: abs(arc[i] - want)))
+        if picked != sorted(picked):
+            raise SystemExit(f"[RenOutfit] too few columns ({len(columns)}) in one half of the tails for {TAIL_CHAINS} chains")
+        chain_cols.append(picked)
+        for i in columns:
+            after = next((k for k in range(1, TAIL_CHAINS) if arc[picked[k]] >= arc[i]), TAIL_CHAINS - 1)
+            a, b = picked[after - 1], picked[after]
+            part = max(0.0, min(1.0, (arc[i] - arc[a]) / max(arc[b] - arc[a], 1e-6)))
+            carried[i] = ((half, after - 1, 1.0 - part), (half, after, part))
+
+    def loose(i, depth):
+        """The weights of column i at this depth on the tails' own chains."""
+        f = min(max(depth / link - 0.5, 0.0), TAIL_LINKS - 1.0)
+        low = min(int(f), TAIL_LINKS - 2)
+        rule = defaultdict(float)
+        for half, k, part in carried[i]:
+            for l, share in ((low, 1.0 - (f - low)), (low + 1, f - low)):
+                if part * share > 0.0:
+                    rule[GROUP[tail_name(half, k, l)]] += part * share
+        return dict(rule)
+
     rings = [list(chain)]
     radius_above = [c["r"] for c in cols]
     for depth in depths[1:]:
@@ -1044,19 +1100,26 @@ def add_skirt(g, mask):
             if vent is not None and depth > VENT_FROM:
                 near_vent = max(0.0, 1.0 - abs(arc[i] - vent_arc) / 7.0)
                 x += sign * 1.2 * near_vent * (depth - VENT_FROM) / (length - VENT_FROM)
-            # Weights: the hips, and more and more the thigh on its own side; the calf joins low at the back.
-            thigh = lerp(0.55, 0.85, c["front"]) * smoothstep(0.03, 0.45, t)
-            calf = 0.3 * (1.0 - c["front"]) * smoothstep(0.6, 0.95, t)
-            rule = {GROUP["pelvis"]: 1.0 - thigh, GROUP[f"thigh_{c['side']}"]: thigh - calf * thigh,
-                    GROUP[f"calf_{c['side']}"]: calf * thigh}
-            ring.append(g.new_vert(at(x, y, top_z - depth), mix_weights(c["weights"], rule, smoothstep(0.0, 0.18, t))))
+            # Weights: at the belt what the coat's body has there, then more and more the loose chains.
+            ring.append(g.new_vert(at(x, y, top_z - depth), mix_weights(c["weights"], loose(i, depth), smoothstep(0.0, 0.18, t))))
         rings.append(ring)
 
     def skip(j, i):
         return vent is not None and i == vent and depths[j] >= VENT_FROM
     g.loft(rings, False, flip, C_COAT, skip)
-    log(f"coat tails: {length:.0f} cm long, {n} columns x {len(depths)} rings, "
-        f"{'vent at column ' + str(vent) if vent is not None else 'NO back vent found'}")
+
+    def on_column(i, depth):
+        j = max(k for k in range(len(depths)) if depths[k] <= depth + 1e-6)
+        if j == len(depths) - 1:
+            return rings[j][i].co.copy()
+        return rings[j][i].co.lerp(rings[j + 1][i].co, (depth - depths[j]) / (depths[j + 1] - depths[j]))
+    for half, picked in enumerate(chain_cols):
+        for k, i in enumerate(picked):
+            TAILS.append({"names": [tail_name(half, k, l) for l in range(TAIL_LINKS + 1)],
+                          "points": [on_column(i, link * l) for l in range(TAIL_LINKS + 1)],
+                          "out": (LEFT * cols[i]["x"] + FWD * cols[i]["y"]).normalized()})
+    log(f"coat tails: {length:.0f} cm long, {n} columns x {len(depths)} rings, vent at column {vent}; "
+        f"{len(TAILS)} loose chains of {TAIL_LINKS} links of {link:.1f} cm, down columns {chain_cols}")
 
 
 def add_collar(g, mask):
@@ -1617,6 +1680,92 @@ def tidy(obj):
     return most
 
 
+# ---------------------------------------------------------------- the tails' chains and what they must stay off
+def leg_rods():
+    """His legs as the game's tails see them: a rod down the middle of each thigh and each shin, as thick at each
+    end as his dressed leg is there (nine tenths of its points lie inside) plus what he wears over it.
+    Each rod: {"bone": the leg bone it moves with, "ends": its two ends, "radii": cm at each end}."""
+    rods = []
+    for s in "lr":
+        points = [v.co for v in dressed_bm.verts if leg_weight(mains(v, DRESSED_DL), s) > 0.5]
+        for a, b, reach in ((f"thigh_{s}", f"calf_{s}", (0.10, 1.0)), (f"calf_{s}", f"foot_{s}", (0.0, 1.0))):
+            start, axis = bone(a), bone(b) - bone(a)
+            span = axis.length
+            axis = axis / span
+            measured = []
+            for low, high in ((0.15, 0.40), (0.65, 0.90)):
+                band = [(p - start) - axis * (p - start).dot(axis) for p in points if low <= (p - start).dot(axis) / span <= high]
+                if len(band) < 8:
+                    raise SystemExit(f"[RenOutfit] too little of his leg along {a} to measure it ({len(band)} points)")
+                middle = sum(band, Vector((0.0, 0.0, 0.0))) / len(band)
+                widths = sorted((p - middle).length / CM for p in band)
+                measured.append(((low + high) / 2.0, middle, widths[int(len(widths) * 0.9)]))
+            (u0, m0, r0), (u1, m1, r1) = measured
+            ends, radii = [], []
+            for u in reach:         # the middle line runs on past the two measured places; the thickness does not
+                k = (u - u0) / (u1 - u0)
+                ends.append(start + axis * (u * span) + m0.lerp(m1, k))
+                radii.append(round(lerp(r0, r1, max(0.0, min(1.0, k))) + TROUSERS_OFF, 2))
+            rods.append({"bone": a, "ends": ends, "radii": radii,
+                         "names": [f"{TAIL_PREFIX}rod_{a}_{i}" for i in range(2)]})
+    return rods
+
+
+def rod_gap(point, rod):
+    """How far a point is outside a rod's surface, in cm (negative: inside)."""
+    a, b = rod["ends"]
+    u = max(0.0, min(1.0, (point - a).dot(b - a) / (b - a).length_squared))
+    return (point - a.lerp(b, u)).length / CM - lerp(rod["radii"][0], rod["radii"][1], u)
+
+
+def add_tail_bones(rods):
+    """Adds to the skeleton: the tails' loose chains (each hangs from the hips, link after link, down the cloth),
+    and two bones per leg rod that mark its ends and move with that leg bone."""
+    to_skeleton = BONE_TO_MESH.inverted()
+    bpy.ops.object.select_all(action="DESELECT")
+    arm.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = arm.data.edit_bones
+    for tail in TAILS:
+        points = tail["points"]
+        parent = bones["pelvis"]
+        for l, name in enumerate(tail["names"]):
+            new = bones.new(name)
+            new.head = to_skeleton @ points[l]
+            # The free end is a bone as well (the game reads where the last link stops from it): a short stub.
+            new.tail = to_skeleton @ (points[l + 1] if l + 1 < len(points) else points[l] + (points[l] - points[l - 1]) * 0.25)
+            new.parent = parent
+            new.use_connect = False
+            parent = new
+    for rod in rods:
+        for name, end in zip(rod["names"], rod["ends"]):
+            new = bones.new(name)
+            new.head = to_skeleton @ end
+            new.tail = to_skeleton @ (end + UP * (2.0 * CM))
+            new.parent = bones[rod["bone"]]
+            new.use_connect = False
+    bpy.ops.object.mode_set(mode="OBJECT")
+    added = [name for tail in TAILS for name in tail["names"]] + [name for rod in rods for name in rod["names"]]
+    missing = [name for name in added if name not in arm.data.bones]
+    if missing:
+        raise SystemExit(f"[RenOutfit] the skeleton did not take the bones {missing[:4]} ...")
+    log(f"skeleton: {len(arm.data.bones)} bones, {len(added)} of them new (the tails' chains and the ends of the leg rods)")
+
+
+LEG_RODS = leg_rods()
+add_tail_bones(LEG_RODS)
+log("legs for the tails: " + "; ".join(f"{r['bone']} {r['radii'][0]:.1f} to {r['radii'][1]:.1f} cm" for r in LEG_RODS))
+# As built, the tails hang clear of his legs. The rods are rounder than his legs, so this says how close they come.
+_gaps = sorted((min(rod_gap(p, rod) for rod in LEG_RODS), tail["names"][l])
+               for tail in TAILS for l, p in enumerate(tail["points"]) if l > 0)
+# The game keeps the chains this far off the rods: the coat's own gap, or less where the tails were built closer
+# (the game must not push the tails out of the shape they were given).
+TAIL_GAP = round(max(0.3, min(COAT_MIN, _gaps[0][0])), 2)
+log(f"tails as built: nearest to a leg rod {_gaps[0][0]:+.1f} cm ({_gaps[0][1]}); "
+    f"{sum(1 for gap, _ in _gaps if gap < COAT_MIN)} of {len(_gaps)} chain points nearer than {COAT_MIN} cm: "
+    + ", ".join(f"{name} {gap:+.1f}" for gap, name in _gaps[:8]) + f"; the game keeps {TAIL_GAP} cm")
+
 most = tidy(outfit)
 faces_of = defaultdict(int)
 for poly in outfit.data.polygons:
@@ -1637,7 +1786,12 @@ bpy.ops.export_scene.fbx(
     use_armature_deform_only=False, primary_bone_axis="Y", secondary_bone_axis="X", armature_nodetype="ROOT")
 with open(os.path.join(OUT_DIR, "Ren_Outfit.json"), "w", encoding="utf-8") as handle:
     json.dump({"uv_per_cm": 1.0 / UV_SPAN, "slots": [m.name for m in outfit.data.materials],
-               "armature": arm.name, "bones": len(BONES)}, handle, indent=1)
+               "armature": arm.name, "bones": len(BONES),
+               "tails": {"prefix": TAIL_PREFIX, "chains": len(TAILS), "links": TAIL_LINKS,
+                         "length": round(sum((t["points"][-1] - t["points"][0]).length for t in TAILS) / len(TAILS) / CM, 1),
+                         "gap": TAIL_GAP,
+                         "legs": [{"from": r["names"][0], "to": r["names"][1], "radius_from": r["radii"][0],
+                                   "radius_to": r["radii"][1]} for r in LEG_RODS]}}, handle, indent=1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "Ren_Outfit.blend"))
 log(f"exported to {OUT_DIR}")
 
@@ -1711,6 +1865,26 @@ if DO_RENDER:
     render("Ren_Outfit_Neck", 0.35, look_z=160.0, distance=0.95)
     render("Ren_Outfit_Shoulder", -1.2, look_z=150.0, distance=1.4)
     render("Ren_Outfit_Boots", -0.6, look_z=22.0, distance=1.7)
+    # The tails, swung outward by hand at every link (the game moves them; nothing is simulated here): this shows
+    # how the cloth bends on its chains, and it clears the legs for the stride below.
+    def end_of(tail):
+        return (arm.matrix_world @ arm.pose.bones[tail["names"][-1]].matrix).translation.copy()
+
+    def swing_tails(degrees):
+        for tail in TAILS:
+            across = tail["out"].cross(UP).normalized()
+            axis = (across.dot(LEFT), across.dot(FWD), across.dot(UP))
+            out_world = (body.matrix_world.to_3x3() @ tail["out"]).normalized()
+            before = end_of(tail)
+            turn_bone(tail["names"][1], axis, degrees)
+            way = 1.0 if (end_of(tail) - before).dot(out_world) > 0.0 else -1.0
+            if way < 0.0:
+                turn_bone(tail["names"][1], axis, -2.0 * degrees)
+            for name in tail["names"][2:-1]:
+                turn_bone(name, axis, way * degrees)
+    swing_tails(7.0)
+    render("Ren_Outfit_Tails_Quarter", -0.8)
+    render("Ren_Outfit_Tails_Back", math.pi - 0.3)
     # A pose test: a stride and a raised arm, to see how the clothes follow.
     turn_bone("thigh_l", (1.0, 0.0, 0.0), -45.0)
     turn_bone("calf_l", (1.0, 0.0, 0.0), 50.0)

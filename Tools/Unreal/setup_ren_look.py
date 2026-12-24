@@ -10,7 +10,9 @@ hair colour and cloth colours live there, not in the meshes) and writes
 which AVBCharacter shows on top of the hidden, animated mannequin (decisions D-020, D-021).
 
 If the outfit built by Tools/Blender/build_ren_outfit.py is there (Art/Characters/Ren/Outfit/SKM_Ren_Outfit.fbx), it
-is imported onto the body's own skeleton, given its materials, and worn instead of the built T-shirt and shorts.
+is imported, given its materials, and worn instead of the built T-shirt and shorts. It has the body's bones plus
+chains of loose bones for the coat's tails, so it gets a skeleton asset of its own (the MetaHuman's stays as Epic
+made it); the look asset tells the game how those chains swing (FVBClothSwing; UVBSwingingMeshComponent).
 
 Run with the editor and the game closed. It compiles a material, so it needs a graphics device (no -nullrhi):
   UnrealEditor-Cmd.exe Vaultborn.uproject -ExecutePythonScript="Tools/Unreal/setup_ren_look.py" -unattended -nosplash -RenderOffscreen
@@ -113,6 +115,20 @@ OUTFIT = True
 OUTFIT_SRC = os.path.join(vb_assets.PROJECT_DIR, "Art", "Characters", "Ren", "Outfit")
 OUTFIT_DIR = f"{LOOK_DIR}/Outfit"
 OUTFIT_MESH = "SKM_Ren_Outfit"
+# How the coat's tails swing (FVBClothSwing in Source/Vaultborn/Character/VBBodyLook.h). Which bones are loose, how
+# thick his legs are and how far the tails stay off them come from the outfit's own file (Ren_Outfit.json).
+#   trail_speed    the running speed (cm/s) at which the air holds a tail back as hard as its weight pulls it
+#                  down, so it trails at 45 degrees. The air holds by the square of the speed: with 700 the tails
+#                  hardly lift at a walk (230), trail about 35 degrees at his run (600) and 55 at a sprint (850)
+#   swing_damping  part of its swinging against his body a tail loses each second: leather settles quickly
+#   max_swing      how far (cm) a tail's free end may be from where it hangs at rest
+#   max_inward     how far (cm) of that toward his body
+#   max_bend       how far (degrees) a tail may bend from one link to the next: leather bends, it does not fold.
+#                  Without it his legs tucked the hems up to his hips in a run and the coat looked like a jacket
+#   bounce         how much of a leg's push stays in a tail as speed: at 1 his legs kicked the tails up to his hips
+#                  at a walk; leather lies on the leg and slides off
+TAIL_SWING = {"trail_speed": 700.0, "swing_damping": 3.0, "gravity_scale": 1.0, "max_swing": 60.0, "max_inward": 4.0,
+              "max_bend": 35.0, "bounce": 0.15}
 # Scanned surfaces from Poly Haven (CC0; Art/Environment/PolyHaven/MANIFEST.md). Only their light and dark is used:
 # the colour comes from the design sheet. "span": centimetres of clothing one repeat of the map covers.
 # "brightness": 1 / the map's average brightness, so a tint comes out as the tint.
@@ -347,16 +363,38 @@ def bind_pose_gap(body_mesh, other_mesh):
 
 
 def setup_outfit(body_mesh):
-    """Imports the outfit onto the body's skeleton, makes its materials and returns it as a clothing part."""
+    """Imports the outfit, makes its materials and returns it as a clothing part.
+    No skeleton is named for the import: the importer then makes one for the outfit (the body's bones plus the
+    tails' chains). Named the body's skeleton, it would add the tails' bones to the MetaHuman's own asset."""
     fbx = os.path.join(OUTFIT_SRC, OUTFIT_MESH + ".fbx")
     if not os.path.isfile(fbx):
         raise RuntimeError(f"missing {fbx}: run Tools/Blender/build_ren_outfit.py first (or set OUTFIT = False)")
-    skeleton = body_mesh.get_editor_property("skeleton")
+    body_skeleton = body_mesh.get_editor_property("skeleton")
+    body_bones = len(bind_pose(body_mesh))
+    # An outfit asset from before the tails sits on the body's skeleton, and the importer keeps the skeleton an
+    # existing mesh has. Taken off it first (in memory; saved only with the finished import), the mesh gets its own.
+    existing = f"{OUTFIT_DIR}/{OUTFIT_MESH}"
+    if asset_lib.does_asset_exist(existing):
+        old = asset_lib.load_asset(existing)
+        if isinstance(old, unreal.SkeletalMesh) and old.get_editor_property("skeleton") == body_skeleton:
+            # The property is read-only to set_editor_property; the engine's own setter function is reachable.
+            how = []
+            for name, attempt in (("its setter function", lambda: old.call_method("SetSkeleton", (None,))),
+                                  ("the attribute", lambda: setattr(old, "skeleton", None))):
+                try:
+                    attempt()
+                except Exception as error:      # noqa: BLE001  (which way works differs between engine versions)
+                    how.append(f"{name}: {error}")
+                if old.get_editor_property("skeleton") is None:
+                    how = [name]
+                    break
+            if old.get_editor_property("skeleton") is not None:
+                raise RuntimeError(f"could not take the earlier outfit asset off the body's skeleton ({'; '.join(how)})")
+            log(f"outfit: the earlier asset sat on the body's skeleton; taken off it before the import (by {how[0]})")
 
     pipeline = unreal.InterchangeGenericAssetsPipeline()
     vb_assets.set_if_present(pipeline.get_editor_property("material_pipeline"), "import_materials", False)
     vb_assets.set_if_present(pipeline.get_editor_property("animation_pipeline"), "import_animations", False)
-    pipeline.get_editor_property("common_skeletal_meshes_and_animations_properties").set_editor_property("skeleton", skeleton)
     common = pipeline.get_editor_property("common_meshes_properties")
     vb_assets.set_if_present(common, "force_all_mesh_as_type", unreal.InterchangeForceMeshType.IFMT_SKELETAL_MESH)
     vb_assets.set_if_present(common, "recompute_normals", False)        # the normals Blender wrote
@@ -380,19 +418,54 @@ def setup_outfit(body_mesh):
     if len(meshes) != 1:
         raise RuntimeError(f"expected one skeletal mesh in {OUTFIT_DIR} after the import, found {[a.get_name() for a in found]}")
     outfit = meshes[0]
-    if outfit.get_editor_property("skeleton") != skeleton:
-        raise RuntimeError(f"the outfit was imported on {outfit.get_editor_property('skeleton').get_path_name()}, "
-                           f"not on the body's skeleton {skeleton.get_path_name()}")
+    skeleton = outfit.get_editor_property("skeleton")
+    if skeleton is None or skeleton == body_skeleton:
+        raise RuntimeError(f"the outfit should have a skeleton of its own in {OUTFIT_DIR}; it has "
+                           f"{skeleton.get_path_name() if skeleton else 'none'}")
+    if len(bind_pose(body_mesh)) != body_bones:
+        raise RuntimeError("the import changed the body's own skeleton; nothing was saved")
+    log(f"outfit skeleton: {skeleton.get_path_name()}")
 
     shared, bones, far, turned = bind_pose_gap(body_mesh, outfit)
     log(f"outfit bind pose: {bones} bones, {shared} shared with the body; largest gap {far[0]:.3f} cm ({far[1]}), "
         f"largest turn {turned[0]:.2f} degrees ({turned[1]})")
+    if shared < body_bones:
+        raise RuntimeError(f"the outfit lacks {body_bones - shared} of the body's {body_bones} bones")
     if far[0] > 0.1 or turned[0] > 1.0:
         raise RuntimeError("the outfit's bones do not sit where the body's do: it would tear in motion. "
                            "Check the FBX round trip through Blender (axes, scale, the Armature root)")
 
     with open(os.path.join(OUTFIT_SRC, "Ren_Outfit.json"), encoding="utf-8") as handle:
-        uv_per_cm = json.load(handle)["uv_per_cm"]
+        facts = json.load(handle)
+    uv_per_cm = facts["uv_per_cm"]
+    # The tails: every chain bone and every leg rod's end the file names must have arrived.
+    tails = facts.get("tails")
+    swing = unreal.VBClothSwing()
+    if tails:
+        names = set(bind_pose(outfit))
+        loose = sorted(n for n in names if n.startswith(tails["prefix"] + "_"))
+        wanted = tails["chains"] * (tails["links"] + 1)
+        ends = [rod[key] for rod in tails["legs"] for key in ("from", "to")]
+        if len(loose) != wanted or any(end not in names for end in ends):
+            raise RuntimeError(f"the outfit should have {wanted} tail bones and the leg rods' ends {ends}; "
+                               f"it has {len(loose)} tail bones and lacks {[e for e in ends if e not in names]}")
+        swing.set_editor_property("bone_prefix", tails["prefix"])
+        swing.set_editor_property("blocker_gap", tails["gap"])
+        for name, value in TAIL_SWING.items():
+            swing.set_editor_property(name, value)
+        blockers = []
+        for rod in tails["legs"]:
+            blocker = unreal.VBSwingBlocker()
+            blocker.set_editor_property("from_bone", rod["from"])
+            blocker.set_editor_property("to_bone", rod["to"])
+            blocker.set_editor_property("from_radius", rod["radius_from"])
+            blocker.set_editor_property("to_radius", rod["radius_to"])
+            blockers.append(blocker)
+        swing.set_editor_property("blockers", blockers)
+        log(f"tails: {tails['chains']} chains of {tails['links']} links ({tails['length']} cm), {len(blockers)} leg rods, "
+            f"kept {tails['gap']} cm off them; " + ", ".join(f"{n}={v}" for n, v in TAIL_SWING.items()))
+    else:
+        log("tails: the outfit's file names none; the coat only follows the body")
     maps = {name: vb_assets.import_surface_set(os.path.join(SURFACE_SRC, name), name, f"{OUTFIT_DIR}/Surfaces")
             for name in SURFACE_SETS}
     instances = {}
@@ -415,12 +488,14 @@ def setup_outfit(body_mesh):
     if missing:
         raise RuntimeError(f"the outfit has material slots this script does not know: {missing}")
     outfit.set_editor_property("materials", slots)
+    asset_lib.save_loaded_asset(skeleton, False)
     asset_lib.save_loaded_asset(outfit, False)
     log(f"outfit: {outfit.get_path_name()}, {len(slots)} material slots "
         f"({', '.join(str(e.get_editor_property('material_slot_name')) for e in slots)})")
 
     part = unreal.VBSkinnedPart()
     part.set_editor_property("mesh", outfit)
+    part.set_editor_property("swing", swing)
     part.set_editor_property("materials", [])
     return part
 

@@ -13,5 +13,38 @@
   "Ren_Sole"
  ],
  "armature": "root",
- "bones": 341
+ "bones": 413,
+ "tails": {
+  "prefix": "tail",
+  "chains": 12,
+  "links": 5,
+  "length": 67.4,
+  "gap": 0.3,
+  "legs": [
+   {
+    "from": "tailrod_thigh_l_0",
+    "to": "tailrod_thigh_l_1",
+    "radius_from": 13.94,
+    "radius_to": 9.68
+   },
+   {
+    "from": "tailrod_calf_l_0",
+    "to": "tailrod_calf_l_1",
+    "radius_from": 8.82,
+    "radius_to": 6.6
+   },
+   {
+    "from": "tailrod_thigh_r_0",
+    "to": "tailrod_thigh_r_1",
+    "radius_from": 14.06,
+    "radius_to": 9.68
+   },
+   {
+    "from": "tailrod_calf_r_0",
+    "to": "tailrod_calf_r_1",
+    "radius_from": 8.55,
+    "radius_to": 6.61
+   }
+  ]
+ }
 }
