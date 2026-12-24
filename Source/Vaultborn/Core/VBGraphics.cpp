@@ -2,9 +2,18 @@
 
 #include "Core/VBGraphics.h"
 
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
+#include "EngineUtils.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/GameUserSettings.h"
 #include "HAL/IConsoleManager.h"
+#include "Materials/MaterialInterface.h"
+#include "UnrealClient.h"
 #include "Vaultborn.h"
 
 namespace VBGraphicsPrivate
@@ -85,4 +94,115 @@ void VBGraphics::SetPreset(int32 Preset, bool bKeep)
 float VBGraphics::GetMotionBlurAmount()
 {
 	return VBGraphicsPrivate::MotionBlur != 0 ? VBGraphicsPrivate::MotionBlurAmountOn : 0.f;
+}
+
+void VBGraphics::LogRenderSettings()
+{
+	// The engine's own settings, by their console names. One that this engine version does not have is reported
+	// as such instead of being left out.
+	static const TCHAR* const Names[] = {
+		TEXT("sg.ResolutionQuality"), TEXT("sg.ViewDistanceQuality"), TEXT("sg.AntiAliasingQuality"), TEXT("sg.ShadowQuality"),
+		TEXT("sg.GlobalIlluminationQuality"), TEXT("sg.ReflectionQuality"), TEXT("sg.PostProcessQuality"), TEXT("sg.TextureQuality"),
+		TEXT("sg.EffectsQuality"), TEXT("sg.ShadingQuality"),
+		TEXT("r.ScreenPercentage"), TEXT("r.ScreenPercentage.Default"), TEXT("r.SecondaryScreenPercentage.GameViewport"),
+		TEXT("r.AntiAliasingMethod"), TEXT("r.TemporalAA.Upscaler"), TEXT("r.TSR.History.ScreenPercentage"),
+		TEXT("r.DynamicGlobalIlluminationMethod"), TEXT("r.ReflectionMethod"), TEXT("r.Lumen.TraceMeshSDFs"),
+		TEXT("r.Lumen.HardwareRayTracing"), TEXT("r.RayTracing"),
+		TEXT("r.Nanite"), TEXT("r.Shadow.Virtual.Enable"), TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"),
+		TEXT("r.Shadow.Virtual.SMRT.RayCountDirectional"), TEXT("r.ContactShadows"),
+		TEXT("r.AmbientOcclusionLevels"), TEXT("r.Lumen.ScreenProbeGather.ShortRangeAO"),
+		TEXT("r.TextureStreaming"), TEXT("r.Streaming.PoolSize"), TEXT("r.Streaming.MipBias"), TEXT("r.MaxAnisotropy"),
+		TEXT("r.VirtualTextures"),
+		TEXT("r.MaterialQualityLevel"), TEXT("r.DetailMode"), TEXT("r.SkeletalMeshLODBias"), TEXT("r.ViewDistanceScale"),
+		TEXT("r.HairStrands.Enable"), TEXT("r.HairStrands.SkyLighting.IntegrationType"),
+		TEXT("r.MotionBlurQuality"), TEXT("r.BloomQuality"), TEXT("r.DepthOfFieldQuality"), TEXT("r.Tonemapper.Sharpen"),
+		TEXT("r.Tonemapper.Quality"), TEXT("r.VSync"), TEXT("t.MaxFPS"),
+	};
+	FIntPoint Window(0, 0);
+	if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
+	{
+		Window = GEngine->GameViewport->Viewport->GetSizeXY();
+	}
+	UE_LOG(LogVaultborn, Display, TEXT("RenderReport: game picture %d x %d, graphics preset %s"), Window.X, Window.Y, GetPresetName(GetPreset()));
+	for (const TCHAR* Name : Names)
+	{
+		const IConsoleVariable* Setting = IConsoleManager::Get().FindConsoleVariable(Name);
+		UE_LOG(LogVaultborn, Display, TEXT("RenderReport: %s = %s"), Name, Setting ? *Setting->GetString() : TEXT("(this engine has no such setting)"));
+	}
+}
+
+void VBGraphics::LogLevelReport(UWorld* World)
+{
+	if (!World)
+	{
+		return;
+	}
+	TMap<const UStaticMesh*, int32> Placed;      // mesh -> how many times it is drawn
+	TSet<const UTexture*> Textures;
+	int32 Parts = 0;
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		if (It->IsA<ACharacter>())
+		{
+			continue;
+		}
+		TInlineComponentArray<UStaticMeshComponent*> Statics(*It);
+		for (const UStaticMeshComponent* Part : Statics)
+		{
+			const UStaticMesh* Mesh = Part->GetStaticMesh();
+			if (!Mesh || !Part->IsVisible())
+			{
+				continue;
+			}
+			const UInstancedStaticMeshComponent* Instanced = Cast<UInstancedStaticMeshComponent>(Part);
+			Placed.FindOrAdd(Mesh) += Instanced ? Instanced->GetInstanceCount() : 1;
+			++Parts;
+			for (int32 Slot = 0; Slot < Part->GetNumMaterials(); ++Slot)
+			{
+				if (const UMaterialInterface* Material = Part->GetMaterial(Slot))
+				{
+					TArray<UTexture*> Used;
+					Material->GetUsedTextures(Used);
+					for (const UTexture* Texture : Used)
+					{
+						Textures.Add(Texture);
+					}
+				}
+			}
+		}
+	}
+
+	TArray<const UStaticMesh*> Meshes;
+	Placed.GenerateKeyArray(Meshes);
+	Meshes.Sort([](const UStaticMesh& A, const UStaticMesh& B) { return A.GetNumTriangles(0) > B.GetNumTriangles(0); });
+	int64 TrianglesPlaced = 0;
+	int32 NaniteMeshes = 0;
+	for (const UStaticMesh* Mesh : Meshes)
+	{
+		const int32 Triangles = Mesh->GetNumTriangles(0);
+		const bool bNanite = Mesh->IsNaniteEnabled();
+		TrianglesPlaced += static_cast<int64>(Triangles) * Placed[Mesh];
+		NaniteMeshes += bNanite ? 1 : 0;
+		UE_LOG(LogVaultborn, Display, TEXT("LevelReport: mesh %s: %d triangles, placed %d time(s), Nanite: %s"),
+			*Mesh->GetPathName(), Triangles, Placed[Mesh], bNanite ? TEXT("yes") : TEXT("no"));
+	}
+
+	// Textures by the longer side of the file they were imported from.
+	TMap<int32, int32> BySize;
+	for (const UTexture* Texture : Textures)
+	{
+		if (const UTexture2D* Flat = Cast<UTexture2D>(Texture))
+		{
+			const FIntPoint Size = Flat->GetImportedSize();
+			++BySize.FindOrAdd(FMath::Max(Size.X, Size.Y));
+		}
+	}
+	BySize.KeySort([](int32 A, int32 B) { return A > B; });
+	FString Sizes;
+	for (const TPair<int32, int32>& Entry : BySize)
+	{
+		Sizes += FString::Printf(TEXT("%s%d x %d px"), Sizes.IsEmpty() ? TEXT("") : TEXT(", "), Entry.Value, Entry.Key);
+	}
+	UE_LOG(LogVaultborn, Display, TEXT("LevelReport: %s: %d static mesh part(s) from %d different mesh(es), %lld triangles placed, %d Nanite mesh(es); textures (count x longer side): %s"),
+		*World->GetMapName(), Parts, Meshes.Num(), TrianglesPlaced, NaniteMeshes, Sizes.IsEmpty() ? TEXT("none") : *Sizes);
 }

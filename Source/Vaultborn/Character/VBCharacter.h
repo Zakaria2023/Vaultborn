@@ -177,6 +177,17 @@ private:
 	void DrawMovementDebug() const;
 	/** Creates the BodyLook's parts, makes them follow the mannequin and hides the mannequin. */
 	void ApplyBodyLook();
+
+public:
+	/**
+	 * Writes what the hero is drawn from right now to the log ("LookReport:" lines), for audits: every part's
+	 * mesh, skeleton, triangles per detail level and the level in use, its materials with their texture sizes,
+	 * the hair's strand counts, and what he carries. Moment names the occasion in the first line.
+	 * Console: vb.Debug.LookReport (also writes the picture settings and what the level is built from).
+	 */
+	void LogLookReport(const TCHAR* Moment) const;
+
+protected:
 	/** Puts everything the hero is made of, and his sword, in the hero light as well as the world's lights. */
 	void PutInHeroLight();
 	UPROPERTY(Transient)

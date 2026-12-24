@@ -20,6 +20,7 @@
 #include "InputActionValue.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimSequenceBase.h"
+#include "Animation/Skeleton.h"
 #include "Animation/VBAnimInstance.h"
 #include "AnimationRuntime.h"
 #include "Character/VBAttachmentSet.h"
@@ -27,12 +28,18 @@
 #include "Core/VBGraphics.h"
 #include "GroomComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/AssetUserData.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "EngineUtils.h"
+#include "GroomAsset.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/App.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 #include "ProfilingDebugging/CsvProfiler.h"
 #include "ReferenceSkeleton.h"
+#include "Rendering/SkeletalMeshLODRenderData.h"
+#include "Rendering/SkeletalMeshRenderData.h"
 #include "Movement/VBCharacterMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UObjectIterator.h"
@@ -91,6 +98,58 @@ namespace VBCharacterCVars
 		LogPerf,
 		TEXT("1 = write the average frame rate to the log every 2 seconds."),
 		ECVF_Default);
+
+	static void HandleLookReport(UWorld* World)
+	{
+		for (TActorIterator<AVBCharacter> It(World); It; ++It)
+		{
+			It->LogLookReport(TEXT("console"));
+			break;
+		}
+		VBGraphics::LogRenderSettings();
+		VBGraphics::LogLevelReport(World);
+	}
+
+	static FAutoConsoleCommandWithWorld CmdLookReport(
+		TEXT("vb.Debug.LookReport"),
+		TEXT("Audit read-out, written to the log: what the hero is drawn from (meshes, triangles, detail level in use,\n")
+		TEXT("texture sizes, hair), the picture settings in force, and what the level is built from."),
+		FConsoleCommandWithWorldDelegate::CreateStatic(&HandleLookReport));
+
+	/** One log line per material of a part: its textures with the size they were imported at and the size held in memory now. */
+	static void LogPartMaterials(const UMeshComponent* Part)
+	{
+		for (int32 Slot = 0; Slot < Part->GetNumMaterials(); ++Slot)
+		{
+			const UMaterialInterface* Material = Part->GetMaterial(Slot);
+			if (!Material)
+			{
+				continue;
+			}
+			TArray<UTexture*> Used;
+			Material->GetUsedTextures(Used);
+			FString Line;
+			int32 Flats = 0;
+			for (const UTexture* Texture : Used)
+			{
+				const UTexture2D* Flat = Cast<UTexture2D>(Texture);
+				if (!Flat || ++Flats > 12)
+				{
+					continue;
+				}
+				const FIntPoint Size = Flat->GetImportedSize();
+				FString Held = TEXT("virtual texture");
+				if (!Flat->VirtualTextureStreaming)
+				{
+					const int32 Missing = FMath::Max(0, Flat->GetNumMips() - Flat->GetNumResidentMips());
+					Held = FString::Printf(TEXT("in memory %d"), FMath::Max(Flat->GetSizeX(), Flat->GetSizeY()) >> Missing);
+				}
+				Line += FString::Printf(TEXT("%s%s %dx%d (%s)"), Line.IsEmpty() ? TEXT("") : TEXT(", "), *Flat->GetName(), Size.X, Size.Y, *Held);
+			}
+			UE_LOG(LogVaultborn, Display, TEXT("LookReport:    material %d %s: %d texture(s)%s%s"), Slot, *Material->GetName(), Flats,
+				Line.IsEmpty() ? TEXT("") : TEXT(": "), *Line);
+		}
+	}
 }
 
 AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
@@ -351,6 +410,118 @@ void AVBCharacter::ApplyBodyLook()
 	Driver->SetVisibility(false, false);
 	Driver->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 	UE_LOG(LogVaultborn, Log, TEXT("%s: body look %s applied (%d parts)."), *GetNameSafe(this), *GetNameSafe(BodyLook), LookComponents.Num());
+}
+
+void AVBCharacter::LogLookReport(const TCHAR* Moment) const
+{
+	USkeletalMeshComponent* Driver = GetMesh();
+	UE_LOG(LogVaultborn, Display, TEXT("LookReport (%s): look asset %s; animation driver %s, %s, animated by %s"), Moment, *GetPathNameSafe(BodyLook),
+		*GetPathNameSafe(Driver->GetSkeletalMeshAsset()), Driver->IsVisible() ? TEXT("drawn") : TEXT("not drawn (it only carries the animation)"),
+		*GetNameSafe(Driver->GetAnimClass()));
+
+	for (const USceneComponent* Component : LookComponents)
+	{
+		if (const USkinnedMeshComponent* Skinned = Cast<USkinnedMeshComponent>(Component))
+		{
+			const USkeletalMesh* Asset = Cast<USkeletalMesh>(Skinned->GetSkinnedAsset());
+			if (!Asset)
+			{
+				continue;
+			}
+			FString Levels;
+			int32 UVSets = 0;
+			if (const FSkeletalMeshRenderData* Data = Asset->GetResourceForRendering())
+			{
+				for (int32 Level = 0; Level < Data->LODRenderData.Num(); ++Level)
+				{
+					const FSkeletalMeshLODRenderData& Lod = Data->LODRenderData[Level];
+					Levels += FString::Printf(TEXT("%sLOD%d %d triangles / %u points"), Level > 0 ? TEXT(", ") : TEXT(""), Level, Lod.GetTotalFaces(), Lod.GetNumVertices());
+				}
+				if (Data->LODRenderData.Num() > 0)
+				{
+					UVSets = static_cast<int32>(Data->LODRenderData[0].GetNumTexCoords());
+				}
+			}
+			FString UserData;
+			if (const TArray<UAssetUserData*>* Extras = Asset->GetAssetUserDataArray())
+			{
+				for (const UAssetUserData* Extra : *Extras)
+				{
+					if (Extra)
+					{
+						UserData += FString::Printf(TEXT("%s%s"), UserData.IsEmpty() ? TEXT("") : TEXT(", "), *Extra->GetClass()->GetName());
+					}
+				}
+			}
+			const USkeletalMeshComponent* Animated = Cast<USkeletalMeshComponent>(Skinned);
+			UE_LOG(LogVaultborn, Display, TEXT("LookReport:  part %s (%s): skeleton %s, %d bones; %s; %d UV set(s); %d morph target(s); %d cloth asset(s); physics asset %s; extra data: %s"),
+				*Asset->GetPathName(), *Component->GetClass()->GetName(), *GetNameSafe(Asset->GetSkeleton()), Asset->GetRefSkeleton().GetNum(), *Levels, UVSets,
+				Asset->GetMorphTargets().Num(), Asset->GetMeshClothingAssets().Num(), *GetNameSafe(Asset->GetPhysicsAsset()), UserData.IsEmpty() ? TEXT("none") : *UserData);
+			UE_LOG(LogVaultborn, Display, TEXT("LookReport:    detail level in use: LOD%d (forced setting %d; 0 = chosen by size on screen); pose: %s; face/post-process animation class on the mesh: %s, running: %s"),
+				Skinned->GetPredictedLODLevel(), Skinned->GetForcedLOD(),
+				Skinned->LeaderPoseComponent.IsValid() ? TEXT("copied bone by bone from the driver") : TEXT("its own (driver's pose plus swinging chains)"),
+				*GetNameSafe(Asset->GetPostProcessAnimBlueprint().Get()), Animated && Animated->GetPostProcessInstance() ? TEXT("yes") : TEXT("no"));
+			VBCharacterCVars::LogPartMaterials(Skinned);
+		}
+		else if (const UGroomComponent* Hair = Cast<UGroomComponent>(Component))
+		{
+			UGroomAsset* Groom = Hair->GroomAsset;
+			if (!Groom)
+			{
+				continue;
+			}
+			int32 Strands = 0;
+			int32 Points = 0;
+			int32 Guides = 0;
+			for (const FHairGroupInfoWithVisibility& Group : Groom->GetHairGroupsInfo())
+			{
+				Strands += Group.NumCurves;
+				Points += Group.NumCurveVertices;
+				Guides += Group.NumGuides;
+			}
+			FString Kinds;
+			for (const FHairGroupsLOD& Group : Groom->GetHairGroupsLOD())
+			{
+				for (int32 Level = 0; Level < Group.LODs.Num(); ++Level)
+				{
+					const EGroomGeometryType Kind = Group.LODs[Level].GeometryType;
+					Kinds += FString::Printf(TEXT("%s%d %s"), Kinds.IsEmpty() ? TEXT("") : TEXT(", "), Level,
+						Kind == EGroomGeometryType::Strands ? TEXT("strands") : Kind == EGroomGeometryType::Cards ? TEXT("cards") : TEXT("mesh"));
+				}
+			}
+			bool bSimulated = false;
+			for (const FHairGroupsPhysics& Group : Groom->GetHairGroupsPhysics())
+			{
+				bSimulated |= Group.SolverSettings.EnableSimulation;
+			}
+			UE_LOG(LogVaultborn, Display, TEXT("LookReport:  hair %s: %d strands with %d points, %d guides; detail levels: %s; held at level %d of %d; physics simulation: %s"),
+				*Groom->GetPathName(), Strands, Points, Guides, *Kinds, Hair->GetForcedLOD(), Hair->GetNumLODs(), bSimulated ? TEXT("on") : TEXT("off"));
+			VBCharacterCVars::LogPartMaterials(Hair);
+		}
+	}
+
+	// What he carries: static meshes on him and on actors attached to him (sword, scabbard).
+	TArray<AActor*> Carried;
+	GetAttachedActors(Carried, true, true);
+	TArray<const AActor*> Owners;
+	Owners.Add(this);
+	for (const AActor* Actor : Carried)
+	{
+		Owners.Add(Actor);
+	}
+	for (const AActor* Holder : Owners)
+	{
+		TInlineComponentArray<UStaticMeshComponent*> Statics(Holder);
+		for (const UStaticMeshComponent* Part : Statics)
+		{
+			if (const UStaticMesh* Asset = Part->GetStaticMesh())
+			{
+				UE_LOG(LogVaultborn, Display, TEXT("LookReport:  carried %s: %d triangles, Nanite: %s, %s"), *Asset->GetPathName(), Asset->GetNumTriangles(0),
+					Asset->IsNaniteEnabled() ? TEXT("yes") : TEXT("no"), Part->IsVisible() ? TEXT("drawn") : TEXT("hidden"));
+				VBCharacterCVars::LogPartMaterials(Part);
+			}
+		}
+	}
 }
 
 void AVBCharacter::ApplyCostume()
@@ -1230,6 +1401,17 @@ void AVBCharacter::TickAutoLookTest()
 			const double Elapsed = FPlatformTime::Seconds() - MeasureStart;
 			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: view %s: %.0f frames per second"), View.Name, Elapsed > 0.0 ? MeasuredFrames / Elapsed : 0.0);
 			AutoRunScreenshot(View.Name, Bit);
+			// Audit read-out at the gameplay camera (first view) and at the face close-up: the detail level in use
+			// differs between the two.
+			if (Index == 0)
+			{
+				VBGraphics::LogRenderSettings();
+				VBGraphics::LogLevelReport(GetWorld());
+			}
+			if (Index == 0 || Index == 4)
+			{
+				LogLookReport(View.Name);
+			}
 		}
 	}
 }
@@ -1319,6 +1501,13 @@ void AVBCharacter::TickAutoLevelViews()
 		const double Ms = AutoPerfFrames > 0 ? 1000.0 * AutoPerfSeconds / AutoPerfFrames : 0.0;
 		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("VBAuto_%s"), *Name), false, false);
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot VBAuto_%s (%.1f ms a frame, %.0f fps, over %d frames)"), *Name, Ms, Ms > 0.0 ? 1000.0 / Ms : 0.0, AutoPerfFrames);
+		if (Step == 0)
+		{
+			// Audit read-out of the game as the player gets it: picture settings, the level's meshes, the hero.
+			VBGraphics::LogRenderSettings();
+			VBGraphics::LogLevelReport(GetWorld());
+			LogLookReport(TEXT("View_Start"));
+		}
 	}
 	// Where the graphics card's time goes, per render pass: after the picture, so that it disturbs neither.
 	if (VBCharacterCVars::AutoRunGpuProfile != 0 && InStep > 2.2f && AutoGpuProfiledStep != Step)
