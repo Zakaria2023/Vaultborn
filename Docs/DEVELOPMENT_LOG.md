@@ -4,6 +4,46 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-25 (about 01:30): the open coat is in the game (visual correction, step 2); first push to GitHub
+
+The user: "Continue", and later "Push to the github".
+
+**Done**
+- **The open coat**, a new outfit revision beside the closed one (asset registry A-015, D-037). A long black leather coat worn open, with lapels; a standing collar that slopes straight down under the jaw; a narrow waist; set-in sleeves with folds at the elbows and raised seams at the armholes; a half belt at the back; four separate tails (slit at the front, the back and both sides; 84 cm, on 16 chains of 6 links); midnight-blue lining on the inside only. Under it a separate fitted black shirt with a V neck and buttons, and two belts with buckles. Trousers, gloves, and ankle boots shaped on his feet. The blue cuffs, the arm plates, the forearm guard and the clasps are gone. The mark of the eclipse on the back and the arches round the hem stay.
+- **One script, two revisions**: `Tools/Blender/build_ren_outfit.py --revision open` (default) or `closed`; each writes to its own folder (`Art/Characters/Ren/OutfitOpen/`, `Art/Characters/Ren/Outfit/`). `--tint` colours every part loudly, for finding faults.
+- **The look script knows both** (`Tools/Unreal/setup_ren_look.py`, `VB_OUTFIT_REVISION`): the open coat is its own mesh (`SKM_Ren_OutfitOpen`), skeleton and eleven materials (`MI_VB_Ren_<slot>_Open`). `DA_Ren_Look` now points at it. The closed coat's assets were not touched; one run with `closed` puts it back.
+- **Pictures**: the eight look-room views of the open coat are in `Docs/Captures/Kael_Visual_Fix/OpenCoat_Step2/`, same names and cameras as `.../Before/`. Both sets are 1280x720.
+- **Pushed to GitHub**: `Zakaria2023/Vaultborn`, branch `main`, 59 commits and 1,652 large files (1.8 GB). The repo is **public**. Before pushing, Claude told the user that this publishes Epic's MetaHuman and mannequin files, which Epic's licence does not allow to be shared publicly as editable project files (the registry had said "keep any remote repository private"), and offered to wait until the repo was private. The user chose "Push public as it is". No passwords or keys were found in the history before the push. To take it back: make the repo private on GitHub.
+
+**Findings**
+- **Why coats flap at the armpit.** With bone weights taken from the nearest skin point, the leather round the armhole is tied half to the trunk and half to the arm, and that web lags behind the sleeve when the arm hangs: grey flaps on the upper arm. Smoothing the weights (24 and 90 rounds) did not help. A rule did: how far along the upper arm and how far from the arm's axis decides whether a point is sleeve or body (`set_in_sleeves`). The closed coat has the same fault in the game: holes at the armpit in `Before/VBAuto_Look_Upper.png`, half hidden by its plates.
+- **The boots crumpled** when their insteps were pulled in before the step that guarantees no skin shows (`cover`): that step is only for rounded shapes and pushed the hollow out into lumps. Shaping now comes after it.
+- **Shirt points jumped up to 3 cm** under the arms (sleeve weights next to trunk weights). The shirt is now left open there, where it is never seen.
+- Two runs of the Blender script differ in a few counts (Blender orders some sets by memory address). So the closed coat was checked by running the old and the new script and comparing log lines, not files.
+- The look test took 7 GB of memory at its peak. With 8.4 GB free the memory guard stopped it after six pictures; with 8.6 GB it passed with 1.7 GB to spare. Under 9 GB free it is a coin toss.
+
+**Verified**
+- Blender build of the open coat: exit 0, 82 s; 60,904 points, 75,156 faces; "boots: 0 skin points left uncovered"; "sleeves set in: 1557 of 4676 points"; with the arms down no shirt point jumps more than 1 cm. Previews viewed: quarter, back, boots, shoulder, armpit, reach.
+- Closed coat rebuilt with the changed script: same log lines and counts as the committed script gives today (40,622 points, 55,670 faces).
+- Unreal import in command mode: exit code 0, 102 s, 3.7 GB; "bind pose 462 bones, 342 shared with the body, largest gap 0.000 cm, largest turn 0.14 degrees"; "tails: 16 chains of 6 links (84.4 cm), 4 leg rods"; ten material slots; "done".
+- Look test in the look room (second run): passed, marker found after 29 s. The game's own read-out: `SKM_Ren_OutfitOpen` (VBSwingingMeshComponent), skeleton `SKM_Ren_OutfitOpen_Skeleton`, 462 bones, 115,297 triangles / 79,013 points, 0 cloth assets, all materials `MI_VB_Ren_<slot>_Open`.
+- Pictures viewed: Upper, Front, Back, Side, Face, HandFront, HandBack. (Eyes: written, not viewed; the eyes did not change.)
+- Push: GitHub's `main` and the local `main` were the same commit afterwards.
+
+**What the pictures show, honestly**
+- Better: the silhouette is the sheet's (open coat framing a shirt, lapels, high collar, no plates, cuffs or clasps); the armpit holes are gone; the hands and the sword sit as before.
+- Not good yet: the leather is one even scan everywhere, so he still reads as generated; no embroidery along the edges; a seam ridge crosses each upper arm; **from behind the coat clings to his seat** below the half belt instead of falling straight; the boots' insteps show soft pleats.
+
+**Not verified, stated plainly**
+- **Movement.** No sprint, course or weapon test has been run with the open coat. Whether the four tails behave, and whether the shirt or a leg shows through in a run, a climb or a wall run, is not known.
+- The user has not seen it yet.
+- The first run of the look test was stopped by the memory guard (free memory fell to 1.3 GB, the floor is 1.5); only Claude's own game process was stopped.
+
+**Next**
+- Step 3: the coat's own UV layout, baked maps and the vine-like silver along its edges. Before that, the movement tests when 9.5 GB is free, and the coat's fall over the seat.
+
+---
+
 ## 2026-12-24 (afternoon): the audit; the game had been a stretched 720p picture; the launcher opens Stage 1
 
 The user, on seeing Stage 1 in the game: "The rain and objects and all the design is not real at all and have 0 graphics install what u want for make it realstic even the charcters are not real". Then three briefs arrived: a graphics audit, a character pipeline investigation and a visual production correction (word for word in `Docs/Source/`). The newest one sets the order of work and takes back the open permission to install: ask before every purchase, download or install.

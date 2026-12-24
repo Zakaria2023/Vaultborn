@@ -12,7 +12,7 @@
 > - **Removed:** the oversized blue cuffs, the arm plates, the front clasps.
 > - Hair: medium length, silver-white, layered, swept back, loose strands over the forehead, longer at the neck.
 > - Face: 25 to 30 years, steel-blue eyes, subtle scars, a defined jaw.
-> - The outfit as built (§4, "As built") stays in the project as the fallback; the new one is a new revision beside it.
+> - **Since 2026-12-25 the open coat is built and worn in the game** (§4, "As built, open coat"). The closed coat (§4, "As built, second version") stays in the project untouched as the fallback; one run of the look script puts it back (`TECHNICAL_ARCHITECTURE.md` D-037).
 > - How the hero is really made today, with numbers: `GRAPHICS_AUDIT.md` §1.
 
 ---
@@ -84,7 +84,23 @@ Design choices added here to make it ours (proposals, yours to change):
 | Fittings | Main belt with buckle, slanted sword belt | The two hanging straps for the scabbard |
 | Armour | Two overlapping silver plates on the right upper arm; a silver guard round the left forearm | A plate on the shoulder itself (tried, it cut into the coat); ornament on the plates |
 
-Made by script on his own body (D-025), so it can be made again when his body is rebuilt. His body under it is not drawn. Tested standing and **in movement** (sprint, vault, climb, wall climb: development log, 2026-12-23); not yet looked at closely in movement.
+Made by script on his own body (D-025), so it can be made again when his body is rebuilt. His body under it is not drawn. Tested standing and **in movement** (sprint, vault, climb, wall climb: development log, 2026-12-23); not yet looked at closely in movement. **Rejected by the user on 2026-12-24; the fallback since 2026-12-25.**
+
+**As built, open coat (2026-12-25, `SKM_Ren_OutfitOpen`, asset registry A-015). This is what he wears now.**
+
+| Part of the correction | In the game | Missing |
+|---|---|---|
+| Coat, worn open | Long black leather coat, open down the front, framing the shirt; lapels; a narrow tailored waist; natural shoulders with set-in sleeves; soft folds at the elbows; raised seams at the armholes; a half belt at the back | The leather is even everywhere: no wear, no stitching, no creases painted in (step 3). A seam ridge crosses the upper arm. From behind, the coat clings to his seat below the half belt instead of falling straight |
+| Collar | High standing collar, higher at the back, sloping straight down under the jaw to the lapels; narrow silver edge | Ornament on it |
+| Lining | Midnight blue (`#15275F`), on the inside only: it shows where the tails open and inside the collar | A satin sheen of its own |
+| Tails | Four separate tails (slit at the front, the back and both sides), 84 cm, swinging on 16 chains of 6 links | They are flat sheets, not cloth: no wrinkles. Not yet seen in movement in the game |
+| Inner shirt | A separate fitted black shirt with a V neck and a row of buttons, complete down to the belts (left open only under the arms, where it is never seen) | Cloth folds |
+| Belts | Two belts with silver buckles across the shirt, under the coat fronts | The two hanging straps for the scabbard |
+| Hands, legs, feet | Black leather gloves; fitted black trousers; ankle boots shaped on his feet (narrow instep, tapered toe), with soles | The boots' insteps show soft pleats; reinforced knees; detail on the gloves |
+| Embroidery | The mark of the eclipse on the back and the band of arches round the hem, as raised silver cord; narrow silver bindings on collar, lapels and edges | The vine-like silver along collar, front edges, lapels, sleeves, spine and shoulder seams: step 3 |
+| Removed | The blue cuffs, the two arm plates, the forearm guard and the front clasps are gone | |
+
+Seen in the game in the look room on 2026-12-25 (pictures: `Docs\Captures\Kael_Visual_Fix\OpenCoat_Step2\`). Honest judgement: the silhouette now follows the sheet (open coat, shirt, lapels, collar, no plates or cuffs), and the holes the closed coat showed at the armpits are gone. It is still a generated outfit on two tiling scans and does not yet look like the sheet's tailored, embroidered leather; steps 3 and 5 are for that.
 
 ## 5. Colour palette (from the brief)
 
@@ -104,7 +120,7 @@ About 75 % black and charcoal, 15 % blue, 10 % silver. The white-blue glow is re
 
 Required by the brief: the coat, the sword's ribbon and the hair react to every movement (run, jump, wall run, climb, attacks) **without clipping** through the body. Tool: Chaos Cloth for the coat and ribbon, the groom's own physics for the hair.
 
-Status: **no cloth simulation exists yet.** The ribbon hangs and flows as a chain of points that bends its mesh (2026-12-23); it does not fold or flutter as cloth would. The coat's tails swing since 2026-12-24 on 12 strips of loose bones (`TECHNICAL_ARCHITECTURE.md` D-030): they hang, trail behind a run, open at the slits and are kept off his legs. That is movement, not cloth: the skirt does not wrinkle, and the coat's body and sleeves still follow his bones. Chaos Cloth stays the later upgrade.
+Status: **no cloth simulation exists yet.** The ribbon hangs and flows as a chain of points that bends its mesh (2026-12-23); it does not fold or flutter as cloth would. The coat's tails swing since 2026-12-24 on 12 strips of loose bones (`TECHNICAL_ARCHITECTURE.md` D-030): they hang, trail behind a run, open at the slits and are kept off his legs. That is movement, not cloth: the skirt does not wrinkle, and the coat's body and sleeves still follow his bones. Chaos Cloth stays the later upgrade. The open coat (2026-12-25) has four tails on 16 strips of 6 links (84 cm); in the game they have only been seen standing so far.
 
 ## 7. Weapon — Eclipse Fang
 
@@ -155,7 +171,7 @@ The full list with sources and status is in `ANIMATION_REGISTRY.md`. Character-s
 | Body and face | **In game**: our own MetaHuman (`MHC_Ren`), light skin, a face blended from two of Epic's presets; clean-shaven, skin lines softened (2026-12-23) | Rebuild by script with a younger skin and the hair, eyes and height of §1 and §3 | Claude; its last stage needs about 24 GB of free memory, which this PC only has with VS Code closed (`TODO.md`, "Now" item 3) |
 | Hair | **In game**: silver-white, swept back (`S_SlickBack`, taken from MetaHuman Creator's library and bound to his head by `setup_ren_look.py`, 2026-12-23). The foil look is fixed (D-023); grey turned to silver (2026-12-23). | The rebuild makes the same style part of the MetaHuman itself, with its far-distance versions (needed before a game is packaged). Hair physics: not started. | Claude |
 | Eyes, scars | Eyes **in game**: steel blue (our own copies of the eye materials, `setup_ren_look.py`, 2026-12-23). No scars. | The rebuild writes the same colour into the MetaHuman itself; scars need a skin-texture edit (to be worked out) | Claude |
-| Clothes | **In game, second version** (2026-12-23): coat with standing collar, shirt band, arm plates and forearm guard, trousers, boots, gloves and belts as one outfit modelled by script on his own body (`SKM_Ren_Outfit`, §4 "As built"). You chose this on 2026-12-23 ("Claude builds them now"). Tested in the game standing and in movement | Your opinion; looser coat body; ornament on the armour. Silver embroidery since 2026-12-24 (§4 "As built"). The tails swing since 2026-12-24 (strips of bones, D-030); real cloth simulation stays an upgrade. A bought outfit that MetaHuman Creator fits to his body stays possible as an upgrade (`TODO.md`). Clothes cut for Epic's old fixed bodies do not fit him (tested 2026-12-23: his legs showed through) | Claude; you say what looks wrong |
+| Clothes | **In game since 2026-12-25: the open coat** (`SKM_Ren_OutfitOpen`, §4 "As built, open coat"): open leather coat with lapels and collar, a separate shirt, belts, trousers, boots and gloves; next come its own textures and the embroidery along the edges (visual correction, step 3), then cloth movement (step 5). **Before it, second version** (2026-12-23, now the fallback): coat with standing collar, shirt band, arm plates and forearm guard, trousers, boots, gloves and belts as one outfit modelled by script on his own body (`SKM_Ren_Outfit`, §4 "As built"). You chose this on 2026-12-23 ("Claude builds them now"). Tested in the game standing and in movement | Your opinion; looser coat body; ornament on the armour. Silver embroidery since 2026-12-24 (§4 "As built"). The tails swing since 2026-12-24 (strips of bones, D-030); real cloth simulation stays an upgrade. A bought outfit that MetaHuman Creator fits to his body stays possible as an upgrade (`TODO.md`). Clothes cut for Epic's old fixed bodies do not fit him (tested 2026-12-23: his legs showed through) | Claude; you say what looks wrong |
 | Sword, both forms, scabbard, ribbons | **In game and tested** (§7), held in a closed fist; left hand on the scabbard at the hip | Animations, particles, cloth ribbon | Claude; animations need a source (`ANIMATION_REGISTRY.md`) |
 | Combat and abilities | Nothing | Combat track | Claude |
 | Face animation | Nothing | Later | Claude + you |
