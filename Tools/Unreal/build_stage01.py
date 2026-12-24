@@ -33,7 +33,12 @@ import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vb_assets  # noqa: E402  (the folder has to be on the path first)
 
-TAG = "VBStage01"
+# Another stage's script uses this one as its library: it imports this file, replaces the names below (and LAYOUT,
+# LOOKS, ...) with its own and calls the functions (see Tools/Unreal/build_fallen_kingdom.py).
+TAG = "VBStage01"               # the tag on every actor this script places; a rebuild removes exactly those
+LOG_NAME = "VBStage01"          # the name in front of this script's lines in the log
+OUTLINER = "Stage01"            # the folder the actors are filed under in the editor's outliner
+PROP_PREFIX = "St1_Prop_"       # SM_<prefix><asset> / MI_<prefix><asset> for the scanned props
 STAGE_DIR = "/Game/Vaultborn/Environment/Stage01"
 MATERIAL_DIR = f"{STAGE_DIR}/Materials"
 SURFACE_DIR = f"{STAGE_DIR}/Surfaces"
@@ -73,6 +78,9 @@ SUN_COLOUR = (0.56, 0.74, 1.0)  # instead of the layout file's paler blue
 # 2.5 lux, so at full strength a brazier (350 cd) lit the floor 35 times brighter than that and burned out
 # to white. At this scale a fire is a warm pool about five times brighter than the eclipse light around it.
 LIGHT_SCALE = 0.18              # multiplies the layout file's brazier lights
+# Fires of at least this strength in the layout file (candela) cast shadows even where the file does not ask for
+# it. None: only the file decides. Every shadowed fire costs the graphics card, so a stage picks its few big ones.
+SHADOW_MIN_CD = None
 BLOOM = 0.5                     # glow around bright things (fires, the corona)
 FLAME_GLOW = 2.0                # how bright a fire is on screen; from about 3 it burns out to plain pale yellow
 # The eclipse hangs 24 degrees up, just above the gate. Looking straight ahead the camera would cut it off,
@@ -106,7 +114,7 @@ mesh_tools = editor_tool(unreal.StaticMeshEditorSubsystem, "StaticMeshEditor")
 
 
 def log(msg):
-    unreal.log(f"[VBStage01] {msg}")
+    unreal.log(f"[{LOG_NAME}] {msg}")
 
 
 def enum_value(enum_type, *names):
@@ -277,7 +285,7 @@ def run_import(fbx, folder, name, combine):
     try:
         vb_assets.set_if_present(material_options.get_editor_property("texture_pipeline"), "import_textures", False)
     except Exception as error:      # named differently in this engine version: the textures are then only extra assets
-        unreal.log_warning(f"[VBStage01] texture import not switched off: {error}")
+        unreal.log_warning(f"[{LOG_NAME}] texture import not switched off: {error}")
     vb_assets.set_if_present(pipeline.get_editor_property("animation_pipeline"), "import_animations", False)
     common = pipeline.get_editor_property("common_meshes_properties")
     vb_assets.set_if_present(common, "force_all_mesh_as_type", unreal.InterchangeForceMeshType.IFMT_STATIC_MESH)
@@ -344,6 +352,11 @@ def size_text(mesh):
 def import_kit(materials, card, flame):
     meshes = {}
     for name, entry in LAYOUT["meshes"].items():
+        if "shared" in entry:           # a mesh another stage owns (its shape and its materials stay that stage's)
+            meshes[name] = asset_lib.load_asset(entry["shared"])
+            if not isinstance(meshes[name], unreal.StaticMesh):
+                raise RuntimeError(f"{name}: the shared mesh {entry['shared']} does not exist; build its stage first")
+            continue
         mesh = import_static(os.path.join(vb_assets.PROJECT_DIR, *entry["file"].split("/")), STAGE_DIR, name, combine=False)
         order = entry["slots"]
 
@@ -361,7 +374,7 @@ def import_kit(materials, card, flame):
             mesh_tools.remove_collisions(mesh)
         elif kind == "complex_as_simple" or mesh_tools.get_simple_collision_count(mesh) == 0:
             if kind != "complex_as_simple":
-                unreal.log_warning(f"[VBStage01] {name}: its collision hull did not arrive; using the mesh itself")
+                unreal.log_warning(f"[{LOG_NAME}] {name}: its collision hull did not arrive; using the mesh itself")
             if mesh_tools.get_collision_complexity(mesh) != COMPLEX_AS_SIMPLE:
                 mesh_tools.set_collision_complexity(mesh, COMPLEX_AS_SIMPLE)
         set_nanite(mesh)
@@ -372,7 +385,7 @@ def import_kit(materials, card, flame):
         off = max(abs(a - b) for a, b in zip((box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z),
                                              want["min"] + want["max"]))
         if off > 2.0:
-            unreal.log_warning(f"[VBStage01] {name}: size differs from the layout file by {off:.0f} cm ({size_text(mesh)}; "
+            unreal.log_warning(f"[{LOG_NAME}] {name}: size differs from the layout file by {off:.0f} cm ({size_text(mesh)}; "
                                f"expected min {want['min']} max {want['max']})")
         meshes[name] = mesh
     log(f"kit: {len(meshes)} meshes")
@@ -417,6 +430,11 @@ def import_prop(fbx, name):
     return mesh
 
 
+def prop_material(asset, maps):
+    """The material of a scanned prop. A stage that wants its props to look different replaces this function."""
+    return vb_assets.surface_instance(MATERIAL_DIR, f"MI_{PROP_PREFIX}{asset}", maps=maps)
+
+
 def import_props():
     props = {}
     for entry in LAYOUT["props"]:
@@ -424,9 +442,9 @@ def import_props():
         if asset in props:
             continue
         fbx = os.path.join(vb_assets.PROJECT_DIR, *entry["fbx"].split("/"))
-        mesh = import_prop(fbx, "SM_St1_Prop_" + asset)
+        mesh = import_prop(fbx, f"SM_{PROP_PREFIX}{asset}")
         maps = vb_assets.import_surface_set(os.path.join(os.path.dirname(fbx), "textures"), asset, PROP_DIR)
-        material = vb_assets.surface_instance(MATERIAL_DIR, "MI_St1_Prop_" + asset, maps=maps)
+        material = prop_material(asset, maps)
         set_materials(mesh, lambda slot, index, material=material: material)
         if mesh_tools.get_collision_complexity(mesh) != COMPLEX_AS_SIMPLE:
             mesh_tools.set_collision_complexity(mesh, COMPLEX_AS_SIMPLE)
@@ -442,7 +460,7 @@ def import_props():
 def tag(actor, label, folder):
     actor.set_editor_property("tags", [unreal.Name(TAG)])
     actor.set_actor_label(label)
-    actor.set_folder_path(f"Stage01/{folder}")
+    actor.set_folder_path(f"{OUTLINER}/{folder}")
     return actor
 
 
@@ -495,7 +513,7 @@ def place_pieces(meshes, props):
     for piece in LAYOUT["pieces"]:
         mesh = meshes[piece["mesh"]]
         actor = spawn_mesh(mesh, piece["location"], unreal.Rotator(0.0, 0.0, piece["yaw"]), piece["scale"],
-                           piece["mesh"].replace("SM_St1_", ""), piece["group"])
+                           re.sub(r"^SM_[A-Za-z0-9]+_", "", piece["mesh"]), piece["group"])
         if LAYOUT["meshes"][piece["mesh"]]["collision"] == "none":
             actor.set_actor_enable_collision(False)
             actor.static_mesh_component.set_editor_property("cast_shadow", False)
@@ -515,7 +533,8 @@ def place_lights():
         comp.set_attenuation_radius(entry["attenuation_radius_cm"])
         comp.set_editor_property("source_radius", 18.0)
         # Fifteen shadowed fires are too much for a laptop GPU; the eclipse casts the shadows.
-        comp.set_editor_property("cast_shadows", bool(entry["cast_shadows"]))
+        big = SHADOW_MIN_CD is not None and entry["intensity_cd"] >= SHADOW_MIN_CD
+        comp.set_editor_property("cast_shadows", bool(entry["cast_shadows"]) or big)
         tag(actor, f"{entry['name']}_{index:02d}", "Lighting/Fires")
 
 
@@ -639,10 +658,15 @@ def _tick(dt):
         log("screenshots done")
 
 
-if SHOTS_ONLY:
-    levels.load_level(MAP_PATH)
-else:
-    build()
-log("done")
-if SCREENSHOT:
-    _state["handle"] = unreal.register_slate_post_tick_callback(_tick)
+def main():
+    if SHOTS_ONLY:
+        levels.load_level(MAP_PATH)
+    else:
+        build()
+    log("done")
+    if SCREENSHOT:
+        _state["handle"] = unreal.register_slate_post_tick_callback(_tick)
+
+
+if __name__ == "__main__":      # not when another stage's script imports this file as its library
+    main()

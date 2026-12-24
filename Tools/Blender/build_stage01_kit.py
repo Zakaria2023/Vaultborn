@@ -1155,7 +1155,7 @@ def mesh_info(pc, obj):
     zs = [v.z for v in pc.verts]
     tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
     return {
-        "file": f"Art/Environment/Stage01/{pc.name}.fbx",
+        "file": os.path.relpath(os.path.join(OUT_DIR, pc.name + ".fbx"), PROJECT_DIR).replace("\\", "/"),
         # expected bounds after import, in Unreal axes (Y mirrored against Blender)
         "bounds_cm": {"min": [round(min(xs) * 100, 1), round(-max(ys) * 100, 1), round(min(zs) * 100, 1)],
                       "max": [round(max(xs) * 100, 1), round(-min(ys) * 100, 1), round(max(zs) * 100, 1)]},
@@ -1835,40 +1835,46 @@ def build_preview(layout_path):
         log(f"rendered {scene.render.filepath}")
 
 
-# ====================================================================== main
-bpy.ops.wm.read_factory_settings(use_empty=True)
+# ====================================================================== 7. the run
+# Only when Blender runs this file itself. Another stage's kit script imports this file for its building
+# blocks (Piece, Plane, the export, the texture helpers) and must not rebuild this stage by doing so.
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if not SKIP_TEXTURES:
+        make_tile_field()
+        make_tile_band()
+        make_eclipse()
+        make_flame_noise()
+        log("tile textures written")
+    elif not os.path.isfile(os.path.join(OUT_DIR, "T_St1_FlameNoise.png")):
+        make_flame_noise()
+        log("flame noise written (it was missing)")
 
-if not SKIP_TEXTURES:
-    make_tile_field()
-    make_tile_band()
-    make_eclipse()
-    make_flame_noise()
-    log("tile textures written")
-elif not os.path.isfile(os.path.join(OUT_DIR, "T_St1_FlameNoise.png")):
-    make_flame_noise()
-    log("flame noise written (it was missing)")
+    kit_collection = bpy.data.collections.new("Kit")
+    bpy.context.scene.collection.children.link(kit_collection)
+    mesh_table = {}
+    for piece in build_kit():
+        kit_obj, kit_extras = to_object(piece, kit_collection)
+        info = mesh_info(piece, kit_obj)
+        mesh_table[piece.name] = info
+        size = [round((b - a) / 100.0, 2) for a, b in zip(info["bounds_cm"]["min"], info["bounds_cm"]["max"])]
+        log(f"{piece.name}: {size[0]} x {size[1]} x {size[2]} m, {info['triangles']} tris, slots {', '.join(info['slots'])}")
+        if not SKIP_EXPORT:
+            export_fbx(kit_obj, kit_extras)
+        kit_obj.hide_render = True
+        for extra in kit_extras:
+            extra.hide_render = True
 
-kit_collection = bpy.data.collections.new("Kit")
-bpy.context.scene.collection.children.link(kit_collection)
-mesh_table = {}
-for piece in build_kit():
-    kit_obj, kit_extras = to_object(piece, kit_collection)
-    info = mesh_info(piece, kit_obj)
-    mesh_table[piece.name] = info
-    size = [round((b - a) / 100.0, 2) for a, b in zip(info["bounds_cm"]["min"], info["bounds_cm"]["max"])]
-    log(f"{piece.name}: {size[0]} x {size[1]} x {size[2]} m, {info['triangles']} tris, slots {', '.join(info['slots'])}")
-    if not SKIP_EXPORT:
-        export_fbx(kit_obj, kit_extras)
-    kit_obj.hide_render = True
-    for extra in kit_extras:
-        extra.hide_render = True
+    stage_layout = build_layout()
+    unknown = sorted({p["mesh"] for p in stage_layout.pieces} - set(mesh_table))
+    if unknown:
+        raise RuntimeError("the layout uses meshes that are not in the kit: " + ", ".join(unknown))
+    layout_file = write_layout(stage_layout, mesh_table)
+    log(f"layout: {len(stage_layout.pieces)} pieces, {len(stage_layout.props)} props, {len(stage_layout.lights)} lights -> {layout_file}")
 
-stage_layout = build_layout()
-unknown = sorted({p["mesh"] for p in stage_layout.pieces} - set(mesh_table))
-if unknown:
-    raise RuntimeError("the layout uses meshes that are not in the kit: " + ", ".join(unknown))
-layout_file = write_layout(stage_layout, mesh_table)
-log(f"layout: {len(stage_layout.pieces)} pieces, {len(stage_layout.props)} props, {len(stage_layout.lights)} lights -> {layout_file}")
+    if RENDER:
+        build_preview(layout_file)
 
-if RENDER:
-    build_preview(layout_file)
+
+if __name__ == "__main__":
+    main()
