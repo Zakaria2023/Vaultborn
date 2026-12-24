@@ -1,0 +1,6246 @@
+{
+ "stage": "Stage 01 - The Fallen Kingdom, chapter 1 \"The Return\": the bridge and the main gates of Vareth",
+ "coordinates": "Unreal: centimetres, X forward (toward the gates), Y right, Z up, yaw in degrees; pitch and roll are 0",
+ "footprint": "road X -4800..0; bridge X 0..9600, 10 m wide, the road is Z 0; court X 9600..11200; gate passage X 11200..12400; first street to X 17000",
+ "uv": {
+  "metres_per_uv_unit": 2.0,
+  "note": "box-projected in piece axes; banner, rain and sky have their own UVs"
+ },
+ "materials": {
+  "FK_Wall": {
+   "set": "PolyHaven/Textures/medieval_blocks_03",
+   "size_m": 2.6,
+   "note": "large grey ashlar: walls, gatehouse, towers",
+   "uv_tiling": 0.7692
+  },
+  "FK_Trim": {
+   "set": "PolyHaven/Textures/plastered_wall",
+   "size_m": 2.0,
+   "note": "plain dressed stone, dark: mouldings, copings, statues",
+   "uv_tiling": 1.0
+  },
+  "FK_Rough": {
+   "set": "PolyHaven/Textures/rock_wall_08",
+   "size_m": 3.0,
+   "note": "dark rough coursed stone: piers, wall feet, the barricade",
+   "uv_tiling": 0.6667
+  },
+  "FK_Cobble": {
+   "set": "PolyHaven/Textures/cobblestone_floor_08",
+   "size_m": 2.4,
+   "note": "wet grey cobbles: the bridge deck, the road, the streets",
+   "uv_tiling": 0.8333
+  },
+  "FK_Slate": {
+   "set": "PolyHaven/Textures/patterned_slate_tiles",
+   "size_m": 3.0,
+   "note": "black slate slabs: the court before the gates",
+   "uv_tiling": 0.6667
+  },
+  "FK_Wood": {
+   "set": "PolyHaven/Textures/weathered_planks",
+   "size_m": 2.0,
+   "note": "old dark timber: poles, beams, stakes",
+   "uv_tiling": 1.0
+  },
+  "FK_Metal": {
+   "set": "PolyHaven/Textures/rust_coarse_01",
+   "size_m": 2.2,
+   "note": "black iron: fire baskets, portcullis, door bands",
+   "uv_tiling": 0.9091
+  },
+  "FK_Roof": {
+   "set": "PolyHaven/Textures/roof_slates_03",
+   "size_m": 3.0,
+   "note": "roof slates: spires and roofs",
+   "uv_tiling": 0.6667
+  },
+  "FK_Fire": {
+   "set": null,
+   "size_m": null,
+   "note": "glowing coals in the fire baskets",
+   "uv_tiling": 1.0
+  },
+  "FK_Banner": {
+   "set": "PolyHaven/Textures/velour_velvet",
+   "size_m": null,
+   "note": "the cloth's weave from the scan; its colours are T_FK_Banner.png (one banner = the whole picture); two-sided",
+   "uv_tiling": 1.0
+  },
+  "FK_Glow": {
+   "set": null,
+   "size_m": null,
+   "note": "the cathedral's windows: a restrained cold blue-white light",
+   "uv_tiling": 1.0
+  },
+  "FK_Door": {
+   "set": "PolyHaven/Textures/medieval_wood",
+   "size_m": 2.0,
+   "note": "dark studded planks: the gate's leaves, house doors",
+   "uv_tiling": 1.0
+  },
+  "FK_Cliff": {
+   "set": "PolyHaven/Textures/rock_face_03",
+   "size_m": 7.0,
+   "note": "the chasm's rock, dark",
+   "uv_tiling": 0.2857
+  },
+  "FK_Glass": {
+   "set": null,
+   "size_m": null,
+   "note": "dead windows: black, glossy",
+   "uv_tiling": 1.0
+  }
+ },
+ "special_slots": {
+  "FK_Rain": "the rain material",
+  "FK_Sky": "the sky material"
+ },
+ "meshes": {
+  "SM_FK_Deck_1600": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Deck_1600.fbx",
+   "bounds_cm": {
+    "min": [
+     -800.0,
+     -520.0,
+     -4600.0
+    ],
+    "max": [
+     800.0,
+     520.0,
+     0.0
+    ]
+   },
+   "triangles": 240,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Cobble"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Deck_Broken_1600": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Deck_Broken_1600.fbx",
+   "bounds_cm": {
+    "min": [
+     -800.0,
+     -520.0,
+     -4600.0
+    ],
+    "max": [
+     800.0,
+     520.0,
+     0.0
+    ]
+   },
+   "triangles": 292,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Cobble"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_PierButtress": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_PierButtress.fbx",
+   "bounds_cm": {
+    "min": [
+     -160.0,
+     -87.0,
+     -4600.0
+    ],
+    "max": [
+     160.0,
+     280.0,
+     175.0
+    ]
+   },
+   "triangles": 46,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Parapet_335": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Parapet_335.fbx",
+   "bounds_cm": {
+    "min": [
+     -167.5,
+     -32.0,
+     0.0
+    ],
+    "max": [
+     167.5,
+     32.0,
+     145.0
+    ]
+   },
+   "triangles": 402,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Parapet_Broken": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Parapet_Broken.fbx",
+   "bounds_cm": {
+    "min": [
+     -167.5,
+     -76.0,
+     0.0
+    ],
+    "max": [
+     -45.0,
+     81.7,
+     145.0
+    ]
+   },
+   "triangles": 96,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Statue": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Statue.fbx",
+   "bounds_cm": {
+    "min": [
+     -75.0,
+     -62.0,
+     0.0
+    ],
+    "max": [
+     75.0,
+     62.0,
+     341.0
+    ]
+   },
+   "triangles": 392,
+   "slots": [
+    "FK_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Statue_Stump": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Statue_Stump.fbx",
+   "bounds_cm": {
+    "min": [
+     -75.0,
+     -62.0,
+     0.0
+    ],
+    "max": [
+     75.0,
+     62.0,
+     218.4
+    ]
+   },
+   "triangles": 148,
+   "slots": [
+    "FK_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Statue_Fallen": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Statue_Fallen.fbx",
+   "bounds_cm": {
+    "min": [
+     -55.0,
+     -81.0,
+     2.8
+    ],
+    "max": [
+     55.0,
+     70.0,
+     90.0
+    ]
+   },
+   "triangles": 522,
+   "slots": [
+    "FK_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Pedestal_240": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Pedestal_240.fbx",
+   "bounds_cm": {
+    "min": [
+     -140.0,
+     -140.0,
+     0.0
+    ],
+    "max": [
+     140.0,
+     140.0,
+     260.0
+    ]
+   },
+   "triangles": 726,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Cresset": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Cresset.fbx",
+   "bounds_cm": {
+    "min": [
+     -37.0,
+     -37.0,
+     0.0
+    ],
+    "max": [
+     37.0,
+     37.0,
+     233.0
+    ]
+   },
+   "triangles": 354,
+   "slots": [
+    "FK_Trim",
+    "FK_Metal",
+    "FK_Fire"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {
+    "SOCKET_Fire": [
+     0.0,
+     -0.0,
+     245.0
+    ]
+   }
+  },
+  "SM_FK_WallTorch": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_WallTorch.fbx",
+   "bounds_cm": {
+    "min": [
+     -22.5,
+     -1.0,
+     -25.0
+    ],
+    "max": [
+     22.5,
+     66.4,
+     27.0
+    ]
+   },
+   "triangles": 192,
+   "slots": [
+    "FK_Metal",
+    "FK_Fire"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {
+    "SOCKET_Fire": [
+     0.0,
+     45.0,
+     36.0
+    ]
+   }
+  },
+  "SM_FK_BannerPole": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_BannerPole.fbx",
+   "bounds_cm": {
+    "min": [
+     -22.0,
+     -170.0,
+     0.0
+    ],
+    "max": [
+     22.0,
+     22.0,
+     800.0
+    ]
+   },
+   "triangles": 122,
+   "slots": [
+    "FK_Trim",
+    "FK_Wood",
+    "FK_Metal"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Banner": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Banner.fbx",
+   "bounds_cm": {
+    "min": [
+     -66.0,
+     -14.5,
+     -287.0
+    ],
+    "max": [
+     66.0,
+     14.7,
+     4.0
+    ]
+   },
+   "triangles": 364,
+   "slots": [
+    "FK_Wood",
+    "FK_Banner"
+   ],
+   "collision": "none",
+   "sockets": {}
+  },
+  "SM_FK_Banner_Torn": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Banner_Torn.fbx",
+   "bounds_cm": {
+    "min": [
+     -66.0,
+     -10.7,
+     -278.0
+    ],
+    "max": [
+     66.0,
+     13.7,
+     4.0
+    ]
+   },
+   "triangles": 364,
+   "slots": [
+    "FK_Wood",
+    "FK_Banner"
+   ],
+   "collision": "none",
+   "sockets": {}
+  },
+  "SM_FK_Gatehouse": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Gatehouse.fbx",
+   "bounds_cm": {
+    "min": [
+     -1000.0,
+     -1200.0,
+     0.0
+    ],
+    "max": [
+     1000.0,
+     30.0,
+     2450.0
+    ]
+   },
+   "triangles": 1596,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Slate",
+    "FK_Glass"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_GateTower": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_GateTower.fbx",
+   "bounds_cm": {
+    "min": [
+     -630.0,
+     -630.0,
+     0.0
+    ],
+    "max": [
+     630.0,
+     630.0,
+     5920.0
+    ]
+   },
+   "triangles": 2106,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Metal",
+    "FK_Roof",
+    "FK_Glass"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Portcullis": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Portcullis.fbx",
+   "bounds_cm": {
+    "min": [
+     -350.0,
+     -5.0,
+     0.0
+    ],
+    "max": [
+     350.0,
+     5.0,
+     662.0
+    ]
+   },
+   "triangles": 282,
+   "slots": [
+    "FK_Metal"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_GateLeaf": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_GateLeaf.fbx",
+   "bounds_cm": {
+    "min": [
+     0.0,
+     -13.5,
+     0.0
+    ],
+    "max": [
+     355.0,
+     13.5,
+     1155.0
+    ]
+   },
+   "triangles": 114,
+   "slots": [
+    "FK_Metal",
+    "FK_Door"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_CityWall_1600": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_CityWall_1600.fbx",
+   "bounds_cm": {
+    "min": [
+     -800.0,
+     -600.0,
+     0.0
+    ],
+    "max": [
+     800.0,
+     190.0,
+     2360.0
+    ]
+   },
+   "triangles": 612,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Slate",
+    "FK_Glass"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Bastion": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Bastion.fbx",
+   "bounds_cm": {
+    "min": [
+     -820.0,
+     -2260.0,
+     -5000.0
+    ],
+    "max": [
+     820.0,
+     2260.0,
+     0.0
+    ]
+   },
+   "triangles": 22,
+   "slots": [
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Slate"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_GuardWall_1340": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_GuardWall_1340.fbx",
+   "bounds_cm": {
+    "min": [
+     -670.0,
+     -114.0,
+     0.0
+    ],
+    "max": [
+     670.0,
+     14.0,
+     900.0
+    ]
+   },
+   "triangles": 574,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Cliff_3200": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Cliff_3200.fbx",
+   "bounds_cm": {
+    "min": [
+     -1600.0,
+     -0.0,
+     -6000.0
+    ],
+    "max": [
+     1600.0,
+     1478.0,
+     -0.0
+    ]
+   },
+   "triangles": 240,
+   "slots": [
+    "FK_Cliff"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Crag_3200": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Crag_3200.fbx",
+   "bounds_cm": {
+    "min": [
+     -1600.0,
+     -147.6,
+     -6000.0
+    ],
+    "max": [
+     1600.0,
+     1460.4,
+     -5.9
+    ]
+   },
+   "triangles": 240,
+   "slots": [
+    "FK_Cliff"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Pylon": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Pylon.fbx",
+   "bounds_cm": {
+    "min": [
+     -170.0,
+     -170.0,
+     0.0
+    ],
+    "max": [
+     170.0,
+     170.0,
+     1350.0
+    ]
+   },
+   "triangles": 768,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Metal",
+    "FK_Roof"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Pylon_Broken": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Pylon_Broken.fbx",
+   "bounds_cm": {
+    "min": [
+     -150.0,
+     -150.0,
+     0.0
+    ],
+    "max": [
+     153.7,
+     150.0,
+     749.6
+    ]
+   },
+   "triangles": 798,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Barricade_400": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Barricade_400.fbx",
+   "bounds_cm": {
+    "min": [
+     -198.8,
+     -32.8,
+     0.0
+    ],
+    "max": [
+     198.8,
+     32.8,
+     100.0
+    ]
+   },
+   "triangles": 84,
+   "slots": [
+    "FK_Rough"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Stakes": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Stakes.fbx",
+   "bounds_cm": {
+    "min": [
+     -100.0,
+     -12.0,
+     0.0
+    ],
+    "max": [
+     100.0,
+     99.9,
+     137.3
+    ]
+   },
+   "triangles": 70,
+   "slots": [
+    "FK_Wood"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Ground_1600": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Ground_1600.fbx",
+   "bounds_cm": {
+    "min": [
+     -800.0,
+     -800.0,
+     -100.0
+    ],
+    "max": [
+     800.0,
+     800.0,
+     0.0
+    ]
+   },
+   "triangles": 12,
+   "slots": [
+    "FK_Rough",
+    "FK_Cobble"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Rubble_Pile": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Rubble_Pile.fbx",
+   "bounds_cm": {
+    "min": [
+     -104.0,
+     -131.2,
+     -5.0
+    ],
+    "max": [
+     83.9,
+     102.6,
+     127.6
+    ]
+   },
+   "triangles": 132,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Block_Fallen": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Block_Fallen.fbx",
+   "bounds_cm": {
+    "min": [
+     -64.6,
+     -43.0,
+     0.0
+    ],
+    "max": [
+     62.9,
+     40.6,
+     64.4
+    ]
+   },
+   "triangles": 12,
+   "slots": [
+    "FK_Trim"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_House_A": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_House_A.fbx",
+   "bounds_cm": {
+    "min": [
+     -435.0,
+     -1000.0,
+     0.0
+    ],
+    "max": [
+     435.0,
+     80.0,
+     1746.0
+    ]
+   },
+   "triangles": 729,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Wood",
+    "FK_Roof",
+    "FK_Door",
+    "FK_Glass"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_House_B": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_House_B.fbx",
+   "bounds_cm": {
+    "min": [
+     -535.0,
+     -1000.0,
+     0.0
+    ],
+    "max": [
+     535.0,
+     80.0,
+     2220.0
+    ]
+   },
+   "triangles": 1139,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Wood",
+    "FK_Roof",
+    "FK_Door",
+    "FK_Glass"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_House_C": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_House_C.fbx",
+   "bounds_cm": {
+    "min": [
+     -485.0,
+     -1000.0,
+     0.0
+    ],
+    "max": [
+     485.0,
+     80.0,
+     1818.0
+    ]
+   },
+   "triangles": 889,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Wood",
+    "FK_Roof",
+    "FK_Door",
+    "FK_Glass"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Skyline_A": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Skyline_A.fbx",
+   "bounds_cm": {
+    "min": [
+     -7408.5,
+     -5480.1,
+     0.0
+    ],
+    "max": [
+     7743.5,
+     202.9,
+     6945.2
+    ]
+   },
+   "triangles": 216,
+   "slots": [
+    "FK_Wall",
+    "FK_Roof"
+   ],
+   "collision": "none",
+   "sockets": {}
+  },
+  "SM_FK_Skyline_B": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Skyline_B.fbx",
+   "bounds_cm": {
+    "min": [
+     -7511.1,
+     -5424.5,
+     0.0
+    ],
+    "max": [
+     6589.4,
+     357.2,
+     5996.6
+    ]
+   },
+   "triangles": 222,
+   "slots": [
+    "FK_Wall",
+    "FK_Roof"
+   ],
+   "collision": "none",
+   "sockets": {}
+  },
+  "SM_FK_Skyline_C": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Skyline_C.fbx",
+   "bounds_cm": {
+    "min": [
+     -7478.7,
+     -5591.3,
+     0.0
+    ],
+    "max": [
+     7066.1,
+     465.4,
+     7557.2
+    ]
+   },
+   "triangles": 266,
+   "slots": [
+    "FK_Wall",
+    "FK_Roof"
+   ],
+   "collision": "none",
+   "sockets": {}
+  },
+  "SM_FK_Cathedral": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Cathedral.fbx",
+   "bounds_cm": {
+    "min": [
+     -3000.0,
+     -9600.0,
+     0.0
+    ],
+    "max": [
+     3000.0,
+     100.0,
+     13200.0
+    ]
+   },
+   "triangles": 827,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Roof",
+    "FK_Glow",
+    "FK_Glass"
+   ],
+   "collision": "none",
+   "sockets": {}
+  },
+  "SM_FK_RainShell": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_RainShell.fbx",
+   "bounds_cm": {
+    "min": [
+     -1500.0,
+     -1500.0,
+     -700.0
+    ],
+    "max": [
+     1500.0,
+     1500.0,
+     900.0
+    ]
+   },
+   "triangles": 192,
+   "slots": [
+    "FK_Rain"
+   ],
+   "collision": "none",
+   "sockets": {}
+  },
+  "SM_FK_SkyDome": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_SkyDome.fbx",
+   "bounds_cm": {
+    "min": [
+     -100.0,
+     -100.0,
+     -20.8
+    ],
+    "max": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "triangles": 1584,
+   "slots": [
+    "FK_Sky"
+   ],
+   "collision": "none",
+   "sockets": {}
+  },
+  "SM_St1_Flame": {
+   "shared": "/Game/Vaultborn/Environment/Stage01/SM_St1_Flame",
+   "collision": "none"
+  }
+ },
+ "pieces": [
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    -800,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    -800,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    -800,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    -2400,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    -2400,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    -2400,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    -4000,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    -4000,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    -4000,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    40.0,
+    0.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    20.0,
+    -2700.0,
+    1400
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    20.0,
+    2700.0,
+    1400
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    20.0,
+    -5900.0,
+    1400
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    20.0,
+    5900.0,
+    1400
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    20.0,
+    -9100.0,
+    1400
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    20.0,
+    9100.0,
+    1400
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    20.0,
+    -12300.0,
+    1400
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    20.0,
+    12300.0,
+    1400
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    -1600,
+    -1300.0,
+    1400
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    -1600,
+    1300.0,
+    1600
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    -4800,
+    -1300.0,
+    1400
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    -4800,
+    1300.0,
+    1600
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Crag_3200",
+   "location": [
+    -4600,
+    0.0,
+    1700
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Pylon",
+   "location": [
+    -220.0,
+    -660.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Pylon_Broken",
+   "location": [
+    -220.0,
+    660.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Road"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    -520.0,
+    -440.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    -520.0,
+    -440.0,
+    210.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    -540.0,
+    460.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_FK_Rubble_Pile",
+   "location": [
+    -400.0,
+    880.0,
+    0
+   ],
+   "yaw": 320.0,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    -120.0,
+    420.0,
+    0
+   ],
+   "yaw": 340.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    -650.0,
+    640.0,
+    0
+   ],
+   "yaw": 290.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    -950.0,
+    -760.0,
+    0
+   ],
+   "yaw": 30.0,
+   "scale": [
+    1.1,
+    1.1,
+    1.1
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Deck_1600",
+   "location": [
+    800,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Deck_1600",
+   "location": [
+    2400,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Deck_1600",
+   "location": [
+    4000,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Deck_1600",
+   "location": [
+    5600,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Deck_Broken_1600",
+   "location": [
+    7200,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Deck_1600",
+   "location": [
+    8800,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    0,
+    500.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    0,
+    -500.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    1600,
+    500.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    1600,
+    -500.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    3200,
+    500.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    3200,
+    -500.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    4800,
+    500.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    4800,
+    -500.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    6400,
+    500.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    6400,
+    -500.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    8000,
+    500.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    8000,
+    -500.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    9600,
+    500.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_PierButtress",
+   "location": [
+    9600,
+    -500.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    297.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    297.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    632.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    632.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    967.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    967.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    1302.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    1302.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    1897.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    1897.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    2232.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    2232.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    2567.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    2567.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    2902.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    2902.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    3497.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    3497.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    3832.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    3832.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    4167.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    4167.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    4502.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    4502.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    5097.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    5097.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    5432.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    5432.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    5767.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    5767.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    6102.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    6102.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    6697.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    6697.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_Broken",
+   "location": [
+    7032.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_Broken",
+   "location": [
+    7032.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_Broken",
+   "location": [
+    7367.5,
+    470.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_Broken",
+   "location": [
+    7367.5,
+    -470.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    7702.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    7702.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    8297.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    8297.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    8632.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    8632.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    8967.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    8967.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9302.5,
+    470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9302.5,
+    -470.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Bridge"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    0,
+    -542.5,
+    175.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    0,
+    -542.5,
+    385.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    0,
+    542.5,
+    175.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    0,
+    542.5,
+    385.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Statue",
+   "location": [
+    1600,
+    -542.5,
+    175.0
+   ],
+   "yaw": 30.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Statue",
+   "location": [
+    1600,
+    542.5,
+    175.0
+   ],
+   "yaw": 150.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    3200,
+    -542.5,
+    175.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    3200,
+    -542.5,
+    385.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    3200,
+    542.5,
+    175.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_FK_Statue_Stump",
+   "location": [
+    4800,
+    -542.5,
+    175.0
+   ],
+   "yaw": 30.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Statue",
+   "location": [
+    4800,
+    542.5,
+    175.0
+   ],
+   "yaw": 150.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    6400,
+    -542.5,
+    175.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    6400,
+    -542.5,
+    385.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    6400,
+    542.5,
+    175.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    6400,
+    542.5,
+    385.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Statue",
+   "location": [
+    8000,
+    -542.5,
+    175.0
+   ],
+   "yaw": 30.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Statue_Stump",
+   "location": [
+    8000,
+    542.5,
+    175.0
+   ],
+   "yaw": 150.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    9600,
+    -542.5,
+    175.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    9600,
+    -542.5,
+    385.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    9600,
+    542.5,
+    175.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    9600,
+    542.5,
+    385.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Statue_Fallen",
+   "location": [
+    4500.0,
+    -240.0,
+    0
+   ],
+   "yaw": 295.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Rubble_Pile",
+   "location": [
+    4680.0,
+    -350.0,
+    0
+   ],
+   "yaw": 350.0,
+   "scale": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Statue_Fallen",
+   "location": [
+    8350.0,
+    290.0,
+    0
+   ],
+   "yaw": 140.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    4360.0,
+    -360.0,
+    0
+   ],
+   "yaw": 345.0,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    4750.0,
+    -120.0,
+    0
+   ],
+   "yaw": 300.0,
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    8200.0,
+    380.0,
+    0
+   ],
+   "yaw": 320.0,
+   "scale": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    8520.0,
+    190.0,
+    0
+   ],
+   "yaw": 20.0,
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    6750.0,
+    -150.0,
+    0
+   ],
+   "yaw": 330.0,
+   "scale": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    7620.0,
+    220.0,
+    0
+   ],
+   "yaw": 285.0,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    6890.0,
+    300.0,
+    0
+   ],
+   "yaw": 355.0,
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    800,
+    -420.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner",
+   "location": [
+    800,
+    -325.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    800,
+    420.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner",
+   "location": [
+    800,
+    325.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    2400,
+    -420.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner",
+   "location": [
+    2400,
+    -325.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    2400,
+    420.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner_Torn",
+   "location": [
+    2400,
+    325.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    4000,
+    -420.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner_Torn",
+   "location": [
+    4000,
+    -325.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    4000,
+    420.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    5600,
+    -420.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner",
+   "location": [
+    5600,
+    -325.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    5600,
+    420.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner",
+   "location": [
+    5600,
+    325.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    8800,
+    -420.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner_Torn",
+   "location": [
+    8800,
+    -325.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    8800,
+    420.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner",
+   "location": [
+    8800,
+    325.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Barricade_400",
+   "location": [
+    3600,
+    200.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Barricade"
+  },
+  {
+   "mesh": "SM_FK_Barricade_400",
+   "location": [
+    3600,
+    -200.0,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Barricade"
+  },
+  {
+   "mesh": "SM_FK_Rubble_Pile",
+   "location": [
+    3610.0,
+    425.0,
+    0
+   ],
+   "yaw": 30.0,
+   "scale": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "group": "Barricade"
+  },
+  {
+   "mesh": "SM_FK_Stakes",
+   "location": [
+    3510.0,
+    330.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Barricade"
+  },
+  {
+   "mesh": "SM_FK_Rubble_Pile",
+   "location": [
+    3610.0,
+    -425.0,
+    0
+   ],
+   "yaw": 330.0,
+   "scale": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "group": "Barricade"
+  },
+  {
+   "mesh": "SM_FK_Stakes",
+   "location": [
+    3510.0,
+    -330.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Barricade"
+  },
+  {
+   "mesh": "SM_FK_Bastion",
+   "location": [
+    10400,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9630.0,
+    827.5,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9630.0,
+    1162.5,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9630.0,
+    1497.5,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9630.0,
+    1832.5,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_GuardWall_1340",
+   "location": [
+    10530.0,
+    2140.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Pedestal_240",
+   "location": [
+    9740.0,
+    2100.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    9740.0,
+    2100.0,
+    260.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    9740.0,
+    2100.0,
+    575.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.905,
+    1.905,
+    1.7999999999999998
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Pedestal_240",
+   "location": [
+    10050.0,
+    950.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Statue",
+   "location": [
+    10050.0,
+    950.0,
+    260.0
+   ],
+   "yaw": 150.0,
+   "scale": [
+    1.7,
+    1.7,
+    1.7
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    11000.0,
+    640.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    11000.0,
+    640.0,
+    315.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.905,
+    1.905,
+    1.7999999999999998
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9630.0,
+    -827.5,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    10027.5,
+    -2210.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9630.0,
+    -1162.5,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    10362.5,
+    -2210.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9630.0,
+    -1497.5,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    10697.5,
+    -2210.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    9630.0,
+    -1832.5,
+    0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Parapet_335",
+   "location": [
+    11032.5,
+    -2210.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Pedestal_240",
+   "location": [
+    9740.0,
+    -2100.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    9740.0,
+    -2100.0,
+    260.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    9740.0,
+    -2100.0,
+    575.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.905,
+    1.905,
+    1.7999999999999998
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Pedestal_240",
+   "location": [
+    10050.0,
+    -950.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Court"
+  },
+  {
+   "mesh": "SM_FK_Statue",
+   "location": [
+    10050.0,
+    -950.0,
+    260.0
+   ],
+   "yaw": 30.0,
+   "scale": [
+    1.7,
+    1.7,
+    1.7
+   ],
+   "group": "Statues"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    11000.0,
+    -640.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    11000.0,
+    -640.0,
+    315.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.905,
+    1.905,
+    1.7999999999999998
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Rubble_Pile",
+   "location": [
+    10750.0,
+    1450.0,
+    0
+   ],
+   "yaw": 280.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    10580.0,
+    1200.0,
+    0
+   ],
+   "yaw": 335.0,
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    10920.0,
+    1680.0,
+    0
+   ],
+   "yaw": 40.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    10250.0,
+    -1550.0,
+    0
+   ],
+   "yaw": 350.0,
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    10800.0,
+    -320.0,
+    0
+   ],
+   "yaw": 305.0,
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Gatehouse",
+   "location": [
+    11200,
+    0.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_FK_GateTower",
+   "location": [
+    11600,
+    1350.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    11550.0,
+    360.0,
+    340.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    11550.0,
+    315.0,
+    350.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    12150.0,
+    360.0,
+    340.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    12150.0,
+    315.0,
+    350.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_GateTower",
+   "location": [
+    11600,
+    -1350.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    11550.0,
+    -360.0,
+    340.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    11550.0,
+    -315.0,
+    350.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    12150.0,
+    -360.0,
+    340.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    12150.0,
+    -315.0,
+    350.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Banner",
+   "location": [
+    11155.0,
+    -730.0,
+    1360.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    2.6,
+    2.6,
+    2.6
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner_Torn",
+   "location": [
+    11155.0,
+    730.0,
+    1360.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    2.6,
+    2.6,
+    2.6
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Portcullis",
+   "location": [
+    11390.0,
+    0.0,
+    540.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_FK_GateLeaf",
+   "location": [
+    11700.0,
+    -360.0,
+    0
+   ],
+   "yaw": 10.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_FK_GateLeaf",
+   "location": [
+    11700.0,
+    360.0,
+    0
+   ],
+   "yaw": 295.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Gate"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    2700.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -2700.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    4300.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -4300.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    5900.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -5900.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    7500.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -7500.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    9100.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -9100.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    10700.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -10700.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    12300.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -12300.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    13900.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -13900.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    15500.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -15500.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    17100.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_CityWall_1600",
+   "location": [
+    11300,
+    -17100.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_GateTower",
+   "location": [
+    11600,
+    6700.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_GateTower",
+   "location": [
+    11600,
+    -6700.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_GateTower",
+   "location": [
+    11600,
+    13100.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_GateTower",
+   "location": [
+    11600,
+    -13100.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "group": "Wall"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    3800.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    -3800.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    7000.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    -7000.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    10200.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    -10200.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    13400.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    -13400.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    16600.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Cliff_3200",
+   "location": [
+    11180.0,
+    -16600.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Chasm"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    12000,
+    3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    12000,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    12000,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    12000,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    12000,
+    -3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    13600,
+    3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    13600,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    13600,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    13600,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    13600,
+    -3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    15200,
+    3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    15200,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    15200,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    15200,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    15200,
+    -3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    16800,
+    3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    16800,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    16800,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    16800,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    16800,
+    -3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    18400,
+    3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    18400,
+    1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    18400,
+    0.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    18400,
+    -1600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Ground_1600",
+   "location": [
+    18400,
+    -3200.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_A",
+   "location": [
+    12820.0,
+    -600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_B",
+   "location": [
+    13720.0,
+    -600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_C",
+   "location": [
+    14670.0,
+    -600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_A",
+   "location": [
+    15520.0,
+    -600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_B",
+   "location": [
+    16420.0,
+    -600.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_C",
+   "location": [
+    12870.0,
+    600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_A",
+   "location": [
+    13720.0,
+    600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_B",
+   "location": [
+    14620.0,
+    600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_C",
+   "location": [
+    15570.0,
+    600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_A",
+   "location": [
+    16420.0,
+    600.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_C",
+   "location": [
+    17050.0,
+    460.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_House_C",
+   "location": [
+    17050.0,
+    -460.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "City"
+  },
+  {
+   "mesh": "SM_FK_Rubble_Pile",
+   "location": [
+    16750.0,
+    -50.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.9,
+    1.9,
+    1.9
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Rubble_Pile",
+   "location": [
+    16500.0,
+    320.0,
+    0
+   ],
+   "yaw": 240.0,
+   "scale": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "group": "Ruin"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    13150.0,
+    -490.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    13150.0,
+    -490.0,
+    210.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    14900.0,
+    490.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    14900.0,
+    490.0,
+    210.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.27,
+    1.27,
+    1.2
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_Cresset",
+   "location": [
+    16050.0,
+    -490.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    14350.0,
+    -500.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    15700.0,
+    500.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Banner_Torn",
+   "location": [
+    14350.0,
+    -405.0,
+    650.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_Skyline_A",
+   "location": [
+    19600,
+    -7800.0,
+    300
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_Skyline_B",
+   "location": [
+    19600,
+    7400.0,
+    300
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_Skyline_C",
+   "location": [
+    20500,
+    0.0,
+    500
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.1,
+    1.1,
+    1.1
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_Skyline_C",
+   "location": [
+    26200,
+    -15000.0,
+    1000
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_Skyline_A",
+   "location": [
+    26800,
+    1000.0,
+    1200
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_Skyline_B",
+   "location": [
+    26200,
+    17000.0,
+    1000
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.3,
+    1.3,
+    1.3
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_Skyline_B",
+   "location": [
+    34500,
+    -9500.0,
+    2000
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_Skyline_C",
+   "location": [
+    35000,
+    9000.0,
+    2200
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_Skyline_A",
+   "location": [
+    35600,
+    -25000.0,
+    1800
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_Cathedral",
+   "location": [
+    43000,
+    12000.0,
+    2600
+   ],
+   "yaw": 107.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Skyline"
+  },
+  {
+   "mesh": "SM_FK_SkyDome",
+   "location": [
+    6000,
+    0.0,
+    0
+   ],
+   "yaw": 120.14099999999999,
+   "scale": [
+    3000.0,
+    3000.0,
+    3000.0
+   ],
+   "group": "Sky"
+  }
+ ],
+ "props": [
+  {
+   "asset": "boulder_01",
+   "fbx": "Art/Environment/PolyHaven/Models/boulder_01/boulder_01_2k.fbx",
+   "location": [
+    -3800.0,
+    -250.0,
+    -40.0
+   ],
+   "yaw": 330.0,
+   "scale": [
+    4.2,
+    4.2,
+    4.2
+   ],
+   "note": "the rockfall that closed the road behind him"
+  },
+  {
+   "asset": "boulder_01",
+   "fbx": "Art/Environment/PolyHaven/Models/boulder_01/boulder_01_2k.fbx",
+   "location": [
+    -3650.0,
+    450.0,
+    -50.0
+   ],
+   "yaw": 220.0,
+   "scale": [
+    3.4,
+    3.4,
+    3.4
+   ],
+   "note": "the rockfall that closed the road behind him"
+  },
+  {
+   "asset": "boulder_01",
+   "fbx": "Art/Environment/PolyHaven/Models/boulder_01/boulder_01_2k.fbx",
+   "location": [
+    -3950.0,
+    -750.0,
+    -30.0
+   ],
+   "yaw": 110.0,
+   "scale": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "note": "the rockfall that closed the road behind him"
+  },
+  {
+   "asset": "boulder_01",
+   "fbx": "Art/Environment/PolyHaven/Models/boulder_01/boulder_01_2k.fbx",
+   "location": [
+    -3400.0,
+    50.0,
+    -30.0
+   ],
+   "yaw": 280.0,
+   "scale": [
+    1.8,
+    1.8,
+    1.8
+   ],
+   "note": "the rockfall that closed the road behind him"
+  },
+  {
+   "asset": "namaqualand_boulder_02",
+   "fbx": "Art/Environment/PolyHaven/Models/namaqualand_boulder_02/namaqualand_boulder_02_2k.fbx",
+   "location": [
+    -3150.0,
+    -550.0,
+    -20.0
+   ],
+   "yaw": 340.0,
+   "scale": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "note": "the rockfall that closed the road behind him"
+  }
+ ],
+ "player_start": {
+  "location": [
+   -800.0,
+   0.0,
+   100.0
+  ],
+  "yaw": 0.0,
+  "note": "on the road, between the rock walls; faces +X: the bridge, the gates, the city"
+ },
+ "lights": [
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    -520.0,
+    -440.0,
+    260.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    0,
+    -542.5,
+    435.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    0,
+    542.5,
+    435.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    3200,
+    -542.5,
+    435.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    6400,
+    -542.5,
+    435.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    6400,
+    542.5,
+    435.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    9600,
+    -542.5,
+    435.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    9600,
+    542.5,
+    435.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    9740.0,
+    2100.0,
+    650.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 900,
+   "attenuation_radius_cm": 3600,
+   "cast_shadows": false,
+   "blender_watts": 2160.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    11000.0,
+    640.0,
+    390.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 900,
+   "attenuation_radius_cm": 3600,
+   "cast_shadows": false,
+   "blender_watts": 2160.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    9740.0,
+    -2100.0,
+    650.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 900,
+   "attenuation_radius_cm": 3600,
+   "cast_shadows": false,
+   "blender_watts": 2160.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    11000.0,
+    -640.0,
+    390.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 900,
+   "attenuation_radius_cm": 3600,
+   "cast_shadows": false,
+   "blender_watts": 2160.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    11550.0,
+    315.0,
+    381.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    12150.0,
+    315.0,
+    381.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    11550.0,
+    -315.0,
+    381.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    12150.0,
+    -315.0,
+    381.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    13150.0,
+    -490.0,
+    260.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  },
+  {
+   "name": "Cresset",
+   "type": "point",
+   "location": [
+    14900.0,
+    490.0,
+    260.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 420,
+   "attenuation_radius_cm": 2400,
+   "cast_shadows": false,
+   "blender_watts": 1008.0
+  }
+ ],
+ "flame": {
+  "mesh": "",
+  "note": "the fires use the forecourt's flame shape and material (shared, see meshes)"
+ },
+ "banner": {
+  "slot": "FK_Banner",
+  "colour": "Art/Environment/FallenKingdom/T_FK_Banner.png"
+ },
+ "rain": {
+  "mesh": "SM_FK_RainShell",
+  "streaks": "Art/Environment/FallenKingdom/T_FK_Rain.png",
+  "note": "a shell the game keeps at the camera; V 0..1 over 16 m of height"
+ },
+ "puddles": "Art/Environment/FallenKingdom/T_FK_Puddles.png",
+ "sky": {
+  "source": "Art/Environment/PolyHaven/HDRIs/kloppenheim_07_puresky/kloppenheim_07_puresky_4k.hdr",
+  "texture": "Art/Environment/FallenKingdom/T_FK_NightSky.exr",
+  "dome": "SM_FK_SkyDome",
+  "lowest_deg": -12.0,
+  "moon_elevation_deg": 37.95,
+  "moon_azimuth_deg": 24.0,
+  "moon_direction": [
+   0.72042,
+   -0.32075,
+   0.61491
+  ],
+  "dome_turn_deg": 239.859,
+  "moon_patch": [
+   3.6414,
+   4.4316,
+   4.8874
+  ],
+  "mean_colour": [
+   0.28961,
+   0.33221,
+   0.38931
+  ],
+  "horizon_colour": [
+   0.32506,
+   0.32116,
+   0.32701
+  ],
+  "note": "radiance as photographed (linear); the level script scales it to the night it wants"
+ },
+ "kill_z_cm": -3000.0,
+ "route": [
+  {
+   "step": 1,
+   "move": "start",
+   "at": [
+    -800,
+    0,
+    0
+   ],
+   "note": "walk to the bridge between its two head towers"
+  },
+  {
+   "step": 2,
+   "move": "run, sprint",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    3500,
+    0,
+    0
+   ],
+   "note": "the open bridge: camera, sprint"
+  },
+  {
+   "step": 3,
+   "move": "vault",
+   "at": [
+    3600,
+    0,
+    0
+   ],
+   "size": "barricade 100 cm high, 60 cm thick, across the road from Y -400 to 400; stakes left and right of the middle lane"
+  },
+  {
+   "step": 4,
+   "move": "jump",
+   "from": [
+    7030,
+    0,
+    0
+   ],
+   "to": [
+    7370,
+    0,
+    0
+   ],
+   "size": "the break: 340 to 410 cm across the whole road; a fall returns him to the bridge"
+  },
+  {
+   "step": 5,
+   "move": "walk",
+   "at": [
+    10400,
+    0,
+    0
+   ],
+   "note": "the court before the gates, the two guardians"
+  },
+  {
+   "step": 5.5,
+   "move": "wall run (not needed to go on)",
+   "from": [
+    9900,
+    2140,
+    0
+   ],
+   "to": [
+    11200,
+    2140,
+    0
+   ],
+   "size": "the guard wall on the court's right side: 13.4 m long, flat for its lower 6 m"
+  },
+  {
+   "step": 6,
+   "move": "goal",
+   "at": [
+    12400,
+    0,
+    0
+   ],
+   "note": "through the gate passage, under the stuck portcullis"
+  }
+ ],
+ "views": [
+  {
+   "name": "1_Arrival",
+   "location": [
+    -1250,
+    60,
+    250
+   ],
+   "look_at": [
+    9000,
+    0,
+    1500
+   ],
+   "fov": 80,
+   "note": "where the game starts: the road, the bridge, the gates"
+  },
+  {
+   "name": "2_Bridge",
+   "location": [
+    1900,
+    -160,
+    185
+   ],
+   "look_at": [
+    11200,
+    0,
+    1500
+   ],
+   "fov": 75,
+   "note": "on the bridge: banners, statues, the gatehouse"
+  },
+  {
+   "name": "3_Statue",
+   "location": [
+    1250,
+    -120,
+    190
+   ],
+   "look_at": [
+    1600,
+    540,
+    330
+   ],
+   "fov": 70,
+   "note": "a hooded statue on its pier"
+  },
+  {
+   "name": "4_Barricade",
+   "location": [
+    2950,
+    230,
+    210
+   ],
+   "look_at": [
+    3650,
+    0,
+    60
+   ],
+   "fov": 75,
+   "note": "the last barricade"
+  },
+  {
+   "name": "5_Break",
+   "location": [
+    6480,
+    -230,
+    240
+   ],
+   "look_at": [
+    7400,
+    60,
+    -120
+   ],
+   "fov": 80,
+   "note": "the break in the bridge between its fires"
+  },
+  {
+   "name": "6_Court",
+   "location": [
+    9750,
+    -330,
+    190
+   ],
+   "look_at": [
+    11300,
+    0,
+    1150
+   ],
+   "fov": 85,
+   "note": "the court, the guardians, the doorway"
+  },
+  {
+   "name": "7_Doorway",
+   "location": [
+    10700,
+    120,
+    180
+   ],
+   "look_at": [
+    11700,
+    0,
+    520
+   ],
+   "fov": 80,
+   "note": "the doorway: portcullis, leaves, torches"
+  },
+  {
+   "name": "8_Street",
+   "location": [
+    12550,
+    -60,
+    180
+   ],
+   "look_at": [
+    17000,
+    0,
+    700
+   ],
+   "fov": 80,
+   "note": "inside the gates: the first street"
+  },
+  {
+   "name": "9_Back",
+   "location": [
+    10900,
+    250,
+    420
+   ],
+   "look_at": [
+    0,
+    0,
+    -200
+   ],
+   "fov": 75,
+   "note": "from the court back along the bridge"
+  },
+  {
+   "name": "9b_GuardWall",
+   "location": [
+    10050,
+    1150,
+    190
+   ],
+   "look_at": [
+    10900,
+    2140,
+    330
+   ],
+   "fov": 80,
+   "note": "the guard wall on the court's right side, a wall to run along"
+  },
+  {
+   "name": "A_Side",
+   "location": [
+    1500,
+    7500,
+    2600
+   ],
+   "look_at": [
+    9500,
+    0,
+    300
+   ],
+   "fov": 60,
+   "note": "from the air beside the bridge: the arches, the wall, the city (not a place the player reaches)"
+  }
+ ],
+ "preview_cameras": {
+  "Arrival": {
+   "location": [
+    -1250,
+    60,
+    250
+   ],
+   "look_at": [
+    9000,
+    0,
+    1500
+   ],
+   "lens_mm": 20.0
+  },
+  "Bridge": {
+   "location": [
+    1900,
+    -160,
+    185
+   ],
+   "look_at": [
+    11200,
+    0,
+    1500
+   ],
+   "lens_mm": 22.0
+  },
+  "Gate": {
+   "location": [
+    9750,
+    -330,
+    190
+   ],
+   "look_at": [
+    11300,
+    0,
+    1150
+   ],
+   "lens_mm": 16.0
+  },
+  "Side": {
+   "location": [
+    1500,
+    7500,
+    2600
+   ],
+   "look_at": [
+    9500,
+    0,
+    300
+   ],
+   "lens_mm": 28.0
+  },
+  "Street": {
+   "location": [
+    12550,
+    -60,
+    180
+   ],
+   "look_at": [
+    17000,
+    0,
+    700
+   ],
+   "lens_mm": 20.0
+  }
+ }
+}
