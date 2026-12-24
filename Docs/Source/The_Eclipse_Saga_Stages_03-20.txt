@@ -1,0 +1,1186 @@
+THE ECLIPSE SAGA
+
+Campaign design bible / Stages 03–20
+
+18 new stages • 18 permanent unlocks • 360 minutes of target gameplay
+
+Continuation of The Fallen Kingdom and Beneath the Eclipse. Original dark fantasy concept artwork,
+proposed narrative and technical implementation directive.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                  1
+Campaign progression
+
+Stages 01–02 establish movement, combat and the awakened sword. Stages 03–20 grant one
+permanent reward after each boss. Each new ability is taught safely at the beginning of the next stage;
+Stage 20 grants a postgame mastery reward.
+
+03 Ashen Citadel / Ember Step (Traversal)
+04 Glasswood / Prism Guard (Combat)
+05 Drowned Harbor / Spectral Tether (Traversal)
+06 Stormspire / Thunder Fang (Combat)
+07 Bone Desert / Sand Veil (Traversal)
+08 Mirror Sanctum / Echo Blade (Combat)
+09 Iron Crucible / Gravemark (Traversal)
+10 Frozen Necropolis / Frostbind (Combat)
+11 Crimson Gardens / Bloodroot Leap (Traversal)
+12 Skybreak Ruins / Wind Mantle (Traversal)
+13 Clockwork Archive / Stillpoint (Utility)
+14 Sunken Dominion / Tidewalk (Traversal)
+15 The Masked Court / Phantom Counter (Combat)
+16 Obsidian Bastion / Rift Anchor (Traversal)
+17 Eclipse Battlefield / Solar Rend (Combat)
+18 Inverted City / Gravity Shift (Traversal)
+19 Throne of Dawn / Dawn Aegis (Combat)
+20 Heart of the Eclipse / Eclipse Sovereign (Hybrid)
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                       2
+STAGE 03 / ASHEN CITADEL
+
+Story & environment
+
+A ruined fortress above rivers of fire. A surviving archivist, Mira, reveals that the Colossus guarded a
+road to the royal archives.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach awakened sword switching in a safe space.
+02–05 min | First encounter: Cinder Hounds and Ash Sentinels. Introduce their readable attack cues.
+05–09 min | Dash through marked ember vents; cross cooling bridges. Include a safe recovery ledge and an optional
+collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Furnace Regent. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Ember Step. The Regent drops a map to the crystal forest.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                 3
+03 / Power, weapon & encounter design
+
+Ember Step / Traversal
+
+A short directional air dash, one charge per airborne sequence; recharge on safe ground. Permanent
+unlock after boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+A split-tip black blade with ember-red channels. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Dash through marked ember vents; cross cooling bridges. Mandatory routes use only powers unlocked
+before this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Cinder Hounds; Ash Sentinels. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Furnace Regent: A molten armored executioner with a furnace chest.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                     4
+STAGE 04 / GLASSWOOD
+
+Story & environment
+
+A crystalline forest with luminous roots and ruined shrines. Mira discovers that the Eclipse fragments
+store memories of the dead.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Ember Step in a safe space.
+02–05 min | First encounter: Shard Wolves and Crystal Wardens. Introduce their readable attack cues.
+05–09 min | Wall-run along root faces; jump between crystal shelves. Include a safe recovery ledge and an optional
+collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Glass Matriarch. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Prism Guard. A memory reveals a smuggling route to the coast.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                  5
+04 / Power, weapon & encounter design
+
+Prism Guard / Combat
+
+Timed guard reflects one eligible projectile; missed timing costs energy. Permanent unlock after boss
+defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Translucent crystal guard around the katana hilt. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Wall-run along root faces; jump between crystal shelves. Mandatory routes use only powers unlocked
+before this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Shard Wolves; Crystal Wardens. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Glass Matriarch: A six-limbed crystal creature with a mirrored crown.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                     6
+STAGE 05 / DROWNED HARBOR
+
+Story & environment
+
+A stormy harbor with wrecked ships and flooded towers. A ghost captain reveals that the king
+transported prisoners to the observatory.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Prism Guard in a safe space.
+02–05 min | First encounter: Drowned Corsairs and Lantern Wraiths. Introduce their readable attack cues.
+05–09 min | Cross masts, swing on fixed ropes, vault docks. Include a safe recovery ledge and an optional collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Tide Reaper. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Spectral Tether. The captain gives Kael a chart to the storm tower.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                      7
+05 / Power, weapon & encounter design
+
+Spectral Tether / Traversal
+
+Grapple to marked anchors within range; release into a controlled jump. Permanent unlock after boss
+defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Hook-shaped spectral energy extension from the blade. Preserve the sealed and awakened forms; this
+is a selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Cross masts, swing on fixed ropes, vault docks. Mandatory routes use only powers unlocked before this
+stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Drowned Corsairs; Lantern Wraiths. Give the first archetype a fast readable attack and the second a
+distinct control or defense role. The Tide Reaper: A spectral captain fused with an anchor-shaped
+weapon.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                     8
+STAGE 06 / STORMSPIRE
+
+Story & environment
+
+A lightning-struck tower above floating rock fragments. Kael learns the royal seals were designed by an
+order of engineers.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Spectral Tether in a safe space.
+02–05 min | First encounter: Storm Harpies and Coil Knights. Introduce their readable attack cues.
+05–09 min | Ride wind lifts; chain tether and wall runs. Include a safe recovery ledge and an optional collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Tempest Herald. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Thunder Fang. The tower opens a route to the desert archive.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                   9
+06 / Power, weapon & encounter design
+
+Thunder Fang / Combat
+
+Charged lightning slash chains to up to three nearby targets; energy cost and cooldown. Permanent
+unlock after boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Forked silver edge with electric blue filaments. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Ride wind lifts; chain tether and wall runs. Mandatory routes use only powers unlocked before this stage.
+Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Storm Harpies; Coil Knights. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Tempest Herald: A winged armored construct with a lightning halo.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               10
+STAGE 07 / BONE DESERT
+
+Story & environment
+
+A desert of colossal skeletons and buried Persian arches. The archive records the first Eclipse ritual,
+centuries before Kael's birth.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Thunder Fang in a safe space.
+02–05 min | First encounter: Bone Crawlers and Dune Revenants. Introduce their readable attack cues.
+05–09 min | Slide down dunes; climb ribs; tether across ruins. Include a safe recovery ledge and an optional collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Ossuary Serpent. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Sand Veil. A buried inscription points toward the mirror sanctum.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                         11
+07 / Power, weapon & encounter design
+
+Sand Veil / Traversal
+
+Briefly phase through marked sand curtains, never solid collision; one charge per landing. Permanent
+unlock after boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Curved bronze-black blade with a sand ribbon. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Slide down dunes; climb ribs; tether across ruins. Mandatory routes use only powers unlocked before
+this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Bone Crawlers; Dune Revenants. Give the first archetype a fast readable attack and the second a
+distinct control or defense role. The Ossuary Serpent: A segmented skeletal serpent with amber eyes.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               12
+STAGE 08 / MIRROR SANCTUM
+
+Story & environment
+
+A white marble sanctuary with reflective pools. A reflection shows Kael's father choosing to save him
+rather than preserve the seal.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Sand Veil in a safe space.
+02–05 min | First encounter: Mirror Acolytes and Glass Doubles. Introduce their readable attack cues.
+05–09 min | Navigate reflected clues and alternate wall routes. Include a safe recovery ledge and an optional collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The False Heir. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Echo Blade. Kael rejects the false memory and seeks the royal forge.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                          13
+08 / Power, weapon & encounter design
+
+Echo Blade / Combat
+
+One delayed spectral repeat of the last eligible sword strike; no recursive echoes. Permanent unlock
+after boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Twin translucent blade silhouettes around the original katana. Preserve the sealed and awakened forms;
+this is a selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Navigate reflected clues and alternate wall routes. Mandatory routes use only powers unlocked before
+this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Mirror Acolytes; Glass Doubles. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The False Heir: A distorted silver-haired duelist with fractured armor.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               14
+STAGE 09 / IRON CRUCIBLE
+
+Story & environment
+
+A vast forge with gears, chains and molten channels. The forge keeper's records identify Eclipse Fang
+as a key rather than a weapon.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Echo Blade in a safe space.
+02–05 min | First encounter: Forge Thralls and Chain Brutes. Introduce their readable attack cues.
+05–09 min | Cross moving pistons and tether to overhead rings. Include a safe recovery ledge and an optional collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Iron Architect. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Gravemark. A forged seal key opens the frozen necropolis.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN  15
+09 / Power, weapon & encounter design
+
+Gravemark / Traversal
+
+Attach to designated magnetic wall panels for a short climb; detach safely. Permanent unlock after boss
+defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Heavy cleaver form with copper rings and black steel. Preserve the sealed and awakened forms; this is
+a selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Cross moving pistons and tether to overhead rings. Mandatory routes use only powers unlocked before
+this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Forge Thralls; Chain Brutes. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Iron Architect: A mechanical giant with rotating furnace arms.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               16
+STAGE 10 / FROZEN NECROPOLIS
+
+Story & environment
+
+An ice-covered cemetery and frozen fortress. Kael finds the tomb of his mother, who opposed the ritual.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Gravemark in a safe space.
+02–05 min | First encounter: Frost Wraiths and Rime Knights. Introduce their readable attack cues.
+05–09 min | Cross brittle ledges and use Gravemark on metal ribs. Include a safe recovery ledge and an optional
+collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Pale Queen. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Frostbind. Her recorded message directs him to the royal gardens.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN  17
+10 / Power, weapon & encounter design
+
+Frostbind / Combat
+
+Slow normal enemies briefly with a frost wave; bosses receive limited stagger only. Permanent unlock
+after boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Pale crystalline edge and dark wrapped grip. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Cross brittle ledges and use Gravemark on metal ribs. Mandatory routes use only powers unlocked
+before this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Frost Wraiths; Rime Knights. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Pale Queen: An ice-armored monarch with a broken crown.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               18
+STAGE 11 / CRIMSON GARDENS
+
+Story & environment
+
+A ruined palace garden overgrown with crimson trees. Mira admits her family maintained the prison and
+hid the truth.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Frostbind in a safe space.
+02–05 min | First encounter: Thorn Beasts and Root Witches. Introduce their readable attack cues.
+05–09 min | Swing between branches and vault thorn barriers. Include a safe recovery ledge and an optional collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Briar Saint. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Bloodroot Leap. The garden reveals a stairway to the floating districts.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN  19
+11 / Power, weapon & encounter design
+
+Bloodroot Leap / Traversal
+
+Launch from marked living roots into a high arc; one boost per contact. Permanent unlock after boss
+defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Thorn-shaped guard with red petal energy. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Swing between branches and vault thorn barriers. Mandatory routes use only powers unlocked before
+this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Thorn Beasts; Root Witches. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Briar Saint: A towering root-bound guardian with a floral mask.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               20
+STAGE 12 / SKYBREAK RUINS
+
+Story & environment
+
+Floating bridges and broken towers above clouds. The prison breach is lifting fragments of the kingdom
+into the sky.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Bloodroot Leap in a safe space.
+02–05 min | First encounter: Sky Wraiths and Winged Sentinels. Introduce their readable attack cues.
+05–09 min | Chain air dash, tether and root launch across islands. Include a safe recovery ledge and an optional
+collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Shattered Roc. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Wind Mantle. A sky seal leads to the clockwork archive.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                21
+12 / Power, weapon & encounter design
+
+Wind Mantle / Traversal
+
+Hold jump to glide for a limited duration; no infinite altitude gain. Permanent unlock after boss defeat;
+save by stable ability ID.
+
+Weapon visual evolution
+
+Feather-like silver blade fins and wind trails. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Chain air dash, tether and root launch across islands. Mandatory routes use only powers unlocked
+before this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Sky Wraiths; Winged Sentinels. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Shattered Roc: A giant stone bird with broken metallic wings.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               22
+STAGE 13 / CLOCKWORK ARCHIVE
+
+Story & environment
+
+A mechanical library with rotating rings and gears. Kael learns that the voice is the imprisoned entity,
+called the Null King.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Wind Mantle in a safe space.
+02–05 min | First encounter: Clockwork Scribes and Gear Wardens. Introduce their readable attack cues.
+05–09 min | Time jumps between gears and align rotating bridges. Include a safe recovery ledge and an optional
+collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Hourkeeper. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Stillpoint. The archive reveals a submerged escape route.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                              23
+13 / Power, weapon & encounter design
+
+Stillpoint / Utility
+
+Briefly slow designated mechanisms and nearby normal enemies; bosses resist. Permanent unlock after
+boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Circular brass guard with suspended clockwork fragments. Preserve the sealed and awakened forms;
+this is a selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Time jumps between gears and align rotating bridges. Mandatory routes use only powers unlocked
+before this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Clockwork Scribes; Gear Wardens. Give the first archetype a fast readable attack and the second a
+distinct control or defense role. The Hourkeeper: A clock-faced automaton with rotating blade arms.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               24
+STAGE 14 / SUNKEN DOMINION
+
+Story & environment
+
+A submerged city beneath a transparent magical dome. The original seal builders hid their final
+instructions in the drowned capital.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Stillpoint in a safe space.
+02–05 min | First encounter: Reef Revenants and Abyss Divers. Introduce their readable attack cues.
+05–09 min | Use air pockets, dry ledges and pressure gates. Include a safe recovery ledge and an optional collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Deep Sovereign. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Tidewalk. The recovered instructions expose the court's deception.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                      25
+14 / Power, weapon & encounter design
+
+Tidewalk / Traversal
+
+Run briefly across marked enchanted water surfaces; reset on dry ground. Permanent unlock after boss
+defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Wave-shaped edge with turquoise energy channels. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Use air pockets, dry ledges and pressure gates. Mandatory routes use only powers unlocked before this
+stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Reef Revenants; Abyss Divers. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Deep Sovereign: An armored aquatic guardian with luminous fins.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               26
+STAGE 15 / THE MASKED COURT
+
+Story & environment
+
+A ruined theater with red curtains and porcelain masks. The court's illusions reveal that the king's
+advisers engineered the disaster.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Tidewalk in a safe space.
+02–05 min | First encounter: Mask Assassins and Marionette Knights. Introduce their readable attack cues.
+05–09 min | Traverse stage rigging and rotating scenery. Include a safe recovery ledge and an optional collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Faceless Judge. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Phantom Counter. The Judge names the location of the last royal seal.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                   27
+15 / Power, weapon & encounter design
+
+Phantom Counter / Combat
+
+Perfect dodge enables a short counter-dash and one strike; no invulnerability chain. Permanent unlock
+after boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Black rapier-like form with a violet spectral afterimage. Preserve the sealed and awakened forms; this is
+a selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Traverse stage rigging and rotating scenery. Mandatory routes use only powers unlocked before this
+stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Mask Assassins; Marionette Knights. Give the first archetype a fast readable attack and the second a
+distinct control or defense role. The Faceless Judge: A floating masked duelist with puppet strings.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               28
+STAGE 16 / OBSIDIAN BASTION
+
+Story & environment
+
+A fortress of black glass and violet fissures. Kael finds the final seal but learns breaking it would free the
+Null King.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Phantom Counter in a safe space.
+02–05 min | First encounter: Obsidian Brutes and Rift Casters. Introduce their readable attack cues.
+05–09 min | Cross fissures using tether, glide and magnetic panels. Include a safe recovery ledge and an optional
+collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Black Castellan. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Rift Anchor. Kael chooses to repair rather than destroy the seal.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN  29
+16 / Power, weapon & encounter design
+
+Rift Anchor / Traversal
+
+Place one temporary return anchor on marked safe ground; recall within range. Permanent unlock after
+boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Angular obsidian blade with a violet ring at the pommel. Preserve the sealed and awakened forms; this
+is a selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Cross fissures using tether, glide and magnetic panels. Mandatory routes use only powers unlocked
+before this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Obsidian Brutes; Rift Casters. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Black Castellan: A massive black-glass knight with a fractured shield.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               30
+STAGE 17 / ECLIPSE BATTLEFIELD
+
+Story & environment
+
+A ruined battlefield beneath a red eclipse. The Null King releases an army of memories to prevent the
+repair.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Rift Anchor in a safe space.
+02–05 min | First encounter: Echo Soldiers and Eclipse Beasts. Introduce their readable attack cues.
+05–09 min | Use trenches, broken siege towers and dash routes. Include a safe recovery ledge and an optional
+collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The War Remnant. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Solar Rend. The army collapses, revealing the inverted capital.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                            31
+17 / Power, weapon & encounter design
+
+Solar Rend / Combat
+
+Charge a broad radiant slash that breaks marked corruption armor; energy limited. Permanent unlock
+after boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Broad black blade with a radiant gold cutting edge. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Use trenches, broken siege towers and dash routes. Mandatory routes use only powers unlocked before
+this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Echo Soldiers; Eclipse Beasts. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The War Remnant: A composite armored general formed from spectral banners.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               32
+STAGE 18 / INVERTED CITY
+
+Story & environment
+
+An upside-down city suspended over a void. Kael enters the distorted capital where the prison's
+geometry has collapsed.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Solar Rend in a safe space.
+02–05 min | First encounter: Inverted Knights and Void Crawlers. Introduce their readable attack cues.
+05–09 min | Traverse paired gravity surfaces and glide between safe platforms. Include a safe recovery ledge and an
+optional collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Axis Warden. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Gravity Shift. The Warden restores a path to the original throne.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                   33
+18 / Power, weapon & encounter design
+
+Gravity Shift / Traversal
+
+Switch gravity only at authored nodes; camera blends and collision reorients safely. Permanent unlock
+after boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Balanced double-ended spectral blade motif. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Traverse paired gravity surfaces and glide between safe platforms. Mandatory routes use only powers
+unlocked before this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Inverted Knights; Void Crawlers. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Axis Warden: A rotating multi-limbed guardian with a gravity core.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               34
+STAGE 19 / THRONE OF DAWN
+
+Story & environment
+
+A radiant cathedral with golden statues and shattered royal banners. Kael confronts his father's
+preserved memory and chooses to end the royal cycle.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Gravity Shift in a safe space.
+02–05 min | First encounter: Royal Echoes and Dawn Sentinels. Introduce their readable attack cues.
+05–09 min | Combine gravity nodes, tether and wall runs in a final ascent. Include a safe recovery ledge and an optional
+collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Crownless King. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Dawn Aegis. The father's memory grants access to the Eclipse heart.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                        35
+19 / Power, weapon & encounter design
+
+Dawn Aegis / Combat
+
+A short protective aura absorbs a limited amount of damage; no stacking. Permanent unlock after boss
+defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+White-gold guard and luminous silver edge. Preserve the sealed and awakened forms; this is a
+selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Combine gravity nodes, tether and wall runs in a final ascent. Mandatory routes use only powers
+unlocked before this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Royal Echoes; Dawn Sentinels. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Crownless King: A spectral king in white-gold armor wielding a broken royal
+sword.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               36
+STAGE 20 / HEART OF THE ECLIPSE
+
+Story & environment
+
+A cosmic void of broken arches orbiting a black sun. Kael confronts the Null King and separates the
+imprisoned power from his own soul.
+
+20-minute playable sequence
+
+00–02 min | Arrival, checkpoint and short narrative beat. Teach Dawn Aegis in a safe space.
+02–05 min | First encounter: Null Shades and Seal Breakers. Introduce their readable attack cues.
+05–09 min | Combine all traversal families on clearly marked routes. Include a safe recovery ledge and an optional
+collectible.
+09–12 min | Solve a local route mechanism using an already unlocked ability; open the arena approach.
+12–15 min | Mixed encounter and advanced traversal chain; replenish energy at the boss checkpoint.
+15–19 min | Boss: The Null King. Three phases, with a ground-based alternative to traversal attacks.
+19–20 min | Unlock Eclipse Sovereign. The prison closes; Kael survives and returns to a kingdom beginning to heal.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                                  37
+20 / Power, weapon & encounter design
+
+Eclipse Sovereign / Hybrid
+
+Postgame mastery stance links one combat power and one traversal power with shared energy; no
+infinite loops. Permanent unlock after boss defeat; save by stable ability ID.
+
+Weapon visual evolution
+
+Final black-and-white blade with an orbiting eclipse ring. Preserve the sealed and awakened forms; this
+is a selectable visual/ability module, not a mandatory replacement.
+
+      Indicative weapon silhouette / energy channel - not a production mesh
+
+Parkour layout
+
+Combine all traversal families on clearly marked routes. Mandatory routes use only powers unlocked
+before this stage. Validate reach, clearance, contact IK and safe recovery.
+
+                                    Arena
+
+       Traverse
+
+Entry                                                                                                      Exit
+                                    Puzzle
+
+Enemy and boss design
+
+Null Shades; Seal Breakers. Give the first archetype a fast readable attack and the second a distinct
+control or defense role. The Null King: A shifting cosmic monarch with a ring-shaped crown and
+fractured limbs.
+
+Phase 1 (100–65%): establish signature attack and recovery. Phase 2 (65–30%): introduce a distinct
+arena hazard tied to the environment. Phase 3 (30–0%): expose a weak point after a telegraphed attack;
+allow a traversal-assisted punish or a ground punish.
+
+Stage implementation gate
+
+Build graybox, test previous power and route, implement enemy data and boss state machine, then integrate art. Verify
+checkpoint reset, reward persistence, next-stage transition and 18–22 minute target.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                               38
+Claude Code / master implementation prompt
+
+Role and scope
+
+Act as senior Unreal Engine 5 gameplay engineer, level designer, technical artist and QA lead. Inspect
+the existing project and Stage 01–02 documents. Implement stages 03–20 according to this bible;
+preserve existing character, sword, parkour, combat and saves. Do not start a new project or attempt all
+stages simultaneously.
+
+Architecture
+
+Create data-driven stage definitions, ability definitions, weapon visual modules, enemy archetypes,
+encounter definitions and checkpoint IDs. Use existing systems where possible. Separate movement,
+combat, animation, UI and progression. Use Gameplay Ability System only if already present or justified.
+Store stable IDs, version save data and make reward grants idempotent.
+
+Progression
+
+Each stage reward is granted exactly once after boss defeat and persists through death, restart and
+save/load. Teach the reward in the next stage, never require it before it is earned. Stage 20 reward is
+usable in replay/postgame. Support ability selection and remappable input; avoid eighteen separate
+hotkeys. Use shared energy and cooldown budgets; prevent infinite airborne resets, invulnerability or
+recursive damage.
+
+Traversal
+
+Measure actual jump range, sprint speed, wall-run time and collision dimensions. Graybox every route
+before art. Use surface normals, authored contact curves, foot IK, pelvis/spine alignment and Control
+Rig where appropriate. Maintain stable capsule behavior; gravity nodes require explicit collision and
+camera transition tests. Provide recovery checkpoints and optional advanced routes.
+
+Combat and bosses
+
+Use configurable attack data, animation notifies, hit detection, readable telegraphs, stagger, recovery
+windows and deterministic phase transitions. Implement distinct boss attacks based on each stage
+theme; no unavoidable damage. Balance energy, cooldown and damage through playtesting. Keep
+sealed and awakened sword useful.
+
+Art and audio
+
+Use the illustrated environment panels as mood references, not production meshes. Build modular
+geometry, PBR materials, lighting and scalable effects. Create original weapon meshes and enemy
+turnarounds, rig and animate them, and register asset licenses. Use Niagara, cloth and sound only after
+core gameplay works. Ask before purchases or external downloads.
+
+Execution
+
+Implement one stage at a time: audit, design, graybox, traversal, combat, boss, reward, cinematics, final
+art, audio, optimization, packaging. Compile and test at each gate. Provide exact editor steps when
+automation is unavailable. Never claim an asset or feature is complete without verification.
+
+Acceptance
+
+Each stage has a start, objective, seven timed beats, checkpoints, boss, permanent reward and
+next-stage transition. Test all prior powers for regressions, save/load, deaths, falls, puzzle resets, phase
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN  39
+changes and reward duplication. Record actual playtime and performance. Target 18–22 minutes per
+stage and scalable 60 FPS on suitable hardware. Deliver a packaged Windows build when possible.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN                                                                40
+Production checklist
+
+For every stage, maintain a stage design document, asset registry, ability specification, test plan and
+development log. Track graybox, implemented, compiled, editor-tested and playtested separately.
+
+Campaign acceptance: all 20 stages connect, all 18 rewards persist, final boss and postgame unlock
+function, and no known progression blockers remain.
+
+Creative decisions: all new names, lore, powers, weapon variations and environments are proposals.
+Concept panels are generated artwork, not engine screenshots. Weapon and route diagrams are
+indicative schematics; detailed enemy models and unique animations still require production. Timing and
+performance are unverified targets.
+
+THE ECLIPSE SAGA / CAMPAIGN DESIGN  41
+

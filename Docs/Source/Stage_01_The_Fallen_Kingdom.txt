@@ -1,0 +1,338 @@
+THE FALLEN KINGDOM
+
+STAGE 01 / GAME DESIGN & CLAUDE CODE DIRECTIVE
+
+20-minute third-person dark fantasy action adventure. Midnight rain, supernatural sword combat,
+architectural parkour and a cinematic boss encounter.
+Design target: 18–22 minutes on a successful first playthrough, excluding retries and optional exploration.
+
+THE FALLEN KINGDOM / STAGE 01                                                                                1
+01 / Story & world
+
+The Kingdom of Vareth was protected by the Eclipse, an ancient power controlled through a sacred sword.
+The king attempted to conquer death, unleashing corruption that transformed citizens into monsters and
+royal guards into soulless warriors. Kael Vareth, the last royal heir, returns after twenty years of exile
+carrying Eclipse Fang. An unknown voice summons him to the Cathedral of Silence. Something beneath it
+has been waiting for him.
+
+“Return to where it all began. The kingdom remembers your blood. And the dead remember your name.”
+
+Stage progression
+
+00:00–02:00 | The Return
+02:00–05:00 | The Silent Streets
+05:00–09:00 | The Broken District
+09:00–12:00 | The Courtyard of Souls
+12:00–15:00 | The Cathedral Ascent
+15:00–19:00 | The Hollow Guardian
+19:00–20:00 | The Awakening
+
+THE FALLEN KINGDOM / STAGE 01                                                                               2
+02 / The playable journey
+
+00:00–02:00 | The Return
+
+The entrance bridge and main gates. Rain, broken statues, fallen banners and a damaged gate. A short
+cinematic reveals Kael and his glowing sword.
+Gameplay: Teach movement, camera, Shift sprint, jumping and basic vaulting. Give control quickly.
+Story: Kael: “Twenty years... and nothing has changed.”
+
+02:00–05:00 | The Silent Streets
+
+Abandoned marketplace, narrow streets, ruined stalls, puddles and flickering torches.
+Gameplay: Introduce one Forsaken, then additional enemies. Teach light/heavy attacks, combos, dodge,
+lock-on and parry.
+Story: A royal symbol reacts to Eclipse Fang and opens the passage. Checkpoint.
+
+THE FALLEN KINGDOM / STAGE 01                                                                         3
+02 / The playable journey — continued
+
+05:00–09:00 | The Broken District
+
+Collapsed bridges, rooftops, balconies and deep chasms.
+Gameplay: Sprint jump, left/right wall run, wall jump, ledge grab and pull-up, vault, slide, beam balance,
+vertical climb and rooftop jump. Provide recovery platforms and optional reward.
+Story: A distant creature moves behind the cathedral towers.
+
+09:00–12:00 | The Courtyard of Souls
+
+Royal courtyard with statues, columns, banners and open combat space. Gates close.
+Gameplay: Three short waves: Forsaken; Fallen Knights and Abyss Stalker; mixed encounter with Soul
+Weaver. Teach launchers, aerial combos, guard break and Crescent Rift.
+Story: Voice: “You carry his blade... but you are not your father.” Kael: “Show yourself.” Checkpoint.
+
+THE FALLEN KINGDOM / STAGE 01                                                                               4
+02 / The playable journey — continued
+
+12:00–15:00 | The Cathedral Ascent
+
+Destroyed tower with broken stairs, chains, beams, stained glass and collapsing platforms.
+Gameplay: Advanced wall runs, climbing, precision jumps and traps. Activate two nearby mechanisms to
+unlock the upper passage.
+Story: Reach the main chamber. Checkpoint before boss.
+
+15:00–19:00 | The Hollow Guardian
+
+Circular cathedral arena, wet stone, moonlight, statues, accessible walls and safe landing platforms.
+Gameplay: Three phases: 100–65% heavy melee; 65–30% faster attacks and shockwaves; 30–0%
+exposed core and optional parkour-assisted aerial attack. Ground alternative required.
+Story: Guardian: “The blood of the king... returns.” Kael: “I am not my father.”
+
+THE FALLEN KINGDOM / STAGE 01                                                                          5
+02 / The playable journey — continued
+
+19:00–20:00 | The Awakening
+
+Ancient altar and underground gate. Eclipse Fang transforms into its awakened form.
+
+Gameplay: Brief memory of the king before an ancient entity. Save progression and unlock awakened
+weapon.
+
+Story: Voice: “You were never sent away to protect the kingdom. You were sent away to protect the world
+from yourself.” Two glowing eyes appear. Stage complete. Next: Beneath the Eclipse.
+
+THE FALLEN KINGDOM / STAGE 01                                                                            6
+03 / Protagonist & weapon
+
+Kael Vareth: silver-white hair, athletic physique, black leather coat with royal-blue lining and silver
+embroidery. Elegant, disciplined, precise. Eclipse Fang begins as a black katana with silver edge, then
+awakens into a wider asymmetrical supernatural blade with blue-white energy. Cloth and hair respond to
+momentum, wind and traversal.
+
+THE FALLEN KINGDOM / STAGE 01                                                                            7
+04 / Monsters & boss
+
+The Forsaken — corrupted citizens, claws, fast melee and stagger.
+The Fallen Knight — broken royal armor, sword, block and guard break.
+The Abyss Stalker — quadrupedal obsidian beast, flanking and jump attacks.
+The Soul Weaver — floating hooded caster, ranged projectiles and support.
+The Hollow Guardian — 4–5 m corrupted commander, black armor, crimson cape, halberd and exposed
+blue-white core.
+
+THE FALLEN KINGDOM / STAGE 01                                                                    8
+05 / Level layout
+
+Mostly linear cinematic level with limited optional exploration. Conceptual route, not a scale-accurate map.
+
+01  The Return                 00:00–02:00
+                               02:00–05:00
+↓                              05:00–09:00
+                               09:00–12:00
+02  The Silent Streets         12:00–15:00
+                               15:00–19:00
+↓                              19:00–20:00
+
+03  The Broken District
+
+↓
+
+04  The Courtyard of Souls
+
+↓
+
+05  The Cathedral Ascent
+
+↓
+
+06  The Hollow Guardian
+
+↓
+
+07  The Awakening
+
+END / Underground gate
+
+THE FALLEN KINGDOM / STAGE 01                                                                                 9
+06 / Full Claude Code prompt
+
+Copy the following directive into Claude Code together with the concept art.
+
+Role and mission
+
+Act as creative director, narrative designer, senior Unreal Engine 5 developer, level designer, technical
+artist, animation engineer, combat designer, AI developer, sound designer and QA engineer. Inspect and
+extend the existing project; do not create a replacement. Build a complete original third-person stage, The
+Fallen Kingdom, targeting 20 minutes. Use Devil May Cry 5 for stylish combat and cinematic quality,
+Prince of Persia for acrobatics, Mirror’s Edge for momentum and surface interaction, and Bleach for
+supernatural sword transformations. Do not copy protected assets or designs.
+
+Story and progression
+
+Use the Kingdom of Vareth, the Eclipse corruption, Kael’s exile and return, Eclipse Fang, Cathedral of
+Silence and Hollow Guardian as described above. Reveal lore gradually through environment, short
+dialogue and memories. Begin with sealed sword and unlock awakened form after the boss. Next stage:
+Beneath the Eclipse.
+
+Character and weapon
+
+Use the supplied concept art as reference. Create a realistic silver-haired athletic swordsman with black
+leather coat, blue lining, silver embroidery, gloves and boots. Use PBR materials, compatible skeleton,
+retargeting, LODs, cloth and hair physics. Sealed sword: black katana, silver edge, original guard,
+scabbard. Awakened sword: wide asymmetrical black blade, blue-white energy, ribbon. Implement
+weapon sockets, transformation montage, Niagara and dynamic materials. Do not claim concept art is a
+usable mesh.
+
+Environment art direction
+
+Combine Gothic and Persian-inspired architecture: stone walls, arches, geometric panels, cathedral
+towers, statues, broken bridges, rooftops, markets, courtyards, chains, stained glass, crimson banners,
+rubble and wet stone. Use cold moonlight, warm torches, fog, rain, thunder, wind and restrained blue-white
+energy. Keep enemies, objectives and traversal surfaces readable. Avoid excessive bloom and fog.
+
+Complete stage chapters
+
+Implement all seven chapters below, with connected entrances, exits, objectives, checkpoints and
+seamless transitions. Avoid padding playtime with repetitive enemies, long walks or cinematics.
+
+The Return / 00:00–02:00
+
+The entrance bridge and main gates. Rain, broken statues, fallen banners and a damaged gate. A short
+cinematic reveals Kael and his glowing sword. Teach movement, camera, Shift sprint, jumping and basic
+vaulting. Give control quickly. Kael: “Twenty years... and nothing has changed.”
+
+The Silent Streets / 02:00–05:00
+
+Abandoned marketplace, narrow streets, ruined stalls, puddles and flickering torches. Introduce one
+Forsaken, then additional enemies. Teach light/heavy attacks, combos, dodge, lock-on and parry. A royal
+symbol reacts to Eclipse Fang and opens the passage. Checkpoint.
+
+THE FALLEN KINGDOM / STAGE 01  10
+The Broken District / 05:00–09:00
+
+Collapsed bridges, rooftops, balconies and deep chasms. Sprint jump, left/right wall run, wall jump, ledge
+grab and pull-up, vault, slide, beam balance, vertical climb and rooftop jump. Provide recovery platforms
+and optional reward. A distant creature moves behind the cathedral towers.
+
+The Courtyard of Souls / 09:00–12:00
+
+Royal courtyard with statues, columns, banners and open combat space. Gates close. Three short waves:
+Forsaken; Fallen Knights and Abyss Stalker; mixed encounter with Soul Weaver. Teach launchers, aerial
+combos, guard break and Crescent Rift. Voice: “You carry his blade... but you are not your father.” Kael:
+“Show yourself.” Checkpoint.
+
+The Cathedral Ascent / 12:00–15:00
+
+Destroyed tower with broken stairs, chains, beams, stained glass and collapsing platforms. Advanced wall
+runs, climbing, precision jumps and traps. Activate two nearby mechanisms to unlock the upper passage.
+Reach the main chamber. Checkpoint before boss.
+
+The Hollow Guardian / 15:00–19:00
+
+Circular cathedral arena, wet stone, moonlight, statues, accessible walls and safe landing platforms. Three
+phases: 100–65% heavy melee; 65–30% faster attacks and shockwaves; 30–0% exposed core and
+optional parkour-assisted aerial attack. Ground alternative required. Guardian: “The blood of the king...
+returns.” Kael: “I am not my father.”
+
+The Awakening / 19:00–20:00
+
+Ancient altar and underground gate. Eclipse Fang transforms into its awakened form. Brief memory of the
+king before an ancient entity. Save progression and unlock awakened weapon. Voice: “You were never
+sent away to protect the kingdom. You were sent away to protect the world from yourself.” Two glowing
+eyes appear. Stage complete. Next: Beneath the Eclipse.
+
+Enemy AI and boss
+
+Implement Forsaken (patrol, chase, claw combos, stagger), Fallen Knight (block, heavy strike, counter,
+guard break), Abyss Stalker (flank, jump, retreat, wall climbing where supported), Soul Weaver (ranged
+attacks, reposition, support, vulnerable casting). Give each readable silhouettes, telegraphs, sounds and
+death states. Boss: 4–5 m armored commander with halberd, core and three phases as specified. Add
+charge, horizontal and vertical swings, ground slam, shockwaves, recovery windows, stagger, weak point,
+health bar, death montage and Niagara. Provide ground-based alternative to parkour attack. Avoid
+unavoidable damage and excessive tracking.
+
+Parkour and full-body physics
+
+Preserve existing traversal. Use Enhanced Input, CharacterMovementComponent, custom movement
+modes where appropriate, Animation Blueprints, Montages, Motion Warping, Control Rig, Full Body IK,
+traces and contact curves. Support Shift sprint, momentum, running jumps, double jump if supported,
+left/right wall run, wall jump, wall-to-wall transition, climb, ledge grab/hang/pull-up, vault, slide, balance and
+landing. During wall run calculate wall normal and tangent; adapt mesh, pelvis, spine, shoulders and head;
+alternate foot contact based on animation phase, orient soles toward wall, prevent penetration and
+floating, maintain knee bend and stable collision/camera. Do not rotate entire capsule 90 degrees or play
+normal run beside wall. Use authored traversal poses and procedural IK; avoid continuous ragdoll.
+
+THE FALLEN KINGDOM / STAGE 01  11
+Combat
+
+Implement or improve light/heavy combos, directional attacks, launchers, aerial combos, dodge, parry,
+counter, lock-on, dash attacks, hit reactions, weapon traces, damage, stagger, input buffering, cancellation
+rules, combo timing and style rank where practical. Crescent Rift is a blue-white energy slash. Use
+montages, notifies, attack data, Niagara, sound and controlled hit-stop. Keep combat readable.
+
+Graybox and level design
+
+Build all seven areas with simple geometry before final art. Measure sprint speed, jump distance and
+height, wall-run duration and speed, wall-jump impulse and ledge reach. Derive platform gaps, wall lengths
+and climb heights from actual settings. Validate camera, collision, safe recovery, encounter sizes, puzzles
+and checkpoints. Include top-down and vertical layouts. Playtest entire route before art pass.
+
+Modular assets
+
+Create or integrate reusable walls, arches, decorative panels, columns, tiles, stairs, balconies, roofs,
+bridges, beams, ledges, doors, gates, windows, statues, altars, chains, torches, banners, market stalls,
+crates, barrels, rubble, vegetation and mechanisms. Maintain scale, naming, materials, collision and asset
+registry with source/license/status. Use Blender automation where feasible; obtain approval for external
+assets.
+
+Cinematics and audio
+
+Use Sequencer for opening, sword reaction, distant creature, courtyard dialogue, boss intro/phase
+transitions/defeat, awakening and gate reveal. Keep short, skippable where appropriate. Add rain, thunder,
+wind, creature sounds, bells, chains, footsteps by surface, cloth, sword draw, wall contact, landing,
+impacts, parry and supernatural sounds. Use original or licensed music with exploration/combat/boss
+transitions.
+
+HUD and checkpoints
+
+Minimal HUD: health, energy, weapon form, cooldowns, lock-on, boss bar, contextual prompts, objective,
+checkpoint and stage completion. Checkpoints at entrance, after streets, after broken district, after
+courtyard and before boss. Save checkpoint, health rules, abilities, encounters, flags, completion and
+weapon unlock. Prevent softlocks; nearby safe respawn for falls; restart boss without replaying stage.
+
+Performance
+
+Evaluate Nanite, Lumen, Virtual Shadow Maps, Niagara, Chaos Cloth, skeletal LODs, texture streaming,
+occlusion, instancing and level streaming. Target 60 FPS on suitable PC hardware with scalable settings;
+profile actual performance.
+
+Documentation
+
+Maintain GAME_DESIGN_DOCUMENT.md, STAGE_01_DESIGN.md, STAGE_01_STORY.md,
+STAGE_01_LEVEL_LAYOUT.md, STAGE_01_PARKOUR_DESIGN.md,
+STAGE_01_ENEMY_DESIGN.md, STAGE_01_BOSS_DESIGN.md,
+STAGE_01_ASSET_REGISTRY.md, STAGE_01_ANIMATION_REGISTRY.md,
+STAGE_01_TEST_PLAN.md, DEVELOPMENT_ROADMAP.md, DEVELOPMENT_LOG.md and
+CLAUDE.md.
+
+Execution roadmap
+
+THE FALLEN KINGDOM / STAGE 01  12
+1. Inspect existing project and tools. 2. Document stage and layouts. 3. Build playable graybox. 4. Validate
+traversal. 5. Implement enemies and encounters. 6. Implement boss. 7. Integrate final environment. 8.
+Integrate character, weapons, monsters, animation, physics and VFX. 9. Add cinematics, audio, HUD and
+saves. 10. Playtest, optimize and package Windows build.
+
+Acceptance criteria
+
+All seven chapters connected; successful first playthrough 18–22 minutes; traversal physically possible;
+natural wall contact; working enemy AI and three boss phases; awakening and checkpoints work; no
+known progression blockers; packaged build launches; performance measured. Distinguish implemented,
+compiled, editor-tested and playtested. Do not claim unverified success.
+
+Agent permissions and start now
+
+Inspect engine version, character controller, parkour, combat, assets, animations, enemies, levels and
+editor automation. You may edit workspace code, docs and safe automation scripts, run safe builds and
+analyze errors. Ask before installing, purchasing, downloading unapproved assets, deleting important files,
+changing system configuration or accessing outside workspace. Never invent APIs. Explain manual
+Unreal/Blender steps exactly for a beginner. Present findings and architecture, then build the graybox in
+phases. Compile, test, document and fix errors before moving on. Produce real usable assets where
+possible; report blockers honestly.
+
+Production note
+
+Names, lore and timing are proposed creative decisions. Actual playtime and visual quality require implementation and
+testing. The included images are concept references, not production-ready 3D assets.
+
+THE FALLEN KINGDOM / STAGE 01  13
+

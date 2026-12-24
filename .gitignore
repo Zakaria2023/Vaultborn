@@ -59,3 +59,6 @@ Art/Characters/Ren/PolyHaven/
 
 # --- Exports from Unreal that feed the Blender builds: write again with Tools/Unreal/export_ren_body.py ---
 Art/Characters/Ren/Body/
+
+# --- The user's design documents as PDF (73 MB of pictures): their text copies beside them are in git ---
+Docs/Source/*.pdf

@@ -1,0 +1,1160 @@
+ORIGINAL DARK FANTASY ACTION ADVENTURE                GAME DESIGN / VOL. 02
+
+The Eclipse Saga
+
+The Eclipse Saga
+
+Combat, powers and the twenty-stage campaign
+
+Kael can leave the sword on his back. Launch a guard with an uppercut, chase him
+off a wall and call a throwing star through the space between you. The fight
+continues in the air.
+
+02 — 07  Fighting styles, devil form and flight                                   ›
+
+08 — 12  The Lantern Exchange and build planner                                   ›
+
+13 — 32  Twenty stages, bosses and permanent rewards                              ›
+
+33 — 34  Claude Code implementation prompt                                        ›
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                              01
+01 / PLAYER CONTROLS                                                                            INPUT GUIDE
+
+Start with empty hands
+
+Equip two melee kits, one fighting style and a separate set of throwing stars. The story
+sword stays with Kael even when both kit slots hold other weapons. Pick the same kit twice
+to lock in a single style.
+
+Move / sprint   WASD / Shift          Carry speed out of a vault. Space jumps or pulls up.
+Attack          Left / right click    Light strings build pressure. Hold Heavy to launch.
+Defense         Q / Ctrl              Guard or dodge. Time either just before contact.
+Kit / form      1/2/X                 Select kit A or B. X folds or unfolds Eclipse Fang.
+Throw / recall  R/F                   Cast one star or call all deployed stars home.
+Style           Alt + Light           Trigger your equipped discipline. Free Flow steps in.
+Traverse        E                     Use the highlighted ring, panel, veil or gravity disk.
+Power           C                     Clock near a dial, anchor on a plinth, recall elsewhere.
+Devil / shield  V/Q+C                 Toggle Cinder Crown or spend Fury on Dawn Aegis.
+Flight          G / Space / Ctrl      Take off or land. Hold Space to rise, Ctrl to descend.
+Target          Middle click          Lock on. Mouse wheel changes target.
+
+CONTEXT AND ACCESSIBILITY
+
+A second press of C recalls an armed anchor. Guard + C takes priority over all C actions. During
+powered flight, Ctrl descends and double-tapping a direction dodges. Allow remapping, toggle
+holds and separate bindings for chords.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                              02
+02 / MELEE KIT A                      AVAILABLE FROM THE FIRST FIGHT
+
+Open Hand
+
+RHYTHM / JAB, SLIP, KICK
+
+Two short punches close distance. Tap Heavy for a sweeping heel or hold it for a rising knee. The
+open rear hand is the visual cue that the player can still parry. Brass wraps ring once on a clean hit.
+
+FIRST COMBO / NO UPGRADES
+
+Light, Light, hold Heavy, Jump, Light, Heavy. Kael launches a light enemy, follows with an elbow and
+kicks away to land. Against a boss, the knee damages posture and leaves Kael on the ground.
+
+BELL BOXER / 300 CROWNS
+
+Perfect Guard, then Style + Light. Slip past the attack and land three short body blows. Buy Heel
+Drop for 250 to turn a rising knee into an early slam. A missed knee leaves a 0.4 s opening.
+
+PARKOUR FINISH / WALL REVERSAL
+
+Run past a guard, jump out from the wall and tap Light. The heel catches the target from behind.
+Feet release from the wall before the hips rotate. Keep the usual jump distance even on a miss.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02  03
+03 / MELEE KIT B                      FIRST SWORD UPDATE
+
+Eclipse Fang, reforged
+
+SEALED / THE CRESCENT
+
+A cutout behind the edge frames a small eclipse. The bright curved belly leads one-handed draw
+cuts. The thumb rests inside a crescent guard. A single clear note signals the last safe dodge
+window.
+
+AWAKENED / AFTER THE HOLLOW GUARDIAN
+
+Press X. The spine lifts into floating plates above a continuous edge. The grip extends for two hands.
+The second blow lands late and breaks guard. During recovery, the plates settle with three bronze
+clicks.
+
+SIGNATURE COMBO / SPLIT MOON, 350 CROWNS
+
+Land a sealed Light. Tap Heavy on impact to unfold into a broad backswing. Hold Heavy to plant the
+tip, then press Light to pivot around it. The pivot leaves Kael open from behind.
+
+STORY CONTINUITY
+
+The altar awakens Fang in the closing scene of Stage 01. From Stage 02, Kael can send its pulse
+through his palm at every story lock. All bosses accept unarmed damage, including the final blow.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02  04
+04 / ARSENAL                          THREE DIFFERENT RANGES
+
+Stars, chain and hammer
+
+PRISM STARS / FREE AFTER GLASSWOOD
+
+Three four-point shuriken hover like blue glass around Kael’s wrist. Tap Throw to send one through
+the first enemy and lodge it in scenery for 3 s. Press Recall to bring all three back along straight
+paths to Kael’s new position. A crossed target takes one return hit per star. A blocked or lost star
+reforms at the wrist.
+
+ORBIT WEAVER / THE RETURN PATH IS THE ATTACK
+
+Throw past a shield, dodge to its side, then recall through the exposed back. Style + Light holds one
+ready star in place for 2 s. A silver thread previews the return. Perfect Guard reflects one bright
+projectile without consuming a star or triggering another reflection.
+
+BELLHOOK / 500 CROWNS AFTER DROWNED HARBOR
+
+This short crescent sickle hangs from a square-link chain with a brass bell counterweight. Light
+sweeps the nearest arc. Heavy catches one light enemy and pulls it in. Heavy against a boss pulls
+Kael to a safe stop outside its body. A blocked pull drops the chain.
+
+FERRYMAN / 600 CROWNS WITH BELLHOOK
+
+Style + Light gathers two small enemies, then swap to fists for a rising knee. The chain needs room
+to turn. A wall interrupts the sweep. The free spectral grapple is always available on traversal rings.
+
+KILN HAMMER / 650 CROWNS AFTER IRON CRUCIBLE
+
+Carry a cracked bronze bell on an ebony shaft. Tap Light for a short haft check or plant both feet
+and charge Heavy. Release on the second chime for a low shockwave. The head leaves a circle in
+dust. A missed swing commits Kael to a full recovery.
+
+SUNBREAKER / 800 CROWNS
+
+Use Style + Light to brace, then start a Heavy within 1 s to absorb one light interruption. Damage still
+applies. Swap after the shockwave, throw a star and step behind the nearest survivor.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02  05
+05 / TRANSFORMATION                   DEVIL FORM / AFTER STAGE 06
+
+Cinder Crown
+
+WHAT CHANGES
+
+A horned shadow rises behind Kael. Amber cracks cross his forearms and the coat hem lifts. Every
+third grounded Light hit arcs to one nearby enemy. A dodge becomes a short rush with the same
+invulnerability window. The wings arrive later.
+
+FURY / 100 BASE, 180 MAXIMUM
+
+Outside the form, earn 12 for a perfect defense, 8 for a launcher or 5 for a fresh finisher. Repeating the
+same finisher grants nothing until a different attack lands. Press V at 50 or more. Drain 10 per second,
+with no gain while transformed. Toggle off to bank what remains.
+
+EACH KIT KEEPS ITS IDENTITY
+
+Fists end in a delayed palm blast. Fang carries fire along its crescent. Bellhook leaves a burning circle
+on release. The hammer sends out a second short pulse. Stars paint a brief scorch where returning
+paths meet. Secondary hits cannot generate extra effects.
+
+COUNTERPLAY
+
+Incoming damage still counts. Pay extra Fury for Cinder Monk or Ash Reversal only when the gauge
+covers the cost. Exit to normal movement at zero, even in the middle of a jump.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02  06
+06 / MOVEMENT                         PARKOUR / POWERED FLIGHT
+
+Take the high route
+
+WALL RUN / MOMENTUM FIRST
+
+Hold Shift into a jump beside a marked wall. Run along its tangent, alternate planted soles against the
+surface and lean the pelvis inward. Jump away, tap Dodge for Ember Step, then catch a ring with E.
+A broken gold arc warns when the ring is out of range.
+
+NIGHTWING / AFTER SKYBREAK RUINS
+
+Hold Jump in a fall to glide for up to 3 s. In a marked flight zone, tap G on land or in air to open
+articulated obsidian wings. Steer freely, gain height, hover, dive or bank. Release movement to
+hover. Powered flight lasts 6 s at base.
+
+FIGHT ABOVE THE STREETS
+
+Throw stars during flight, press Light for a short aerial jab or tap Heavy to dive. With Halo Dive, hold
+Heavy for an impact ring. A storm ribbon marks the ceiling. At zero wing time, ease into a safe
+descent with horizontal steering.
+
+KEEP THE ROUTE READABLE
+
+Only stable ground held for 0.25 s resets dash, glide and wing time. No reset on a wall, enemy, form
+swap or recall. Wind flags mark open flight zones. Indoor paths still use ledges and walls. Fury and
+flight have separate meters.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02  07
+07 / SANCTUARY                        SERA’S WORKSHOP / AFTER STAGE 02
+
+The Lantern Exchange
+
+“SHOW ME HOW YOU MISSED.” / SERA, BELLSMITH
+
+The smith remembers the last attack that knocked Kael down. At a blue lantern, step inside an
+overturned bell. Sera taps the rim with her brass hand. The sound becomes a practice dummy
+repeating that attack.
+
+THE ROOM
+
+Left, a rack of weapons previews a new kit. Center, a brass counter buys styles, health and Fury.
+Right, an open court lets players rehearse a move against the dummy with no charge. Raise a hand
+at the bell rope to return to the same checkpoint.
+
+A FAIR EXCHANGE
+
+Enter between stages or from a quiet pre-boss lantern. Pause the encounter timer. Display price,
+prerequisite, current value and result before confirming. Refund the full cost at any lantern.
+Dependent skills come off first.
+
+AFTER A DEFEAT
+
+Retain every earned Crown. Offer Retry, Practice or Visit Sera. Restore health and at least 50 Fury at
+a boss checkpoint once devil form is available. Repeated retries never mint money.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02  08
+08 / PRICE LIST                       CROWNS / IN-GAME CURRENCY
+
+Styles and weapons
+
+Buy a discipline and equip one at a time. Free Flow is always available. Its short step-in strike works
+with any melee kit.
+
+ITEM             CLEAR COST           EFFECT
+  STYLES
+                 02  300              Slip into range after a perfect Guard. Style + Light delivers three
+Bell Boxer                            body blows. Open Hand.
+Sky Dancer       03  450
+Orbit Weaver                          Style + Light kicks off a marked wall into a rising knee. Works with
+Ferryman         04  500              every kit.
+Cinder Monk
+Sunbreaker       05  600              Style + Light parks one ready star for 2 s. Recall bends its path
+Storm Rider                           toward you.
+                 06  700
+  ARSENAL                             Style + Light spins the chain low and draws two light enemies
+Heel Drop        09  800              together. Requires Bellhook.
+Split Moon
+Triple Orbit     12  900              During devil form, Style + Light spends 10 Fury to cast a short
+Bellhook                              burning palm wave.
+Kiln Hammer
+Second Breath                         Style + Light braces the shoulders. The next Heavy within 1 s
+                                      resists one light interruption.
+
+                                      In powered flight, Style + Light rolls laterally and fires a feather.
+                                      Costs 1 s of wing time.
+
+                 02  250              With Open Hand, press Heavy during a rising knee to slam the
+                                      target down.
+                 02  350
+                                      With Fang equipped, tap Heavy on a sealed hit to unfold into an
+                 04  450              awakened backswing.
+
+                 05  500              Hold Throw to cast all three ready stars in a fan. Recall calls them
+                                      back together.
+                 09  650
+                                      Equip the chain sickle as a melee kit. The traversal tether stays
+                 08  550              available without it.
+
+                                      Equip a two-handed bell hammer. A planted Heavy cracks a shield
+                                      and sends out a low wave.
+
+                                      Once per airborne sequence, cancel a connected air Heavy into a
+                                      kit swap. No altitude gain.
+
+AT THE COUNTER
+
+Bell Boxer needs Open Hand. Keep Bellhook equipped for Ferryman. If a style cannot trigger, use
+the Free Flow strike instead.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                                     09
+08 / PRICE LIST                       CROWNS / IN-GAME CURRENCY
+
+Body, Fury and wings
+
+Read each number in the Clear column as the last stage you must finish. Buy numbered ranks in
+sequence.
+
+ITEM             CLEAR COST           EFFECT
+  VITALITY
+                 02  300              Raise maximum health from 100 to 120.
+Life I                                Raise maximum health from 120 to 140.
+Life II          04  550              Raise maximum health from 140 to 160.
+Life III                              Raise maximum health from 160 to 180.
+Life IV          07  850              Raise maximum health from 180 to 200.
+Life V
+                 11  1200
+  DEVIL
+Vessel I         15  1600
+Vessel II
+Vessel III       06  400              Raise maximum Fury from 100 to 120. Gain 2 s at full charge.
+Vessel IV
+Ember Heart      09  700              Raise maximum Fury from 120 to 140. Gain another 2 s.
+Ash Reversal
+                 13  1100             Raise maximum Fury from 140 to 160. Gain another 2 s.
+  MOBILITY
+Wall Reversal    17  1500             Raise maximum Fury from 160 to 180. Gain another 2 s.
+
+Swing Strike     07  600              Earn 4 extra Fury per perfect defense outside devil form.
+
+Feather I        10  850              Press Guard on a devil rush impact to release a shock ring for 15
+Feather II                            Fury. One per shift.
+Halo Dive
+                 03  300              Press Light on wall exit for a turning heel kick with normal wall
+                                      jump distance.
+                 05  450
+                                      Release a tether with Heavy for a descending elbow. Ends the
+                 12  500              swing.
+
+                 15  850              Raise total powered flight time from 6 to 7 seconds.
+
+                 12  650              Raise total powered flight time from 7 to 8 seconds.
+
+                                      Hold Heavy while flying to land with a small shockwave.
+                                      Consumes the remaining flight.
+
+AT THE COUNTER
+
+All upgrades are optional. A full base gauge gives 10 s of devil form. The maximum gives 18 s
+before special moves. Flight increases from 6 to 8 s.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                                     10
+09 / ECONOMY                          29 PURCHASES / 7 STYLES
+
+A build for every budget
+
+First clears award 500 Crowns each, including the first two stages. Each stage has one optional
+challenge worth 150 once. A completed replay pays 250. Death and repeated checkpoint loads
+pay nothing.
+
+AFTER 02 / 1,000 AVAILABLE
+
+Boxer’s opening. Buy Bell Boxer (300), Heel Drop (250) and Life I (300). Keep 150. A perfect guard
+leads to body shots, a launcher and the first slam. The sword can stay unequipped.
+
+AFTER 06 / 3,000 AVAILABLE
+
+Devil brawler. Buy Cinder Monk (700), Life I–II (850), Vessel I (400), Heel Drop (250), Wall Reversal
+(300) and Triple Orbit (450). Keep 50. Throw the fan, wall-kick behind the shield, recall and
+transform.
+
+AFTER 12 / 6,000 AVAILABLE
+
+Air hunter. Equip Storm Rider (900), Feather I (500), Halo Dive (650), Triple Orbit (450), Swing Strike
+(450), Life I–III (1,700) and Vessel I–II (1,100). Keep 250. Fly overhead, roll past the beam and call the
+stars home before diving.
+
+AFTER 20 / REPLAY AND MASTERY
+
+First clears total 10,000. All challenges bring that to 13,000. The full catalog costs 19,400. It takes 26
+additional clears at 250 each to own everything with all challenges complete. Full refunds let players
+change builds immediately.
+
+THE OFFLINE PLANNER
+
+Select a cleared stage, challenge count and replay count. Preview a move, buy it and compare your
+meters. Reducing the budget or stage below an owned requirement refunds the build. Reloading
+starts a fresh session. The preview models purchases only.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02  11
+10 / CAMPAIGN INDEX                           SELECT A ROW TO OPEN A STAGE
+
+The road through Vareth
+
+Each boss grants the reward on the right. Stages 03–20 give permanent powers. Shop upgrades
+extend them. A stage can always be cleared with earlier free unlocks.
+
+STAGE                    BOSS                 FREE REWARD
+01 The Fallen Kingdom    The Hollow Guardian  Awakened Fang
+02 Beneath the Eclipse   The Bound Colossus   Lantern key
+03 Ashen Citadel         The Furnace Regent   Ember Step
+04 Glasswood             The Glass Matriarch  Prism Stars
+05 Drowned Harbor        The Tide Reaper      Spectral Tether
+06 Stormspire            The Tempest Herald   Devil form
+07 Bone Desert           The Ossuary Serpent  Sand Veil
+08 Mirror Sanctum        The False Heir       Echo Strike
+09 Iron Crucible         The Iron Architect   Gravemark
+10 Frozen Necropolis     The Pale Queen       Frostbind
+11 Crimson Gardens       The Briar Saint      Bloodroot Leap
+12 Skybreak Ruins        The Shattered Roc    Nightwing
+13 Clockwork Archive     The Hourkeeper       Stillpoint
+14 Sunken Dominion       The Deep Sovereign   Tidewalk
+15 The Masked Court      The Faceless Judge   Phantom Counter
+16 Obsidian Bastion      The Black Castellan  Rift Anchor
+17 Eclipse Battlefield   The War Remnant      Solar Rend
+18 Inverted City         The Axis Warden      Gravity Shift
+19 Throne of Dawn        The Crownless King   Dawn Aegis
+20 Heart of the Eclipse  The Null King        Eclipse Sovereign
+
+Allow about 20 minutes per stage, or 6 hours 40 minutes overall, excluding shop time and retries. The stage
+plates use the earlier environment concepts. The new equipment art on pages 1–8 takes priority.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                                         12
+CHAPTER 01 / THE SILENT STREETS       20 MIN / DESIGN TARGET
+
+The Fallen Kingdom
+
+After twenty years away, Kael follows a voice to the Cathedral of Silence. The first face that
+recognizes him belongs to a dead soldier.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  The first Forsaken winds up twice. Slip its claw, hit the ribs, then hold Heavy for an
+19–20  uppercut. Practice a parry on a Fallen Knight at the market gate.
+
+       ROUTE AND MECHANISM
+
+       Run the broken aqueduct, plant on the left wall and jump to a bell rope. Catch the
+       balcony, slide under the fallen bell and release both cathedral locks. A lower awning
+       catches misses.
+
+       THE HOLLOW GUARDIAN / THREE PHASES
+
+       Bait the halberd into stone. Duck through its returning sweep. When the breastplate
+       opens, kick off a pillar or wait for the Guardian to kneel and punch the core.
+
+       REWARD / AWAKENED FANG
+
+       Spread the spine plates for a heavy backswing. Use the same altar pulse with a palm
+       strike. The sword changes at the altar even if Kael never drew it. Two eyes open below
+       the gate.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Land one counter with empty hands.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                            13
+CHAPTER 02 / THE DROWNED CRYPT        20 MIN / DESIGN TARGET
+
+Beneath the Eclipse
+
+The eyes belong to the prison’s keeper. A mural shows the king spending other lives to save his
+sick child. Kael recognizes the child’s bracelet.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Try the heavy form or break a Revenant’s bronze mask with two timed palms. The Veil
+19–20  Oracle shields the nearest target until interrupted.
+
+       ROUTE AND MECHANISM
+
+       Wall-jump down the shaft, ride a chain lift and align the two bronze rings with their
+       reflected sun. Strike the receiver with any Heavy. A hand crank resets a jammed ring.
+
+       THE BOUND COLOSSUS / THREE PHASES
+
+       Step inside the first chain sweep. Jump the shockwave as the left chain snaps. When
+       the Colossus falls forward, climb its cuff or hit the core from the floor.
+
+       REWARD / LANTERN KEY
+
+       Open the Exchange between stages. The key unlocks services and a training room.
+       Kael refuses to open the next seal. A bell rings in the vacant room. Sera offers to turn
+       fragments of the prison into fighting arts.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Align the rings without resetting.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                             14
+CHAPTER 03 / THE CASTING FLOOR                  20 MIN / DESIGN TARGET
+
+Ashen Citadel
+
+Archivist Mira is burning a map before the Regent can seize it. Kael must cool the ink plates in
+time to keep the road to Glasswood.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Cinder Hounds circle a stationary Ash Sentinel. Sidestep the pounce so the hound hits
+19–20  its ally, then follow with a knee and a sweep.
+
+       ROUTE AND MECHANISM
+
+       Sprint between vent pulses, run the brick flank and vault onto a cooling mold. Pull two
+       sluices to harden the bridge. Only ground sprint and ordinary jumps are needed here.
+
+       THE FURNACE REGENT / THREE PHASES
+
+       Evade the stamping hammer. Bait a bellows blast into a coolant pipe. When the chest
+       door buckles, vault the hammer or strike the low pressure valve.
+
+       REWARD / EMBER STEP
+
+       Tap Dodge in midair to dash 4 m. One use per grounded launch, with a bright heel
+       spark. Mira lifts the map from the cold plate. Kael’s heels flare with the last heat of the
+       forge.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Cool both plates before the second vent cycle.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02            15
+CHAPTER 04 / THE SINGING ROOTS        20 MIN / DESIGN TARGET
+
+Glasswood
+
+Mira hears her brother inside a tree. The forest has preserved the last words of thousands of
+prisoners. One voice describes a harbor route.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Dash through a harmless curtain of falling petals. Against Shard Wolves, dash over a
+19–20  low pounce and land behind the Crystal Warden that directs them.
+
+       ROUTE AND MECHANISM
+
+       Cross two shelves with separate air dashes. Turn the listening cones until the same
+       three-note phrase sounds from both. The matching branch opens a ledge toward the
+       nest.
+
+       THE GLASS MATRIARCH / THREE PHASES
+
+       Break one mirrored leg after its stab. Hide behind the cast shell when the crown
+       flashes. Follow the true shadow and strike the exposed chin during the low sweep.
+
+       REWARD / PRISM STARS
+
+       Gain three returning shuriken. A timed Guard against a bright bolt sends one free
+       reflected shard back. Three small splinters orbit Kael’s wrist. A captain’s memory
+       shows a way out by sea.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Find the unmarked fourth recording.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                           16
+CHAPTER 05 / THE LANTERN QUAY                         20 MIN / DESIGN TARGET
+
+Drowned Harbor
+
+A drowned captain will trade his chart for the last lantern on his sinking ship. Every minute
+another mast vanishes beneath the tide.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Throw a star past a Drowned Corsair. Step sideways and recall it through the Lantern
+19–20  Wraith behind him. The pier also permits a direct melee approach.
+
+       ROUTE AND MECHANISM
+
+       Wall-run the hull and swing on fixed ropes. Recall through the lantern cord or cut it
+       from the mast. Drop onto a raft as the ship rolls. No magic grapple is required.
+
+       THE TIDE REAPER / THREE PHASES
+
+       Hop the dragging anchor. Lead the spectral crew through the chain’s return path.
+       When the captain hauls it in, dash to his back or leap from the capstan.
+
+       REWARD / SPECTRAL TETHER
+
+       Pull toward bronze rings up to 14 m away. Release at the bottom of the swing for speed
+       or later for height. The captain knots a spectral line around Kael’s glove. The chart
+       points to a lightning rod above the clouds.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Bring the lantern back with all three stars in hand.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                           17
+CHAPTER 06 / THE COPPER STAIR           20 MIN / DESIGN TARGET
+
+Stormspire
+
+An engineer’s log names Kael as the second vessel. The storm around the tower has the same
+rhythm as his heartbeat.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Swing over a safe copper floor before fighting a Coil Knight. Draw a Storm Harpy low
+19–20  with a taunt or a returning star, then launch it into the knight’s charged guard.
+
+       ROUTE AND MECHANISM
+
+       Tether to the nearest conductor, release late and run the tower face. Disconnect the
+       three rods in order of their chimes. Each silent rod raises a permanent platform.
+
+       THE TEMPEST HERALD / THREE PHASES
+
+       Read the shadow before the wing dive. Break line of sight behind a grounded rod.
+       During the final overload, grapple above the halo or punch the knee coil after landing.
+
+       REWARD / DEVIL FORM
+
+       Activate Cinder Crown at 50 Fury. Your finishers gain lightning arcs and your dodge
+       becomes a short rush. Kael holds the lightning instead of passing it to the next
+       prisoner. A horned shadow rises from his skin.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Ground every rod on the first attempt.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                        18
+CHAPTER 07 / THE RIB CARAVAN                   20 MIN / DESIGN TARGET
+
+Bone Desert
+
+The oldest prison is a line of giant ribs in the dunes. Mira finds the names of royal heirs
+sacrificed before Kael was born.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  A training shade offers a full Fury gauge. Try a transformed knee against two Bone
+19–20  Crawlers or parry their tail hits. Dune Revenants shield each other face to face.
+
+       ROUTE AND MECHANISM
+
+       Slide down a rib, tether to a jaw hinge and air-dash onto the archive. Redirect wind
+       through three flutes to blow the door clear. Dunes catch short releases.
+
+       THE OSSUARY SERPENT / THREE PHASES
+
+       Evade the surfacing ridge. Lure a bite into the rib trap. Break the amber jaw hinge while
+       the beast thrashes against the trap, from the sand or the upper ledge.
+
+       REWARD / SAND VEIL
+
+       Use Traverse at a rippling sand curtain to pass through once. Solid walls always stop
+       Kael. A name on the wall leads to the Mirror Sanctum. Kael steps through a veil of dust
+       as though it were water.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Clear the flute chamber without taking a hit.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                         19
+CHAPTER 08 / THE SILENT CLOISTER                20 MIN / DESIGN TARGET
+
+Mirror Sanctum
+
+A double promises Kael an unbroken royal line. In every reflection, the courtiers beside the king
+have been carefully erased.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Pass the veil into a mirrored practice court. A Glass Double copies the last attack. Use
+19–20  a short jab to bait a harmless echo before a heavy punish.
+
+       ROUTE AND MECHANISM
+
+       Follow the arch that casts a real shadow. Phase through its sand, wall-run across the
+       reflected pool and turn the final glass panel to face the empty throne.
+
+       THE FALSE HEIR / THREE PHASES
+
+       The double copies your last finisher. Switch rhythms when it splits into three. Watch for
+       the one that disturbs water, then punish its missed lunge.
+
+       REWARD / ECHO STRIKE
+
+       After a perfect parry, your next direct Light repeats once after 0.4 s at half strength.
+       Works with every kit. Kael keeps the delay in his reflection and leaves the crown
+       behind. The forge mark on the glass points east.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Hit the real double before destroying a decoy.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02            20
+CHAPTER 09 / THE PISTON HALL             20 MIN / DESIGN TARGET
+
+Iron Crucible
+
+The forge ledger calls Eclipse Fang a key. The same lock can be turned by five fingers pressed in
+the right order.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Parry a Forge Thrall and stagger a Chain Brute with the delayed echo. Release the
+19–20  hanging counterweight when both move beneath it.
+
+       ROUTE AND MECHANISM
+
+       Read the piston cycle, hook a high ring and drop to a sliding mold. Press the five keys
+       in the order shown on its raised dots. The mold locks in place after a correct sequence.
+
+       THE IRON ARCHITECT / THREE PHASES
+
+       Dodge the furnace arms in sequence. Vent the boiler with a low switch. When the giant
+       leans over the trough, strike the open rivets before the next whistle.
+
+       REWARD / GRAVEMARK
+
+       Hold Traverse on striped iron to climb for 2.5 s. A clear footfall on a safe floor restores
+       the grip. The smith’s final tool sticks to Kael’s palms. A frost-covered key slides free of
+       the mold.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Cross the moving molds without pausing.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02     21
+CHAPTER 10 / THE FROST ORGAN                    20 MIN / DESIGN TARGET
+
+Frozen Necropolis
+
+Behind his mother’s tomb, Kael finds her recorded objection to the ritual. The Pale Queen has
+been repeating it for twenty winters.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Grip a short metal panel above snow. At the top, sidestep a Rime Knight and use a
+19–20  flying kick to interrupt the Frost Wraith at its back.
+
+       ROUTE AND MECHANISM
+
+       Climb an iron rib, jump to a stone shelf and repeat on a second rib. Open three organ
+       vents in ascending pitch. Ice breaks along a path to the queen.
+
+       THE PALE QUEEN / THREE PHASES
+
+       Sidestep the crown lances. Use an intact ice pillar to block the wide fan. At the final
+       refrain, break the ice mirror while the queen holds her last note.
+
+       REWARD / FROSTBIND
+
+       A successful guard break chills nearby enemies for 2 s. Bosses lose posture instead of
+       freezing. The voice in the tomb names a gardener who hid the original oath. Frost
+       settles on Kael’s knuckles.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Preserve one pillar through the final refrain.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                           22
+CHAPTER 11 / THE GRAFTED SHRINE                20 MIN / DESIGN TARGET
+
+Crimson Gardens
+
+Mira admits her family tended the prison. The oath is carved beneath a tree that drinks the
+memories of its keepers.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Break the Thorn Beast’s guard near a Root Witch. Use the brief chill to move behind the
+19–20  casting circle and cut her tether to the tree.
+
+       ROUTE AND MECHANISM
+
+       Run the terrace, leap between boughs and grapple below the canopy. Turn irrigation
+       wheels so water flows away from the oath stone. Thorns retreat in sequence.
+
+       THE BRIAR SAINT / THREE PHASES
+
+       Duck under the thorn fan. Remove two bulbs after their vines strike the soil. Jump a
+       low bramble wave and hit the mask while it drinks from the empty channel.
+
+       REWARD / BLOODROOT LEAP
+
+       Jump on a pulsing root to vault upward. Each root fires once until Kael reaches a
+       separate landing. Mira reads the oath aloud. The roots lift a stair toward districts torn
+       loose from the earth.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Reach the oath stone without touching thorns.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                         23
+CHAPTER 12 / THE FLOATING AQUEDUCT                       20 MIN / DESIGN TARGET
+
+Skybreak Ruins
+
+The breach is lifting streets into the sky. A flock of stone birds circles a library drifting out of
+reach.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Bounce from a living root onto a wide island. Catch a diving Sky Wraith with a rising
+19–20  kick. Winged Sentinels can be staggered as their feet touch down.
+
+       ROUTE AND MECHANISM
+
+       Launch from a root, tether to the aqueduct, then air-dash to a wide sill. Lower two
+       ballast chains to dock the library. Every island has a recovery shelf. No flight yet.
+
+       THE SHATTERED ROC / THREE PHASES
+
+       Step outside the claw shadow. Turn a broken sail to force a landing. Break the bent
+       wing joint after the final dive, from the ground or via a nearby root.
+
+       REWARD / NIGHTWING
+
+       Hold Jump in air to glide. In open wind zones, tap Flight to take off, climb, bank and
+       dive for up to 6 s. Kael frees the bird. Its obsidian feathers assemble along his back
+       and carry him toward the library.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Dock the library with one continuous chain of movement.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                                  24
+CHAPTER 13 / THE OPEN STACKS           20 MIN / DESIGN TARGET
+
+Clockwork Archive
+
+A librarian has wound the same warning into every clock. The voice that summoned Kael
+finally speaks its name. It is the Null King.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Fly from a low balcony through two brass rings. Climb above a Gear Warden, bank
+19–20  around its shield and dive to interrupt the Scribe behind it.
+
+       ROUTE AND MECHANISM
+
+       Land on a turning shelf, climb the iron guide and use a second short flight to reach the
+       pendulum. Set the two clocks to match the shadow of the broken hand.
+
+       THE HOURKEEPER / THREE PHASES
+
+       Parry the seconds hand. Walk inward as the outer ring accelerates. Stop beside the
+       missing numeral, where the final sweep leaves the automaton’s winding key exposed.
+
+       REWARD / STILLPOINT
+
+       Hold Power near a marked clock to slow linked gears for 3 s. Enemies inside slow too,
+       except bosses. Cooldown 8 s. The mechanism pauses. A stair appears beneath the
+       waterline of an old map.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Fly through both rings in one ascent.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                   25
+CHAPTER 14 / THE PRESSURE GATES               20 MIN / DESIGN TARGET
+
+Sunken Dominion
+
+In the drowned capital, seal builders left a manual for turning the prison inside out. Someone
+has removed the last page.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Slow a gate to isolate an Abyss Diver from its Reef Revenant escort. Let a harpoon
+19–20  strike the divider and climb it after the impact.
+
+       ROUTE AND MECHANISM
+
+       Follow the dry ledges inside the dome. Slow the pressure wheels, sprint through and
+       turn two drain handles. A failed gate returns Kael to the last air chamber.
+
+       THE DEEP SOVEREIGN / THREE PHASES
+
+       Sidestep the trident. Open the spillway behind a shield of water. When the guardian
+       beaches itself, hit the exposed gills from either dry bank.
+
+       REWARD / TIDEWALK
+
+       Hold Sprint on rippled, silver-edged water for up to 3 s. Dry ground restores the next
+       run. The missing page has been folded into a porcelain theater ticket. Kael walks
+       across the flooded aisle.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Reach the ticket with both air bells intact.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                            26
+CHAPTER 15 / THE ORCHESTRA PIT                  20 MIN / DESIGN TARGET
+
+The Masked Court
+
+The theater restages the night Kael nearly died. An adviser locks the doors before the king
+enters. His family was set up.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Sprint across the flooded pit, jump behind a Marionette Knight and deflect a Mask
+19–20  Assassin. A failed run washes Kael onto a side stair.
+
+       ROUTE AND MECHANISM
+
+       Run from pool to pool with a dry stage between them. Climb the ropes and switch the
+       painted moon for a real mirror. The adviser appears in reflection.
+
+       THE FACELESS JUDGE / THREE PHASES
+
+       Read the Judge’s mask before each lunge. Cut the puppet strings by striking the
+       winch. Find the real duelist by the wet footprints and punish the final bow.
+
+       REWARD / PHANTOM COUNTER
+
+       After a perfect dodge, tap Light within 0.6 s for a single returning strike. Recovery
+       prevents chaining immunity. The Judge names the final seal. Behind its mask, Kael
+       finds his own unfinished portrait.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Finish the chase without using the side stair.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                         27
+CHAPTER 16 / THE BROKEN RAMPART                      20 MIN / DESIGN TARGET
+
+Obsidian Bastion
+
+A thin crack in the last seal matches Kael’s heartbeat. He could tear it open in an instant. He
+decides to mend it.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Counter a Rift Caster after the flash of its palms. Bait an Obsidian Brute into charging
+19–20  the cracked stair to reveal a safe shortcut.
+
+       ROUTE AND MECHANISM
+
+       Climb striped glass supports, glide under a low vault and use the outer updraft for a
+       short ascent. Rotate both shield panels so their seams meet at the crack.
+
+       THE BLACK CASTELLAN / THREE PHASES
+
+       Strike the shield after its bash. Walk through the quiet gap between fissures. Step
+       under the lifted shield and punish the arm while it is stuck in the rampart.
+
+       REWARD / RIFT ANCHOR
+
+       Tap Power on a marked plinth to save a return point. Tap again within 8 s and 18 m to
+       recall on the same side of any locked gate. A sliver of glass remembers the place
+       where Kael picked it up. Behind him, a thousand banners rise.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Return both panels to center before the next pulse.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                             28
+CHAPTER 17 / THE SILENT TRENCH                                     20 MIN / DESIGN TARGET
+
+Eclipse Battlefield
+
+The Null King sends an army built from the memories of the dead. Mira recognizes her
+brother’s salute in the front rank.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Set an anchor at the trench lip, draw an Eclipse Beast onto a pressure plate and recall.
+19–20  Defeat the Echo Soldiers while the plate keeps their shield down.
+
+       ROUTE AND MECHANISM
+
+       Tether to a siege arm and jump to a flag tower. Set a new anchor before pulling the
+       timed lever. Recall to the plinth or take the longer covered ramp.
+
+       THE WAR REMNANT / THREE PHASES
+
+       Evade the banner spear. Knock down the three standards as they light. The general
+       drops to one knee when the last falls. Attack the hollow helm before it reforms.
+
+       REWARD / SOLAR REND
+
+       Hold Heavy at a gold fracture and release on the flare. Any kit can spend 25 Fury for a
+       radiant armor break. A normal guard break still works. Mira lowers her brother’s
+       banner. The army kneels with her, revealing the upside-down capital.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Bring the final banner down without damaging the kneeling shades.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                  29
+CHAPTER 18 / THE HANGING AVENUE          20 MIN / DESIGN TARGET
+
+Inverted City
+
+The city hangs by a single axis. Across the sky, the royal palace points down at its own
+reflection.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Use Solar Rend on a plated Inverted Knight or draw out its slam and break guard by
+19–20  hand. Void Crawlers leave a chalk trail along the safest beam.
+
+       ROUTE AND MECHANISM
+
+       Walk beneath hanging towers on fixed scaffolds. Fly between marked perches and
+       align two counterweights by recalling from a side plinth. The floor stays stable until the
+       boss falls.
+
+       THE AXIS WARDEN / THREE PHASES
+
+       Read the rotating arms. Take cover in an alcove when debris lifts. Wait for the core to
+       settle on a support or dive from a perch during the last rotation.
+
+       REWARD / GRAVITY SHIFT
+
+       Hold Traverse at a paired sun disk to move to its linked gravity surface. The camera
+       follows the new horizon over 0.6 s. The first sun disk lights under Kael’s boots. He
+       steps onto the old ceiling and sees the throne beyond it.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Clear the avenue without spending Fury.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                      30
+CHAPTER 19 / THE DIVIDED NAVE                20 MIN / DESIGN TARGET
+
+Throne of Dawn
+
+Kael meets his father’s last memory. The king offers him the throne if he will name another
+child to take his place.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Change gravity in a safe chapel before a Dawn Sentinel attacks. Redirect its beam into
+19–20  a Royal Echo on the opposite wall, then close with a flying knee.
+
+       ROUTE AND MECHANISM
+
+       Walk the ceiling, tether to a floating censer and release toward a second disk. Restore
+       the floor before striking the bell. Each disk doubles as a safe return point.
+
+       THE CROWNLESS KING / THREE PHASES
+
+       Parry the broken sword. Move to the unlit aisle as the crown flares. The king repeats
+       Kael’s opening combo. Leave the last blow unanswered and strike the exposed crown
+       instead.
+
+       REWARD / DAWN AEGIS
+
+       Hold Guard and Power to spend 30 Fury. Absorb up to 40 damage for 4 s, with a 15 s
+       cooldown. A second shield cannot stack. Kael puts down the crown. The memory
+       kneels and gives him the shield it once denied him.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Win the last exchange without transforming.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                                                         31
+CHAPTER 20 / THE ORBITING CHOIR                                  20 MIN / DESIGN TARGET
+
+Heart of the Eclipse
+
+The Null King offers to return every soul in Vareth for one living heir. Kael answers by opening
+his hand. The trapped voices speak for themselves.
+
+00–05  FIRST ENCOUNTER
+05–15
+15–19  Try Dawn Aegis against the first wave or use the pillars. Pull a Seal Breaker away from
+19–20  the choir while the Null Shades gather around its empty mask.
+
+       ROUTE AND MECHANISM
+
+       Air-dash to the arch, tether to a bell and fly between the outer rings. Land before a
+       gravity disk, shift and realign the three choir stones. Each locks permanently.
+
+       THE NULL KING / THREE PHASES
+
+       Dodge the crown rays. Silence three shadow mouths by parrying or striking their
+       plinths. When the eclipse ring breaks, climb a fallen spoke or fly to the heart. Finish
+       with any kit.
+
+       REWARD / ECLIPSE SOVEREIGN
+
+       Postgame only. A perfect defense lets the next traversal exit trigger one equipped kit’s
+       Light finisher for 15 Fury. No self-trigger or air reset. Kael separates the captive souls
+       from the power keeping him alive. At sunrise, Sera hears a human heartbeat. The
+       Exchange opens for replay.
+
+OPTIONAL CHALLENGE / +150 CROWNS
+
+Finish one full replay using only the open-hand kit for damage.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02                             32
+11 / CLAUDE CODE PROMPT • 1 OF 2      COPY BOTH PAGES
+
+Build the combat loop
+
+01 / WORK INSIDE THE EXISTING UNREAL PROJECT
+
+Use this PDF as the combat and progression revision for The Eclipse Saga. Keep the existing stage
+names, save slots, story flags and working controller. Audit the engine version, character, inputs,
+animations, combat events, maps, save format and editor automation. Record what you can actually
+inspect. Make reversible project-local changes.
+
+02 / PROTOTYPE AN UNARMED CLEAR
+
+Build a small test court with a guard, a ranged enemy, a launchable target, one wall and an altar receiver.
+Implement Open Hand first. Validate Light, Heavy, charged launcher, jump chase, air finisher, defense,
+wall exit and a palm pulse. Prove the court can be cleared with Fang absent. Then add Fang and its
+folding spine.
+
+03 / KEEP THE SYSTEMS SEPARATE
+
+Use existing project conventions. Represent melee kits, one active style, ranged charges, devil form and
+traversal as separate state. Data should define ability ID, source, unlock, input, allowed states, montage,
+cost, cooldown, cancel window and hit rules. Give every attack its own hit set. Prevent chained
+reflections, echo procs and recursive Fury gain.
+
+04 / EXTEND THE PARKOUR CONTROLLER
+
+Measure sprint speed, jump arcs, wall duration, ceiling clearance and capsule sweep results. Use
+planted animation curves, per-foot wall traces and knee targets. Smoothly blend pelvis, spine and
+shoulders. Release a planted foot before a wall kick. Keep camera roll optional and give coat panels
+clearance. Never give a fresh dash on grapple, recall or kit swap.
+
+05 / ADD POWERS ONE AT A TIME
+
+After the unarmed court works, implement Ember Step, Prism Stars, Spectral Tether and Cinder Crown in
+reward order. Add each subsequent power against its stage entry. Flight must support ascent, banking
+and controlled descent in approved volumes. Validate geometry at takeoff and landing. Script a recovery
+path if a wing timer expires over a void.
+
+06 / FIRST DELIVERY
+
+Compile against the installed engine. Show changed files, a reproducible court test, missing animations
+and any editor-only wiring. If editor access is unavailable, give exact manual steps. Distinguish a written
+task, compiled code, an editor test and a completed playthrough.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02  33
+11 / CLAUDE CODE PROMPT • 2 OF 2      SHOP / SAVES / QA
+
+Build the Exchange
+
+07 / TRANSLATE THE CATALOG INTO DATA
+
+Use the 29 entries on pages 9 and 10. Assign stable IDs and store category, price, clear gate,
+prerequisite and effect. Match the planner and the economy on page 11. Purchases validate balance,
+eligibility and non-ownership together. Persist currency and inventory as one transaction. Refund
+dependents before their prerequisite and clamp current resources to the new caps.
+
+08 / BUILD THE ROOM AND MENUS
+
+Create a reusable bell interior, Sera, a counter, weapon rack, courtyard and return rope. The menu
+shows Crowns, health, Fury, wing time, active kit, discipline, locked reasons and before/after values.
+Support controller, keyboard, subtitles, reduced flashes and remapping. Practice uses a disposable
+loadout. Exiting must restore the original state.
+
+09 / MIGRATE PROGRESSION SAFELY
+
+Version the existing save. Preserve old unlocks. Map Prism Guard to Prism Stars with reflection, Thunder
+Fang to Cinder Crown arcs, Echo Blade to Echo Strike and Wind Mantle to Nightwing with glide. Move
+the old sword-only variants to optional cosmetics. Grant missed story powers through the highest
+verified clear. Mark each first payout once. Never duplicate a grant after a checkpoint reload.
+
+10 / ASSEMBLE EACH CHAPTER
+
+Use pages 13–32. Introduce the prior reward beside a safe landing. Checkpoint at entry, after the route
+and before the boss. Save completed mechanisms and local recovery ledges. Build three distinct boss
+phases, testing damage bursts across thresholds. Every weak point needs an unarmed answer. Only
+grant the new power after the win.
+
+11 / TEST THE WHOLE CAMPAIGN
+
+Run a zero-spend Open Hand route and a mixed-weapon route. Test insufficient funds, double input,
+refunds, replays, boss deaths, skipped cinematics, save migration and a full restart. Verify all 18
+permanent power grants, 20 challenges and the postgame stance. Record time per segment and profile
+a packaged Windows build on named hardware.
+
+12 / FINISH HONESTLY
+
+Ask before purchases, external downloads or destructive changes. Keep an asset register and test log.
+Treat illustrations as art direction. List each required mesh, rig, animation and sound still missing.
+Implement the smallest playable milestone now and report measured results.
+
+THE ECLIPSE SAGA / DESIGN EDITION 02  34
+

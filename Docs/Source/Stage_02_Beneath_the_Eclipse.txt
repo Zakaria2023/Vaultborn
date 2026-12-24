@@ -1,0 +1,318 @@
+STAGE 02 / GAME DESIGN & CLAUDE CODE DIRECTIVE
+
+BENEATH THE ECLIPSE
+
+A descent into the buried heart of Vareth. Ancient machinery, flooded crypts, supernatural sword
+combat and vertical parkour.
+
+Target: 18–22 minutes on a successful first playthrough. Original dark fantasy concept artwork; not in-engine screenshots.
+
+BENEATH THE ECLIPSE / STAGE 02                                                                                              1
+01 / Story & world
+
+Kael descends through the gate opened at the end of Stage 01, carrying the awakened Eclipse Fang.
+The eyes in the darkness belong to a chained sentinel guarding a buried observatory. The kingdom
+was built above a prison, not a temple. The royal family maintained its seals for generations.
+
+Kael discovers that his father used the Eclipse to save his dying son. The ritual bound part of the
+imprisoned power to Kael, and the resulting breach destroyed Vareth. His exile was intended to keep
+that power away from the prison. The unknown voice may be manipulating him into opening the
+remaining seals.
+
+Voice: “You call it a curse. Your father called it mercy.”
+
+Kael: “Then I will finish what he could not.”
+
+Stage progression
+00–02 min | The Descent
+02–05 min | The Drowned Crypt
+05–09 min | The Abyss Crossing
+09–12 min | The Eclipse Engine
+12–15 min | The Prison Approach
+15–19 min | The Bound Colossus
+19–20 min | The Fractured Truth
+
+BENEATH THE ECLIPSE / STAGE 02                                                                       2
+02 / Chapter 01 — The Descent
+
+00–02 minutes
+
+Enter the underground gate, descend a damaged stairway, cross a short ledge route. Introduce
+switching between sealed and awakened sword forms. The sentinel retreats behind a sealed doorway.
+
+Level design & player guidance
+
+Use warm torches to lead down the stairs; give control within 20 seconds.
+
+Checkpoint / exit
+
+Gate entrance; exit into crypt.
+
+BENEATH THE ECLIPSE / STAGE 02                                                                     3
+02 / Chapter 02 — The Drowned Crypt
+
+02–05 minutes
+
+Explore shallow flooded tombs. Fight two returning Forsaken and a new Drowned Revenant. Teach
+awakened heavy attacks and energy management. Discover a mural depicting the royal ritual.
+
+Level design & player guidance
+
+Use shallow water and dry islands; show enemy silhouettes before engagement.
+
+Checkpoint / exit
+
+After combat; exit through drained passage.
+
+BENEATH THE ECLIPSE / STAGE 02                                                                 4
+02 / Chapter 03 — The Abyss Crossing
+
+05–09 minutes
+
+Sprint jump, left wall run, wall jump, right wall run, ledge grab, climb, vault, slide and cross a moving
+bridge. Reach a recovery platform between each demanding chain. A distant chain breaks.
+
+Level design & player guidance
+
+Use pale worn stone on runnable walls and teal lamps on safe landings.
+
+Checkpoint / exit
+
+Mid-route recovery and final landing checkpoint.
+
+BENEATH THE ECLIPSE / STAGE 02                                                                             5
+02 / Chapter 04 — The Eclipse Engine
+
+09–12 minutes
+
+Rotate two accessible rings to align a beam with a seal. Use a sword pulse on a marked receiver. Fight
+a Chain Warden and a Veil Oracle after the first ring aligns. The mechanism reveals a memory of Kael
+as a child.
+
+Level design & player guidance
+
+Show the beam path and ring feedback; reset puzzle without penalty.
+
+Checkpoint / exit
+
+After puzzle and encounter; open prison lift.
+
+BENEATH THE ECLIPSE / STAGE 02                                                                          6
+02 / Chapter 05 — The Prison Approach
+
+12–15 minutes
+
+Climb the vertical prison shaft using alternating wall runs, ledges and a timed lift. Fight a Crystal
+Stalker on a safe landing. Reach the final checkpoint and restore resources.
+
+Level design & player guidance
+
+Use chain motion and light cues for lift timing; no blind jumps.
+
+Checkpoint / exit
+
+Immediately before boss; restore health and energy.
+
+BENEATH THE ECLIPSE / STAGE 02                                                                         7
+02 / Chapter 06 — The Bound Colossus
+
+15–19 minutes
+
+Fight the chained sentinel in a circular prison arena. Three phases test dodging, parrying, awakened
+strikes and optional wall-run attacks. Destroy its corrupted core without releasing the prison seal.
+
+Level design & player guidance
+
+Keep the boss and telegraphs visible; allow a ground-only completion route.
+
+Checkpoint / exit
+
+Boss defeat flag; unlock altar interaction.
+
+BENEATH THE ECLIPSE / STAGE 02                                                                        8
+02 / Chapter 07 — The Fractured Truth
+
+19–20 minutes
+
+The defeated sentinel reveals a memory of the king saving Kael. The voice admits it needed his blood
+to open the first seal. Kael refuses to open the next one. A passage toward the Ashen Citadel appears.
+
+Level design & player guidance
+
+Keep the cinematic short and skippable; persist progression before transition.
+
+Checkpoint / exit
+
+Save Stage 02 completion and next-stage access.
+
+BENEATH THE ECLIPSE / STAGE 02                                                                          9
+03 / Monsters & combat
+
+Drowned Revenant
+
+Waterlogged humanoid, cracked bronze mask; lunges and delayed claw swipes. Reuse humanoid rig.
+
+Crystal Stalker
+
+Low quadruped with jagged mineral plates; flank, leap and retreat. Clear crouch telegraph.
+
+Chain Warden
+
+Tall armored jailer with chain weapon; slow sweeps and guard. Heavy attacks break guard.
+
+Veil Oracle
+
+Floating masked caster with a broken halo; ranged bolts and shield support. Interrupt casting.
+
+BENEATH THE ECLIPSE / STAGE 02  10
+04 / Boss — The Bound Colossus
+
+A massive chained prison sentinel, roughly 5 m tall as a starting scale. Black stone armor, rusted
+chains and a crimson core. Its original duty was to contain the Eclipse.
+
+Phase 1 / 100–70%
+
+Slow chain sweeps, overhead slam and recovery windows. Teach dodge and parry on clearly marked
+attacks.
+
+Phase 2 / 70–35%
+
+One chain breaks; add radial shockwaves and delayed strikes. Awakened heavy attacks expose armor
+gaps.
+
+Phase 3 / 35–0%
+
+Core opens after a slam. Optional wall-run jump reaches it; a ground-level recovery window provides
+an equally valid route. No mandatory precision jump during combat.
+
+BENEATH THE ECLIPSE / STAGE 02  11
+05 / Traversal & level layout
+
+Main route: Gate > Crypt > Abyss Crossing > Eclipse Engine > Prison Shaft > Boss Arena > Exit.
+Mostly linear, with one optional reward alcove in the crossing.
+
+Parkour engineering
+
+Measure actual sprint velocity, jump reach, wall-run duration and wall-jump impulse. Set mandatory
+gaps below measured maximum reach with a safety margin. Use swept collision, wall normals,
+alternating foot contact curves, Control Rig and IK. Align soles to walls only during planted phases;
+preserve capsule stability and smooth mesh transitions.
+
+Recovery and accessibility
+
+Add safe ledges, local fall respawns, clear route markings and optional assisted traversal. Keep
+camera collision active and avoid sudden camera rolls.
+
+BENEATH THE ECLIPSE / STAGE 02                                                                         12
+06 / Claude Code master prompt
+
+Copy the following directive into Claude Code with this PDF and the Stage 01 document.
+
+Role and scope
+
+Act as senior Unreal Engine 5 gameplay engineer, level designer, technical artist, narrative designer
+and QA lead. Extend the existing project; do not create a replacement. Build Stage 02: Beneath the
+Eclipse, using the story, seven chapters, enemies, boss and visual references in this document as
+requirements. Target 18–22 minutes excluding retries. Preserve Stage 01 saves and systems. Inspect
+engine version, project structure, maps, source, Blueprints, assets and editor automation before
+editing.
+
+Continuity and progression
+
+Start from the Stage 01 underground gate with awakened Eclipse Fang unlocked. Preserve the
+existing protagonist, sword forms, input mappings and combat. Teach form switching and energy cost
+in the descent. Use existing abilities where available; do not reset unlocks. At completion save the
+boss defeat, story flags, unlocked passage and Stage 03 access. Make the stage independently
+launchable for testing.
+
+Graybox and pacing
+
+Create a connected playable map with all seven chapters and the time budgets specified above.
+Implement encounter gates, checkpoint triggers, recovery volumes, puzzle state and boss arena
+before final art. Measure traversal capabilities and use safe margins for mandatory gaps. Record
+actual completion times per chapter; tune encounters and route lengths instead of adding filler.
+
+BENEATH THE ECLIPSE / STAGE 02  13
+06 / Claude Code master prompt — continued
+
+Environment and assets
+
+Build a modular subterranean Gothic/Persian-inspired world: flooded crypts, basalt arches, mineral
+crystals, bridges, chain lifts, observatory rings and a circular prison. Use cold teal light, amber torches,
+restrained crimson corruption and readable traversal markings. Add wet PBR materials, localized fog,
+waterfalls, reflections and scalable lighting. Use approved licensed assets or original meshes. Record
+sources and licenses. Concept images are references, not usable 3D assets.
+
+Parkour and animation
+
+Reuse the existing traversal component. Validate sprint, wall run left/right, wall jump, ledge grab, climb,
+vault, slide and landing. Use actual wall normals, contact phase curves, per-foot IK and pelvis/spine
+adjustments. Keep collision capsule stable, prevent penetration, blend into and out of traversal, and
+test coat collision. Use authored animations and Motion Warping where appropriate; report missing
+assets rather than inventing them.
+
+Combat and enemy AI
+
+Reuse Stage 01 damage, lock-on, combo, stagger and enemy systems. Add four archetypes from this
+document using configurable data assets and shared AI where practical. Telegraph attacks with
+distinct animation and sound cues. Implement navigation, attack cooldowns, guard break, interruption
+and death cleanup. Balance awakened sword damage and energy so both forms remain useful. Use
+Niagara effects and controlled hit-stop without hiding threats.
+
+BENEATH THE ECLIPSE / STAGE 02  14
+06 / Claude Code master prompt — continued
+
+Puzzle and boss
+
+Implement the two-ring beam alignment puzzle with deterministic state, visible feedback, reset and
+persistent completion. Build the Bound Colossus with three health-driven phases, clear attack
+telegraphs, recovery windows and core exposure. Validate phase transitions exactly once, arena
+boundaries, boss reset and death handling. Provide ground and parkour attack routes. Prevent
+softlocks if the player dies during a transition.
+
+Cinematics, audio and HUD
+
+Use Sequencer for brief skippable story beats and restore player control after each. Add environmental
+water, chains, machinery, enemy cues and dynamic combat music using licensed audio. Extend the
+existing HUD with form state, energy, objective, puzzle feedback and boss health. Provide subtitles
+and adjustable camera shake.
+
+Execution and verification
+
+Work in order: audit, graybox, traversal, puzzle, enemies, boss, final art, audio/cinematics, optimization
+and packaging. Compile after meaningful code changes. Run editor tests where tools allow. Test Stage
+01 regression, checkpoint reload, death, fall recovery, puzzle reset, all boss phases, save/load and
+stage transition. Profile CPU/GPU and tune scalable settings toward 60 FPS on suitable hardware.
+Report measured results and distinguish compiled from playtested.
+
+BENEATH THE ECLIPSE / STAGE 02  15
+06 / Claude Code master prompt — continued
+
+Agent rules and deliverables
+
+Maintain STAGE_02_DESIGN.md, STAGE_02_ASSETS.md, STAGE_02_TEST_PLAN.md and
+development log. Ask before purchases, external downloads, destructive changes or operations
+outside the project. Never invent APIs or claim unverified assets are complete. Provide exact editor
+steps when automation is unavailable. Deliver a playable packaged Windows build when possible.
+Start now with workspace audit and graybox plan, then implement the first chapter and validate it
+before proceeding.
+
+BENEATH THE ECLIPSE / STAGE 02  16
+07 / Acceptance checklist
+
+• All seven chapters connected; Stage 01 transition and standalone test entry work.
+• Successful first playthrough measured at 18–22 minutes.
+• Awakened sword persists and energy rules are balanced.
+• All required traversal routes pass; wall foot contact and coat behavior verified.
+• Puzzle reset and persistence work; no progression softlocks.
+• Four enemy archetypes and three boss phases tested.
+• Ground-only boss route remains viable.
+• Checkpoints, fall recovery, death and save/load verified.
+• Final cinematics and Stage 03 unlock work.
+• Performance measured and packaged build launches.
+
+Creative decisions: the new lore, enemy names, boss and next-stage title are proposals. Timing and performance are targets,
+not verified gameplay results.
+
+BENEATH THE ECLIPSE / STAGE 02  17
+

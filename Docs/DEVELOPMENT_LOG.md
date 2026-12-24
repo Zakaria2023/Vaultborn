@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-24 (about 04:40): the stage documents arrived; Stage 1 is a different place than the one built
+
+The user: "The attachments is is on the downloads folder on pdf file y can grap it from there".
+
+**Done**
+- Found in the user's Downloads folder and copied into `Docs/Source/`: `Stage_01_The_Fallen_Kingdom.pdf` (13 pages), `Stage_02_Beneath_the_Eclipse.pdf` (17), `The_Eclipse_Saga_Stages_03-20.pdf` (41), `Eclipse_Saga_Combat_and_Campaign.pdf` (34). The PDFs (73 MB) stay out of git; a text copy of each is in git beside them.
+- Read in full: the Stage 01 document. Read in part: the campaign list and Stage 03 of the stages document; the controls, both melee kits, Stage 01's page and the build instructions of the combat document. The rest is kept as text for when its turn comes.
+- The seven concept pictures of the Stage 01 document were taken out of the PDF (no PDF viewer is installed; a small script decodes them) and viewed: four of them so far (two city views, the hero sheet, a monster sheet).
+- New: `STAGE_01_DESIGN.md` (requirements, the look, state, plan, three questions) and `CAMPAIGN_AND_COMBAT_DESIGN.md` (index of the two large documents and where they differ).
+
+**The finding**
+- The level built on 2026-12-23 as "Stage 1" (a sandstone palace court at dusk) was made without the document and **does not match it**. The document's Stage 1, "The Fallen Kingdom", is a rain-soaked Gothic city at midnight: bridge and gates, streets and market, rooftops, a courtyard fight in three waves, a cathedral tower, a boss in three phases, an altar. Twenty minutes, four enemy types, checkpoints.
+- The court is not wasted: it fits chapter 4, "The Courtyard of Souls", if the user agrees.
+- The hero sheet shows the coat hanging open over a shirt, with vine-like silver along the edges. As built it closes with clasps and carries three bold motifs.
+
+**Next**
+- Chapter 1, "The Return", as a real place: the entrance bridge and the main gates at midnight in the rain (`STAGE_01_DESIGN.md` §5).
+
+---
+
 ## 2026-12-24 (about 04:05): the hero can be seen in Stage 1 (a light of his own)
 
 **Why**

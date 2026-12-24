@@ -17,7 +17,7 @@ Stage 02 is written as an extension of a finished Stage 01. It reuses "the Stage
 | HUD (form, energy, objective, boss health), subtitles | Nothing |
 | Checkpoints, saving | Nothing |
 | A Stage 01 level | Nothing (only the grey test gym) |
-| The "Stage 01 document" it refers to | **Not received** |
+| The "Stage 01 document" it refers to | Received 2026-12-24: `STAGE_01_DESIGN.md` |
 
 Order of work is in `DEVELOPMENT_ROADMAP.md`.
 

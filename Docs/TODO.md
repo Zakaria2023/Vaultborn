@@ -29,10 +29,13 @@
 
 ## Now (You): five things only you can do
 
-### 1. Send the stage documents again
+### 1. Three decisions about Stage 1 (5 minutes)
 
-- Your message "the rest of the stages" arrived **without a file**. Please attach the files again.
-- The Stage 2 document refers to a **Stage 1 document** that Claude never received. Please send it too.
+Your documents arrived on 2026-12-24 (Claude read them from your Downloads folder; copies are in `Docs\Source\`). The Stage 1 document describes a rainy Gothic city at midnight with seven chapters, **not** the palace court Claude had built without it. Details and the plan: `STAGE_01_DESIGN.md`.
+
+1. **The palace court built on 2026-12-23:** may it become chapter 4, "The Courtyard of Souls", restyled for night and rain? Or drop it?
+2. **The hero's coat:** on your sheet it hangs open over a shirt; as built it closes with clasps. Keep it closed, or change it to open?
+3. **Which document leads on the controls and the first fights?** The Stage 1 document starts with sword attacks. The later *Combat and Campaign* document starts with empty hands and moves keys (X changes the sword, R and F throw stars). Claude's reading: the later one leads on combat and controls. Say yes or correct it. Details: `CAMPAIGN_AND_COMBAT_DESIGN.md` §3.
 
 ### 2. Look at the sword and say what you think (10 minutes)
 
