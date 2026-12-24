@@ -4,6 +4,27 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-24 (about 04:05): the hero can be seen in Stage 1 (a light of his own)
+
+**Why**
+- In Stage 1 the fires and the gate are in front of the hero, so from the game's camera he was a black shape: no coat, no embroidery, no silver. The picture `VBAuto_Look_Back.png` of 03:13 shows it.
+
+**Done**
+- **A hero light** on the character (`AVBCharacter::HeroLight`, D-031): a soft, cool point light beside and above the camera. It lights only the hero and his sword (lighting channel 1), casts no shadow, does not bounce and does not light the stage. Everything the hero is made of (face, outfit, hair, costume pieces, sword) is put on that channel when play begins (`PutInHeroLight`).
+- It keeps the same strength whether the camera is near or far (no falloff by distance), so he does not get brighter and darker as the sprint camera pulls back.
+
+**Verified**
+- C++ build: succeeded.
+- Look test on `L_Stage01`: passed. `VBAuto_Look_Back.png` viewed: his shape, the mark on his back, the hem band and the blue cuffs can now be seen; the stage itself looks as before. `VBAuto_Look_Upper.png` viewed: the face is not over-lit.
+- Weapon test in the gym (a bright scene): passed, `VBAuto_Weapon_Awakened_Back.png` viewed: nothing is washed out.
+
+**Limits, stated plainly**
+- The coat is black leather: the light shows its shape through highlights, it does not make it grey. In Stage 1 he is still a dark figure, as he should be at dusk.
+- The awakened sword is carried across his back and covers part of the mark there. The sealed sword hangs at his hip and does not.
+- Strength 1.2 was chosen from two scenes (Stage 1 and the gym). Other stages may want another value; it is one number on the component.
+
+---
+
 ## 2026-12-24 (about 03:45): silver embroidery on the coat
 
 The brief asks for "silver embroidery with original ornamental symbols". The coat was plain black leather.

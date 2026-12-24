@@ -14,6 +14,7 @@
 
 class UAnimSequenceBase;
 class UCameraComponent;
+class UPointLightComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
 class UVBAttachmentSet;
@@ -55,6 +56,15 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
 	TObjectPtr<UCameraComponent> FollowCamera;
+
+	/**
+	 * A soft, cool light that travels with the camera and lights only the hero and his sword (lighting channel 1).
+	 * Without it he is a black shape whenever a stage's lights are in front of him, and his coat cannot be seen.
+	 * It casts no shadow and does not light the world. Strength and colour: this component's Intensity and
+	 * Light Color (in a child Blueprint or here in the constructor).
+	 */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+	TObjectPtr<UPointLightComponent> HeroLight;
 
 	/** The sword: Eclipse Fang (set in the constructor; a child Blueprint can give another definition). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
@@ -161,6 +171,8 @@ private:
 	void DrawMovementDebug() const;
 	/** Creates the BodyLook's parts, makes them follow the mannequin and hides the mannequin. */
 	void ApplyBodyLook();
+	/** Puts everything the hero is made of, and his sword, in the hero light as well as the world's lights. */
+	void PutInHeroLight();
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<USceneComponent>> LookComponents;
 

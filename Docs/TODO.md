@@ -170,7 +170,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] Hero's costume, second version: coat with standing collar, shirt band, arm plates and forearm guard, trousers, boots, gloves, belts, modelled on his body and shown in the game (2026-12-23; look, weapon, sprint and course tests passed).
 - [x] Coat tails that swing (2026-12-24): 12 strips of bones in the skirt, held back by the air in a run, kept off his legs (D-030; sprint, course, look and weapon tests passed).
 - [x] Silver embroidery (2026-12-24): the mark of the eclipse on his back, a small mark on the chest, a band of arches round the hem. Pictures: `Art\Characters\Ren\Outfit\Ren_Outfit_Back.png`, `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Sheathed_Back.png`.
-- [ ] Costume, the rest: your look at the tails in motion and at the embroidery, a close look in climb and wall run, looser coat body, ornament on the armour, tails that also stay off the scabbard, light on his back in Stage 1.
+- [ ] Costume, the rest: your look at the tails in motion and at the embroidery, a close look in climb and wall run, looser coat body, ornament on the armour, tails that also stay off the scabbard.
+- [x] The hero can be seen in Stage 1 (2026-12-24): a soft light of his own that follows the camera and lights only him (D-031). Picture: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`.
 - [x] First level with real surfaces: Stage 1 "Forecourt of the Eclipse Gate", first version, the game starts in it (2026-12-23, look test passed on it).
 - [x] Stage 1 light tuned (2026-12-23): fires no longer burn out, colder eclipse light, quieter tiles, start point clear of the sand.
 - [x] Pictures of Stage 1 from fixed viewpoints, taken in the game (2026-12-23): `Saved\Screenshots\WindowsEditor\VBAuto_View_*.png`, eight pictures, the first one is what you see on Play.

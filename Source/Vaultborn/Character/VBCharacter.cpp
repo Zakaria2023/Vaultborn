@@ -107,6 +107,24 @@ AVBCharacter::AVBCharacter(const FObjectInitializer& ObjectInitializer)
 	FollowCamera->bUsePawnControlRotation = false;
 	FollowCamera->SetFieldOfView(DefaultFOV);
 
+	// The hero light: beside and above the camera, so it lights him from a direction and not like a headlamp.
+	// Lighting channel 1 only: the hero's parts are put on that channel in BeginPlay, the world is not on it.
+	HeroLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("HeroLight"));
+	HeroLight->SetupAttachment(FollowCamera);
+	HeroLight->SetRelativeLocation(FVector(0.f, -160.f, 130.f));
+	HeroLight->LightingChannels.bChannel0 = false;
+	HeroLight->LightingChannels.bChannel1 = true;
+	HeroLight->CastShadows = false;
+	// Not the real falloff by the square of the distance: the camera moves nearer and further (sprint, walls
+	// behind it), and his brightness must not pump with it.
+	HeroLight->bUseInverseSquaredFalloff = false;
+	HeroLight->LightFalloffExponent = 1.f;
+	HeroLight->AttenuationRadius = 1500.f;
+	HeroLight->Intensity = 1.2f;
+	HeroLight->LightColor = FColor(190, 218, 255);     // the cold light of the eclipse
+	HeroLight->IndirectLightingIntensity = 0.f;        // it must not bounce into the world
+	HeroLight->VolumetricScatteringIntensity = 0.f;
+
 	// Placeholder body: the template mannequin. ABP_VB_Hero is a copy of the template unarmed anim blueprint
 	// whose locomotion uses BS_VB_Locomotion (GASP loops, speed-matched; Tools/Unreal/setup_locomotion.py).
 	// Ren's real mesh and animation blueprint replace these in a child Blueprint (M2).
@@ -190,6 +208,7 @@ void AVBCharacter::BeginPlay()
 
 	ApplyBodyLook();
 	ApplyCostume();
+	PutInHeroLight();
 
 	// The sprint camera blends from whatever the boom is set to (constructor or a child Blueprint).
 	DefaultArmLength = CameraBoom->TargetArmLength;
@@ -201,6 +220,26 @@ void AVBCharacter::BeginPlay()
 	if (UAnimInstance* Anim = GetMesh()->GetAnimInstance())
 	{
 		Anim->SetRootMotionMode(ERootMotionMode::IgnoreRootMotion);
+	}
+}
+
+void AVBCharacter::PutInHeroLight()
+{
+	// Channel 0 is the world's lights, channel 1 the hero light. The sword exists by now: its component made it
+	// when play began.
+	TArray<AActor*, TInlineAllocator<2>> Lit;
+	Lit.Add(this);
+	if (AVBWeapon* Sword = WeaponComponent ? WeaponComponent->GetWeapon() : nullptr)
+	{
+		Lit.Add(Sword);
+	}
+	for (const AActor* Actor : Lit)
+	{
+		TInlineComponentArray<UPrimitiveComponent*> Parts(Actor);
+		for (UPrimitiveComponent* Part : Parts)
+		{
+			Part->SetLightingChannels(true, true, false);
+		}
 	}
 }
 
