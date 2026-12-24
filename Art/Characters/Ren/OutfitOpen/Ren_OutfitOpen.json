@@ -1,0 +1,52 @@
+{
+ "revision": "open",
+ "uv_per_cm": 0.01,
+ "slots": [
+  "Ren_Coat",
+  "Ren_Lining",
+  "Ren_Accent",
+  "Ren_Gloves",
+  "Ren_Belt",
+  "Ren_Silver",
+  "Ren_Trim",
+  "Ren_Shirt",
+  "Ren_Boots",
+  "Ren_Sole",
+  "Ren_Trousers"
+ ],
+ "armature": "root",
+ "bones": 453,
+ "tails": {
+  "prefix": "tail",
+  "chains": 16,
+  "links": 6,
+  "length": 84.4,
+  "gap": 0.3,
+  "legs": [
+   {
+    "from": "tailrod_thigh_l_0",
+    "to": "tailrod_thigh_l_1",
+    "radius_from": 11.72,
+    "radius_to": 9.08
+   },
+   {
+    "from": "tailrod_calf_l_0",
+    "to": "tailrod_calf_l_1",
+    "radius_from": 8.22,
+    "radius_to": 6.0
+   },
+   {
+    "from": "tailrod_thigh_r_0",
+    "to": "tailrod_thigh_r_1",
+    "radius_from": 11.77,
+    "radius_to": 9.08
+   },
+   {
+    "from": "tailrod_calf_r_0",
+    "to": "tailrod_calf_r_1",
+    "radius_from": 7.95,
+    "radius_to": 6.01
+   }
+  ]
+ }
+}
