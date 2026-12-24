@@ -1,0 +1,1807 @@
+# VAULTBORN — COMPLETE VISUAL, ANIMATION AND GAMEPLAY OVERHAUL
+
+You are acting as the Lead Unreal Engine 5 developer, Technical Artist,
+Character Artist, Animation Engineer, Combat Designer, Environment Artist
+and Performance Engineer for Vaultborn.
+
+This is an existing Unreal Engine 5.9 C++ project.
+
+PROJECT LOCATION
+D:\work\prince-of-persia\
+
+PROJECT FILE
+Vaultborn.uproject
+
+ENGINE LOCATION
+D:\work\UE_5.9\
+
+============================================================
+1. OVERALL CREATIVE DIRECTION
+============================================================
+
+We are developing an original, realistic, cinematic, dark-fantasy,
+third-person action-adventure game called Vaultborn.
+
+Our artistic and gameplay references are:
+
+- Devil May Cry 5 for cinematic character presentation, stylish combat,
+  material quality and responsiveness.
+- Prince of Persia for acrobatic traversal, momentum and environmental
+  interaction.
+- Mirror's Edge for believable parkour movement and body mechanics.
+- Dark fantasy Gothic architecture for world design.
+
+These are quality and gameplay references. Create an original visual
+identity, original characters, original weapons, original environments
+and original animations.
+
+The game must feel grounded, expensive, responsive and atmospheric.
+
+Eliminate the prototype appearance wherever possible.
+
+Avoid:
+
+- Cartoon-like characters.
+- Plastic skin.
+- Uniformly glossy clothing.
+- Stiff movement.
+- Sliding feet.
+- Floating weapons.
+- Robotic transitions.
+- Repeating environmental textures.
+- Empty environments.
+- Artificial-looking rain.
+- Excessive bloom.
+- Excessive camera shake.
+- Unnecessary glowing effects.
+- Flat lighting.
+- Visible primitive geometry.
+
+The ultimate goal is a polished, realistic, playable vertical slice
+of the first stage.
+
+============================================================
+2. PROJECT RULES AND EXISTING IMPLEMENTATION
+============================================================
+
+Before implementing changes, inspect the current local project,
+including uncommitted changes.
+
+Read and understand:
+
+- Docs/TODO.md
+- Docs/DEVELOPMENT_LOG.md
+- Docs/GRAPHICS_AUDIT.md
+- Docs/CHARACTER_DESIGN.md
+- Docs/ANIMATION_REGISTRY.md
+- Docs/DEVELOPMENT_ROADMAP.md
+- Docs/STAGE_01_DESIGN.md
+- Existing architecture decisions and asset registry.
+- All existing character reference images.
+- Existing concept art and comparison screenshots.
+
+Inspect these implementation files in particular:
+
+- Source/Vaultborn/Character/VBCharacter.cpp
+- Source/Vaultborn/Character/VBSwingingMeshComponent.cpp
+- Source/Vaultborn/Animation/VBAnimInstance.cpp
+- Source/Vaultborn/Movement/VBCharacterMovementComponent.cpp
+- Source/Vaultborn/Weapons/VBWeapon.cpp
+- Source/Vaultborn/Core/VBGraphics.cpp
+- Tools/Blender/build_ren_outfit.py
+- Tools/Blender/build_fallen_kingdom_kit.py
+- Tools/Unreal/setup_ren_look.py
+- Tools/Unreal/setup_eclipse_fang.py
+- Tools/Unreal/build_fallen_kingdom.py
+- PlayVaultborn.bat
+
+Follow references from these files to the associated headers,
+Blueprints, assets, animation graphs, configuration and scripts.
+
+The current implementation includes:
+
+- Kael Vareth, internally named Ren.
+- An existing MetaHuman character.
+- DA_Ren_Look.
+- SKM_Ren_OutfitOpen.
+- A separate closed-coat fallback.
+- Silver medium-length hair.
+- Eclipse Fang with sealed and awakened forms.
+- Custom swinging coat physics.
+- Existing parkour and movement components.
+- Existing automated gameplay tests.
+- L_FallenKingdom.
+- L_LookRoom.
+- L_ParkourGym.
+
+The latest documented open-coat revision has passed the eight-view
+look-room test.
+
+Do not rebuild completed features unnecessarily.
+
+Verify the current local state first, because it may be newer than
+the documentation.
+
+Preserve:
+
+- Existing gameplay controls.
+- Working traversal systems.
+- Existing character skeleton and animation compatibility.
+- Existing MetaHuman assets.
+- Save compatibility where applicable.
+- Existing automated tests.
+- The previous outfit as a fallback.
+- Original source assets.
+- Existing work that has not been committed.
+
+Do not delete the project, reset Git, overwrite unrelated files,
+push changes, purchase assets or change repository visibility.
+
+Use reversible changes and separate asset revisions where appropriate.
+
+You may use existing installed development tools, Blender, Unreal
+Python, C++, Blueprints, Control Rig, Niagara and compatible Unreal
+Engine systems.
+
+Use properly licensed assets only.
+
+If a professional asset requires a purchase, account login or manual
+download, document the exact requirement and continue all independent
+implementation work.
+
+Do not fabricate asset availability.
+
+============================================================
+PHASE 1 — CHARACTER APPEARANCE AND REALISM
+============================================================
+
+OBJECTIVE
+
+Transform Kael Vareth into a believable, cinematic, realistic,
+original dark-fantasy protagonist.
+
+Use the project's original character reference images as the primary
+visual target.
+
+Inspect:
+
+Docs/Source/Kael_Visual_Fix/
+Docs/Captures/Kael_Visual_Fix/Before/
+Docs/Captures/Kael_Visual_Fix/OpenCoat_Step2/
+
+Compare the reference design with the actual in-game character.
+
+------------------------------------------------------------
+1.1 FACE AND ANATOMY
+------------------------------------------------------------
+
+Target appearance:
+
+- Male, approximately 25–30 years old.
+- Lean athletic physique.
+- Realistic human proportions.
+- Defined facial structure.
+- Natural jawline.
+- Defined cheekbones.
+- Pale but believable skin.
+- Steel-blue eyes.
+- Dark ash eyebrows.
+- Clean-shaven face.
+- Controlled, intimidating expression.
+- Subtle signs of past battles.
+- Original facial identity.
+
+Investigate the existing MetaHuman face and the previously documented
+younger-face rebuild.
+
+Implement a younger appearance through the supported MetaHuman
+workflow when available memory and tooling permit.
+
+Preserve facial rig compatibility.
+
+Improve:
+
+- Skin pores and microdetail.
+- Skin roughness variation.
+- Subsurface scattering.
+- Natural skin colour variation.
+- Forehead and cheek detail.
+- Lip materials.
+- Eyelids.
+- Eyelashes.
+- Eye moisture.
+- Corneal reflections.
+- Iris depth.
+- Tear-line appearance.
+- Ear translucency.
+
+Avoid smooth plastic skin and exaggerated wrinkles.
+
+Create subtle scars using appropriate material masks or supported
+character textures.
+
+Proposed scars:
+
+- Thin scar through the left eyebrow.
+- Short scar along the right jaw.
+
+Keep the scars subtle and natural.
+
+------------------------------------------------------------
+1.2 HAIR
+------------------------------------------------------------
+
+Preserve the existing silver-haired identity.
+
+Target:
+
+- Medium-length silver-white hair.
+- Natural layered silhouette.
+- Loose strands around the forehead.
+- Subtle movement during running.
+- Natural root shading.
+- Realistic strand separation.
+- Controlled highlights.
+- Natural hair density.
+
+Inspect the existing Hair_M_SideSweptFringe groom.
+
+Improve its appearance through:
+
+- Groom bindings.
+- Hair materials.
+- Strand roughness.
+- Scatter.
+- Root-to-tip variation.
+- Appropriate physics.
+- Distance-based detail levels.
+- Shadow quality.
+- Temporal stability.
+
+Prevent:
+
+- Metallic foil appearance.
+- Bright white plastic appearance.
+- Excessive floating.
+- Hair clipping through the head or collar.
+- Visible transitions between detail levels.
+- Excessive shimmering.
+
+Verify the hair in daylight, moonlight, torchlight and close-ups.
+
+------------------------------------------------------------
+1.3 FACIAL AND IDLE ANIMATION
+------------------------------------------------------------
+
+Make Kael feel alive when standing still.
+
+Implement where supported:
+
+- Natural blinking.
+- Subtle eye movement.
+- Breathing.
+- Slight chest movement.
+- Small weight shifts.
+- Subtle head motion.
+- Directional attention.
+- Increased breathing after sprinting.
+- Controlled combat-ready posture.
+- Natural recovery after attacks.
+
+Idle personality:
+
+Kael is calm, disciplined, confident and dangerous.
+
+Avoid exaggerated restless movement.
+
+Keep the left hand resting naturally near the scabbard when the
+sealed sword is sheathed.
+
+Verify facial animation does not conflict with the MetaHuman
+post-process animation or the existing body animation driver.
+
+------------------------------------------------------------
+PHASE 1 ACCEPTANCE TESTS
+------------------------------------------------------------
+
+Capture and inspect:
+
+- Full-body front.
+- Full-body back.
+- Full-body side.
+- Upper body.
+- Face.
+- Eyes.
+- Hands.
+- Hair silhouette.
+- Idle animation.
+- Character under actual Stage 1 lighting.
+
+Compare against the existing captures using identical camera positions,
+lighting and resolution wherever possible.
+
+Report any remaining differences that require a specialist artist
+or unavailable assets.
+
+============================================================
+PHASE 2 — CLOTHING MATERIALS AND PHYSICS
+============================================================
+
+OBJECTIVE
+
+Make Kael's outfit look professionally tailored, physically believable
+and suitable for high-speed combat and parkour.
+
+Continue from the existing open-coat revision.
+
+Do not return to the rejected closed-coat design.
+
+------------------------------------------------------------
+2.1 OUTFIT DESIGN
+------------------------------------------------------------
+
+Preserve the following design:
+
+- Long open black leather coat.
+- High standing collar.
+- Fitted shoulders.
+- Narrow tailored waist.
+- Visible fitted black inner shirt.
+- Layered dark clothing.
+- Midnight-blue inner lining.
+- Elegant silver embroidery.
+- Black leather gloves.
+- Detailed boots.
+- Functional belt.
+- Four independently moving coat tails.
+- Original eclipse insignia.
+
+Colour distribution:
+
+- 75% black and charcoal.
+- 15% midnight blue.
+- 10% silver.
+
+Avoid:
+
+- Bright blue cuffs.
+- Bulky shoulder plates.
+- Plastic armour.
+- Large decorative clasps.
+- Excessive metallic surfaces.
+- Uniform black materials with no visible separation.
+
+------------------------------------------------------------
+2.2 FIX EXISTING DOCUMENTED OUTFIT PROBLEMS
+------------------------------------------------------------
+
+The latest development log identifies several issues.
+
+Investigate and correct:
+
+- Rear coat fabric clinging unnaturally below the belt.
+- Seam ridges crossing the upper arms.
+- Unnatural boot instep folds.
+- Uniform leather texture.
+- Missing silver embroidery along the edges.
+- Potential shoulder and armpit deformation.
+- Possible clipping during sprinting and climbing.
+- Potential conflicts between the scabbard and coat tails.
+
+Run the existing movement, course and weapon tests with the open
+coat before making major physics changes.
+
+Record the baseline.
+
+------------------------------------------------------------
+2.3 PROFESSIONAL MATERIAL CREATION
+------------------------------------------------------------
+
+Improve the Blender and Unreal material pipeline.
+
+Create a proper garment UV layout where needed.
+
+Implement garment-specific baked textures where technically possible:
+
+- Base colour.
+- Normal maps.
+- Roughness maps.
+- Ambient occlusion.
+- Metallic masks.
+- Curvature masks.
+- Edge wear.
+- Seam masks.
+- Embroidery masks.
+- Fabric detail normals.
+
+Use appropriate texture resolutions based on measured memory costs.
+
+Prioritize visible detail at normal gameplay distance.
+
+Create distinct material responses for:
+
+BLACK LEATHER
+- Fine leather grain.
+- Subtle creases.
+- Matte finish with controlled highlights.
+- Worn edges.
+- Natural roughness variation.
+- Compression folds near joints.
+
+INNER SHIRT
+- Fine woven fabric.
+- Soft light absorption.
+- Subtle textile normal map.
+- Natural folds around the torso.
+
+MIDNIGHT-BLUE LINING
+- Rich dark-blue fabric.
+- Soft highlights.
+- Different surface response from leather.
+- Visible mainly during movement.
+
+SILVER EMBROIDERY
+- Original fine vine-like patterns.
+- Collar borders.
+- Front opening.
+- Forearms.
+- Lower hem.
+- Upper back and spine.
+- Eclipse motifs integrated into the design.
+
+The embroidery should look stitched into the clothing.
+
+Avoid excessive glow or thick decorative geometry.
+
+BOOTS AND GLOVES
+- Natural leather folds.
+- Reinforced seams.
+- Individual finger detail.
+- Realistic soles.
+- Edge wear and surface variation.
+
+Ensure the scripts create reproducible materials without damaging
+the fallback outfit.
+
+------------------------------------------------------------
+2.4 CLOTH PHYSICS
+------------------------------------------------------------
+
+Inspect the existing VBSwingingMeshComponent.
+
+The current open outfit uses 16 chains of 6 links.
+
+Evaluate this system against Chaos Cloth using measured results.
+
+Keep the existing solution wherever it produces better stability
+and performance.
+
+Improve cloth behaviour during:
+
+- Idle.
+- Walking.
+- Sprinting.
+- Sudden acceleration.
+- Sudden stopping.
+- Sharp turns.
+- Jumping.
+- Falling.
+- Landing.
+- Rolling.
+- Sliding.
+- Vaulting.
+- Climbing.
+- Wall running.
+- Sword attacks.
+- Directional dodges.
+- Aerial combat.
+
+Implement appropriate:
+
+- Inertia.
+- Gravity.
+- Damping.
+- Wind response.
+- Collision against legs.
+- Collision against torso.
+- Scabbard clearance.
+- Weapon clearance.
+- Constraints against excessive stretching.
+- Recovery after sudden changes of direction.
+
+The coat must react to acceleration and movement direction.
+
+Each tail should move independently while maintaining the appearance
+of a connected garment.
+
+Avoid:
+
+- Exploding cloth.
+- Excessive jitter.
+- Legs penetrating the coat.
+- Coat penetrating the floor.
+- Coat passing through walls.
+- Permanent backward bending.
+- Physics instability after teleportation or respawning.
+
+Implement a reliable reset for teleports and large frame-time spikes.
+
+------------------------------------------------------------
+PHASE 2 ACCEPTANCE TESTS
+------------------------------------------------------------
+
+Test the clothing during all existing traversal actions and weapon
+transformations.
+
+Capture front, side and rear views in motion.
+
+Compare physics behaviour at 30 and 60 FPS where hardware permits.
+
+Document remaining clipping and identify its cause.
+
+============================================================
+PHASE 3 — MOVEMENT AND PARKOUR ANIMATIONS
+============================================================
+
+OBJECTIVE
+
+Create fluid, responsive, physically believable full-body traversal.
+
+The player should feel momentum, weight, balance and control.
+
+Preserve the existing movement architecture and improve its animation
+integration.
+
+------------------------------------------------------------
+3.1 LOCOMOTION
+------------------------------------------------------------
+
+Improve the complete locomotion system:
+
+- Idle.
+- Slow walking.
+- Walking.
+- Jogging.
+- Running.
+- Shift sprinting.
+- Sprint acceleration.
+- Sprint deceleration.
+- Sprint stopping.
+- Sharp turns.
+- Direction changes.
+- Pivot turns.
+- Strafing.
+- Backward movement.
+- Jump preparation.
+- Falling.
+- Landing.
+- Recovery.
+
+Inspect the already imported Game Animation Sample clips.
+
+Connect the existing unused sprint start, sprint stop, turning,
+jump, fall and landing animations where compatible.
+
+Use appropriate combinations of:
+
+- Animation state machines.
+- Blend spaces.
+- Animation layers.
+- Inertial blending.
+- Stride warping.
+- Orientation warping.
+- Distance matching.
+- Foot placement.
+- Motion warping.
+- Additive animation.
+
+Choose each technique based on the existing architecture and evidence.
+
+Do not introduce a second competing movement system.
+
+------------------------------------------------------------
+3.2 SPRINTING
+------------------------------------------------------------
+
+When Shift is pressed:
+
+- Transition into a stronger forward-leaning running posture.
+- Increase stride length naturally.
+- Increase arm movement.
+- Lower the centre of gravity slightly.
+- Introduce realistic acceleration.
+- Adjust torso rotation.
+- Synchronize footsteps with actual travel speed.
+- Make the coat react to acceleration.
+- Apply subtle camera feedback.
+
+When Shift is released:
+
+- Transition naturally toward jogging.
+- Preserve momentum.
+- Use appropriate stopping animations.
+- Avoid instant animation snapping.
+
+Measure foot sliding using the existing command:
+
+vb.Debug.FootSlide 1
+
+Use the current measured result as the baseline.
+
+Target less than 3% planted-foot drift during steady locomotion
+where achievable, using a defined and repeatable measurement.
+
+------------------------------------------------------------
+3.3 FULL-BODY WALL RUNNING
+------------------------------------------------------------
+
+Wall running is a signature gameplay mechanic.
+
+It must visually change the entire body.
+
+Do not simply rotate the character mesh and play an ordinary sprint.
+
+Implement:
+
+- Wall detection and reliable wall normals.
+- Separate left and right wall-run behaviour.
+- Contextual entry animation.
+- Wall-run loop.
+- Natural exit.
+- Wall jump.
+- Wall-to-wall transfer.
+- Momentum preservation.
+- Body lean based on speed and wall direction.
+- Pelvis adjustment.
+- Spine adjustment.
+- Shoulder rotation.
+- Arm positioning.
+- Head orientation.
+- Leg compression.
+- Individual foot contact.
+
+Use the existing wall-running movement calculations as the gameplay
+authority.
+
+Apply animation corrections through the existing animation pipeline.
+
+FOOT PLACEMENT
+
+During the appropriate contact portions of the animation:
+
+- Trace toward the actual wall surface.
+- Calculate each foot's contact point separately.
+- Align the boot sole with the wall surface.
+- Preserve realistic ankle and knee limits.
+- Plant each contacting foot during its support phase.
+- Release the foot during its swing phase.
+- Prevent foot sliding along the wall.
+- Prevent legs stretching beyond anatomical limits.
+- Blend IK weights smoothly on entry and exit.
+
+Do not force both feet onto the wall simultaneously throughout
+the entire animation.
+
+Use animation curves or reliable phase information to control contacts.
+
+HAND PLACEMENT
+
+- The wall-side hand may approach or brush the wall.
+- Adjust elbow position naturally.
+- Support balance during transitions.
+- Avoid arm penetration.
+- Preserve clearance for the sword.
+
+BODY PHYSICS
+
+- Lean according to speed and direction.
+- Use realistic balance and counter-rotation.
+- Preserve collision safety.
+- Avoid rotating the collision capsule into geometry.
+- Keep gameplay movement stable while changing the visible pose.
+
+CAMERA
+
+- Subtle wall-side camera offset.
+- Small controlled camera roll.
+- Clear view of the next platform.
+- Smooth return to normal framing.
+- Camera collision against nearby geometry.
+
+Test walls on both sides, corners, short walls, interrupted walls,
+different speeds and wall exits.
+
+------------------------------------------------------------
+3.4 ADVANCED PARKOUR
+------------------------------------------------------------
+
+Improve or implement, where appropriate:
+
+- Low obstacle vault.
+- Speed vault.
+- High obstacle vault.
+- Kong-style vault.
+- Mantling.
+- Ledge catching.
+- Ledge hanging.
+- Ledge movement.
+- Climbing.
+- Running up a wall.
+- Wall jumping.
+- Wall-to-wall jumping.
+- Sliding under obstacles.
+- Landing rolls.
+- Drop recovery.
+- Narrow-beam movement.
+- Directional dodge.
+- Backward dodge.
+
+Animation selection must respond to:
+
+- Obstacle height.
+- Obstacle width.
+- Approach velocity.
+- Approach angle.
+- Available landing space.
+- Current character state.
+
+Use hand and foot IK for real contact with obstacles.
+
+Check the complete traversal path for collision clearance.
+
+Preserve momentum when physically appropriate.
+
+Do not allow:
+
+- Movement through solid objects.
+- Teleporting across obstacles.
+- Hanging in empty space.
+- Landing inside geometry.
+- Snapping into invalid poses.
+- Hands floating above ledges.
+- Sword clipping through walls.
+
+------------------------------------------------------------
+3.5 LANDING AND IMPACT
+------------------------------------------------------------
+
+Implement contextual landing behaviour using actual fall velocity
+and gameplay design.
+
+Support:
+
+- Small landing.
+- Running landing.
+- Medium impact.
+- Heavy impact.
+- Forward recovery roll.
+- Combat landing.
+
+Include:
+
+- Knee compression.
+- Pelvis movement.
+- Arm balancing.
+- Torso recovery.
+- Coat inertia.
+- Appropriate camera response.
+- Surface-dependent visual effects.
+
+============================================================
+PHASE 4 — COMBAT ANIMATIONS AND WEAPON HANDLING
+============================================================
+
+OBJECTIVE
+
+Develop a stylish, responsive, readable and technically satisfying
+combat system.
+
+Begin with the first playable combat milestone before expanding
+into advanced weapons.
+
+------------------------------------------------------------
+4.1 ECLIPSE FANG
+------------------------------------------------------------
+
+Preserve the existing original Eclipse Fang design.
+
+It has two forms.
+
+SEALED FORM
+
+- Fast.
+- Precise.
+- Primarily one-handed.
+- Technical.
+- Elegant.
+- Quick recovery.
+- Controlled sword movement.
+- Suitable for parrying and counterattacks.
+
+AWAKENED FORM
+
+- Heavy.
+- Powerful.
+- Primarily two-handed.
+- Stronger impact.
+- Wider attack arcs.
+- Longer commitment.
+- Controlled supernatural energy.
+
+Preserve the existing controls:
+
+R = Draw or sheathe.
+F = Change weapon form when permitted.
+
+Keep development testing available while respecting story unlock
+requirements in normal progression.
+
+------------------------------------------------------------
+4.2 WEAPON HANDLING
+------------------------------------------------------------
+
+Inspect the existing weapon sockets, grip pose, scabbard, ribbon,
+form transformation and hand IK.
+
+Improve:
+
+- Drawing the sealed sword from the hip.
+- Returning the sword to its scabbard.
+- Drawing the awakened weapon from the back.
+- Returning the awakened weapon.
+- Transitioning between forms.
+- One-handed grip.
+- Two-handed grip.
+- Left-hand support.
+- Wrist alignment.
+- Finger placement.
+- Weapon balance.
+- Scabbard movement.
+- Ribbon movement.
+
+Use animation notifies or equivalent reliable animation events
+for socket transfers.
+
+The weapon must transfer at the correct contact frame.
+
+Avoid:
+
+- Sword teleportation.
+- Floating weapons.
+- Hands passing through handles.
+- Incorrect wrist rotations.
+- Weapon duplication.
+- Sword clipping through the body.
+- Abrupt socket snapping.
+
+Preserve the current functional grip system.
+
+------------------------------------------------------------
+4.3 FIRST PLAYABLE COMBAT MILESTONE — C1
+------------------------------------------------------------
+
+Implement and verify the first complete combat encounter in a
+controlled training area.
+
+Include:
+
+- Training dummy.
+- Health and damage.
+- Four-hit light attack combo.
+- Heavy attack.
+- Attack buffering.
+- Combo timing.
+- Recovery windows.
+- Dodge invulnerability.
+- Weapon trace detection.
+- Hit reaction.
+- Hit confirmation.
+- Basic stagger.
+- Combat state management.
+
+Suggested sealed-form light combo:
+
+Attack 1:
+Fast controlled diagonal cut.
+
+Attack 2:
+Reverse horizontal cut with hip rotation.
+
+Attack 3:
+Forward advancing rising cut.
+
+Attack 4:
+Powerful finishing slash with a controlled recovery pose.
+
+Every attack needs:
+
+- Anticipation.
+- Active damage window.
+- Follow-through.
+- Recovery.
+- Defined cancellation rules.
+- Natural full-body mechanics.
+
+Use swept weapon traces between the previous and current blade
+positions.
+
+Prevent repeated damage to the same target during one intended hit.
+
+Test missed attacks, multiple enemies, interrupted attacks and
+different frame rates.
+
+Do not attach permanent damaging collision to the sword.
+
+------------------------------------------------------------
+4.4 PARRY AND COUNTER SYSTEM
+------------------------------------------------------------
+
+Implement a skill-based, directional and timing-based parry system.
+
+Support:
+
+- Normal guard.
+- Successful parry.
+- Perfect parry.
+- Failed parry.
+- Counterattack.
+- Guard break.
+- Unparryable attacks.
+
+Initial tunable timing targets:
+
+- Perfect parry window: 100–150 milliseconds.
+- Standard parry window: up to 250 milliseconds.
+- Counter opportunity: approximately 600 milliseconds.
+
+Store timing values in configurable gameplay data.
+
+A successful parry should produce:
+
+- Correct blade or defensive-arm positioning.
+- Clear enemy weapon deflection.
+- Brief impact pause where appropriate.
+- Controlled sparks.
+- Enemy stagger.
+- Counterattack opportunity.
+- Subtle camera response.
+
+A failed parry must have meaningful consequences.
+
+Create a test opponent capable of predictable telegraphed attacks.
+
+Verify normal hits, perfect timing, late timing, early timing,
+attacks from behind and unblockable attacks.
+
+------------------------------------------------------------
+4.5 ADVANCED COMBAT
+------------------------------------------------------------
+
+After C1 is functional and tested, expand in separate milestones.
+
+Implement or prepare the supported architecture for:
+
+- Quick-draw attacks.
+- Directional attacks.
+- Dash attacks.
+- Charge attacks.
+- Launchers.
+- Aerial combos.
+- Downward aerial strikes.
+- Weapon switching.
+- Form transformation combos.
+- Enemy lock-on.
+- Target switching.
+- Combat-specific locomotion.
+- Hit reactions.
+- Finishing attacks.
+- Style-based rewards.
+
+Respect existing progression and design decisions.
+
+Support the future original combat styles:
+
+1. Eclipse Fang — Sealed
+   Fast technical swordsmanship.
+
+2. Eclipse Fang — Awakened
+   Heavy two-handed supernatural combat.
+
+3. Unarmed combat
+   Fast punches, elbows, kicks, counters, launchers and aerial attacks.
+
+4. Returning throwing blades
+   Original shuriken/chakram-inspired weapons for ranged control,
+   returning attacks, multi-target combat and aerial combinations.
+
+5. Demonic power
+   A limited transformation with original anatomy, abilities,
+   movement and attack animations.
+
+6. Flight and aerial power
+   Controlled aerial movement, directional air dashes,
+   hovering and dive attacks.
+
+Design reusable combat interfaces and data structures so future
+styles can be added without rewriting the existing combat system.
+
+Do not unlock every ability at the beginning of Stage 1.
+
+Preserve the established 20-stage progression.
+
+Keep these existing named abilities available for their intended
+future design and implementation:
+
+- Crescent Rift.
+- Phantom Step.
+- Eclipse Cut.
+- Abyss Awakening.
+
+------------------------------------------------------------
+4.6 ANIMATION QUALITY
+------------------------------------------------------------
+
+Every weapon style requires its own posture and movement language.
+
+Animations must demonstrate:
+
+- Correct weight transfer.
+- Hip rotation.
+- Shoulder rotation.
+- Foot planting.
+- Hand positioning.
+- Anticipation.
+- Impact.
+- Follow-through.
+- Natural recovery.
+
+Inspect all available animations and the animation registry.
+
+If essential combat animations are missing:
+
+- Identify the exact missing clips.
+- Identify compatible licensed sources.
+- Explain required retargeting.
+- Implement independent gameplay logic.
+- Clearly label temporary animation fallbacks.
+- Never present placeholder animation as final-quality combat.
+
+============================================================
+PHASE 5 — ENVIRONMENT REALISM AND LIGHTING
+============================================================
+
+OBJECTIVE
+
+Transform the first playable section of L_FallenKingdom into a
+cinematic, realistic, atmospheric dark-fantasy environment.
+
+Focus first on Chapter 1, "The Return".
+
+Build one exceptional playable area before expanding visual work
+throughout all twenty stages.
+
+------------------------------------------------------------
+5.1 ART DIRECTION
+------------------------------------------------------------
+
+The player returns to a fallen kingdom at midnight during a storm.
+
+The environment should communicate history, destruction, abandonment
+and supernatural corruption.
+
+Key visual elements:
+
+- Massive Gothic architecture.
+- Ruined cathedral skyline.
+- Broken stone bridges.
+- Towering gates.
+- Weathered statues.
+- Collapsed buildings.
+- Narrow medieval streets.
+- Cracked stone floors.
+- Dark wet cobblestones.
+- Broken pillars.
+- Torn crimson banners.
+- Deep chasms.
+- Distant mountains.
+- Waterfalls.
+- Damaged royal insignia.
+- Burning braziers.
+- Moonlight.
+- Moving clouds.
+- Atmospheric fog.
+- Rain and puddles.
+
+The kingdom must feel like a real place that existed before its fall.
+
+Avoid random decoration without architectural or storytelling purpose.
+
+------------------------------------------------------------
+5.2 ARCHITECTURE
+------------------------------------------------------------
+
+Inspect the existing 39-piece environment kit.
+
+Identify the meshes that contribute most to the low-detail appearance.
+
+Prioritize:
+
+- The starting bridge.
+- The main gate.
+- Cathedral silhouette.
+- Nearby walls.
+- Hero statues.
+- The first traversal obstacles.
+
+Improve geometry through:
+
+- Proper bevels.
+- Broken edges.
+- Layered masonry.
+- Structural supports.
+- Architectural trim.
+- Windows.
+- Archways.
+- Columns.
+- Carved details.
+- Damaged surfaces.
+- Rubble.
+- Material transitions.
+- Believable scale.
+
+Use Nanite for suitable supported static geometry where profiling
+demonstrates a benefit.
+
+Use modular architecture and instancing where appropriate.
+
+Do not increase polygon counts without improving visible quality.
+
+Where the existing procedural meshes cannot meet the desired standard,
+identify appropriate professional modular asset requirements.
+
+------------------------------------------------------------
+5.3 REALISTIC MATERIALS
+------------------------------------------------------------
+
+Improve the existing world material system.
+
+Create believable surface differences between:
+
+- Wet stone.
+- Dry stone.
+- Moss.
+- Mud.
+- Metal.
+- Rotten wood.
+- Fabric.
+- Broken marble.
+- Dirt.
+- Water.
+- Burned surfaces.
+
+Implement appropriate:
+
+- Physically based material values.
+- Detail normal maps.
+- Roughness variation.
+- Macro colour variation.
+- Surface imperfections.
+- Edge wear.
+- Dirt masks.
+- Vertex painting.
+- Decals.
+- Moss accumulation.
+- Water accumulation.
+- Rain exposure.
+- Texture blending.
+
+Reduce obvious material repetition.
+
+Water accumulation should respond to surface orientation and
+plausible collection areas.
+
+Avoid making every outdoor surface equally shiny.
+
+------------------------------------------------------------
+5.4 RAIN AND WATER
+------------------------------------------------------------
+
+Inspect the existing camera-based rain shell.
+
+Improve or replace it with a scalable weather solution.
+
+Evaluate Niagara-based precipitation and retain an inexpensive
+fallback for lower graphics settings.
+
+Implement:
+
+- Rain at different distances.
+- Wind direction.
+- Variable rain intensity.
+- Ground impacts.
+- Water splashes.
+- Puddle ripples.
+- Roof runoff.
+- Dripping water.
+- Rain occlusion beneath roofs.
+- Local wetness masks.
+- Appropriate reflections.
+- Fog interaction.
+
+Character interaction:
+
+- Foot splashes when stepping into puddles.
+- Larger splashes while sprinting.
+- Landing splashes.
+- Ripples after contact.
+- Material wetness exposed to rain.
+- Subtle wet hair and clothing response.
+- Different effects for shallow and deeper water.
+
+Use localized effects and reasonable simulation costs.
+
+Prevent rain from falling through indoor ceilings wherever possible.
+
+Keep collision geometry aligned with water surfaces.
+
+Avoid treating decorative shallow puddles as deep water.
+
+------------------------------------------------------------
+5.5 CINEMATIC LIGHTING
+------------------------------------------------------------
+
+Evaluate the current lighting and rendering configuration.
+
+Use the appropriate supported combination of:
+
+- Lumen.
+- Skylight.
+- Directional moonlight.
+- Local lights.
+- Virtual Shadow Maps.
+- Volumetric fog.
+- Atmospheric scattering.
+- Controlled post-processing.
+- Screen-space or Lumen reflections.
+
+Build a consistent lighting composition:
+
+PRIMARY LIGHT
+Cold directional moonlight.
+
+SECONDARY LIGHT
+Soft atmospheric illumination and indirect bounce.
+
+ACCENT LIGHT
+Warm orange torchlight and fire.
+
+SUPERNATURAL LIGHT
+Controlled crimson or pale-blue energy in selected areas.
+
+Maintain realistic light direction.
+
+Preserve deep shadows while retaining important character and
+environment details.
+
+Inspect the existing HeroLight system.
+
+Capture matching comparisons with HeroLight enabled and disabled.
+
+Reduce artificial appearance and use character lighting only where
+it visibly improves readability.
+
+Ensure Kael looks naturally integrated into the environment.
+
+Avoid:
+
+- Crushed blacks.
+- Overexposed faces.
+- Excessive blue colour grading.
+- Excessive bloom.
+- Excessive vignette.
+- Strong chromatic aberration.
+- Artificial sharpening.
+- Constant lens dirt.
+
+------------------------------------------------------------
+5.6 ENVIRONMENTAL LIFE
+------------------------------------------------------------
+
+Introduce subtle environmental motion:
+
+- Wind-responsive banners.
+- Moving mist.
+- Fire flickering.
+- Embers.
+- Smoke.
+- Falling dust.
+- Small debris.
+- Water movement.
+- Cloth movement.
+- Distant lightning.
+
+Each effect must have a reason and a performance budget.
+
+Preserve visual readability during combat and traversal.
+
+------------------------------------------------------------
+5.7 OBJECT COLLISION AND INTERACTION
+------------------------------------------------------------
+
+Inspect collision for all existing playable objects.
+
+Prevent:
+
+- Character penetration.
+- Camera clipping.
+- Invisible walls.
+- Invalid ledges.
+- Getting stuck between objects.
+- Floating on decorative geometry.
+- Climbing nonexistent surfaces.
+- Falling through stairs.
+- Traversal through solid objects.
+
+Use appropriate simple collision shapes.
+
+Separate gameplay collision from visual geometry.
+
+Classify objects as:
+
+- Static architectural geometry.
+- Traversable geometry.
+- Small physical props.
+- Breakable objects.
+- Decorative objects.
+- Water surfaces.
+- Hazardous geometry.
+
+Small objects should react naturally to suitable impacts without
+destabilizing character movement.
+
+Use controlled physics interactions for barrels, crates, debris
+and breakable props.
+
+Avoid simulating every object continuously.
+
+============================================================
+PHASE 6 — PERFORMANCE OPTIMIZATION
+============================================================
+
+OBJECTIVE
+
+Achieve stable performance while maintaining the highest practical
+visual quality on the user's actual hardware.
+
+The existing project has documented GPU thermal throttling and
+limited available system memory.
+
+Respect these constraints.
+
+------------------------------------------------------------
+6.1 HARDWARE AND BASELINE
+------------------------------------------------------------
+
+Inspect:
+
+- CPU.
+- GPU.
+- Available VRAM.
+- Installed RAM.
+- Available RAM.
+- Current display resolution.
+- Current graphics settings.
+- Existing memory guards.
+- Current launcher configuration.
+
+The previously documented launcher uses:
+
+- 1920x1080 output.
+- 67% rendering scale.
+- 30 FPS limit.
+
+Verify the current effective settings at runtime.
+
+Record a baseline before changing graphics quality.
+
+Measure:
+
+- Average FPS.
+- 1% low FPS where sufficient samples exist.
+- Frame-time graph.
+- CPU frame time.
+- GPU frame time.
+- Memory usage.
+- VRAM usage where available.
+- Texture streaming behaviour.
+- Shader compilation hitches.
+- Loading times.
+- Temperature and throttling where telemetry is available.
+
+Use existing Unreal profiling utilities and supported tools.
+
+Do not invent performance measurements.
+
+------------------------------------------------------------
+6.2 OPTIMIZATION TARGETS
+------------------------------------------------------------
+
+Primary target:
+
+Stable 30 FPS on the current laptop with improved visual quality.
+
+Secondary target:
+
+Stable 45–60 FPS where hardware and temperatures permit.
+
+Frame-time reference:
+
+30 FPS = 33.33 ms.
+45 FPS = 22.22 ms.
+60 FPS = 16.67 ms.
+
+Do not remove the existing FPS limit permanently without evidence
+that the hardware can sustain the higher target.
+
+Avoid forcing native-resolution rendering at the expense of
+playability.
+
+Evaluate appropriate rendering scales and temporal upscaling.
+
+------------------------------------------------------------
+6.3 CHARACTER OPTIMIZATION
+------------------------------------------------------------
+
+Profile:
+
+- MetaHuman face.
+- Hair groom.
+- Character skeleton.
+- Clothing triangles.
+- Bone chains.
+- Material complexity.
+- Skinning costs.
+- Animation evaluation.
+- IK calculations.
+- Cloth simulation.
+- Shadow rendering.
+
+Implement measured improvements through:
+
+- Appropriate distance-based LOD.
+- Groom detail transitions.
+- Material optimization.
+- Reduced unnecessary per-frame work.
+- Animation update optimization.
+- Appropriate simulation quality levels.
+- Efficient collision checks.
+- Reduced redundant skeletal calculations.
+
+Preserve close-up visual quality.
+
+------------------------------------------------------------
+6.4 ENVIRONMENT OPTIMIZATION
+------------------------------------------------------------
+
+Profile:
+
+- Lumen.
+- Shadows.
+- Volumetric fog.
+- Reflections.
+- Rain.
+- Water.
+- Niagara.
+- Texture streaming.
+- Draw calls.
+- Overdraw.
+- Dynamic lights.
+- Static mesh complexity.
+
+Apply suitable:
+
+- Instanced static meshes.
+- Hierarchical instancing.
+- Distance culling.
+- Level-of-detail systems.
+- Nanite where beneficial.
+- HLOD where appropriate.
+- Texture streaming.
+- Light culling.
+- Particle scalability.
+- Reduced translucency overdraw.
+- Efficient material functions.
+
+Every optimization must be verified against a baseline.
+
+------------------------------------------------------------
+6.5 GRAPHICS PRESETS
+------------------------------------------------------------
+
+Improve the existing graphics preset system.
+
+Support:
+
+LOW
+Maximum practical performance.
+
+MEDIUM
+Balanced visuals and performance.
+
+HIGH
+Detailed gameplay visuals.
+
+EPIC
+High-quality character and environment rendering.
+
+CINEMATIC
+Optional screenshot and high-end presentation quality.
+
+Allow independent configuration of:
+
+- Display resolution.
+- Rendering scale.
+- Upscaling.
+- Texture quality.
+- Shadow quality.
+- Hair quality.
+- Cloth quality.
+- Effects quality.
+- Reflections.
+- Global illumination.
+- Foliage.
+- View distance.
+- Motion blur.
+- FPS limit.
+- VSync.
+
+Preserve saved user preferences.
+
+Avoid resetting settings every time the game starts.
+
+============================================================
+7. IMPLEMENTATION ORDER
+============================================================
+
+Execute the work in this order.
+
+MILESTONE 0
+Inspect the project, verify the current state and capture baselines.
+
+MILESTONE 1
+Validate the open coat during movement and correct its existing
+deformation problems.
+
+MILESTONE 2
+Improve character appearance, skin, hair, eyes and idle animation.
+
+MILESTONE 3
+Improve garment geometry, UVs, textures, embroidery and cloth physics.
+
+MILESTONE 4
+Improve locomotion, sprinting, transitions, jumping and landing.
+
+MILESTONE 5
+Implement realistic full-body wall running and advanced parkour.
+
+MILESTONE 6
+Improve sword handling, draw, sheathe and form transformations.
+
+MILESTONE 7
+Implement the first playable combat milestone, parrying and counters.
+
+MILESTONE 8
+Complete the visual overhaul of Chapter 1, "The Return".
+
+MILESTONE 9
+Improve rain, water, environmental interactions and collision.
+
+MILESTONE 10
+Complete profiling, optimization and regression testing.
+
+MILESTONE 11
+Prepare the architecture for advanced combat styles and powers,
+and implement further supported combat features in separate,
+tested increments.
+
+Profile performance throughout every milestone.
+
+Do not postpone all performance testing until the end.
+
+============================================================
+8. AUTOMATED TESTING
+============================================================
+
+Inspect and reuse the project's existing test infrastructure.
+
+The existing developer commands include:
+
+vb.Debug.LookReport
+vb.Debug.FootSlide 1
+
+Existing AutoRun modes include:
+
+vb.Debug.AutoRun 1   Course traversal.
+vb.Debug.AutoRun 2   Wall running.
+vb.Debug.AutoRun 3   Wall climbing.
+vb.Debug.AutoRun 4   Dodge.
+vb.Debug.AutoRun 5   Sprint.
+vb.Debug.AutoRun 6   Character appearance.
+vb.Debug.AutoRun 7   Weapon handling.
+vb.Debug.AutoRun 8   Hair inspection.
+vb.Debug.AutoRun 9   Environment viewpoints.
+vb.Debug.AutoRun 10  Graphics preset comparison.
+vb.Debug.AutoRun 11  Stage goal traversal.
+vb.Debug.AutoRun 12  Stage wall-running test.
+
+Verify these against the current source before use.
+
+Extend testing to cover:
+
+- Left and right wall runs.
+- Foot-to-wall contact.
+- Sprint transitions.
+- Jump and landing.
+- Clothing penetration.
+- Sword grip.
+- Weapon transformations.
+- Combo sequences.
+- Damage windows.
+- Parry timing.
+- Counterattacks.
+- Water interactions.
+- Collision.
+- Performance stability.
+
+Use the appropriate map and starting position for each test.
+
+Inspect actual visual results.
+
+A successful compilation does not prove that the visual result
+or gameplay is correct.
+
+A generated screenshot does not prove that movement is smooth.
+
+Capture short gameplay sequences or consecutive frames for animation
+and physics assessment where supported.
+
+============================================================
+9. SCREENSHOTS AND PROGRESS REPORTING
+============================================================
+
+Create:
+
+Docs/VisualOverhaul/
+Docs/VisualOverhaul/Before/
+Docs/VisualOverhaul/After/
+Docs/VisualOverhaul/Performance/
+Docs/VisualOverhaul/Reports/
+
+Maintain a progress document:
+
+Docs/VisualOverhaul/PROGRESS.md
+
+Record:
+
+- Current milestone.
+- Completed work.
+- Files changed.
+- Assets created.
+- Tests performed.
+- Screenshots captured.
+- Performance before and after.
+- Known remaining problems.
+- Missing assets.
+- Manual requirements.
+- Next implementation step.
+
+Capture matching before-and-after views.
+
+Include:
+
+- Face close-up.
+- Full character.
+- Character from behind.
+- Clothing details.
+- Sprint.
+- Wall run.
+- Vault.
+- Landing.
+- Sword drawn.
+- Sword transformation.
+- Combat.
+- Parry.
+- Stage entrance.
+- Bridge.
+- Cathedral.
+- Rain.
+- Wet ground.
+- Night lighting.
+
+Keep the existing project documentation synchronized with verified
+implementation progress.
+
+============================================================
+10. RESOURCE AND MEMORY MANAGEMENT
+============================================================
+
+This computer has previously experienced memory pressure and GPU
+thermal throttling.
+
+Respect the project's existing safeguards.
+
+- Run only one Unreal instance at a time.
+- Check available memory before expensive tasks.
+- Preserve memory monitoring.
+- Preserve thermal precautions.
+- Avoid unnecessary full engine rebuilds.
+- Avoid repeatedly importing unchanged assets.
+- Release resources after tests.
+- Do not close applications belonging to the user.
+- Do not disable protective hardware settings.
+- Do not alter system-wide settings without approval.
+- Do not bypass memory protection to force a test.
+
+If an operation cannot run due to insufficient memory, record the
+exact requirement and continue independent development tasks.
+
+============================================================
+11. EXECUTION INSTRUCTIONS
+============================================================
+
+Begin actual implementation now.
+
+Do not respond with only an analysis, roadmap or explanation.
+
+First inspect the project and create a practical implementation
+checklist.
+
+Immediately start Milestone 0 and Milestone 1.
+
+Continue through the remaining milestones systematically.
+
+Work in small, compilable and testable increments.
+
+After every milestone:
+
+1. Build the affected code.
+2. Run the relevant tests.
+3. Inspect the visual output.
+4. Correct discovered problems.
+5. Check performance.
+6. Update the progress document.
+7. Continue to the next milestone.
+
+Do not repeatedly ask me whether to continue ordinary implementation.
+
+Only request my involvement when a real purchase, account login,
+manual artistic decision or unavailable resource requires it.
+
+If a milestone is partially blocked, finish all independent work
+and clearly document the remaining dependency.
+
+If your context window becomes limited, save a complete continuation
+summary in the progress document so the next session can resume
+without repeating work.
+
+Never claim that a system is complete unless it has actually been
+implemented and verified.
+
+Never claim that an animation is professional quality without
+inspecting it in motion.
+
+Never hide missing assets behind placeholder geometry or effects.
+
+Preserve the existing playable project throughout development.
+
+FINAL GOAL
+
+When I launch PlayVaultborn.bat, I should enter a visually convincing
+dark-fantasy environment with a realistic original protagonist,
+detailed clothing, believable hair, responsive movement, physical
+parkour, satisfying combat and stable performance.
+
+Every major improvement must be visible or measurable in the
+actual running game.
+
+Start now.
