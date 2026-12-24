@@ -1,6 +1,7 @@
 # Stage 01 — "The Fallen Kingdom"
 
-> Status: **document received 2026-12-24; the stage it describes is not built.**
+> Status: **document received 2026-12-24. Chapter 1's route exists as `L_FallenKingdom` with interim art; the rest is not built.**
+> Decided by the user on 2026-12-24 (`Docs/Source/Brief_Visual_Production_Correction.txt`): the palace court `L_Stage01` becomes **Chapter 04, The Courtyard of Souls**; the coat is worn open; "Combat and Campaign Vol. 02" leads on combat and controls. The three questions of §6 are answered.
 > Source: the user's document `Stage_01_The_Fallen_Kingdom.pdf` (13 pages, 7 concept pictures). A copy is in `Docs/Source/` (the PDF is not in git, its text copy `Stage_01_The_Fallen_Kingdom.txt` is).
 > This file keeps the requirements and the plan. It replaces nothing the user wrote; where it shortens, the text copy has the full wording.
 > The document's own note applies: *names, lore and timing are proposed creative decisions; the images are concept references, not usable 3D assets.*
@@ -73,8 +74,8 @@ Differences from the hero as built today (`CHARACTER_DESIGN.md`): his coat close
 | Movement: run, sprint, jump, vault, climb, ledge, wall run, wall jump | **Exists**, tested in the parkour gym |
 | Slide, beam balance, wall-to-wall, double jump | Nothing |
 | Hero and sword with two forms | **Exists** (coat, embroidery, swinging tails; sword changes form). No attack animations |
-| The seven places | Nothing (only the forecourt, see §1, and the grey gym) |
-| Night, rain, wet stone, moon, torches | Nothing |
+| The seven places | Chapter 1's route is playable in `L_FallenKingdom` (bridge, broken span, court, gates; the hero reaches the goal in 23 s in the test run). Its look is **interim**: simple generated pieces, judged not realistic by the user (`GRAPHICS_AUDIT.md` §3). Chapter 4's court exists as `L_Stage01`, still in its dusk look. The other five: nothing |
+| Night, rain, wet stone, moon, torches | First version in `L_FallenKingdom`: night sky, moon, fog, fires, wet surfaces with pools, lightning. The rain is a drawn texture, not particles |
 | Combat | Nothing. Needs attack animations the project does not have |
 | Four enemies and their behaviour | Nothing (no models, no animations, no AI) |
 | The boss | Nothing |
@@ -99,7 +100,9 @@ The whole stage is a large job: seven places, four enemies, a boss, combat, soun
 - **One design file per stage, not ten.** The document lists thirteen files to maintain (story, layout, parkour, enemies, boss, registers, test plan...). The user's standing rule is no unnecessary files. This file holds the stage's design in sections; assets and animations stay in the existing registers (`ASSET_REGISTRY.md`, `ANIMATION_REGISTRY.md`).
 - **Originality.** The document names existing games as references for feel and says not to copy them. Hero, enemies, boss and places are our own designs.
 
-## 6. For the user to decide
+## 6. For the user to decide (answered 2026-12-24)
+
+Answers: 1. yes, it becomes Chapter 04; 2. open; 3. "Combat and Campaign Vol. 02" leads. Still open: which professional architecture to build Chapter 1's entrance from (`GRAPHICS_AUDIT.md` §4).
 
 1. May the forecourt built on 2026-12-23 become chapter 4 (restyled for night and rain), or should it be dropped?
 2. The hero's coat: keep it closed with clasps as built, or change it to hang open over a shirt as on the sheet? (A change means rebuilding the coat's front.)

@@ -1,7 +1,8 @@
 # TODO
 
 > Last updated: 2026-12-24. Owner: **You** = needs you, **Claude** = I can do it (with your approval where noted).
-> The hero is **Kael, the Exiled Heir** since your brief of 2026-12-22 (`CHARACTER_DESIGN.md`). Files made earlier still say "Ren" in their names.
+> The hero is **Kael Vareth, the Exiled Heir** (`CHARACTER_DESIGN.md`). Files made earlier still say "Ren" in their names.
+> **Where things stand (2026-12-24):** you rejected the look of the hero and of Stage 1, and you were right. `GRAPHICS_AUDIT.md` says exactly why, with numbers. The work now follows your visual correction brief: open coat first.
 
 ## Done
 
@@ -29,13 +30,18 @@
 
 ## Now (You): five things only you can do
 
-### 1. Three decisions about Stage 1 (5 minutes)
+### 1. Play the game from the launcher, and put the laptop in performance mode (2 minutes)
 
-Your documents arrived on 2026-12-24 (Claude read them from your Downloads folder; copies are in `Docs\Source\`). The Stage 1 document describes a rainy Gothic city at midnight with seven chapters, **not** the palace court Claude had built without it. Details and the plan: `STAGE_01_DESIGN.md`.
+1. Plug in the charger. Press **Fn + Q** until the light in the power button is **red** (blue = quiet, white = balanced, red = performance). Put the laptop on a hard, flat surface.
+2. Close the Unreal Editor if it is open. In the folder `D:\work\prince-of-persia`, double-click **`PlayVaultborn.bat`**.
+3. Stage 1 opens full screen after about half a minute. W A S D and the mouse move, **Space** jumps, **Shift** sprints, **Left Ctrl** dodges, **Alt + F4** closes.
+4. The game is held to 30 frames a second, because the graphics card overheats without a limit (`GRAPHICS_AUDIT.md` §2.4). To try more once the laptop runs cooler: open `PlayVaultborn.bat` with Notepad and change `set "FPS=30"` to `set "FPS=45"` or `set "FPS=60"`.
 
-1. **The palace court built on 2026-12-23:** may it become chapter 4, "The Courtyard of Souls", restyled for night and rain? Or drop it?
-2. **The hero's coat:** on your sheet it hangs open over a shirt; as built it closes with clasps. Keep it closed, or change it to open?
-3. **Which document leads on the controls and the first fights?** The Stage 1 document starts with sword attacks. The later *Combat and Campaign* document starts with empty hands and moves keys (X changes the sword, R and F throw stars). Claude's reading: the later one leads on combat and controls. Say yes or correct it. Details: `CAMPAIGN_AND_COMBAT_DESIGN.md` §3.
+What you will see is the route of chapter 1 with **interim art**: the layout and the jumps are real, the buildings and the rain are still the simple ones you rejected.
+
+### 1b. A decision about bought or added assets (when you have time)
+
+`GRAPHICS_AUDIT.md` §4 lists what exists to get: two coats for MetaHumans (about €19 and €33), two Gothic castle kits (about €37 and €75), one free scanned ruin sample (over 20 GB) and free Poly Haven props. None says "Unreal 5.9". Buying and adding from Fab are your clicks; Claude asks before every download. Disk space today: C: 32 GB, D: 21 GB free.
 
 ### 2. Look at the sword and say what you think (10 minutes)
 
@@ -63,14 +69,11 @@ Other things to know about memory:
 - **Game tests need about 9 GB free.** When memory is short, Claude can build but not test.
 - **Drive C: is nearly full** (4 GB free at 14:40 on 2026-12-23). Windows grows its swap file there when memory runs short. Freeing space on C: helps as much as closing programs.
 
-### 4. Look at the hero's clothes and say what you think (10 minutes)
+### 4. The hero's clothes: you rejected them, a new version is being built
 
-You chose "Claude builds them now" on 2026-12-23, and he now wears the second version: long black leather coat with a standing collar, blue lining, silver clasps, a black shirt at the throat, silver plates on his right arm, a guard on his left forearm, trousers, boots, gloves, belts.
+On 2026-12-24 you rejected the closed coat with clasps, blue cuffs and arm plates, and set the new design: an **open** black leather coat over a fitted black shirt, midnight-blue lining, silver embroidery along the edges, no cuffs, no plates, no clasps. Claude builds it as a new revision; the old outfit stays as the fallback. The pictures of the old look are in `Docs\Captures\Kael_Visual_Fix\Before\`.
 
-1. Open the pictures: `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Drawn_Right.png` (whole figure), `VBAuto_Look_Upper.png` (close), `VBAuto_Look_Back.png` (in the stage). Or press **Play**.
-2. Tell Claude what to change (length, cut, collar, how much silver and blue, the armour, the boots).
-
-Known and not done yet: the coat's chest still looks fitted; the tails swing since 2026-12-24 but are strips of bones, not simulated cloth; the embroidery (since 2026-12-24) is three bold motifs, nothing on sleeves or collar; the armour is plain and sits on the upper arm, not on the shoulder (a shoulder plate cut into the coat when he lifted his arm).
+Honest limit: the new coat is again generated by a script (with a computed drape and its own textures this time). It will look clearly better; it will not equal a garment tailored by a clothing artist. `GRAPHICS_AUDIT.md` §6 says what a professional outfit would need.
 
 **If you would rather have a bought outfit**, it stays possible as an upgrade. The kind of asset matters: on 2026-12-23 Claude tried the trousers and shoes of the old stand-in character on him, and his legs and feet showed through, because those clothes are cut for one fixed body.
 
@@ -115,6 +118,7 @@ Keep the Unreal Editor closed while Claude is testing (only one copy of Unreal f
 
 ## Answered
 
+- 2026-12-24: the hero's name in the story is **Kael Vareth**; the coat is worn **open**; the palace court (`L_Stage01`) becomes **Chapter 04, The Courtyard of Souls**; "Combat and Campaign Vol. 02" leads on combat and controls; ask before every purchase, download or install; no unrelated gameplay features during the visual milestone.
 - 2026-12-12: world = Persian-inspired dark fantasy kingdom. First milestone: P7a, done.
 - 2026-12-19: hero has white hair and light skin.
 - 2026-12-22: hero = Kael, the Exiled Heir; sword = Eclipse Fang with a sealed and an awakened form (this replaces the earlier sabres and the two-handed sword).
@@ -132,7 +136,8 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 
 ## Play-test (You, any time)
 
-1. Open `Vaultborn.uproject`. The editor opens straight into **L_Stage01**, the Forecourt of the Eclipse Gate (since 2026-12-23). The first start takes a few minutes while Unreal prepares the new materials; it needs about 9 GB of free memory, so close other programs first.
+0. **The quick way, without the editor:** double-click `PlayVaultborn.bat` ("Now" item 1). The steps below are for playing inside the editor.
+1. Open `Vaultborn.uproject`. The editor opens straight into **L_FallenKingdom**, Stage 1 (since 2026-12-24; the palace court `L_Stage01` and the look room `L_LookRoom` are in the same folder). The first start takes a few minutes while Unreal prepares the new materials; it needs about 9 GB of free memory, so close other programs first.
 2. Press **Play** (green ▶ in the toolbar) or **Alt+P**. Click inside the viewport so it takes the mouse.
    - The grey test gym is still there: **File → Open Level...**, then **Content → Vaultborn → Maps → L_ParkourGym**. All parkour moves are laid out there.
 3. Controls:
@@ -175,7 +180,16 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 - [x] Silver embroidery (2026-12-24): the mark of the eclipse on his back, a small mark on the chest, a band of arches round the hem. Pictures: `Art\Characters\Ren\Outfit\Ren_Outfit_Back.png`, `Saved\Screenshots\WindowsEditor\VBAuto_Weapon_Sheathed_Back.png`.
 - [ ] Costume, the rest: your look at the tails in motion and at the embroidery, a close look in climb and wall run, looser coat body, ornament on the armour, tails that also stay off the scabbard.
 - [x] The hero can be seen in Stage 1 (2026-12-24): a soft light of his own that follows the camera and lights only him (D-031). Picture: `Saved\Screenshots\WindowsEditor\VBAuto_Look_Back.png`.
-- [x] First level with real surfaces: Stage 1 "Forecourt of the Eclipse Gate", first version, the game starts in it (2026-12-23, look test passed on it).
+- [x] Audit of the hero, the picture and Stage 1 (2026-12-24): `GRAPHICS_AUDIT.md`. The game is now drawn at the real 1920x1080; the launcher opens Stage 1.
+- [x] Hair: medium, layered, with a fringe, in silver (2026-12-24).
+- [ ] **Visual correction 2: the open coat** with a complete inner shirt, as a new outfit revision (next).
+- [ ] Visual correction 3: outfit materials and embroidery (its own UV layout and baked maps; vine-like silver along the edges).
+- [ ] Visual correction 4: hair detail by distance (measured), the younger face (needs your rebuild run, item 3), scars, blinking.
+- [ ] Visual correction 5: cloth movement and the existing animations with the new coat; Chaos Cloth evaluated.
+- [ ] Visual correction 6: hero light on and off compared; anisotropic filtering 16; measured with a cool card.
+- [ ] Visual correction 7: the Chapter 01 entrance, "The Return", as one impressive area. Waits for a decision on professional architecture (item 1b).
+- [ ] Visual correction 8: before and after pictures from the same cameras.
+- [x] First level with real surfaces: Stage 1 "Forecourt of the Eclipse Gate", first version, the game starts in it (2026-12-23, look test passed on it). Since 2026-12-24 it is Chapter 04's court and no longer the start level.
 - [x] Stage 1 light tuned (2026-12-23): fires no longer burn out, colder eclipse light, quieter tiles, start point clear of the sand.
 - [x] Pictures of Stage 1 from fixed viewpoints, taken in the game (2026-12-23): `Saved\Screenshots\WindowsEditor\VBAuto_View_*.png`, eight pictures, the first one is what you see on Play.
 - [x] Stage 1's fires look like fire (2026-12-23): a moving fire material on the bowls, mirrored in the pool. Seen in still pictures only; the movement is for you to judge on Play.
@@ -192,7 +206,9 @@ Adobe, free, royalty-free in games. The Game Animation Sample has **no ledge han
 
 ## Realistic graphics (You + Claude)
 
-The grey gym is a **blockout**: grey shapes used to test sizes and gameplay. Stage 1 is the first level with real surfaces: photo-scanned stone, sand, wood and props from Poly Haven on pieces Claude modelled. It is a first version, not yet DMC5 level. Getting closer comes from:
+**Read `GRAPHICS_AUDIT.md` first**: it measures where the game stands and lists what is missing.
+
+The grey gym is a **blockout**: grey shapes used to test sizes and gameplay. Stage 1 has real scanned surfaces from Poly Haven, but on simple pieces Claude generated; you judged it not realistic on 2026-12-24. Getting closer comes from:
 
 - **Quixel Megascans**: photo-scanned stone, cobbles, wood and ruins, free on Fab.
 - **A gothic architecture pack from Fab.** Pick it together; check price and license first.

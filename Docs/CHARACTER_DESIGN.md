@@ -4,6 +4,16 @@
 > It **replaces v1.0** (Ren Ashvale: charcoal coat with ember-orange lining, six chest Seals, the two-part sword Oathsplitter). Files and assets made before the change still carry the name "Ren"; renaming them is an open housekeeping item (`TODO.md`).
 > This is a **written specification**. What exists as a real 3D asset today is listed honestly in §10: the sword and a second version of the costume (with shirt collar and arm armour) do; embroidery and moving cloth do not.
 > Story: `GAME_DESIGN_DOCUMENT.md` (being revised) and `STAGE_02_DESIGN.md`. World: `ART_DIRECTION.md`.
+>
+> **Correction of 2026-12-24. It leads wherever the text below differs.** The user rejected the look as built and set these points (`Docs/Source/Brief_Visual_Production_Correction.txt`, `Docs/Source/Kael_Visual_Fix/02_Kael.png`):
+> - Name in the story: **Kael Vareth**. Asset names keep "Ren".
+> - The silver-haired concept sheet `02_Kael.png` is the primary reference for his appearance.
+> - The coat is worn **open** over a separate fitted black inner shirt: long black leather, a high structured standing collar, midnight-blue lining, a narrow tailored waist, natural shoulders, long separated tails, silver embroidery along collar, front edges, lapels, forearms, sleeves, lower edges, upper back, spine and shoulder seams; belts and buckles; detailed gloves; fitted trousers; leather combat boots.
+> - **Removed:** the oversized blue cuffs, the arm plates, the front clasps.
+> - Hair: medium length, silver-white, layered, swept back, loose strands over the forehead, longer at the neck.
+> - Face: 25 to 30 years, steel-blue eyes, subtle scars, a defined jaw.
+> - The outfit as built (§4, "As built") stays in the project as the fallback; the new one is a new revision beside it.
+> - How the hero is really made today, with numbers: `GRAPHICS_AUDIT.md` §1.
 
 ---
 
@@ -30,7 +40,7 @@ Guardrails that still hold from v1.0: the coat is **never red**; no demonic arm;
 
 ## 3. Head and face
 
-- **Hair:** silver-white, **swept back**, with loose natural strands. MetaHuman style: `S_SlickBack` (short hair brushed back off the forehead), in game since 2026-12-23. In game it is a light silver: MetaHuman Creator's "white" is the grey of ageing hair, so the look script sets the strands' pigment close to zero (development log, 2026-12-23 about 17:30).
+- **Hair:** silver-white, **swept back**, with loose natural strands. MetaHuman style: `S_SlickBack` (short hair brushed back off the forehead), in game since 2026-12-23. In game it is a light silver: MetaHuman Creator's "white" is the grey of ageing hair, so the look script sets the strands' pigment close to zero (development log, 2026-12-23 about 17:30). **Since 2026-12-24:** `Hair_M_SideSweptFringe`, a medium, layered style with a fringe, the nearest of the library's 38 styles to the sheet, in silver with a little pigment so darker strands show; `S_SlickBack` stays as the way back.
 - **Eyes:** steel blue (in game since 2026-12-23).
 - **Skin:** pale.
 - **Scars:** subtle. Proposal (yours to change): a thin scar through the left eyebrow and a short one along the right jaw.
