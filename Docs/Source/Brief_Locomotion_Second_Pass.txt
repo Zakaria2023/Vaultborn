@@ -1,0 +1,76 @@
+VAULTBORN — LOCOMOTION SECOND PASS
+
+Continue from commit a51832e.
+
+I reviewed the latest implementation and M4_transitions.md.
+The movement improvements are visible, but the locomotion
+acceptance targets have not been achieved.
+
+1. INTEGRATE THE 32 NEW ANIMATIONS
+
+Connect the newly imported Game Animation Sample clips.
+
+- Left and right foot jog starts.
+- Left and right foot sprint starts and stops.
+- 90-degree and 180-degree running pivots.
+- Directional starts.
+- Right-foot running jumps.
+- Heavy standing and running landings.
+
+Choose the correct animation according to current velocity,
+movement direction, planted foot and requested direction.
+
+2. IMPLEMENT FOOT LOCKING AND LEG IK
+
+- Prevent planted feet from sliding.
+- Implement natural pelvis compensation.
+- Preserve knee alignment and realistic leg extension.
+- Release foot locks during takeoff, parkour and combat.
+- Support slopes and uneven ground.
+- Avoid introducing input delay or animation snapping.
+
+3. CORRECT THE TESTING METHODOLOGY
+
+The existing mode 15 jog-start test includes a 180-degree
+direction reversal.
+
+Create separate measurements for:
+
+- Straight jog start.
+- Straight sprint start.
+- 90-degree left and right starts.
+- 180-degree starts.
+- Running directional pivots.
+- Jog and sprint braking.
+- Rapid Shift press and release.
+
+Test at 30 and 60 FPS.
+
+Separate test execution success from animation quality
+acceptance. A completed test must still report quality
+failure when its measured thresholds are exceeded.
+
+4. COMPLETE THE PREVIOUS VERIFICATION TASKS
+
+- Run facial animation and breathing test mode 13.
+- Verify clothing and scabbard collisions.
+- Verify jumping and landing against obstacles.
+- Run the existing parkour and wall-running regression tests.
+- Verify combat and dodge interruptions.
+
+5. ACCEPTANCE REQUIREMENTS
+
+- Less than 3% steady locomotion sliding per foot.
+- Less than 5 cm planted-foot drift during transitions.
+- No visible snapping or unexpected teleportation.
+- No character separation from the collision capsule.
+- Preserve responsive controls.
+- Preserve existing combat and traversal functionality.
+
+Save actual before-and-after animation sequences and
+measured results in Docs/VisualOverhaul/.
+
+Do not consider imported animations complete until they
+are connected, executed and verified in gameplay.
+
+Do not abandon the remaining tasks from the previous brief.
