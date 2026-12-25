@@ -1,0 +1,75 @@
+IMPORTANT CREATIVE DIRECTION UPDATE — STAGE 01
+
+Continue your existing work. Do not restart the project
+or discard the current Stage 01 production brief.
+
+This instruction updates the previous parkour direction.
+
+Parkour is one of Vaultborn's primary gameplay pillars,
+and it must be established from the opening minutes.
+
+The existing 22.4-second bridge route with one vault,
+one jump and an optional wall run is insufficient.
+
+Redesign Chapter 01 during Milestone 2 to introduce
+frequent, fluid and stylish environmental traversal.
+
+Create interconnected parkour sequences including:
+
+- Sprinting across wet cobblestones.
+- Vaulting over destroyed barricades.
+- Jumping between collapsed bridge sections.
+- Running along vertical stone walls.
+- Wall jumping onto elevated platforms.
+- Grabbing ledges and pulling up.
+- Climbing damaged architecture.
+- Traversing elevated bridge parapets.
+- Jumping across fallen architectural structures.
+- Performing contextual landing rolls.
+- Chaining multiple movements without losing momentum.
+
+Create at least three memorable parkour sequences.
+
+SEQUENCE 1 — THE FALLEN BARRICADE
+
+Sprint, vault, jump and continue running naturally.
+
+SEQUENCE 2 — THE COLLAPSING BRIDGE
+
+Sprint jump, recoverable ledge grab, climb-up,
+wall run along surviving masonry, wall jump and land.
+
+SEQUENCE 3 — THE GUARDIAN WALL
+
+Climb broken architecture, traverse an elevated route,
+jump across a damaged section, descend with a controlled
+landing and approach the kingdom gates.
+
+Provide a forgiving main route with recovery opportunities
+and optional advanced shortcuts for skilled players.
+
+Introduce mechanics gradually while maintaining excitement.
+
+Make every obstacle feel like a natural consequence
+of the kingdom's destruction.
+
+Avoid an artificial obstacle-course appearance.
+
+Preserve cinematic storytelling and the original
+two-minute Chapter 01 target.
+
+Maintain player control throughout parkour sequences.
+
+Verify actual foot contact with walls across consecutive
+animation frames, hand contact with ledges, body rotation,
+momentum, collision and camera behavior.
+
+Test both left and right wall runs.
+
+Record actual gameplay duration and capture consecutive
+frames of each complete traversal sequence.
+
+Apply this philosophy across the entire Stage 01 campaign.
+
+Continue the current production milestones with this
+updated creative direction.

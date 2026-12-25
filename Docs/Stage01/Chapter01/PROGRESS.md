@@ -1,6 +1,7 @@
 # Stage 01, Chapter 01 "The Return": progress
 
-The working file of the brief of 2026-12-26 (word for word: `Docs/Source/Brief_Stage01_Chapter01.txt`).
+The working file of the brief of 2026-12-26 (word for word: `Docs/Source/Brief_Stage01_Chapter01.txt`) and of its
+update of the same day, `Docs/Source/Brief_Stage01_Parkour_Direction.txt`.
 **A new session reads this file first.**
 
 Words used here, as the brief asks:
@@ -30,6 +31,16 @@ Last updated: 2026-12-26.
 | 5 | Opening scene, story events, tutorials, gate | not started |
 | 6 | Sound | not started |
 | 7 | Optimise, test, evidence, fixes | not started |
+
+**The update on parkour (2026-12-26)** changes milestone 2: parkour is to carry the chapter from its first minutes.
+The route of today (one vault, one jump, an optional wall run, 22.4 s) is called insufficient. Milestone 2 builds
+three connected sequences instead: 1 "The Fallen Barricade" (sprint, vault, jump, run on), 2 "The Collapsing Bridge"
+(sprint jump, a ledge to catch, climb up, wall run along standing masonry, wall jump, landing), 3 "The Guardian Wall"
+(climb broken architecture, a raised route, a jump across a damaged part, a controlled landing, the gates). A
+forgiving main route with ways to recover, harder shortcuts as an option, nothing that looks like an obstacle
+course, still about two minutes. Left and right wall runs are both to be tested, the real duration recorded, and
+consecutive frames of each sequence saved. This replaces the first brief's line that advanced parkour belongs to
+Chapter 03 only.
 
 Section 13 of the brief (turns and stops answer too slowly) is treated as its own step before milestone 2, because
 the route's gaps and heights are to be sized from the measured movement.
