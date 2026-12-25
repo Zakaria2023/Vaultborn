@@ -166,7 +166,10 @@ def main():
         if anim.get_name() != wanted:
             unreal.EditorAssetLibrary.rename_asset(anim.get_path_name(), f"{DEST}/{wanted}")
             anim = unreal.load_asset(f"{DEST}/{wanted}")
-        anim.set_editor_property("enable_root_motion", bool(info.get("root_motion")))
+        # Always on, whatever the sample's recording says: the game moves him, a clip only shows his body
+        # (D-014). With it off the root's travel stays in the pose and he leaves his own capsule (the landing
+        # roll did, by seven metres).
+        anim.set_editor_property("enable_root_motion", True)
         trimmed = "_Loop" in clip and trim_held_frame(anim)
         bake_ik_bones(anim)
         error = ik_bake_error(anim)
@@ -175,7 +178,7 @@ def main():
         unreal.EditorAssetLibrary.save_loaded_asset(anim, False)
         done += 1
         log(f"{wanted}: {anim.get_play_length():.4f} s{' (held last frame taken off)' if trimmed else ''}, "
-            f"root motion {info.get('root_motion')}, IK bones baked (error {error if error is None else round(error, 3)} cm)")
+            f"plays in place (in the sample: root motion {info.get('root_motion')}), IK bones baked (error {error if error is None else round(error, 3)} cm)")
     log(f"done: {done}/{len(clips)} clips in {DEST}" + (f"; {skipped} older ones left as they are" if skipped else ""))
 
 

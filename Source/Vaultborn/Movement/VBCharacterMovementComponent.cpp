@@ -51,7 +51,7 @@ float UVBCharacterMovementComponent::GetMaxSpeed() const
 {
 	if (MovementMode == MOVE_Walking || MovementMode == MOVE_NavWalking)
 	{
-		return GetGroundSpeedLimit();
+		return GroundSpeedCap > 0.f ? FMath::Min(GetGroundSpeedLimit(), GroundSpeedCap) : GetGroundSpeedLimit();
 	}
 	if (MovementMode == MOVE_Falling)
 	{
@@ -103,6 +103,7 @@ float UVBCharacterMovementComponent::GetWorldTime() const
 bool UVBCharacterMovementComponent::CanDodge() const
 {
 	return !bIsDodging
+		&& !IsCarryLocked()
 		&& IsMovingOnGround()
 		&& (GetWorldTime() - LastDodgeEndTime) >= DodgeCooldown;
 }
@@ -118,6 +119,7 @@ bool UVBCharacterMovementComponent::StartDodge(const FVector& Direction)
 	DodgeDirection = Flat;
 	DodgeStartTime = GetWorldTime();
 	bIsDodging = true;
+	bCarried = false;   // a dodge out of the last steps of a stop
 	return true;
 }
 
@@ -152,7 +154,67 @@ void UVBCharacterMovementComponent::CalcVelocity(float DeltaTime, float Friction
 		}
 	}
 
+	if (bCarried)
+	{
+		if (!IsMovingOnGround())
+		{
+			bCarried = false;   // rolled off an edge: he falls like anyone else
+		}
+		else
+		{
+			const float KeepZ = Velocity.Z;
+			Velocity = CarryDirection * CarrySpeed;
+			Velocity.Z = KeepZ;
+			return;
+		}
+	}
+
 	Super::CalcVelocity(DeltaTime, Friction, bFluid, BrakingDeceleration);
+}
+
+void UVBCharacterMovementComponent::SetGroundCarry(const FVector& Direction, float Speed, bool bLocksActions)
+{
+	const FVector Flat = FVector(Direction.X, Direction.Y, 0.f).GetSafeNormal();
+	if (Flat.IsNearlyZero() || !IsMovingOnGround())
+	{
+		return;
+	}
+	bCarried = true;
+	bCarryLocks = bLocksActions;
+	CarryDirection = Flat;
+	CarrySpeed = FMath::Max(Speed, 0.f);
+}
+
+float UVBCharacterMovementComponent::PredictStopDistance(float Speed, float FrameSeconds) const
+{
+	// UCharacterMovementComponent::ApplyVelocityBraking: in every frame, in sub-steps no longer than
+	// BrakingSubStepTime, the speed drops by (friction * speed + braking deceleration) * step, until it is under
+	// 10 cm/s; then the capsule moves for the frame with the speed it has left.
+	const float Friction = FMath::Max(0.f, (bUseSeparateBrakingFriction ? BrakingFriction : GroundFriction) * BrakingFrictionFactor);
+	const float Decel = FMath::Max(0.f, BrakingDecelerationWalking);
+	if (Friction <= 0.f && Decel <= 0.f)
+	{
+		return BIG_NUMBER;
+	}
+	const float MaxStep = FMath::Clamp(BrakingSubStepTime, 1.f / 75.f, 1.f / 33.f);
+	const float Frame = FMath::Clamp(FrameSeconds, 0.002f, 0.1f);
+	float Distance = 0.f;
+	for (int32 i = 0; i < 2000 && Speed > 10.f; ++i)
+	{
+		float Remaining = Frame;
+		while (Remaining >= 0.0001f && Speed > 0.f)
+		{
+			const float Step = (Remaining > MaxStep && Friction > 0.f) ? FMath::Min(MaxStep, Remaining * 0.5f) : Remaining;
+			Remaining -= Step;
+			Speed = FMath::Max(Speed - (Friction * Speed + Decel) * Step, 0.f);
+		}
+		if (Speed <= 10.f)
+		{
+			break;
+		}
+		Distance += Speed * Frame;
+	}
+	return Distance;
 }
 
 void UVBCharacterMovementComponent::OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode)
@@ -162,6 +224,7 @@ void UVBCharacterMovementComponent::OnMovementModeChanged(EMovementMode Previous
 	if (!IsMovingOnGround())
 	{
 		EndDodge();
+		bCarried = false;
 	}
 
 	if (IsMovingOnGround())
@@ -850,8 +913,8 @@ void UVBCharacterMovementComponent::PhysHang(float DeltaTime)
 
 void UVBCharacterMovementComponent::PhysicsRotation(float DeltaTime)
 {
-	// Traversal and hang set the rotation themselves (face the wall).
-	if (MovementMode == MOVE_Custom)
+	// Traversal and hang set the rotation themselves (face the wall). A clip that carries him keeps him facing its way.
+	if (MovementMode == MOVE_Custom || bCarried)
 	{
 		return;
 	}

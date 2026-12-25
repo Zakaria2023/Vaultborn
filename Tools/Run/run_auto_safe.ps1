@@ -1,4 +1,4 @@
-param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 2, [double]$MinFreeCommitGB = 1.5, [string]$Exec = "", [string]$Map = "/Game/Vaultborn/Maps/L_ParkourGym", [double]$WaitFreeGB = 0, [int]$WaitMinutes = 30, [int]$Tries = 3, [int]$ResX = 1280, [int]$ResY = 720, [switch]$Offscreen, [int]$Cores = 0, [switch]$NoPictures)
+param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 2, [double]$MinFreeCommitGB = 1.5, [string]$Exec = "", [string]$Map = "/Game/Vaultborn/Maps/L_ParkourGym", [double]$WaitFreeGB = 0, [int]$WaitMinutes = 30, [int]$Tries = 3, [int]$ResX = 1280, [int]$ResY = 720, [switch]$Offscreen, [int]$Cores = 0, [switch]$NoPictures, [switch]$Lean, [string]$Pictures = "", [int]$MinPictures = 1, [int]$FixedFps = 0)
 # One game test: starts the standalone game (1280x720, or -ResX / -ResY) with the test pilot "vb.Debug.AutoRun <Mode>", waits for a
 # marker line in the log, then closes the game. The log is Saved\Logs\vb_auto<Mode>.log, the pictures are in
 # Saved\Screenshots\WindowsEditor\. Stops the game early if the PC's free memory drops below the floor.
@@ -12,6 +12,24 @@ param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 
 # A build of the game's code and a game test must not overlap: while Saved\vb_build.lock exists (build_safe.ps1
 # makes it), no test starts.
 #   Tools\Run\run_auto_safe.ps1 -Mode 6 -Marker "screenshot VBAuto_Look_HandBack" -Map "/Game/Vaultborn/Maps/L_Stage01" -WaitFreeGB 9.5
+#
+# Two kinds of pass, never mixed up in a report:
+#   telemetry pass  -NoPictures : nothing is drawn; the test measures (feet, clips, speeds). Needs about 2 GB.
+#   rendered pass   (default), or -Lean for the picture with its most expensive parts off: pictures are taken.
+#                   -Pictures "VBAuto_Trans*" [-MinPictures 40]: the pass only counts if that many pictures of this
+#                   run are really on disk afterwards.
+#                   -FixedFps 30: the game advances by exactly 1/30 s per drawn frame, however long the frame took
+#                   (the engine's -UseFixedTimeStep -FPS=30). For picture sequences: consecutive pictures are then
+#                   consecutive steps of the game, and a stall while a picture is written cannot make the game skip
+#                   the moment under test. Game time is then not clock time: not for a run that measures frame rates.
+#
+# The last line says what happened, and the exit code says the same:
+#   RESULT: PASSED                 exit 0   the test ran to its marker (and its pictures exist)
+#   RESULT: FAILED                 exit 1   it ran and did not get there: no marker in time, the game ended or crashed,
+#                                           or pictures are missing
+#   RESULT: NOT RUN                exit 2   it never started: too little free memory, another Unreal running, a build
+#   RESULT: STOPPED (memory guard) exit 3   the memory guard ended it: nothing is known about the test itself
+# A test that did not run or did not finish has not passed, and is not to be reported as passed.
 $proj = (Resolve-Path "$PSScriptRoot\..\..").Path
 $exe = "D:\work\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe"
 $logName = "vb_auto$Mode.log"
@@ -25,10 +43,16 @@ function Read-FreeGB {
     return $null
 }
 
+$passName = if ($NoPictures) { "telemetry pass, nothing drawn" } elseif ($Lean) { "rendered pass, lean picture" } else { "rendered pass" }
+if ($FixedFps -gt 0) { $passName = "$passName, fixed steps of 1/$FixedFps s" }
+$shots = Join-Path $proj "Saved\Screenshots\WindowsEditor"
+
 function Invoke-GameTest {
-    if (Get-Process -Name "UnrealEditor*" -ErrorAction SilentlyContinue) { return "not started: an Unreal process is already running" }
-    if (Test-Path $buildLock) { return "not started: the game's code is being built" }
+    # Returns what happened as a table: State (passed / failed / notrun / guard) and Text (the figures, in words).
+    if (Get-Process -Name "UnrealEditor*" -ErrorAction SilentlyContinue) { return @{ State = "notrun"; Text = "an Unreal process is already running" } }
+    if (Test-Path $buildLock) { return @{ State = "notrun"; Text = "the game's code is being built" } }
     if (Test-Path $log) { Remove-Item $log -Force -Confirm:$false }
+    $began = Get-Date
     $cmds = "vb.Debug.AutoRun $Mode"
     if ($Exec) { $cmds = "$cmds,$Exec" }     # extra console commands, comma separated
     $gameArgs = "`"$proj\Vaultborn.uproject`" $Map -game -windowed -ResX=$ResX -ResY=$ResY -log=$logName -ExecCmds=`"$cmds`""
@@ -37,7 +61,12 @@ function Invoke-GameTest {
     # can be taken, but he moves, his bones are worked out and the tests measure. For measuring runs when the PC
     # has too little free memory for the drawn game (it needs about half as much).
     if ($NoPictures) { $gameArgs = "$gameArgs -nullrhi -nosound" }
+    # -Lean: the drawn game with the parts that cost the most memory switched off from the start: hair as cards instead of
+    # strands, no Lumen, no virtual shadow maps, a small texture pool, the lowest texture quality. For looking at how he
+    # MOVES when the PC has too little free memory for the full picture; never for judging how he looks.
+    if ($Lean) { $gameArgs = "$gameArgs -dpcvars=r.HairStrands.Strands=0,r.DynamicGlobalIlluminationMethod=0,r.ReflectionMethod=2,r.Shadow.Virtual.Enable=0,r.Streaming.PoolSize=500,sg.TextureQuality=0,sg.ShadowQuality=1,sg.EffectsQuality=1,sg.PostProcessQuality=1,r.ScreenPercentage=75" }
     if ($Cores -gt 0) { $gameArgs = "$gameArgs -corelimit=$Cores" }
+    if ($FixedFps -gt 0) { $gameArgs = "$gameArgs -UseFixedTimeStep -FPS=$FixedFps" }
     $p = Start-Process -FilePath $exe -ArgumentList $gameArgs -PassThru
     $found = $false; $peak = 0.0; $lowest = 999.0; $guard = $false
     for ($i = 0; $i -lt $MaxSeconds; $i++) {
@@ -61,12 +90,34 @@ function Invoke-GameTest {
         if ((Test-Path $log) -and (Select-String -Path $log -Pattern $Marker -Quiet)) { $found = $true; break }
     }
     if ($found) { Start-Sleep -Seconds $ExtraSeconds }
+    $endedItself = $p.HasExited
     if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -Confirm:$false }
     if ($guard -and $script:atGuard) { Write-Host $script:atGuard }
-    return ("marker found: {0} after {1} s; game peak {2:N1} GB; lowest free commit {3:N1} GB; memory guard hit: {4}" -f $found, $i, $peak, $lowest, $guard)
+    $figures = "marker found: {0} after {1} s; game peak {2:N1} GB; lowest free commit {3:N1} GB; memory guard hit: {4}" -f $found, $i, $peak, $lowest, $guard
+    if ($guard) { return @{ State = "guard"; Text = $figures } }
+    $crashed = (Test-Path $log) -and (Select-String -Path $log -Pattern "Fatal error|Assertion failed|Unhandled Exception" -Quiet)
+    if (-not $found) {
+        $why = if ($crashed) { "the game crashed (see the log)" } elseif ($endedItself) { "the game ended by itself before the marker" } elseif (-not (Test-Path $log)) { "the game wrote no log" } else { "no marker within $MaxSeconds s" }
+        return @{ State = "failed"; Text = "$why; $figures" }
+    }
+    if ($Pictures -and -not $NoPictures) {
+        $new = @(Get-ChildItem $shots -Filter "$Pictures.png" -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $began })
+        if ($new.Count -lt $MinPictures) { return @{ State = "failed"; Text = "only $($new.Count) of $MinPictures picture(s) $Pictures were written; $figures" } }
+        $figures = "$figures; $($new.Count) picture(s) $Pictures written"
+    }
+    return @{ State = "passed"; Text = $figures }
 }
 
-if ($WaitFreeGB -le 0) { Invoke-GameTest; exit 0 }
+function Exit-WithResult($r) {
+    switch ($r.State) {
+        "passed" { "RESULT: PASSED ($passName): $($r.Text)"; exit 0 }
+        "failed" { "RESULT: FAILED ($passName): $($r.Text)"; exit 1 }
+        "guard"  { "RESULT: STOPPED (memory guard) ($passName): $($r.Text)"; exit 3 }
+        default  { "RESULT: NOT RUN ($passName): $($r.Text)"; exit 2 }
+    }
+}
+
+if ($WaitFreeGB -le 0) { Exit-WithResult (Invoke-GameTest) }
 
 $start = Get-Date; $good = 0; $try = 0
 while (((Get-Date) - $start).TotalMinutes -lt $WaitMinutes) {
@@ -78,13 +129,13 @@ while (((Get-Date) - $start).TotalMinutes -lt $WaitMinutes) {
     if ($good -ge 3) {
         $try++
         "try {0}: memory free {1:N1} GB after {2:N0} min" -f $try, $free, ((Get-Date) - $start).TotalMinutes
-        $out = Invoke-GameTest
-        $out
-        if ($out -match "marker found: True") { exit 0 }
-        if ($try -ge $Tries) { "gave up after $try tries"; exit 1 }
+        $r = Invoke-GameTest
+        # Only a run the memory guard ended (or one that could not start) is worth another try; a test that ran and
+        # failed has failed.
+        if ($r.State -eq "passed" -or $r.State -eq "failed" -or $try -ge $Tries) { Exit-WithResult $r }
+        "try {0} did not count: {1}" -f $try, $r.Text
         $good = 0
     }
     Start-Sleep -Seconds 10
 }
-"gave up after {0} minutes: free memory never reached {1:N1} GB" -f $WaitMinutes, $WaitFreeGB
-exit 1
+Exit-WithResult @{ State = "notrun"; Text = ("free memory never reached {0:N1} GB within {1} minutes (it is {2:N1} GB)" -f $WaitFreeGB, $WaitMinutes, (Read-FreeGB)) }

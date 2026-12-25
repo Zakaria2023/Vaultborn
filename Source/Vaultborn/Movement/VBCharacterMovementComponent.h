@@ -48,7 +48,16 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Vaultborn|Movement")
 	float GetGroundSpeedLimit() const { return GroundSpeedLimit > 0.f ? GroundSpeedLimit : MaxWalkSpeed; }
 	void SetWantsToSprint(bool bInWants) { bWantsToSprint = bInWants; }
+	bool WantsToSprint() const { return bWantsToSprint; }
 	void SetWantsToSlowWalk(bool bInWants) { bWantsToSlowWalk = bInWants; }
+	bool WantsToSlowWalk() const { return bWantsToSlowWalk; }
+
+	/**
+	 * While a start clip plays he cannot go faster than its legs do: the ground speed is held under Cap (cm/s)
+	 * until ClearGroundSpeedCap. Everything else stays his own: steering, turning, stopping, jumping, dodging.
+	 */
+	void SetGroundSpeedCap(float Cap) { GroundSpeedCap = FMath::Max(Cap, 1.f); }
+	void ClearGroundSpeedCap() { GroundSpeedCap = 0.f; }
 
 	UFUNCTION(BlueprintPure, Category = "Vaultborn|Movement")
 	bool IsSprinting() const;
@@ -76,6 +85,24 @@ public:
 	bool IsDodging() const { return bIsDodging; }
 
 	bool CanDodge() const;
+
+	/**
+	 * A clip carries him over the ground (the landing roll, the last steps of a stop): from now on he moves along
+	 * Direction at Speed whatever the stick says, and does not turn, until EndGroundCarry. It ends by itself when
+	 * he leaves the ground or dodges. Call it again to change the speed as the clip goes on.
+	 * bLocksActions: he can neither jump nor dodge meanwhile (the roll). Without it both still work (a stop).
+	 */
+	void SetGroundCarry(const FVector& Direction, float Speed, bool bLocksActions);
+	void EndGroundCarry() { bCarried = false; }
+	bool IsCarried() const { return bCarried; }
+	bool IsCarryLocked() const { return bCarried && bCarryLocks; }
+
+	/**
+	 * How far he still goes if the stick is let go now at this ground speed (cm): the engine's own braking, frame
+	 * by frame at FrameSeconds a frame. (It depends on the frame time: about 40 cm from a sprint at 200 frames a
+	 * second, about 20 cm at 30.)
+	 */
+	float PredictStopDistance(float Speed, float FrameSeconds) const;
 
 	// ---------------------------------------------------------------- Traversal tuning (cm, s)
 
@@ -352,7 +379,14 @@ private:
 	bool bWantsToSlowWalk = false;
 	/** See GetGroundSpeedLimit. 0 until the first update. */
 	float GroundSpeedLimit = 0.f;
+	/** See SetGroundSpeedCap. 0 = none. */
+	float GroundSpeedCap = 0.f;
 	void UpdateGroundSpeedLimit(float DeltaSeconds);
+
+	bool bCarried = false;
+	bool bCarryLocks = false;
+	FVector CarryDirection = FVector::ForwardVector;
+	float CarrySpeed = 0.f;
 
 	bool bIsDodging = false;
 	FVector DodgeDirection = FVector::ForwardVector;

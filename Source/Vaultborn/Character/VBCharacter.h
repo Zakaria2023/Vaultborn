@@ -20,6 +20,7 @@ class UStaticMeshComponent;
 class UVBAttachmentSet;
 class UVBBodyLook;
 class UVBCharacterMovementComponent;
+class UVBLocomotionClipsComponent;
 class UVBWeaponComponent;
 struct FInputActionValue;
 
@@ -44,6 +45,8 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Vaultborn|Weapon")
 	UVBWeaponComponent* GetWeaponComponent() const { return WeaponComponent; }
+
+	UVBLocomotionClipsComponent* GetLocomotionClips() const { return LocomotionClips; }
 
 	USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	UCameraComponent* GetFollowCamera() const { return FollowCamera; }
@@ -75,6 +78,10 @@ protected:
 	/** The sword: Eclipse Fang (set in the constructor; a child Blueprint can give another definition). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
 	TObjectPtr<UVBWeaponComponent> WeaponComponent;
+
+	/** Stops, the sprint start, jumps, falls and landings: plays their recorded clips at the right moment. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Animation")
+	TObjectPtr<UVBLocomotionClipsComponent> LocomotionClips;
 
 	// --- Tuning ---
 
@@ -252,14 +259,14 @@ protected:
 	 * frame, a thirtieth of a second apart in the game's own time (the game's clock is stepped by hand meanwhile,
 	 * so the time a picture takes to save does not show as a jump). True while the strip is being taken.
 	 */
-	bool AutoRunStrip(const TCHAR* Name, bool bStart, int32 Slot);
+	bool AutoRunStrip(const TCHAR* Name, bool bStart, int32 Slot, int32 Every = 1);
 	/** Whether a picture can be taken now: not while the game's window is minimised (the engine stops with an error then). */
 	bool AutoRunCanShoot();
 	/** Asks for one picture by its file name, if one can be taken now. */
 	void AutoRunShoot(const FString& Name);
 	bool bAutoRunSaidNoPicture = false;
 	static constexpr int32 AutoRunStripFrames = 8;
-	int32 AutoRunStripFrame[4] = { 0, 0, 0, 0 };      // per strip: 0 not begun, 1..Frames being taken, above: done
+	int32 AutoRunStripFrame[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };      // per strip: 0 not begun, 1..Frames being taken, above: done
 	/**
 	 * The pilot's clock: the world's time, less the time the game spent compiling shaders before the test began.
 	 * A material met for the first time is drawn with the engine's grey stand-in until its shaders are ready, so
@@ -271,6 +278,10 @@ protected:
 	bool bAutoRunBegun = false;
 	/** AutoRun 14: walk, jog, turn round, sprint, stop on the open lane; each foot's planted phases are measured. */
 	void TickAutoGaitTest();
+	/** Mode 15: the changes of movement (sprint start, stops, jumps, landings, the roll), each measured. */
+	void TickAutoTransitionTest();
+	int32 AutoTransitionStep = 0;
+	float AutoTransitionTraceTime = 0.f;
 	int32 AutoFootCut = 0;
 	bool bAutoGaitLane = false;
 	float AutoGaitLaneY = 0.f;
@@ -343,7 +354,10 @@ protected:
 	struct FFootContacts
 	{
 		// The phase in progress.
-		float Low = BIG_NUMBER;                 // the planted height: how low the ball of the foot gets (above the capsule's bottom)
+		float Low = BIG_NUMBER;                 // the planted height: how low the ball of the foot got (above the capsule's bottom) in the last one to two seconds
+		float LowNow = BIG_NUMBER;              // ... in the second in progress
+		float LowBefore = BIG_NUMBER;           // ... in the second before it
+		float LowSecond = 0.f;                  // how much of the second in progress has passed
 		bool bDown = false;
 		float LastHeight = 0.f;                 // the height one frame earlier (for how fast the foot moves up or down)
 		TArray<FVector> Path;                   // where the ball of the foot was, one place a frame
@@ -363,10 +377,15 @@ protected:
 		int32 Strides = 0;
 		float StrideCm = 0.f;
 		float StrideSeconds = 0.f;
+		float AllSlidCm = 0.f;                  // the way the foot went over the ground while planted, his slow moments included (stops, starts)
+		float AllSeconds = 0.f;
+		int32 Contacts = 0;                     // touch-downs counted in AllSlidCm
+		float WorstWayCm = 0.f;                 // the single contact in which the foot went furthest over the ground
+		float WorstDriftCm = 0.f;               // the single contact that ended furthest from where it began
 		void ClearTotals()
 		{
-			Phases = Brief = Strides = 0;
-			PlantedSeconds = SlidCm = CoreSlidCm = AlongCm = BodyCm = StrideCm = StrideSeconds = 0.f;
+			Phases = Brief = Strides = Contacts = 0;
+			PlantedSeconds = SlidCm = CoreSlidCm = AlongCm = BodyCm = StrideCm = StrideSeconds = AllSlidCm = AllSeconds = WorstWayCm = WorstDriftCm = 0.f;
 		}
 	};
 	FFootContacts FootContacts[2];
