@@ -16,6 +16,22 @@
  ],
  "armature": "root",
  "bones": 453,
+ "detail": {
+  "uv": 1,
+  "channels": {
+   "r": "shade",
+   "g": "wear",
+   "b": "silver thread",
+   "a": "1 - stitching"
+  },
+  "coat": "T_Ren_OutfitOpen_CoatDetail.png",
+  "coat_slots": [
+   "Ren_Coat"
+  ],
+  "rest": "T_Ren_OutfitOpen_RestDetail.png",
+  "coat_texel_mm": 0.506,
+  "rest_texel_mm": 1.473
+ },
  "tails": {
   "prefix": "tail",
   "chains": 16,

@@ -65,6 +65,8 @@ from mathutils.interpolate import poly_3d_calc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import ren_outfit_maps as maps          # noqa: E402  (the atlas, the baked detail maps and the drawn embroidery)
 ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
@@ -185,6 +187,9 @@ if OPEN:        # matte, grainy leather and a midnight lining (the sheet: navy o
     MATERIALS.update({"Ren_Coat": ("#0F1013", 0.0, 0.62), "Ren_Lining": ("#15275F", 0.0, 0.50),
                       "Ren_Boots": ("#121114", 0.0, 0.55), "Ren_Gloves": ("#111013", 0.0, 0.58)})
 TINT = "--tint" in ARGV     # for finding faults only: every part in its own loud colour, to see which one comes through which
+# The open revision's maps of its own (Tools/Blender/ren_outfit_maps.py): a second set of texture coordinates and two
+# baked detail maps; the embroidery along the coat's edges is drawn into them as thread, not built as cord.
+DO_MAPS = OPEN and not TINT and "--no-maps" not in ARGV
 if TINT:
     MATERIALS.update({"Ren_Shirt": ("#FF2020", 0.0, 0.8), "Ren_Yoke": ("#FF20FF", 0.0, 0.8), "Ren_Trim": ("#FFE020", 0.0, 0.6),
                       "Ren_Welt": ("#101010", 0.0, 0.8),
@@ -1131,6 +1136,265 @@ def even_mesh(bm, size):
     return out
 
 
+def boot_lasts(shafts):
+    """The open revision's boot feet, each made the way a boot is: over a last.
+
+    A fitted leather combat boot: a sole whose outline is his foot's own (measured from above) with a rounded toe
+    cap ahead of his toes and a round heel; a low toe box; an instep that runs in one line from the front of the
+    ankle to the toe box; an upright heel counter; a welted sole with a low heel and a little toe spring. The upper
+    goes on up inside the shaft, so the shaft's lower edge lies on it like the seam of a boot's leg.
+
+    (Before, the foot was the hull of his bare foot pushed outward: a rounded lump, high over the toes.)
+
+    Each foot is a grid: lines from the ankle down to the sole, all round, so the leather has no fans or pleats."""
+    feet = Garment("BootFeet", prepare(bmesh.new()))
+    body_dl = body_bm.verts.layers.deform.verify()
+    shafts.bm.normal_update()
+    shaft_tree = BVHTree.FromBMesh(shafts.bm)
+    foot_tree = BVHTree.FromBMesh(body_bm)                      # his bare feet (the dressed shape wears the built shoes)
+    around, down = 80, 12               # lines round the foot; points down each from the shaft's edge to the sole
+    margin = 0.35                       # the sole's edge outside his foot: leather and a sock, no more
+    fit = 0.55                          # the leather over his foot: this far off his skin
+    toe_room, toe_box, toe_spring = 2.4, 3.0, 0.9
+    for s in "lr":
+        joint, ball = bone(f"foot_{s}"), bone(f"ball_{s}")
+        sign = 1.0 if X(joint) > 0.0 else -1.0
+        ahead = ball - joint
+        ahead = (ahead - UP * ahead.dot(UP)).normalized()
+        outer = LEFT * sign
+        outer = (outer - ahead * outer.dot(ahead)).normalized()
+        origin = joint - UP * (Z(joint) * CM)                  # on the ground under his ankle joint
+        z_joint = Z(joint)
+
+        def place(x, y, z):
+            """From cm: x toward his toes, y to the foot's outer side, z above the ground."""
+            return origin + ahead * (x * CM) + outer * (y * CM) + UP * (z * CM)
+
+        def flat(p):
+            d = p - origin
+            return d.dot(ahead) / CM, d.dot(outer) / CM
+
+        # His foot from above, in stations of one centimetre from heel to toes: how far it reaches to each side.
+        # Only its lower part, where it stands on the sole: higher up his ankle bones are wider than his heel.
+        lo, hi = {}, {}
+        for v in body_bm.verts:
+            if Z(v.co) < 4.5 and X(v.co) * sign > 0.0 and leg_weight(mains(v, body_dl)) > 0.5:
+                x, y = flat(v.co)
+                k = int(round(x))
+                lo[k], hi[k] = min(lo.get(k, y), y), max(hi.get(k, y), y)
+        if len(lo) < 12:
+            raise SystemExit(f"[RenOutfit] too little of his {s} foot to build a boot on ({len(lo)} stations)")
+        x_heel, x_toe = min(lo), max(lo)
+        x_ball = flat(ball)[0]
+        keys = list(range(x_heel, x_toe + 1))
+        for table in (lo, hi):
+            for k in keys:                                      # a station no point fell in: its neighbours'
+                if k not in table:
+                    table[k] = table[min(table, key=lambda j: abs(j - k))]
+            for _ in range(3):
+                even = {k: (table[max(k - 1, x_heel)] + 2.0 * table[k] + table[min(k + 1, x_toe)]) / 4.0 for k in keys}
+                table.update(even)
+
+        def measured(x):
+            x = min(max(x, x_heel + 0.0), x_toe + 0.0)
+            k = min(int(math.floor(x)), x_toe - 1)
+            t = x - k
+            return lerp(lo[k], lo[k + 1], t) - margin, lerp(hi[k], hi[k + 1], t) + margin
+
+        back, tip = x_heel - margin, x_toe + toe_room           # the boot's own length
+        heel_cap, toe_cap = back + 3.4, x_ball + 0.8            # where the round heel ends and the toe cap begins
+        lo_h, hi_h = measured(heel_cap)
+        lo_t, hi_t = measured(toe_cap)
+
+        def edge(x):
+            """The sole's outline at x: (inner side, outer side)."""
+            if x < heel_cap:
+                f = math.sqrt(max(0.0, 1.0 - ((heel_cap - x) / (heel_cap - back)) ** 2))
+                c, w = (lo_h + hi_h) / 2.0, (hi_h - lo_h) / 2.0
+                return c - w * f, c + w * f
+            if x > toe_cap:
+                u = min(1.0, (x - toe_cap) / (tip - toe_cap))
+                f = max(0.0, 1.0 - u ** 1.6) ** (1.0 / 1.6)     # an almond toe: it narrows from the ball on
+                c, w = (lo_t + hi_t) / 2.0 - 1.0 * u * u, (hi_t - lo_t) / 2.0      # the tip lies toward the big toe
+                return c - w * f, c + w * f
+            return measured(x)
+
+        # The outline as one closed line, then `around` points evenly along it.
+        steps = int((tip - back) / 0.2)
+        xs = [back + (tip - back) * i / steps for i in range(steps + 1)]
+        line = [(x, edge(x)[1]) for x in xs] + [(x, edge(x)[0]) for x in reversed(xs[1:-1])]
+        lengths = [0.0]
+        for i in range(len(line)):
+            a, b = line[i], line[(i + 1) % len(line)]
+            lengths.append(lengths[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        outline, k = [], 0
+        for i in range(around):
+            want = lengths[-1] * i / around
+            while lengths[k + 1] < want:
+                k += 1
+            t = (want - lengths[k]) / max(lengths[k + 1] - lengths[k], 1e-9)
+            a, b = line[k], line[(k + 1) % len(line)]
+            outline.append((lerp(a[0], b[0], t), lerp(a[1], b[1], t)))
+        for _ in range(4):              # a sole is cut in one sweep: no corner where his toe joints stand out
+            outline = [((outline[i - 1][0] + 2.0 * q[0] + outline[(i + 1) % around][0]) / 4.0,
+                        (outline[i - 1][1] + 2.0 * q[1] + outline[(i + 1) % around][1]) / 4.0) for i, q in enumerate(outline)]
+        middle = (sum(p[0] for p in outline) / around, sum(p[1] for p in outline) / around)
+
+        # The shaft's middle line at its lower edge: the lines of the grid fan out from it.
+        rim = [flat(v.co) for v in shafts.bm.verts if v.is_boundary and Z(v.co) < z_joint + 1.5 and X(v.co) * sign > 0.0]
+        if len(rim) < 8:
+            raise SystemExit(f"[RenOutfit] the {s} boot's shaft has no lower edge to set the foot under")
+        axis = (sum(p[0] for p in rim) / len(rim), sum(p[1] for p in rim) / len(rim))
+        z_edge, z_top = z_joint + 0.15, z_joint + 4.0           # the shaft's lower edge; how far up inside it the foot goes
+
+        def shaft_radius(direction, z):
+            hit, _, _, dist = shaft_tree.ray_cast(place(axis[0], axis[1], z), ahead * direction[0] + outer * direction[1], 30.0 * CM)
+            return None if hit is None else dist / CM
+
+        def spring(x):                  # the sole turns up a little under the toes
+            return toe_spring * smoothstep(toe_cap - 1.5, tip, x) ** 2
+
+        arch = (heel_cap + 3.2, x_ball - 2.0)                   # between the heel and the ball the sole is cut away underneath
+
+        def underside(x):
+            notch = smoothstep(arch[0], arch[0] + 0.8, x) * (1.0 - smoothstep(arch[1] - 3.5, arch[1], x))
+            return -1.0 + spring(x) + 2.0 * notch               # (the sole sits a centimetre into the floor: under his feet)
+
+        def box(x):                     # how high the leather stands upright on the sole: lower round the toe
+            return toe_box * (1.0 - 0.3 * smoothstep(toe_cap, tip - 1.0, x))
+
+        rings = [[] for _ in range(2 + down + 6)]
+        misses = 0
+        for i, (x, y) in enumerate(outline):
+            away = (x - axis[0], y - axis[1])
+            reach = math.hypot(*away)
+            away = (away[0] / reach, away[1] / reach)
+            before, after = outline[i - 1], outline[(i + 1) % around]
+            run = (after[0] - before[0], after[1] - before[1])
+            out = (run[1], -run[0])                             # square to the outline, away from the foot's middle
+            size = math.hypot(*out)
+            out = (out[0] / size, out[1] / size)
+            if out[0] * (x - middle[0]) + out[1] * (y - middle[1]) < 0.0:
+                out = (-out[0], -out[1])
+            r_top, r_edge = shaft_radius(away, z_top), shaft_radius(away, z_edge)
+            if r_top is None or r_edge is None:
+                misses += 1
+                r_top, r_edge = r_top or 5.5, r_edge or 5.5
+            welt = SOLE_TOP + spring(x)
+
+            def on_line(r, z):
+                return place(axis[0] + away[0] * r, axis[1] + away[1] * r, z)
+            # Inside the shaft: up, just inside its leather.
+            profile = [on_line(r_top - 0.4, z_top), on_line(r_edge - 0.25, z_edge)]
+            # From the shaft's edge to the sole: one curve. It leaves along the instep and comes down upright onto
+            # the sole, a toe box's height above it: over the toes that is a low rounded cap, at the heel a wall.
+            p0 = (r_edge - 0.25, z_edge)
+            p3 = (reach, welt)
+            # (A long line, over the toes, keeps the toe box's height further out: the toe is full, not a wedge.)
+            far = 0.375 + 0.3 * smoothstep(8.0, 16.0, p3[0] - p0[0])
+            p1 = (p0[0] + far * (p3[0] - p0[0]), p0[1] - 0.85 * max(p0[1] - welt - box(x), 0.0))
+            p2 = (reach - 0.25, welt + box(x))                  # (leaning in a little: a boot's side is not a wall)
+            for j in range(1, down + 1):
+                t = j / down
+                t = t * t * (3.0 - 2.0 * t) * 0.35 + t * 0.65   # a little closer together at both ends
+                a, b, c, d = (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3
+                profile.append(on_line(a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]))
+            # The sole: a narrow ledge (the welt), a wall with rounded edges, the underside.
+            under = underside(x)
+            for lip, z in ((0.3, welt - 0.03), (0.4, welt - 0.2), (0.4, (welt + under) / 2.0), (0.34, under + 0.18), (0.16, under), (-1.2, under)):
+                profile.append(place(x + out[0] * lip, y + out[1] * lip, z))
+            for j, point in enumerate(profile):
+                rings[j].append(feet.new_vert(point, weights_at(point)))
+        first_sole = 2 + down                                   # the ring the welt's ledge starts on
+        for j in range(len(rings) - 1):
+            for i in range(around):
+                k = (i + 1) % around
+                quad = [rings[j][i], rings[j][k], rings[j + 1][k], rings[j + 1][i]]
+                centre = sum((v.co for v in quad), Vector((0.0, 0.0, 0.0))) / 4.0
+                inside = place(*flat(centre), 2.4)
+                x_c = flat(centre)[0]
+                inside = place(min(max(x_c, back + 3.0), tip - 3.0), sum(edge(min(max(x_c, back + 3.0), tip - 3.0))) / 2.0, 2.4)
+                if (quad[1].co - quad[0].co).cross(quad[2].co - quad[0].co).dot(centre - inside) < 0.0:
+                    quad.reverse()
+                face = feet.bm.faces.new(quad)
+                face.material_index = 1 if j >= first_sole - 1 else 0
+        cap = list(rings[-1])
+        centre = sum((v.co for v in cap), Vector((0.0, 0.0, 0.0))) / around
+        if (cap[1].co - cap[0].co).cross(cap[2].co - cap[0].co).dot(-UP) < 0.0:
+            cap.reverse()
+        feet.bm.faces.new(cap).material_index = 1               # the underside, in the floor
+        # The leather lies on his foot. Each point of the upper looks out from the foot's middle line (from above
+        # the heel to the ball): where that look leaves his skin, the leather is, `fit` further out. So the ankle
+        # bones, the heel and the instep are his own. Not ahead of the ball (a boot's toe is the last's, not his
+        # toes'), and less and less toward the sole, whose outline stands.
+        mid_h, mid_b = sum(measured(x_heel + 3.5)) / 2.0, sum(measured(x_ball)) / 2.0
+        line_a, line_b = place(x_heel + 3.5, mid_h, 3.0), place(x_ball, mid_b, 2.6)
+        along = line_b - line_a
+        rows = range(2, first_sole - 1)
+        seen = {}                       # (ring, line): where it looks from, which way, how far out it is, how far it should be
+        for j in rows:
+            for i, v in enumerate(rings[j]):
+                t = min(max((v.co - line_a).dot(along) / along.length_squared, 0.0), 1.0)
+                centre = line_a + along * t
+                look = v.co - centre
+                now = look.length
+                if now < 1e-6:
+                    continue
+                look /= now
+                hit, _, _, dist = foot_tree.ray_cast(centre, look, 30.0 * CM)
+                if hit is None:
+                    continue
+                # The last time the look leaves his skin within reach (it may pass a fold of the ankle first).
+                while True:
+                    more, _, _, further = foot_tree.ray_cast(hit + look * (0.05 * CM), look, 30.0 * CM)
+                    if more is None or dist + further > now + 3.0 * CM:
+                        break
+                    hit, dist = more, dist + 0.05 * CM + further
+                seen[(j, i)] = (centre, look, now, (dist - now) / CM + fit)
+        # Leather does not go into the hollows of a foot (between tendons, behind the ankle bones, between the
+        # roots of the toes): each point takes the highest of what the points round it ask for, then all are evened.
+        ask = {key: value[3] for key, value in seen.items()}
+        for step in ("bridge", "even", "even"):
+            new_ask = {}
+            for (j, i), own in ask.items():
+                if step == "bridge":
+                    new_ask[(j, i)] = max(ask.get((j + dj, (i + di) % around), own) for dj in (-1, 0, 1) for di in (-2, -1, 0, 1, 2))
+                else:
+                    new_ask[(j, i)] = sum(ask.get((j + dj, (i + di) % around), own) * w for dj, di, w in
+                                         ((0, 0, 4.0), (0, -1, 2.0), (0, 1, 2.0), (-1, 0, 2.0), (1, 0, 2.0),
+                                          (-1, -1, 1.0), (-1, 1, 1.0), (1, -1, 1.0), (1, 1, 1.0))) / 16.0
+            ask = new_ask
+        changes = []
+        for (j, i), (centre, look, now, _) in seen.items():
+            v = rings[j][i]
+            share = (min(1.0, (j - 1) / 2.0) * min(1.0, (first_sole - 1 - j) / 3.0)
+                     * (1.0 - smoothstep(x_ball - 3.0, x_ball + 3.0, flat(v.co)[0])))
+            if share > 0.0:
+                v.co = centre + look * (now + share * ask[(j, i)] * CM)
+                changes.append(share * ask[(j, i)])
+        upper = [v for j in rows for v in rings[j]]
+        for _ in range(2):
+            bmesh.ops.smooth_vert(feet.bm, verts=upper, factor=0.3, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        log(f"boot {s}: {len(changes)} of {len(upper)} points of the upper laid on his foot, {fit} cm off his skin "
+            f"(they moved {min(changes, default=0.0):+.1f} to {max(changes, default=0.0):+.1f} cm, on average {sum(changes) / max(len(changes), 1):+.1f})")
+        # What still lies in his foot after the evening (his toes need not fit: his body is not drawn).
+        feet.bm.normal_update()
+        pushed, most = 0, 0.0
+        for v in upper:
+            if flat(v.co)[0] > x_ball + 1.0:
+                continue
+            loc, nrm, _, dist = foot_tree.find_nearest(v.co)
+            if loc is not None and dist < 4.0 * CM and nrm.dot(v.normal) > 0.2 and (v.co - loc).dot(nrm) < 0.3 * CM:
+                most = max(most, 0.3 - (v.co - loc).dot(nrm) / CM)
+                v.co = loc + nrm * (0.3 * CM)
+                pushed += 1
+        log(f"boot {s}: {tip - back:.1f} cm long (his foot {x_toe - x_heel:.0f}), {max(edge(x)[1] - edge(x)[0] for x in xs):.1f} cm wide at the ball; "
+            f"toe box {toe_box} cm, toe spring {toe_spring} cm; ankle joint {z_joint:.1f} cm up; "
+            f"{pushed} of {len(upper)} points moved out to clear his foot (by up to {most:.1f} cm)"
+            + (f"; {misses} lines found no shaft above them" if misses else ""))
+    return feet
+
+
 def build_boots():
     """Returns (the shafts, the feet): two garments, so a strap round the ankle finds only the shaft."""
     ankle = Z(bone("foot_l")) + 4.0
@@ -1139,11 +1403,19 @@ def build_boots():
     low = g.cut(at(0, 0, ankle - 4.0), UP, lambda c, m: leg_weight(m) > 0.5)     # well down over the foot: no gap when the ankle bends
     g.keep(lambda c, m: leg_weight(m) > 0.5 and g.side(top, c) < 0.0 and g.side(low, c) > 0.0)
     shaft = lambda v: smoothstep(10.0, 18.0, Z(v.co))
-    g.shell(lambda v: lerp(BOOT_FOOT_OFF + 0.5, BOOT_SHAFT_OFF, shaft(v)), smooth=6,
-            least=lambda v: lerp(BOOT_FOOT_OFF + 0.3, BOOT_SHAFT_OFF * 0.8, shaft(v)))
+    if OPEN:
+        # Fitted: close at the ankle, a little easier up the calf (the trousers are thin inside the shaft).
+        calf = lambda v: smoothstep(12.0, BOOT_TOP, Z(v.co))
+        g.shell(lambda v: lerp(1.05, 1.6, calf(v)), smooth=6, least=lambda v: lerp(0.85, 1.2, calf(v)))
+    else:
+        g.shell(lambda v: lerp(BOOT_FOOT_OFF + 0.5, BOOT_SHAFT_OFF, shaft(v)), smooth=6,
+                least=lambda v: lerp(BOOT_FOOT_OFF + 0.3, BOOT_SHAFT_OFF * 0.8, shaft(v)))
     left = g.cover(skin_points(lambda c, m: leg_weight(m) > 0.5 and ankle < Z(c) < BOOT_TOP - 1.5), 0.5)
+    if OPEN:
+        log(f"boots: {left} skin points left uncovered by the shafts")
+        return g, boot_lasts(g)
 
-    # The foot: the hull of his foot pushed outward, open at the top (the shaft comes down over it).
+    # The closed revision's foot: the hull of his foot pushed outward, open at the top (the shaft comes down over it).
     feet = Garment("BootFeet", prepare(bmesh.new()))
     body_dl = body_bm.verts.layers.deform.verify()
     tapers = []
@@ -2163,11 +2435,77 @@ class Extras:
         return make_object("Extras", self.bm, slots)
 
 
+# ---------------------------------------------------------------- the preview's studio (not saved in the .blend)
+def studio():
+    """Lights, a grey room and the renderer for the previews. His body and the clothes he was built with are not
+    drawn, as in the game (the outfit covers all of him; only his head shows)."""
+    if built is not None:
+        built.hide_render = True
+    body.hide_render = True
+    to_world = body.matrix_world
+    upright = to_world.to_3x3().normalized()
+    for lname, energy, size, colour, where in (
+        ("Key", 230.0, 3.0, (1.0, 0.97, 0.92), (-2.2, 3.0, 2.6)),
+        ("Fill", 90.0, 4.0, (0.75, 0.85, 1.0), (2.8, 2.4, 1.0)),
+        ("RimL", 280.0, 2.0, (0.6, 0.75, 1.0), (2.0, -2.6, 2.2)),
+        ("RimR", 200.0, 2.0, (0.8, 0.85, 1.0), (-2.4, -2.4, 1.6)),
+    ):
+        light = bpy.data.lights.new(lname, type="AREA")
+        light.energy, light.size, light.color = energy, size, colour
+        lo = bpy.data.objects.new(lname, light)
+        lo.location = upright @ (LEFT * where[0] + FWD * where[1] + UP * where[2]) + to_world @ at(0, 0, 0)
+        lo.rotation_euler = (to_world @ at(0, 0, 100.0) - lo.location).to_track_quat("-Z", "Y").to_euler()
+        scene.collection.objects.link(lo)
+    world = bpy.data.worlds.new("PreviewWorld")
+    scene.world = world
+    if world.node_tree is None:
+        world.use_nodes = True
+    bg = next((n for n in world.node_tree.nodes if n.type == "BACKGROUND"), None)
+    if bg:
+        bg.inputs["Color"].default_value = (0.30, 0.31, 0.34, 1.0)
+        bg.inputs["Strength"].default_value = 1.0
+    scene.render.engine = "BLENDER_EEVEE"
+    scene.eevee.taa_render_samples = 96
+    scene.render.resolution_x, scene.render.resolution_y = 900, 1500
+
+
+def render(name, turn, look_z=96.0, distance=4.4, lens=70.0, look=None, rise=0.0):
+    """One preview picture. turn: where the camera stands, round him (0 in front of him); look_z: the height it
+    looks at, on his middle line, or look: a point of the mesh; rise: how far above that the camera stands (m)."""
+    to_world = body.matrix_world
+    upright = to_world.to_3x3().normalized()
+    cam_data = bpy.data.cameras.new(name)
+    cam_data.lens = lens
+    cam = bpy.data.objects.new(name, cam_data)
+    target = to_world @ at(0.0, 0.0, look_z) if look is None else to_world @ look
+    cam.location = (target + (upright @ (LEFT * math.sin(turn) + FWD * math.cos(turn))).normalized() * distance
+                    + (upright @ UP).normalized() * rise)
+    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    scene.render.filepath = os.path.join(OUT_DIR, f"{STEM}_{name}.png")
+    bpy.ops.render.render(write_still=True)
+    log(f"rendered {name}")
+
+
 # ---------------------------------------------------------------- build
 trousers_g = build_trousers()
 if not OPEN:
     trousers = trousers_g.to_object(["Ren_Trousers"])
 boots_g, feet_g = build_boots()
+if "--boots-only" in ARGV:      # for shaping the boots: as far as the boots, four pictures of them, nothing saved
+    for _made in (boots_g.to_object(["Ren_Boots"]), feet_g.to_object(["Ren_Boots", "Ren_Sole"]), trousers_g.to_object(["Ren_Trousers"])):
+        for _face in _made.data.polygons:       # as the finished outfit is shaded
+            _face.use_smooth = True
+    os.makedirs(OUT_DIR, exist_ok=True)
+    studio()
+    _foot = bone("ball_l") - UP * (Z(bone("ball_l")) * CM)
+    render("Boots", -0.6, look_z=22.0, distance=1.7)
+    render("BootSide", math.pi / 2.0, distance=1.35, look=_foot + UP * (11.0 * CM) - FWD * (7.0 * CM))
+    render("BootFront", 0.35, distance=1.2, look=_foot + UP * (9.0 * CM), rise=0.3)
+    render("BootInside", -math.pi / 2.0 + 0.5, distance=1.35, look=_foot + UP * (11.0 * CM) - FWD * (7.0 * CM), rise=0.15)
+    render("BootTop", 0.02, distance=1.2, look=_foot + UP * (4.0 * CM) - FWD * (6.0 * CM), rise=1.15)
+    raise SystemExit(0)
 gloves_g, gloves = build_gloves()
 coat_g = build_coat()
 shirt_g = build_shirt_open() if OPEN else build_shirt()
@@ -2229,12 +2567,14 @@ if OPEN:
         extras.button(co + away * (0.45 * CM), away, 1.0, 0.3, weights, 1)
 
     # Seams, as a tailor's raised welts in the coat's own leather: down each side, and where each sleeve is set in.
+    WELTS = []          # where each lies: (points, closed); a row of stitches is drawn either side of it
     def welt(name, garment, point, normal, where, near=None):
         points, closed = extras.section(garment, point, normal, where, near)
         if len(points) < 6:
             log(f"seam {name}: found too little coat to lie on; left out")
             return 0
         extras.cord(points, closed, 0.34, 0.07, 4)
+        WELTS.append((points, closed))
         return 1
     _armpit = Z(bone("upperarm_l")) - 14.0
     _seams = 0
@@ -2268,6 +2608,8 @@ else:
     bound = extras.binding(coat_g, BINDING, 0.22, 2, thickness=COAT_THICK,
                            where=lambda p: Z(p) < WAIST + 30.0 or abs((p - NECK_AT).dot(NECK_DIR)) > 0.3 * CM)
 extras.binding(boots_g, 1.6, 0.25, 0, where=lambda p: Z(p) > BOOT_TOP - 3.0)
+if OPEN:        # where the shaft meets the foot: a stitched-down edge, not a cut one
+    extras.binding(boots_g, 0.9, 0.18, 0, where=lambda p: Z(p) < Z(bone("foot_l")) + 2.5)
 extras.binding(gloves_g, 1.0, 0.15, 0)
 if not OPEN:
     extras.binding(shirt_g, 0.45, 0.06, 2, where=lambda p: (p - NECK_AT).dot(NECK_DIR) > (SHIRT_NECK - 0.8) * CM)   # a silver thread
@@ -2503,12 +2845,55 @@ if EMBROIDERY:
         _laid += embroider(_cloth, eclipse_mark(False), at(-9.5, SPINE_Y, Z(NECK_AT) - 15.0), LEFT, UP, FWD, 0.5, CORD * 0.6)
     _arches = 0
     # The band of arches: round each sheet of the tails (the closed coat's two halves, the open coat's four tails).
-    for _near in (TAIL_PANELS if OPEN else [at(_side * 18.0, HIP_Y, HEM + BAND_TOP) for _side in (-1.0, 1.0)]):
+    # Not where the open coat's edges are embroidered with drawn thread instead (DO_MAPS, below).
+    for _near in ([] if DO_MAPS else TAIL_PANELS if OPEN else [at(_side * 18.0, HIP_Y, HEM + BAND_TOP) for _side in (-1.0, 1.0)]):
         _length, _count = hem_band(_cloth, _near)
         _laid += _length
         _arches += _count
     log(f"embroidery: {_laid:.0f} cm of silver cord; the mark on the back at {_scale:.2f} of its drawn size "
         f"({23.2 * _scale:.0f} x {30.8 * _scale:.0f} cm); {_arches} arches round the hem")
+
+# ---------------------------------------------------------------- embroidery drawn as thread (the open coat's maps)
+THREADS, SEAM_STITCHES = [], []         # lines on the coat's leather: [(places, half widths in cm)], for the detail map
+if DO_MAPS:
+    _tree = BVHTree.FromBMesh(coat_g.bm)
+    _lapel_foot = min(Z(v.co) for v in lapels_g.bm.verts) - 1.0        # the front edges' vine stays below the lapels
+    _told = defaultdict(list)
+    for _guide in maps.edge_guides(coat_g.bm, order_chains, CM, trim=1.4):
+        _points = _guide["points"]
+        _length = _guide["s"][-1]
+        _zs = [Z(p) for p in _points]
+        _mid = sum(_points, Vector((0.0, 0.0, 0.0))) / len(_points)
+        if min((_mid - ARM[_s]["hand"]).length for _s in "lr") < 16.0 * CM:
+            # A sleeve's end: a smaller vine all the way round the forearm.
+            _kind, _lines = "sleeve end", maps.vine(_length, closed=_guide["closed"], scale=0.8)
+        elif Z(_mid) > Z(NECK_AT) + 3.0:
+            # The collar's top edge: a small vine round the back and sides of the neck, an eclipse at the back. It
+            # keeps off the two front points, where the collar is too low to hold it.
+            _back = min(range(len(_points)), key=lambda i: abs(X(_points[i])) + (0.0 if Y(_points[i]) < Y(NECK_CENTRE) else 100.0))
+            _kind, _lines = "collar", maps.vine(_length, scale=0.7, medallion=_guide["s"][_back], inset=(9.0, 9.0))
+        elif max(_zs) < HEM + 6.0:
+            # A tail's hem: the vine from its front corner to its back one, an eclipse in the middle.
+            if Y(_points[0]) < Y(_points[-1]):
+                _guide = maps.turned(_guide)
+            _kind, _lines = "hem", maps.vine(_length, medallion=_length / 2.0)
+        elif Y(_mid) > HIP_Y + 5.0:
+            # A front edge: the vine grows up it, from above the hem's own band to the foot of the lapel.
+            if _zs[0] > _zs[-1]:
+                _guide, _zs = maps.turned(_guide), _zs[::-1]
+            _top = next((_guide["s"][i] for i, z in enumerate(_zs) if z > _lapel_foot), _length)
+            _kind, _lines = "front edge", maps.vine(_length, inset=(5.6 if _zs[0] < HEM + 6.0 else 0.0, _length - _top))
+        else:
+            _kind, _lines = "slit", maps.plain_line(_length)            # the side slits and the back vent: one line
+        _lines = _lines + maps.stitches(_length, 1.05)                  # a row of stitches just inside the binding
+        THREADS += maps.lay_strokes(_guide, _lines, _tree, CM)
+        _told[_kind].append(_length)
+    for _points, _closed in WELTS:
+        SEAM_STITCHES += maps.stitch_rows([p[0] for p in _points], [p[1] for p in _points], _closed, (-0.42, 0.42), CM, _tree)
+    log("drawn thread: " + "; ".join(f"{len(v)} x {kind} ({', '.join(f'{x:.0f}' for x in sorted(v))} cm)" for kind, v in sorted(_told.items()))
+        + f"; {len(THREADS)} lines of silver thread; {len(SEAM_STITCHES)} stitches beside {len(WELTS)} seams")
+    if not {"hem", "front edge", "sleeve end", "collar"} <= set(_told):
+        raise SystemExit("[RenOutfit] the embroidery did not find all of the coat's edges: " + ", ".join(sorted(_told)))
 
 extras_obj = extras.to_object(EXTRA_SLOTS)
 boots = boots_g.to_object(["Ren_Boots"])
@@ -2692,8 +3077,15 @@ for poly in outfit.data.polygons:
 log(f"outfit: {len(outfit.data.vertices)} verts, {len(outfit.data.polygons)} faces, "
     f"most bones on one vertex before trimming: {most}; faces by material: {dict(faces_of)}")
 
-# ---------------------------------------------------------------- export
+# ---------------------------------------------------------------- the outfit's own maps
 os.makedirs(OUT_DIR, exist_ok=True)
+DETAIL = None
+if DO_MAPS:
+    maps.make_atlas(outfit, {"Ren_Coat"})
+    DETAIL = maps.bake(outfit, {"Ren_Coat"}, THREADS, SEAM_STITCHES, CM, OUT_DIR, STEM,
+                       hidden=[o for o in (body, built) if o is not None])       # in the game neither is drawn
+
+# ---------------------------------------------------------------- export
 # Unreal wrote the skeleton's top bone ("root") as the armature object; it goes back out as the top bone.
 bpy.ops.object.select_all(action="DESELECT")
 outfit.select_set(True)
@@ -2706,11 +3098,20 @@ bpy.ops.export_scene.fbx(
 with open(os.path.join(OUT_DIR, STEM + ".json"), "w", encoding="utf-8") as handle:
     json.dump({"revision": REVISION, "uv_per_cm": 1.0 / UV_SPAN, "slots": [m.name for m in outfit.data.materials],
                "armature": arm.name, "bones": len(BONES),
+               # The second set of texture coordinates (index 1) and the two maps laid out on it; which map a
+               # material reads: the coat's for the slots named, the other for all the rest.
+               "detail": None if DETAIL is None else {
+                   "uv": 1, "channels": {"r": "shade", "g": "wear", "b": "silver thread", "a": "1 - stitching"},
+                   "coat": os.path.basename(DETAIL["coat"].filepath_raw), "coat_slots": ["Ren_Coat"],
+                   "rest": os.path.basename(DETAIL["rest"].filepath_raw),
+                   "coat_texel_mm": DETAIL["coat_texel_mm"], "rest_texel_mm": DETAIL["rest_texel_mm"]},
                "tails": {"prefix": TAIL_PREFIX, "chains": len(TAILS), "links": TAIL_LINKS,
                          "length": round(sum((t["points"][-1] - t["points"][0]).length for t in TAILS) / len(TAILS) / CM, 1),
                          "gap": TAIL_GAP,
                          "legs": [{"from": r["names"][0], "to": r["names"][1], "radius_from": r["radii"][0],
                                    "radius_to": r["radii"][1]} for r in LEG_RODS]}}, handle, indent=1)
+if DETAIL is not None:      # after the export: the FBX carries no materials of ours, only their names
+    maps.show(outfit, DETAIL, {"Ren_Coat"})
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, STEM + ".blend"))
 log(f"exported to {OUT_DIR}")
 
@@ -2731,51 +3132,7 @@ def turn_bone(name, axis, degrees):
 
 
 if DO_RENDER:
-    if built is not None:       # in the game the outfit replaces the clothes he was built with
-        built.hide_render = True
-    body.hide_render = True     # and his body is not drawn: the outfit covers all of it (only the head shows)
-    to_world = body.matrix_world
-    upright = to_world.to_3x3().normalized()
-
-    def world_point(x, y, z):
-        return to_world @ at(x, y, z)
-
-    def render(name, turn, look_z=96.0, distance=4.4, lens=70.0):
-        cam_data = bpy.data.cameras.new(name)
-        cam_data.lens = lens
-        cam = bpy.data.objects.new(name, cam_data)
-        target = world_point(0.0, 0.0, look_z)
-        cam.location = target + (upright @ (LEFT * math.sin(turn) + FWD * math.cos(turn))).normalized() * distance
-        cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
-        scene.collection.objects.link(cam)
-        scene.camera = cam
-        scene.render.filepath = os.path.join(OUT_DIR, f"{STEM}_{name}.png")
-        bpy.ops.render.render(write_still=True)
-        log(f"rendered {name}")
-
-    for lname, energy, size, colour, where in (
-        ("Key", 230.0, 3.0, (1.0, 0.97, 0.92), (-2.2, 3.0, 2.6)),
-        ("Fill", 90.0, 4.0, (0.75, 0.85, 1.0), (2.8, 2.4, 1.0)),
-        ("RimL", 280.0, 2.0, (0.6, 0.75, 1.0), (2.0, -2.6, 2.2)),
-        ("RimR", 200.0, 2.0, (0.8, 0.85, 1.0), (-2.4, -2.4, 1.6)),
-    ):
-        light = bpy.data.lights.new(lname, type="AREA")
-        light.energy, light.size, light.color = energy, size, colour
-        lo = bpy.data.objects.new(lname, light)
-        lo.location = upright @ (LEFT * where[0] + FWD * where[1] + UP * where[2]) + world_point(0, 0, 0)
-        lo.rotation_euler = (world_point(0, 0, 100.0) - lo.location).to_track_quat("-Z", "Y").to_euler()
-        scene.collection.objects.link(lo)
-    world = bpy.data.worlds.new("PreviewWorld")
-    scene.world = world
-    if world.node_tree is None:
-        world.use_nodes = True
-    bg = next((n for n in world.node_tree.nodes if n.type == "BACKGROUND"), None)
-    if bg:
-        bg.inputs["Color"].default_value = (0.30, 0.31, 0.34, 1.0)
-        bg.inputs["Strength"].default_value = 1.0
-    scene.render.engine = "BLENDER_EEVEE"
-    scene.eevee.taa_render_samples = 96
-    scene.render.resolution_x, scene.render.resolution_y = 900, 1500
+    studio()
     render("Front", 0.0)
     render("Back", math.pi)
     render("Side", math.pi / 2.0)
@@ -2784,6 +3141,11 @@ if DO_RENDER:
     render("Neck", 0.35, look_z=160.0, distance=0.95)
     render("Shoulder", -1.2, look_z=150.0, distance=1.4)
     render("Boots", -0.6, look_z=22.0, distance=1.7)
+    if DO_MAPS:         # the drawn embroidery, from close by
+        render("Thread_Hem", 0.55, look_z=38.0, distance=1.25)
+        render("Thread_Front", 0.3, look_z=88.0, distance=1.25)
+        render("Thread_Collar", math.pi - 0.45, look_z=152.0, distance=0.95)
+        render("Thread_Sleeve", 0.9, distance=0.8, look=ARM["l"]["hand"] - ARM["l"]["dir"] * (6.0 * CM))
     if OPEN:
         render("Chest", 0.25, look_z=132.0, distance=1.9)
         # As he stands in the game, arms down (he was built with them held out): how the shoulders and sleeves sit.
