@@ -1,0 +1,60 @@
+VAULTBORN — LOCOMOTION COMPLETION AND PHYSICS VERIFICATION
+
+Continue from commit 137ecaa.
+
+Preserve all existing improvements and existing gameplay systems.
+Do not restart the project or rebuild working systems unnecessarily.
+
+PHASE 1 — COMPLETE LOCOMOTION
+
+The latest measurements show 17–50 cm of sliding during
+starts, stops and turns.
+
+- Connect the existing transition animation clips.
+- Implement natural acceleration and deceleration.
+- Implement 90-degree and 180-degree pivot animations.
+- Implement foot planting and foot locking during transitions.
+- Add natural pelvis movement, weight shifting and body lean.
+- Improve transitions between walking, jogging and Shift sprinting.
+- Preserve responsive player controls.
+- Eliminate visible snapping between animation states.
+
+PHASE 2 — VERIFY CHARACTER LIFE
+
+- Run test mode 13.
+- Verify blinking, eye movement and breathing in motion.
+- Verify coat physics with scabbard blockers enabled and disabled.
+- Check clothing penetration during movement and turning.
+- Capture visual evidence for each comparison.
+
+PHASE 3 — PARKOUR REGRESSION TESTING
+
+- Test sprinting, jumping, vaulting and wall running.
+- Verify foot contact against walls.
+- Verify full-body rotation and natural weight transfer.
+- Inspect the eight traversal animations that retain the old lag.
+- Correct confirmed retargeting problems without breaking
+  existing traversal behavior.
+
+PHASE 4 — FIX AUTOMATED TESTING
+
+- Fix run_auto_safe.ps1 so unsuccessful tests return failure.
+- Add screenshot sequences for starts, braking and pivots.
+- Run telemetry and rendered capture passes separately.
+- Respect the existing memory safety limits.
+- Never report an unexecuted test as passed.
+
+ACCEPTANCE TARGETS
+
+- Steady locomotion foot sliding below 3% per foot.
+- Target transition foot drift below 5 cm per planted contact.
+- No visible animation snapping.
+- No unacceptable clothing or weapon penetration.
+- No regression in parkour or combat.
+- Successful Unreal Engine compilation.
+
+Save before-and-after screenshots, measurements, remaining
+issues and actual test results in Docs/VisualOverhaul/.
+
+Implement the changes and verify them in Unreal Engine.
+Do not stop after writing an investigation or documentation.
