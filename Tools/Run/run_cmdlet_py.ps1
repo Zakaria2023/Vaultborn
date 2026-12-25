@@ -1,4 +1,4 @@
-param([string]$Script, [string]$Log = "VBCmdlet.log", [int]$MaxSeconds = 900, [double]$MinFreeCommitGB = 2.0, [double]$NeedFreeCommitGB = 3.5, [switch]$Render, [int]$Cores = 3)
+param([string]$Script, [string]$Log = "VBCmdlet.log", [int]$MaxSeconds = 900, [double]$MinFreeCommitGB = 2.0, [double]$NeedFreeCommitGB = 3.5, [switch]$Render, [int]$Cores = 3, [string]$Project = "")
 # Runs one Unreal Python script in the low-memory command mode (decision D-028): the Python commandlet, no sound,
 # and no graphics device unless -Render is given. About 2.2 to 2.4 GB instead of the editor's 10 GB and more.
 # Watches the PC's free memory twice a second and stops ITS OWN process when it falls under the floor, so other
@@ -9,7 +9,9 @@ $exe = "D:\work\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
 $free0 = (Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory / 1MB
 if ($free0 -lt $NeedFreeCommitGB) { "not started: free commit {0:N1} GB is under {1:N1} GB" -f $free0, $NeedFreeCommitGB; exit 2 }
 if (Get-Process -Name "UnrealEditor*" -ErrorAction SilentlyContinue) { "not started: an Unreal process is already running"; exit 3 }
-$uproject = (Join-Path $proj "Vaultborn.uproject") -replace '\\', '/'
+# -Project: another project's .uproject file (the Game Animation Sample, for gasp_export_anims.py). Its log is
+# written to that project's Saved\Logs folder.
+$uproject = $(if ($Project) { $Project } else { Join-Path $proj "Vaultborn.uproject" }) -replace '\\', '/'
 $runArgs = @("`"$uproject`"", '-run=pythonscript', "-Script=`"$Script`"", '-unattended', '-nosplash', $(if ($Render) { '-AllowCommandletRendering' } else { '-nullrhi' }), '-nosound', "-corelimit=$Cores", "-log=$Log")
 $p = Start-Process -FilePath $exe -ArgumentList $runArgs -PassThru -WindowStyle Hidden
 $start = Get-Date; $peak = 0.0; $low = 999.0; $guard = $false

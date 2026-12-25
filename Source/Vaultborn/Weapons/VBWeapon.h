@@ -19,6 +19,16 @@ class UStaticMeshComponent;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FVBWeaponFormChangedNative, EVBWeaponForm);
 
+/** One stretch of the scabbard: a flat rod, in the space of the part the scabbard is. */
+struct FVBScabbardRod
+{
+	FVector From = FVector::ZeroVector;     // along its middle
+	FVector To = FVector::ZeroVector;
+	FVector Wide = FVector::RightVector;    // the direction of its wider side
+	float HalfWide = 0.f;                   // cm
+	float HalfThin = 0.f;
+};
+
 UCLASS()
 class VAULTBORN_API AVBWeapon : public AActor
 {
@@ -51,6 +61,13 @@ public:
 	FVBWeaponFormChangedNative OnFormChanged;
 
 	UStaticMeshComponent* GetBlade() const { return Blade; }
+
+	/**
+	 * The scabbard on the carrier's body as flat rods, one after the other along it (it is curved, and far wider
+	 * than it is thick): the part it is, and the rods in that part's own space. For what must stay clear of it (the
+	 * coat's tails). False without a scabbard.
+	 */
+	bool GetScabbardRods(const USceneComponent*& OutPart, TArray<FVBScabbardRod>& OutRods) const;
 
 	/** How far the ribbon's free end has swung away from hanging straight down, in degrees. 0 without a ribbon. */
 	float GetRibbonLean() const;

@@ -9,6 +9,15 @@
 #include "ReferenceSkeleton.h"
 #include "Vaultborn.h"
 
+namespace VBCoatCVars
+{
+	static int32 CarriedBlockers = 1;
+	static FAutoConsoleVariableRef CVarCarriedBlockers(
+		TEXT("vb.Coat.CarriedBlockers"), CarriedBlockers,
+		TEXT("1 = the coat's tails are kept off what he carries at his hip (the scabbard). 0 = they are not; how close they come is still measured (for comparing in tests)."),
+		ECVF_Default);
+}
+
 UVBSwingingMeshComponent::UVBSwingingMeshComponent()
 {
 	// After the driver's animation, so this frame's pose is taken and not last frame's (Follow also makes the
@@ -74,6 +83,37 @@ void UVBSwingingMeshComponent::Follow(USkinnedMeshComponent* InDriver, const FVB
 	SetBoundsScale(1.5f);
 	UE_LOG(LogVaultborn, Log, TEXT("%s: follows %s on %d of %d bones; %d loose chain(s) of %d bone(s), %d blocker(s)."),
 		*GetNameSafe(Mesh), *GetNameSafe(Driver), Shared, NumBones, Chains.Num(), Points.Num(), Rods.Num());
+}
+
+void UVBSwingingMeshComponent::AddCarriedBlocker(const USceneComponent* Part, const FVector& From, const FVector& To, const FVector& Wide, float HalfWide, float HalfThin, bool bOverCloth)
+{
+	if (!Part || HalfWide <= 0.f || HalfThin <= 0.f)
+	{
+		return;
+	}
+	FCarried Thing;
+	Thing.Part = Part;
+	Thing.LocalFrom = From;
+	Thing.LocalTo = To;
+	Thing.LocalWide = Wide;
+	Thing.HalfWide = HalfWide;
+	Thing.HalfThin = HalfThin;
+	Thing.bOverCloth = bOverCloth;
+	CarriedThings.Add(Thing);
+}
+
+float UVBSwingingMeshComponent::TakeLeastCarriedRoom()
+{
+	const float Least = LeastCarriedRoom;
+	LeastCarriedRoom = 1000.f;
+	return Least;
+}
+
+int32 UVBSwingingMeshComponent::TakeCarriedCrossings()
+{
+	const int32 Count = CarriedCrossings;
+	CarriedCrossings = 0;
+	return Count;
 }
 
 void UVBSwingingMeshComponent::BuildChains(const FReferenceSkeleton& Skeleton, const TArray<FTransform>& Built)
@@ -302,6 +342,21 @@ void UVBSwingingMeshComponent::SwingChains(float DeltaTime)
 		Rod.From = ToWorld.TransformPosition(Pose[Rod.FromBone].GetLocation());
 		Rod.To = ToWorld.TransformPosition(Pose[Rod.ToBone].GetLocation());
 	}
+	for (FCarried& Thing : CarriedThings)
+	{
+		const USceneComponent* Part = Thing.Part.Get();
+		Thing.bThere = Part != nullptr && Part->IsVisible();
+		if (Thing.bThere)
+		{
+			const FTransform& PartToWorld = Part->GetComponentTransform();
+			Thing.From = PartToWorld.TransformPosition(Thing.LocalFrom);
+			Thing.To = PartToWorld.TransformPosition(Thing.LocalTo);
+			Thing.Along = (Thing.To - Thing.From).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+			const FVector Wide = PartToWorld.TransformVectorNoScale(Thing.LocalWide);
+			Thing.Thin = (Thing.Along ^ Wide).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+			Thing.Wide = Thing.Thin ^ Thing.Along;
+		}
+	}
 	// The floor the character stands on (the foot of their capsule): tails lie on it, they do not sink into it.
 	const ACharacter* Wearer = Cast<ACharacter>(GetOwner());
 	bFloor = Wearer != nullptr;
@@ -386,6 +441,8 @@ void UVBSwingingMeshComponent::SwingChains(float DeltaTime)
 	}
 	SwingAtEnds = Chains.Num() > 0 ? static_cast<float>(Swung / Chains.Num()) : 0.f;
 	LiftAtEnds = Chains.Num() > 0 ? static_cast<float>(Lifted / Chains.Num()) : 0.f;
+	// As it is drawn this frame: how close the cloth is to what he carries.
+	KeepOffCarried(false);
 }
 
 void UVBSwingingMeshComponent::Hold()
@@ -415,6 +472,12 @@ void UVBSwingingMeshComponent::Hold()
 	}
 	for (int32 Pass = 0; Pass < 3; ++Pass)
 	{
+		// What he carries first and his legs after it: where the two leave the cloth too little room, the cloth
+		// stays out of the leg (a leg through the coat shows far more than a coat through a scabbard).
+		if (VBCoatCVars::CarriedBlockers != 0)
+		{
+			KeepOffCarried(true);
+		}
 		for (FPoint& Point : Points)
 		{
 			if (Point.Link == 0)
@@ -469,6 +532,102 @@ void UVBSwingingMeshComponent::Hold()
 	for (FPoint& Point : Points)
 	{
 		Point.Before += (Point.Now - Point.Free) * Lost;
+	}
+}
+
+void UVBSwingingMeshComponent::KeepOffCarried(bool bMove)
+{
+	if (CarriedThings.Num() == 0)
+	{
+		return;
+	}
+	// Cloth found on the wrong side of a thing that lies over it, this close to it, got there through it.
+	constexpr double Caught = 6.0;
+	const auto Check = [this, bMove](FPoint& A, FPoint& B)
+	{
+		for (const FCarried& Thing : CarriedThings)
+		{
+			if (!Thing.bThere)
+			{
+				continue;
+			}
+			// Measured in the rod's own thicknesses the flat rod is a round one, 1 thick from its axis: there the
+			// nearest places of the piece of cloth and of the rod are found. A straight piece stays straight.
+			const FVector FlatA = Thing.Flat(A.Now - Thing.From);
+			const FVector FlatB = Thing.Flat(B.Now - Thing.From);
+			const FVector FlatTo = Thing.Flat(Thing.To - Thing.From);
+			FVector FlatOnCloth, FlatOnRod;
+			FMath::SegmentDistToSegmentSafe(FlatA, FlatB, FVector::ZeroVector, FlatTo, FlatOnCloth, FlatOnRod);
+			const double FlatDistance = FVector::Dist(FlatOnCloth, FlatOnRod);
+			// How far along each the two places are, and with that the same places in the world.
+			const double FlatRun = (FlatB - FlatA).SizeSquared();
+			const double At = FlatRun > UE_KINDA_SMALL_NUMBER ? FMath::Clamp(((FlatOnCloth - FlatA) | (FlatB - FlatA)) / FlatRun, 0.0, 1.0) : 0.5;
+			const double FlatSpan = FlatTo.SizeSquared();
+			const double Part = FlatSpan > UE_KINDA_SMALL_NUMBER ? FMath::Clamp((FlatOnRod | FlatTo) / FlatSpan, 0.0, 1.0) : 0.0;
+			const FVector OnCloth = FMath::Lerp(A.Now, B.Now, At);
+			const FVector OnRod = FMath::Lerp(Thing.From, Thing.To, Part);
+			FVector Away = OnCloth - OnRod;
+			const double Distance = Away.Size();
+			if (!bMove)
+			{
+				// In cm: the way from the rod's surface to the cloth, along the line between the two places.
+				LeastCarriedRoom = FMath::Min(LeastCarriedRoom, static_cast<float>(FlatDistance > UE_KINDA_SMALL_NUMBER ? Distance * (1.0 - 1.0 / FlatDistance) : -Thing.HalfThin));
+				continue;
+			}
+			const FVector Out = (A.Out + B.Out).GetSafeNormal();
+			const double Outside = Away | Out;
+			const bool bInside = FlatDistance < 1.0;
+			// Past it: beside the rod (not beyond its ends), on the side away from the body, and near.
+			const bool bPast = Thing.bOverCloth && !Out.IsNearlyZero() && Outside > 0.0 && Part > 0.03 && Part < 0.97
+				&& Distance < FMath::Max(Thing.HalfWide, Thing.HalfThin) + Caught;
+			if (!bInside && !bPast)
+			{
+				continue;
+			}
+			if (bPast)
+			{
+				// Back to the body's side: the same place, mirrored in the cloth's own outward direction.
+				Away -= Out * (2.0 * Outside);
+				CarriedCrossings += bInside ? 0 : 1;
+			}
+			if (!Away.Normalize())
+			{
+				Away = Thing.bOverCloth && !Out.IsNearlyZero() ? -Out : Thing.Thin;
+			}
+			// The rod's surface that way from its axis.
+			const double ToSurface = 1.0 / FMath::Max(Thing.Flat(Away).Size(), UE_KINDA_SMALL_NUMBER);
+			const FVector Shift = OnRod + Away * ToSurface - OnCloth;
+			// The two ends share the move by how near each is to the place that touches. An end on the hips stays.
+			if (A.Link == 0 && B.Link == 0)
+			{
+				continue;
+			}
+			if (A.Link == 0)
+			{
+				B.Now += Shift / FMath::Max(At, 0.3);
+			}
+			else if (B.Link == 0)
+			{
+				A.Now += Shift / FMath::Max(1.0 - At, 0.3);
+			}
+			else
+			{
+				const double Whole = FMath::Square(1.0 - At) + FMath::Square(At);
+				A.Now += Shift * ((1.0 - At) / Whole);
+				B.Now += Shift * (At / Whole);
+			}
+		}
+	};
+	for (const FChain& Chain : Chains)
+	{
+		for (int32 At = 1; At < Chain.Num; ++At)
+		{
+			Check(Points[Chain.First + At - 1], Points[Chain.First + At]);
+		}
+	}
+	for (const FPair& Pair : Pairs)
+	{
+		Check(Points[Pair.A], Points[Pair.B]);
 	}
 }
 

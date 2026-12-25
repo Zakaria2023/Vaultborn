@@ -9,6 +9,7 @@
 #include "Components/SplineMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "StaticMeshResources.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
@@ -123,6 +124,98 @@ void AVBWeapon::Initialise(UVBWeaponDefinition* InDefinition, USkeletalMeshCompo
 	ApplyForm(StartForm);
 	ApplyRest();
 	UpdateMount();
+}
+
+bool AVBWeapon::GetScabbardRods(const USceneComponent*& OutPart, TArray<FVBScabbardRod>& OutRods) const
+{
+	OutRods.Reset();
+	const UStaticMesh* Mesh = Scabbard ? Scabbard->GetStaticMesh() : nullptr;
+	if (!Mesh || !Scabbard->IsVisible())
+	{
+		return false;
+	}
+	OutPart = Scabbard;
+	// It runs along the longest side of the mesh's box. Of the two other sides the smaller is its thickness; the
+	// larger holds its width and its curve.
+	const FBox Box = Mesh->GetBoundingBox();
+	const FVector Size = Box.GetSize();
+	const int32 Long = Size.X >= Size.Y && Size.X >= Size.Z ? 0 : Size.Y >= Size.Z ? 1 : 2;
+	const int32 SideA = (Long + 1) % 3;
+	const int32 SideB = (Long + 2) % 3;
+	const int32 WideSide = Size[SideA] >= Size[SideB] ? SideA : SideB;
+	const int32 ThinSide = SideA + SideB - WideSide;
+	const FVector Scale = Scabbard->GetComponentScale().GetAbs();
+	FVector Wide = FVector::ZeroVector;
+	Wide[WideSide] = 1.0;
+
+	// Cut across at a few places: at each, the box of the mesh's own points near the cut gives the middle, the
+	// width and the thickness there. One rod runs from each cut to the next.
+	constexpr int32 Stretches = 4;
+	constexpr double Near = 0.3;            // of a stretch, to either side of a cut
+	FBox Cuts[Stretches + 1];
+	for (FBox& Cut : Cuts)
+	{
+		Cut.Init();
+	}
+	const FStaticMeshRenderData* Data = Mesh->GetRenderData();
+	const FPositionVertexBuffer* Points = Data && Data->LODResources.Num() > 0 ? &Data->LODResources[0].VertexBuffers.PositionVertexBuffer : nullptr;
+	const double Step = Size[Long] / Stretches;
+	if (Points && Points->GetNumVertices() > 0 && Points->GetVertexData() != nullptr && Step > UE_KINDA_SMALL_NUMBER)
+	{
+		for (uint32 Index = 0; Index < Points->GetNumVertices(); ++Index)
+		{
+			const FVector Point(Points->VertexPosition(Index));
+			const double At = (Point[Long] - Box.Min[Long]) / Step;
+			const int32 Cut = FMath::Clamp(FMath::RoundToInt32(At), 0, Stretches);
+			if (FMath::Abs(At - Cut) <= Near)
+			{
+				Cuts[Cut] += Point;
+			}
+		}
+	}
+	bool bAllCuts = true;
+	for (const FBox& Cut : Cuts)
+	{
+		bAllCuts &= static_cast<bool>(Cut.IsValid);
+	}
+	if (!bAllCuts)
+	{
+		// The points cannot be read (a packaged game keeps them only for meshes marked so): one rod, the whole box.
+		FVBScabbardRod Rod;
+		Rod.HalfWide = static_cast<float>(0.5 * Size[WideSide] * Scale[WideSide]);
+		Rod.HalfThin = static_cast<float>(0.5 * Size[ThinSide] * Scale[ThinSide]);
+		FVector Half = FVector::ZeroVector;
+		Half[Long] = FMath::Max(0.5 * Size[Long] - 0.5 * Size[WideSide], 0.0);
+		Rod.From = Box.GetCenter() - Half;
+		Rod.To = Box.GetCenter() + Half;
+		Rod.Wide = Wide;
+		OutRods.Add(Rod);
+		return true;
+	}
+	for (int32 Index = 0; Index < Stretches; ++Index)
+	{
+		const FVector SizeFrom = Cuts[Index].GetSize();
+		const FVector SizeTo = Cuts[Index + 1].GetSize();
+		FVBScabbardRod Rod;
+		Rod.HalfWide = static_cast<float>(0.5 * FMath::Max(SizeFrom[WideSide], SizeTo[WideSide]) * Scale[WideSide]);
+		Rod.HalfThin = static_cast<float>(0.5 * FMath::Max(SizeFrom[ThinSide], SizeTo[ThinSide]) * Scale[ThinSide]);
+		Rod.From = Cuts[Index].GetCenter();
+		Rod.To = Cuts[Index + 1].GetCenter();
+		Rod.From[Long] = Box.Min[Long] + Step * Index;
+		Rod.To[Long] = Box.Min[Long] + Step * (Index + 1);
+		// A rod's ends are round: the two at the scabbard's own ends start that far in.
+		if (Index == 0)
+		{
+			Rod.From[Long] += FMath::Min(0.5 * SizeFrom[WideSide], 0.5 * Step);
+		}
+		if (Index == Stretches - 1)
+		{
+			Rod.To[Long] -= FMath::Min(0.5 * SizeTo[WideSide], 0.5 * Step);
+		}
+		Rod.Wide = Wide;
+		OutRods.Add(Rod);
+	}
+	return true;
 }
 
 void AVBWeapon::ApplyRest()

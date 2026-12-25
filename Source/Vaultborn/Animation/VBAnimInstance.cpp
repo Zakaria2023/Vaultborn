@@ -95,19 +95,83 @@ namespace
 		Pose[Lower].SetRotation(FQuat::Slerp(Pose[Lower].GetRotation(), LowerTurn, Eased));
 		Pose[Hand].SetRotation(FQuat::Slerp(Pose[Hand].GetRotation(), HandTurn, Eased));
 	}
+
+
+	/** Turns a bone by `Turn`, given in the mesh's own space, about the bone's own place. */
+	void TurnInMeshSpace(FCompactPose& Pose, FCompactPoseBoneIndex Bone, const FQuat& Turn)
+	{
+		const FCompactPoseBoneIndex Parent = Pose.GetBoneContainer().GetParentBoneIndex(Bone);
+		const FQuat ParentTurn = Parent.IsValid() ? InMeshSpace(Pose, Parent).GetRotation() : FQuat::Identity;
+		FTransform& Local = Pose[Bone];
+		Local.SetRotation((ParentTurn.Inverse() * Turn * ParentTurn * Local.GetRotation()).GetNormalized());
+	}
+
+	/**
+	 * His breath: the chest lifts (the upper spine straightens a little, link by link), the shoulders rise, and
+	 * the neck gives the same amount back so that his head and his eyes stay where they were.
+	 * Amount: 1 = a full quiet breath.
+	 */
+	void LayBreath(FCompactPose& Pose, float Amount)
+	{
+		static const FName Spine[] = { TEXT("spine_03"), TEXT("spine_04"), TEXT("spine_05") };
+		static const float SpineDegrees[] = { 0.55f, 0.75f, 0.6f };
+		static const FName Neck[] = { TEXT("neck_01"), TEXT("head") };
+		static const float NeckShare[] = { 0.65f, 0.35f };
+		constexpr float ShoulderDegrees = 1.3f;
+		// In the mesh's space +X is his left, +Y forward, +Z up. Which way a positive turn about X or Y goes is
+		// asked of the engine once, not assumed: the chest must lift (its top goes back), the shoulders must rise.
+		static const float Back = FQuat(FVector::XAxisVector, 0.1f).RotateVector(FVector::UpVector).Y < 0.0 ? 1.f : -1.f;
+		static const float LeftUp = FQuat(FVector::YAxisVector, 0.1f).RotateVector(FVector::XAxisVector).Z > 0.0 ? 1.f : -1.f;
+
+		const FBoneContainer& Bones = Pose.GetBoneContainer();
+		float Sum = 0.f;
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(Spine); ++Index)
+		{
+			const FCompactPoseBoneIndex Bone = FindBone(Bones, Spine[Index]);
+			if (Bone.IsValid())
+			{
+				const float Degrees = SpineDegrees[Index] * Amount;
+				TurnInMeshSpace(Pose, Bone, FQuat(FVector::XAxisVector, FMath::DegreesToRadians(Degrees) * Back));
+				Sum += Degrees;
+			}
+		}
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const FCompactPoseBoneIndex Bone = FindBone(Bones, Side == 0 ? FName(TEXT("clavicle_l")) : FName(TEXT("clavicle_r")));
+			if (Bone.IsValid())
+			{
+				const float Way = (Side == 0 ? 1.f : -1.f) * LeftUp;
+				TurnInMeshSpace(Pose, Bone, FQuat(FVector::YAxisVector, FMath::DegreesToRadians(ShoulderDegrees * Amount) * Way));
+			}
+		}
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(Neck); ++Index)
+		{
+			const FCompactPoseBoneIndex Bone = FindBone(Bones, Neck[Index]);
+			if (Bone.IsValid())
+			{
+				TurnInMeshSpace(Pose, Bone, FQuat(FVector::XAxisVector, FMath::DegreesToRadians(-Sum * NeckShare[Index]) * Back));
+			}
+		}
+	}
 }
 
 bool FVBAnimInstanceProxy::Evaluate_WithRoot(FPoseContext& Output, FAnimNode_Base* InRootNode)
 {
 	const bool bGrips = HandPoseAlpha > UE_KINDA_SMALL_NUMBER && !HandPose.IsEmpty();
 	const bool bRests = RestAlpha > UE_KINDA_SMALL_NUMBER && !RestHand.IsNone();
-	if ((!bGrips && !bRests) || InRootNode != GetRootNode())
+	const bool bBreathes = Breath > UE_KINDA_SMALL_NUMBER;
+	if ((!bGrips && !bRests && !bBreathes) || InRootNode != GetRootNode())
 	{
 		return false;	// nothing to add: the engine evaluates the graph itself
 	}
 
 	EvaluateAnimationNode_WithRoot(Output, InRootNode);
 
+	// The breath first: the arm that rests on the weapon is solved on the chest as it stands then.
+	if (bBreathes)
+	{
+		LayBreath(Output.Pose, Breath);
+	}
 	if (bRests)
 	{
 		LayHandOnWeapon(Output.Pose, RestHand, RestAnchor, RestHandFromAnchor, RestAlpha);
@@ -207,6 +271,20 @@ void UVBAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	WeaponRestWait = bCalm ? WeaponRestWait + DeltaSeconds : 0.f;
 	const bool bRests = bCalm && WeaponRestWait >= WeaponRestDelay;
 	WeaponRestAlpha = FMath::FInterpConstantTo(WeaponRestAlpha, bRests ? 1.f : 0.f, DeltaSeconds, 1.f / WeaponRestBlendTime);
+
+	// His breath. Sprinting spends him; standing or walking gives it back. Spent, he breathes faster and deeper.
+	const bool bSpending = bIsSprinting && HorizontalSpeed > 500.f;
+	Exertion = FMath::Clamp(Exertion + DeltaSeconds * (bSpending ? 1.f / SecondsToSpent : -1.f / SecondsToRested), 0.f, 1.f);
+	const float Rate = FMath::Lerp(BreathsPerMinute, BreathsPerMinuteSpent, Exertion) / 60.f;
+	BreathPhase += DeltaSeconds * Rate;
+	if (BreathPhase >= 1.f)
+	{
+		BreathPhase = FMath::Frac(BreathPhase);
+		++BreathCount;
+	}
+	// In over the first 0.4 of a breath, out over the rest: breathing out takes longer.
+	BreathIn = BreathPhase < 0.4f ? FMath::SmoothStep(0.f, 1.f, BreathPhase / 0.4f) : 1.f - FMath::SmoothStep(0.f, 1.f, (BreathPhase - 0.4f) / 0.6f);
+	Proxy.Breath = BreathIn * BreathDepth * FMath::Lerp(1.f, BreathDepthSpent, Exertion);
 
 	Proxy.RestAlpha = WeaponRestAlpha;
 	if (Rest && (RestSource != Definition || RestSourceForm != Carried->GetForm()))

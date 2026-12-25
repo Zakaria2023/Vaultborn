@@ -13,6 +13,7 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/SkeletalMesh.h"
 #include "EnhancedInputComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -22,6 +23,7 @@
 #include "Animation/AnimSequenceBase.h"
 #include "Animation/Skeleton.h"
 #include "Animation/VBAnimInstance.h"
+#include "Animation/VBFaceAnimInstance.h"
 #include "AnimationRuntime.h"
 #include "Character/VBAttachmentSet.h"
 #include "Character/VBBodyLook.h"
@@ -38,6 +40,7 @@
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "ProfilingDebugging/CsvProfiler.h"
 #include "ReferenceSkeleton.h"
+#include "ShaderCompiler.h"
 #include "Rendering/SkeletalMeshLODRenderData.h"
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "Movement/VBCharacterMovementComponent.h"
@@ -47,6 +50,7 @@
 #include "Vaultborn.h"
 #include "Weapons/VBWeapon.h"
 #include "Weapons/VBWeaponComponent.h"
+#include "Widgets/SWindow.h"
 
 namespace VBCharacterCVars
 {
@@ -72,6 +76,8 @@ namespace VBCharacterCVars
 		TEXT("10 = preset sweep: Low to Cinematic at the start view, a screenshot and the measured frame time of each.\n")
 		TEXT("11 = run to the level's goal (an actor tagged VBGoal): jump where the floor ends and when blocked.\n")
 		TEXT("12 = the wall run of 2, from the level's test spot (an actor tagged VBTestWallRun, the wall on its left).\n")
+		TEXT("13 = life test: he stands; his blinking, his eye movement and his breathing are measured and photographed.\n")
+		TEXT("14 = gait test on the open lane: walk, jog, turn round, sprint, stop; each foot's planted phases are measured.\n")
 		TEXT("Every mode stands still for the first 2.5 seconds (loading hitches), then starts.\n")
 		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall / dodges (Saved/Screenshots)."),
 		ECVF_Cheat);
@@ -82,6 +88,14 @@ namespace VBCharacterCVars
 		AutoRunGpuProfile,
 		TEXT("1 = the level views test (AutoRun 9) also writes the graphics card's time per render pass to the log,\n")
 		TEXT("once per view, right after the view's screenshot (the engine's ProfileGPU)."),
+		ECVF_Cheat);
+
+	static int32 FaceAlive = 1;
+	static FAutoConsoleVariableRef CVarFaceAlive(
+		TEXT("vb.Face.Alive"),
+		FaceAlive,
+		TEXT("1 = the hero's face runs its own animation: it follows the body, blinks and moves its eyes (the default).\n")
+		TEXT("0 = the face only copies the body's pose, as before: its lids and eyes never move."),
 		ECVF_Cheat);
 
 	static int32 FootSlide = 0;
@@ -282,6 +296,7 @@ void AVBCharacter::BeginPlay()
 	ApplyBodyLook();
 	ApplyCostume();
 	PutInHeroLight();
+	KeepCoatOffScabbard();
 
 	// The sprint camera blends from whatever the boom is set to (constructor or a child Blueprint).
 	DefaultArmLength = CameraBoom->TargetArmLength;
@@ -293,6 +308,35 @@ void AVBCharacter::BeginPlay()
 	if (UAnimInstance* Anim = GetMesh()->GetAnimInstance())
 	{
 		Anim->SetRootMotionMode(ERootMotionMode::IgnoreRootMotion);
+	}
+}
+
+void AVBCharacter::KeepCoatOffScabbard()
+{
+	// The sword exists by now (its component made it when play began), and its scabbard hangs at his hip, over the
+	// coat. The coat's tails are loose; without this they swing through it.
+	const AVBWeapon* Sword = WeaponComponent ? WeaponComponent->GetWeapon() : nullptr;
+	const USceneComponent* Scabbard = nullptr;
+	TArray<FVBScabbardRod> Rods;
+	if (!Sword || !Sword->GetScabbardRods(Scabbard, Rods) || Rods.Num() == 0)
+	{
+		return;
+	}
+	constexpr float Room = 0.6f;    // cm between the scabbard and the leather
+	for (USceneComponent* Component : LookComponents)
+	{
+		if (UVBSwingingMeshComponent* Coat = Cast<UVBSwingingMeshComponent>(Component))
+		{
+			double Length = 0.0;
+			for (const FVBScabbardRod& Rod : Rods)
+			{
+				Coat->AddCarriedBlocker(Scabbard, Rod.From, Rod.To, Rod.Wide, Rod.HalfWide + Room, Rod.HalfThin + Room, true);
+				Length += FVector::Dist(Rod.From, Rod.To);
+			}
+			UE_LOG(LogVaultborn, Log, TEXT("%s: its tails are kept off the scabbard (%d flat rod(s), %.0f cm in all; at the mouth %.1f cm wide and %.1f cm thick, at the tip %.1f and %.1f; %.1f cm of room)."),
+				*GetNameSafe(Coat->GetSkinnedAsset()), Rods.Num(), Length, 2.f * Rods[0].HalfWide, 2.f * Rods[0].HalfThin,
+				2.f * Rods.Last().HalfWide, 2.f * Rods.Last().HalfThin, Room);
+		}
 	}
 }
 
@@ -373,7 +417,42 @@ void AVBCharacter::ApplyBodyLook()
 	{
 		AddSkinned(BodyLook->Body);
 	}
-	USkeletalMeshComponent* Face = AddSkinned(BodyLook->Face);
+	// The face: with a life of its own (it takes the body's pose itself, blinks and moves its eyes; its rig runs),
+	// or, switched off, a plain copy of the body's pose like the other parts.
+	USkeletalMeshComponent* Face = nullptr;
+	if (BodyLook->Face.Mesh)
+	{
+		Face = NewObject<USkeletalMeshComponent>(this);
+		Face->SetSkeletalMeshAsset(BodyLook->Face.Mesh);
+		SetMaterials(Face, BodyLook->Face.Materials);
+		Face->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Face->SetGenerateOverlapEvents(false);
+		Face->SetCanEverAffectNavigation(false);
+		Face->SetupAttachment(Driver);
+		Face->SetAnimInstanceClass(UVBFaceAnimInstance::StaticClass());
+		// Its hair hangs on it and the camera comes close: its bones are kept up to date whether drawn or not.
+		Face->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		Face->RegisterComponent();
+		// After the driver each frame: the face takes the pose the driver has just finished, not last frame's.
+		Face->AddTickPrerequisiteComponent(Driver);
+		if (UVBFaceAnimInstance* Life = Cast<UVBFaceAnimInstance>(Face->GetAnimInstance()))
+		{
+			Life->Follow(Driver);
+			int32 Asked = 0;
+			const int32 Known = Life->CountKnownControls(Asked);
+			UE_LOG(LogVaultborn, Log, TEXT("%s: the face animates itself (%s); its skeleton knows %d of the %d rig controls for lids and eyes; rig blueprint on the mesh: %s."),
+				*GetNameSafe(BodyLook->Face.Mesh), *GetNameSafe(Face->GetAnimClass()), Known, Asked,
+				*GetNameSafe(BodyLook->Face.Mesh->GetPostProcessAnimBlueprint().Get()));
+		}
+		else
+		{
+			UE_LOG(LogVaultborn, Warning, TEXT("%s: the face got no animation of its own; it copies the body's pose instead."), *GetNameSafe(BodyLook->Face.Mesh));
+			Face->SetLeaderPoseComponent(Driver);
+		}
+		LookComponents.Add(Face);
+		LivingFace = Face->LeaderPoseComponent.IsValid() ? nullptr : Face;
+		UpdateFaceLife();
+	}
 	for (const FVBSkinnedPart& Cloth : BodyLook->Clothes)
 	{
 		if (Cloth.Mesh && !Cloth.Swing.BonePrefix.IsNone())
@@ -410,6 +489,20 @@ void AVBCharacter::ApplyBodyLook()
 	Driver->SetVisibility(false, false);
 	Driver->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 	UE_LOG(LogVaultborn, Log, TEXT("%s: body look %s applied (%d parts)."), *GetNameSafe(this), *GetNameSafe(BodyLook), LookComponents.Num());
+}
+
+void AVBCharacter::UpdateFaceLife()
+{
+	const int32 Wanted = VBCharacterCVars::FaceAlive != 0 ? 1 : 0;
+	if (!LivingFace || Wanted == FaceAliveApplied)
+	{
+		return;
+	}
+	FaceAliveApplied = Wanted;
+	// A leader pose takes over from the face's own animation; without one the face animates itself again.
+	LivingFace->SetLeaderPoseComponent(Wanted ? nullptr : GetMesh());
+	UE_LOG(LogVaultborn, Log, TEXT("%s: the face %s."), *GetNameSafe(this),
+		Wanted ? TEXT("animates itself (follows the body, blinks, moves its eyes)") : TEXT("only copies the body's pose (vb.Face.Alive 0)"));
 }
 
 void AVBCharacter::LogLookReport(const TCHAR* Moment) const
@@ -856,6 +949,7 @@ void AVBCharacter::Landed(const FHitResult& Hit)
 void AVBCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	UpdateFaceLife();
 
 	UVBCharacterMovementComponent* Move = GetVBMovement();
 
@@ -890,7 +984,7 @@ void AVBCharacter::Tick(float DeltaSeconds)
 	{
 		TickAutoRun(DeltaSeconds);
 	}
-	if (VBCharacterCVars::FootSlide != 0 || VBCharacterCVars::AutoRun == 5)
+	if (VBCharacterCVars::FootSlide != 0 || VBCharacterCVars::AutoRun == 5 || VBCharacterCVars::AutoRun == 14)
 	{
 		MeasureFootSlide(DeltaSeconds);
 	}
@@ -998,12 +1092,63 @@ void AVBCharacter::DrawMovementDebug() const
 }
 
 #if !UE_BUILD_SHIPPING
+bool AVBCharacter::AutoRunStrip(const TCHAR* Name, bool bStart, int32 Slot)
+{
+	int32& Frame = AutoRunStripFrame[Slot];
+	if (Frame > AutoRunStripFrames || (Frame == 0 && !bStart))
+	{
+		return false;
+	}
+	if (Frame == 0)
+	{
+		FApp::SetFixedDeltaTime(1.0 / 30.0);
+		FApp::SetUseFixedTimeStep(true);
+	}
+	++Frame;
+	if (Frame > AutoRunStripFrames)
+	{
+		FApp::SetUseFixedTimeStep(false);
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: strip VBAuto_%s done (%d frames in a row, 1/30 s apart)"), Name, AutoRunStripFrames);
+		return false;
+	}
+	AutoRunShoot(FString::Printf(TEXT("VBAuto_%s_%02d"), Name, Frame));
+	return true;
+}
+
+void AVBCharacter::AutoRunShoot(const FString& Name)
+{
+	if (AutoRunCanShoot())
+	{
+		const int32 Jobs = GShaderCompilingManager ? GShaderCompilingManager->GetNumRemainingJobs() : 0;
+		if (Jobs > 0)
+		{
+			UE_LOG(LogVaultborn, Warning, TEXT("AutoRun: picture %s is taken while %d shader(s) are still being compiled: a surface may show the grey stand-in"), *Name, Jobs);
+		}
+		FScreenshotRequest::RequestScreenshot(Name, false, false);
+	}
+}
+
+bool AVBCharacter::AutoRunCanShoot()
+{
+	// A minimised window has a picture of 8 x 8 pixels behind it, and the engine stops with an error when a
+	// screenshot is copied out of that. No picture then; the test itself goes on.
+	const UGameViewportClient* View = GEngine ? GEngine->GameViewport.Get() : nullptr;
+	const TSharedPtr<SWindow> Window = View ? View->GetWindow() : nullptr;
+	const bool bCan = Window.IsValid() && !Window->IsWindowMinimized() && Window->GetViewportSize().X >= 64.f && Window->GetViewportSize().Y >= 64.f;
+	if (!bCan && !bAutoRunSaidNoPicture)
+	{
+		bAutoRunSaidNoPicture = true;
+		UE_LOG(LogVaultborn, Warning, TEXT("AutoRun: the game's window is minimised or hidden: no pictures can be taken while it is."));
+	}
+	return bCan;
+}
+
 void AVBCharacter::AutoRunScreenshot(const TCHAR* Name, uint32 Bit)
 {
 	if ((AutoRunShotsTaken & Bit) == 0)
 	{
 		AutoRunShotsTaken |= Bit;
-		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("VBAuto_%s"), Name), false, false);
+		AutoRunShoot(FString::Printf(TEXT("VBAuto_%s"), Name));
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot VBAuto_%s"), Name);
 	}
 }
@@ -1025,15 +1170,55 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 			DisableInput(Player);
 		}
 	}
+	// A material the game meets for the first time is drawn with the engine's grey stand-in until its shaders are
+	// compiled, and a picture taken then shows nothing true. So the pilot's clock does not run before the compiler
+	// has been idle for a second. Once the test has begun it is never held again: a pilot that stopped steering
+	// half-way through a run would spoil the run (a picture taken while shaders compile says so in the log).
+	if (!bAutoRunBegun)
+	{
+		const int32 Jobs = GShaderCompilingManager ? GShaderCompilingManager->GetNumRemainingJobs() : 0;
+		const bool bBusy = Jobs > 0 && AutoRunHeldSeconds < 300.f;
+		if (bBusy && AutoRunHeldSeconds == 0.f)
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: %d shader(s) are being compiled; the test waits for them"), Jobs);
+		}
+		AutoRunIdleSeconds = bBusy ? 0.f : AutoRunIdleSeconds + DeltaSeconds;
+		// Held while the compiler works, and for a second after it (jobs come in batches).
+		if (bBusy || (AutoRunHeldSeconds > 0.f && AutoRunIdleSeconds < 1.f))
+		{
+			AutoRunHeldSeconds += DeltaSeconds;
+			return;
+		}
+		// Every test stands still for its first 2.5 seconds; a compile that starts in the first two is still waited for.
+		if (GetWorldTime() >= 2.f)
+		{
+			bAutoRunBegun = true;
+			if (AutoRunHeldSeconds > 0.f)
+			{
+				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: the shaders took %.0f s%s; the test begins"), AutoRunHeldSeconds,
+					Jobs > 0 ? TEXT(" and are not done (it does not wait longer)") : TEXT(""));
+			}
+		}
+	}
 	int32 Mode = VBCharacterCVars::AutoRun;
 	if (Mode == 5)
 	{
 		TickAutoSprintTest();
 		return;
 	}
+	if (Mode == 14)
+	{
+		TickAutoGaitTest();
+		return;
+	}
 	if (Mode == 6)
 	{
 		TickAutoLookTest();
+		return;
+	}
+	if (Mode == 13)
+	{
+		TickAutoLifeTest();
 		return;
 	}
 	if (Mode == 7)
@@ -1084,16 +1269,16 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 		{
 			bAutoRunGoalReached = true;
 			AutoRunScreenshot(TEXT("Goal"), 16384);
-			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: goal reached after %.1f s"), GetWorldTime() - 2.5f);
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: goal reached after %.1f s"), AutoRunTime() - 2.5f);
 			return;
 		}
 		AutoRunDirection = ToGoal.GetSafeNormal2D();
 		// What the player sees on the way: a picture every 3 seconds.
-		if (GetWorldTime() - AutoRunSeriesTime >= 3.f && GetWorldTime() > 4.f)
+		if (AutoRunTime() - AutoRunSeriesTime >= 3.f && AutoRunTime() > 4.f)
 		{
-			AutoRunSeriesTime = GetWorldTime();
+			AutoRunSeriesTime = AutoRunTime();
 			const FString Name = FString::Printf(TEXT("VBAuto_Run_%02d"), ++AutoRunSeriesCount);
-			FScreenshotRequest::RequestScreenshot(Name, false, false);
+			AutoRunShoot(Name);
 			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot %s at X %.0f"), *Name, GetActorLocation().X);
 		}
 	}
@@ -1208,7 +1393,7 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	}
 	// Stand still while the first (long, loading) frames pass: the "jump when blocked" rule of mode 1
 	// must not fire before the hero has started running, and screenshots should be clean.
-	if (GetWorldTime() < 2.5f)
+	if (AutoRunTime() < 2.5f)
 	{
 		AutoRunTimer = 0.f;
 		return;
@@ -1222,7 +1407,7 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 		{
 			AutoRunTimer = 0.f;
 		}
-		if (Mode == 11 && AutoRunGapJumpTime > 0.f && GetWorldTime() - AutoRunGapJumpTime > 0.3f)
+		if (Mode == 11 && AutoRunGapJumpTime > 0.f && AutoRunTime() - AutoRunGapJumpTime > 0.3f)
 		{
 			AutoRunScreenshot(TEXT("Gap"), 8192);
 		}
@@ -1230,7 +1415,7 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	}
 	if (Mode == 11 && AutoRunGapJumpTime > 0.f)
 	{
-		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: landed at X %.0f, %.2f s after the jump"), GetActorLocation().X, GetWorldTime() - AutoRunGapJumpTime);
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: landed at X %.0f, %.2f s after the jump"), GetActorLocation().X, AutoRunTime() - AutoRunGapJumpTime);
 		AutoRunGapJumpTime = 0.f;
 	}
 
@@ -1268,7 +1453,7 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 			if (!GetWorld()->LineTraceSingleByChannel(Hit, Ahead, Ahead - FVector(0.f, 0.f, Down), ECC_Visibility, Params))
 			{
 				bJump = true;
-				AutoRunGapJumpTime = GetWorldTime();
+				AutoRunGapJumpTime = AutoRunTime();
 				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: the floor ends ahead, jump at X %.0f (speed %.0f)"), GetActorLocation().X, Move->Velocity.Size2D());
 			}
 		}
@@ -1294,7 +1479,7 @@ void AVBCharacter::TickAutoSprintTest()
 	// and to one side, then the stop from almost straight behind (further along, the gym's blocks stand between a
 	// side camera and him; the lane behind him is clear, he just ran along it).
 	static const TCHAR* PhaseNames[] = { TEXT("jog"), TEXT("sprint"), TEXT("release"), TEXT("stop"), TEXT("done") };
-	const float T = GetWorldTime() - 2.5f;
+	const float T = AutoRunTime() - 2.5f;
 	if (T < 0.f)
 	{
 		return;
@@ -1305,7 +1490,7 @@ void AVBCharacter::TickAutoSprintTest()
 		AutoSprintPhase = Phase;
 		const UVBAnimInstance* Anim = Cast<UVBAnimInstance>(GetMesh()->GetAnimInstance());
 		const AVBWeapon* Sword = WeaponComponent->GetWeapon();
-		const UVBSwingingMeshComponent* Coat = nullptr;
+		UVBSwingingMeshComponent* Coat = nullptr;
 		for (int32 Index = 0; Index < LookComponents.Num() && !Coat; ++Index)
 		{
 			Coat = Cast<UVBSwingingMeshComponent>(LookComponents[Index]);
@@ -1313,8 +1498,27 @@ void AVBCharacter::TickAutoSprintTest()
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: sprint test phase %s (speed %.0f, hand on the scabbard %.2f, ribbon leans %.0f degrees, coat tails %.0f cm from rest and %.0f cm up)"), PhaseNames[Phase],
 			GetVBMovement()->Velocity.Size2D(), Anim ? Anim->GetWeaponRestAlpha() : -1.f, Sword ? Sword->GetRibbonLean() : -1.f,
 			Coat ? Coat->GetSwingAtEnds() : -1.f, Coat ? Coat->GetLiftAtEnds() : 0.f);
+		// The phase that just ended: how close the coat came to the scabbard in it (negative: that far inside it).
+		if (Coat && Coat->GetNumCarriedBlockers() > 0)
+		{
+			const float Least = Coat->TakeLeastCarriedRoom();
+			const int32 Crossings = Coat->TakeCarriedCrossings();
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: coat and scabbard before phase %s: least room %.1f cm, brought back from past it %d time(s)"),
+				PhaseNames[Phase], Least, Crossings);
+		}
 		bSprintHeld = Phase == 1;
 		UpdateWantsToSprint();
+	}
+	{
+		// Each foot's planted phases, the steady stretches apart from the changes of speed before them.
+		static const float CutTimes[] = { 0.8f, 2.f, 2.8f, 4.5f, 5.3f, 6.f, 8.f };
+		static const TCHAR* CutNames[] = { TEXT("getting up to a jog"), TEXT("the jog"), TEXT("getting up to the sprint"), TEXT("the sprint"),
+			TEXT("coming down to a jog"), TEXT("the jog after the sprint"), TEXT("stopping") };
+		if (AutoFootCut < UE_ARRAY_COUNT(CutTimes) && T >= CutTimes[AutoFootCut])
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: feet, %s: %s"), CutNames[AutoFootCut], *TakeFootContacts());
+			++AutoFootCut;
+		}
 	}
 	if (Phase <= 2)
 	{
@@ -1331,8 +1535,14 @@ void AVBCharacter::TickAutoSprintTest()
 		// From the side, a second after the last picture (taking one stalls the game for a moment, and the tails
 		// need that second to trail again). The boom must not pull in for the gym's blocks beside the lane.
 		CameraBoom->bDoCollisionTest = false;
-		AutoRunView((AutoRunShotsTaken & 256) != 0 ? 12.f : (AutoRunShotsTaken & 4096) != 0 ? 35.f : 90.f, 520.f, 0.f);
+		// Nearer for the two strips of frames in a row (the sprint from his left side, where the scabbard hangs;
+		// the jog from behind his left shoulder), from a moment before each begins.
+		const bool bNear = (Phase == 1 && T > 3.7f && AutoRunStripFrame[0] <= AutoRunStripFrames)
+			|| (Phase == 2 && T > 5.1f && AutoRunStripFrame[1] <= AutoRunStripFrames);
+		AutoRunView((AutoRunShotsTaken & 256) != 0 ? 12.f : (AutoRunShotsTaken & 4096) != 0 ? 35.f : 90.f, bNear ? 330.f : 520.f, 0.f);
 	}
+	AutoRunStrip(TEXT("SprintStrip"), Phase == 1 && T > 3.9f, 0);
+	AutoRunStrip(TEXT("JogStrip"), Phase == 2 && T > 5.3f, 1);
 	if (Phase == 1 && T > 4.4f)
 	{
 		AutoRunScreenshot(TEXT("SprintSide"), 4096);
@@ -1344,6 +1554,78 @@ void AVBCharacter::TickAutoSprintTest()
 	if (Phase == 3 && T > 7.6f)
 	{
 		AutoRunScreenshot(TEXT("Stop"), 2048);
+	}
+}
+
+void AVBCharacter::TickAutoGaitTest()
+{
+	// Steady walking, jogging and sprinting in a straight line, long enough to count many planted phases of each
+	// foot (the sprint test's stretches are short). Made for the look room: a bare floor of 80 m by 80 m with the
+	// start at its middle. Seconds after pilot time 2.5:
+	// 0 walk along -X -> 4.2 turn round and jog along +X -> 9.2 let go (stop) -> 9.8 jog back along -X
+	// -> 10.4 hold sprint -> 14.4 let go -> 15.8 done.
+	// Three strips of frames in a row (the walk, the jog and the sprint) from a near camera at his side.
+	const float T = AutoRunTime() - 2.5f;
+	if (T < 0.f)
+	{
+		return;
+	}
+	if (!bAutoGaitLane)
+	{
+		bAutoGaitLane = true;
+		AutoGaitLaneY = GetActorLocation().Y;
+	}
+	static const float CutTimes[] = { 0.8f, 4.2f, 5.2f, 9.2f, 10.4f, 11.3f, 14.4f, 15.6f };
+	static const TCHAR* CutNames[] = { TEXT("getting up to a walk"), TEXT("the walk"), TEXT("turning round and getting up to a jog"), TEXT("the jog"),
+		TEXT("stopping, turning round and starting again"), TEXT("getting up to the sprint"), TEXT("the sprint"), TEXT("stopping from the sprint") };
+	if (AutoFootCut < UE_ARRAY_COUNT(CutTimes) && T >= CutTimes[AutoFootCut])
+	{
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: feet, %s (he moves at %.0f cm/s): %s"), CutNames[AutoFootCut], GetVBMovement()->Velocity.Size2D(), *TakeFootContacts());
+		// The same stretch: how close the coat's tails came to the scabbard (negative: that far inside it).
+		UVBSwingingMeshComponent* Coat = nullptr;
+		for (int32 Index = 0; Index < LookComponents.Num() && !Coat; ++Index)
+		{
+			Coat = Cast<UVBSwingingMeshComponent>(LookComponents[Index]);
+		}
+		if (Coat)
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: coat, %s: tails %.0f cm from rest and %.0f cm up; %d scabbard blocker(s), least room %.1f cm, brought back from past it %d time(s)"),
+				CutNames[AutoFootCut], Coat->GetSwingAtEnds(), Coat->GetLiftAtEnds(), Coat->GetNumCarriedBlockers(),
+				Coat->GetNumCarriedBlockers() > 0 ? Coat->TakeLeastCarriedRoom() : 0.f, Coat->GetNumCarriedBlockers() > 0 ? Coat->TakeCarriedCrossings() : 0);
+		}
+		++AutoFootCut;
+	}
+	const bool bWalk = T < 4.2f;
+	const bool bSprint = T >= 10.4f && T < 14.4f;
+	const bool bGo = T < 9.2f || (T >= 9.8f && T < 14.4f);
+	const float Along = T < 4.2f ? -1.f : (T < 9.5f ? 1.f : -1.f);
+	GetVBMovement()->SetWantsToSlowWalk(bWalk);
+	if (bSprintHeld != bSprint)
+	{
+		bSprintHeld = bSprint;
+		UpdateWantsToSprint();
+	}
+	if (bGo)
+	{
+		// Straight along the line he started on: a curve would itself move the planted foot.
+		const float SteerY = FMath::Clamp((AutoGaitLaneY - GetActorLocation().Y) / 300.f, -1.f, 1.f);
+		AddMovementInput(FVector(Along, SteerY * 0.2f, 0.f).GetSafeNormal(), 1.f);
+	}
+	// Every frame of 0.8 s of the steady jog goes into the log (FootTrace: ...), to see how a planted foot moves.
+	bAutoFootTrace = T > 5.6f && T < 6.4f;
+	// From the side and near, hips to floor, so the feet on the ground can be read off the strips. The camera
+	// keeps its side of the lane when he turns round.
+	CameraBoom->bDoCollisionTest = false;
+	AutoRunView(-90.f - GetActorRotation().Yaw, 300.f, -45.f);
+	// The strips come at the end of each stretch: saving a picture makes a frame long, and long frames are no
+	// steps to measure a foot over, so the second before each strip is what the feet are measured in.
+	AutoRunStrip(TEXT("GaitWalk"), T > 3.2f && T < 4.2f, 0);
+	AutoRunStrip(TEXT("GaitJog"), T > 8.2f && T < 9.2f, 1);
+	AutoRunStrip(TEXT("GaitSprint"), T > 13.4f && T < 14.4f, 2);
+	if (T >= 15.8f && AutoSprintPhase != 99)
+	{
+		AutoSprintPhase = 99;
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: gait test done"));
 	}
 }
 
@@ -1370,7 +1652,7 @@ void AVBCharacter::TickAutoLookTest()
 		{ TEXT("Look_HandFront"), 125.f, 130.f, 4.f },
 		{ TEXT("Look_HandBack"), 50.f, 130.f, 4.f },
 	};
-	const float T = GetWorldTime() - 8.f;
+	const float T = AutoRunTime() - 8.f;
 	const int32 Index = FMath::FloorToInt32(T);
 	if (T < 0.f || Index >= UE_ARRAY_COUNT(Views))
 	{
@@ -1416,6 +1698,174 @@ void AVBCharacter::TickAutoLookTest()
 	}
 }
 
+void AVBCharacter::TickAutoLifeTest()
+{
+	// From world time 8 s (the look's materials have loaded by then), 14 seconds:
+	//   0 .. 6   the face from the front, close. At 3 s a blink is started and 8 frames in a row are taken of it.
+	//   6 .. 14  his upper body from his left side. One picture breathed in, one breathed out.
+	// All the while: how often he blinks, how far his lids and his eyes really move (measured on the face's bones,
+	// not on what was asked of them), how often he breathes and how far his chest travels.
+	const float T = AutoRunTime() - 8.f;
+	if (T < 0.f || (AutoRunShotsTaken & 8) != 0)
+	{
+		return;
+	}
+	static const FName HeadName(TEXT("head"));
+	static const FName ChestName(TEXT("spine_05"));
+	static const FName HipsName(TEXT("pelvis"));
+	static int32 LidBone = INDEX_NONE;
+	static int32 EyeBone = INDEX_NONE;
+	static bool bSearched = false;
+	static double LidLow = 0.0, LidHigh = 0.0, EyeMost = 0.0, AskedMost = 0.0, ChestLow = 0.0, ChestHigh = 0.0, ChestBack = 0.0, ChestFront = 0.0;
+	static FQuat EyeFirst = FQuat::Identity;
+	static bool bFirst = true;
+	static int32 BlinksAtStart = 0, BreathsAtStart = 0;
+
+	USkeletalMeshComponent* Face = nullptr;
+	UVBFaceAnimInstance* Life = nullptr;
+	for (USceneComponent* Component : LookComponents)
+	{
+		USkeletalMeshComponent* Skinned = Cast<USkeletalMeshComponent>(Component);
+		Life = Skinned ? Cast<UVBFaceAnimInstance>(Skinned->GetAnimInstance()) : nullptr;
+		if (Life)
+		{
+			Face = Skinned;
+			break;
+		}
+	}
+	const UVBAnimInstance* Body = Cast<UVBAnimInstance>(GetMesh()->GetAnimInstance());
+
+	if (T < 6.f)
+	{
+		AutoRunView(172.f, 46.f, 66.f);
+	}
+	else
+	{
+		AutoRunView(90.f, 150.f, 40.f);
+	}
+
+	if (Face && !bSearched)
+	{
+		// The left upper lid's first bone and the left eye's bone, by what a MetaHuman face calls them.
+		bSearched = true;
+		const FReferenceSkeleton& Bones = Face->GetSkeletalMeshAsset()->GetRefSkeleton();
+		for (int32 Bone = 0; Bone < Bones.GetNum(); ++Bone)
+		{
+			const FString Name = Bones.GetBoneName(Bone).ToString();
+			if (LidBone == INDEX_NONE && Name.Contains(TEXT("_L_EyelidUpperA")))
+			{
+				LidBone = Bone;
+			}
+			if (Name.Equals(TEXT("FACIAL_L_Eye"), ESearchCase::IgnoreCase))
+			{
+				EyeBone = Bone;
+			}
+		}
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: life: measured on the face's bones %s (upper lid) and %s (eye)"),
+			LidBone != INDEX_NONE ? *Bones.GetBoneName(LidBone).ToString() : TEXT("none found"),
+			EyeBone != INDEX_NONE ? *Bones.GetBoneName(EyeBone).ToString() : TEXT("none found"));
+	}
+
+	// Measure, from the first half second on (the camera has arrived by then).
+	if (T > 0.5f)
+	{
+		const int32 Head = Face ? Face->GetBoneIndex(HeadName) : INDEX_NONE;
+		double Lid = 0.0;
+		FQuat Eye = FQuat::Identity;
+		if (Face && Head != INDEX_NONE)
+		{
+			const FTransform HeadAt = Face->GetBoneTransform(Head, FTransform::Identity);
+			if (LidBone != INDEX_NONE)
+			{
+				// Along the head's own up-and-down, wherever the head is turned: the lid's way over the eye.
+				const FVector InHead = HeadAt.InverseTransformPosition(Face->GetBoneTransform(LidBone, FTransform::Identity).GetLocation());
+				const FVector Up = HeadAt.InverseTransformVectorNoScale(FVector::UpVector);
+				Lid = InHead | Up;
+			}
+			if (EyeBone != INDEX_NONE)
+			{
+				Eye = HeadAt.GetRotation().Inverse() * Face->GetBoneTransform(EyeBone, FTransform::Identity).GetRotation();
+			}
+		}
+		const USkeletalMeshComponent* Driver = GetMesh();
+		const int32 Chest = Driver->GetBoneIndex(ChestName);
+		const int32 Hips = Driver->GetBoneIndex(HipsName);
+		FVector ChestAt = FVector::ZeroVector;
+		if (Chest != INDEX_NONE && Hips != INDEX_NONE)
+		{
+			ChestAt = Driver->GetBoneTransform(Chest, FTransform::Identity).GetLocation() - Driver->GetBoneTransform(Hips, FTransform::Identity).GetLocation();
+		}
+		if (bFirst)
+		{
+			bFirst = false;
+			LidLow = LidHigh = Lid;
+			EyeFirst = Eye;
+			ChestLow = ChestHigh = ChestAt.Z;
+			ChestBack = ChestFront = ChestAt.Y;
+			BlinksAtStart = Life ? Life->GetBlinkCount() : 0;
+			BreathsAtStart = Body ? Body->GetBreathCount() : 0;
+		}
+		LidLow = FMath::Min(LidLow, Lid);
+		LidHigh = FMath::Max(LidHigh, Lid);
+		EyeMost = FMath::Max(EyeMost, static_cast<double>(FMath::RadiansToDegrees(EyeFirst.AngularDistance(Eye))));
+		AskedMost = FMath::Max(AskedMost, Life ? Life->GetGazeDegrees().Size() : 0.0);
+		ChestLow = FMath::Min(ChestLow, ChestAt.Z);
+		ChestHigh = FMath::Max(ChestHigh, ChestAt.Z);
+		ChestBack = FMath::Min(ChestBack, ChestAt.Y);
+		ChestFront = FMath::Max(ChestFront, ChestAt.Y);
+	}
+
+	// The blink, frame by frame.
+	if (T > 3.f && (AutoRunShotsTaken & 1) == 0)
+	{
+		AutoRunShotsTaken |= 1;
+		if (Life)
+		{
+			Life->BlinkNow();
+		}
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: life: a blink started for the strip of frames"));
+	}
+	AutoRunStrip(TEXT("BlinkStrip"), T > 3.f && T < 6.f, 0);
+	if (T > 5.2f && T < 6.f)
+	{
+		AutoRunScreenshot(TEXT("Life_Face"), 16);
+	}
+
+	// The breath: a picture at its top and one at its bottom.
+	if (Body && T > 7.f)
+	{
+		if (Body->GetBreath() > 0.985f)
+		{
+			AutoRunScreenshot(TEXT("Life_BreathIn"), 2);
+		}
+		if (Body->GetBreath() < 0.015f && (AutoRunShotsTaken & 2) != 0)
+		{
+			AutoRunScreenshot(TEXT("Life_BreathOut"), 4);
+		}
+	}
+
+	if (T > 14.f)
+	{
+		AutoRunShotsTaken |= 8;
+		const float Seconds = T - 0.5f;
+		if (Life)
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: life: %d blinks in %.0f s (one of them asked for by the test); the upper lid travels %.2f cm; the eye turns up to %.1f degrees (asked: up to %.1f)"),
+				Life->GetBlinkCount() - BlinksAtStart, Seconds, LidHigh - LidLow, EyeMost, AskedMost);
+		}
+		else
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: life: the face has no animation of its own (vb.Face.Alive 0, or no face): no blinking, no eye movement"));
+		}
+		if (Body)
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: life: %d breaths begun in %.0f s (exertion %.2f); his chest travels %.2f cm up and down and %.2f cm back and forth above his hips"),
+				Body->GetBreathCount() - BreathsAtStart, Seconds, Body->GetExertion(), ChestHigh - ChestLow, ChestFront - ChestBack);
+		}
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: life test done"));
+	}
+}
+
 void AVBCharacter::TickAutoLevelViews()
 {
 	// From world time 8 s (the level's materials and the hero's look have loaded by then): first the game as the
@@ -1424,7 +1874,7 @@ void AVBCharacter::TickAutoLevelViews()
 	// the screenshot after 2: the lighting (Lumen) needs a moment on a new view before it has settled.
 	static const FName ViewTag(TEXT("VBView"));
 	const float StepSeconds = 2.5f;
-	const float T = GetWorldTime() - 8.f;
+	const float T = AutoRunTime() - 8.f;
 	APlayerController* Player = Cast<APlayerController>(Controller);
 	if (T < 0.f || !Player)
 	{
@@ -1499,7 +1949,7 @@ void AVBCharacter::TickAutoLevelViews()
 	{
 		AutoTestStep = Step + 1;
 		const double Ms = AutoPerfFrames > 0 ? 1000.0 * AutoPerfSeconds / AutoPerfFrames : 0.0;
-		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("VBAuto_%s"), *Name), false, false);
+		AutoRunShoot(FString::Printf(TEXT("VBAuto_%s"), *Name));
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot VBAuto_%s (%.1f ms a frame, %.0f fps, over %d frames)"), *Name, Ms, Ms > 0.0 ? 1000.0 / Ms : 0.0, AutoPerfFrames);
 		if (Step == 0)
 		{
@@ -1523,7 +1973,7 @@ void AVBCharacter::TickAutoPresetSweep()
 	// From world time 8 s, six seconds per preset, Low first: switch, let the picture settle for 3.5 s (the
 	// lighting rebuilds itself after a change of quality), measure frame times for 2 s, then the screenshot.
 	const float StepSeconds = 6.f;
-	const float T = GetWorldTime() - 8.f;
+	const float T = AutoRunTime() - 8.f;
 	if (T < 0.f)
 	{
 		return;
@@ -1575,7 +2025,7 @@ void AVBCharacter::TickAutoPresetSweep()
 			AutoTestStep = Step * 2 + 2;
 			const double Ms = 1000.0 * AutoPerfSeconds / AutoPerfFrames;
 			const FString Name = FString::Printf(TEXT("VBAuto_Preset_%d_%s"), Step, VBGraphics::GetPresetName(Step));
-			FScreenshotRequest::RequestScreenshot(Name, false, false);
+			AutoRunShoot(Name);
 			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot %s (%.1f ms a frame, %.0f fps, over %d frames)"), *Name, Ms, 1000.0 / Ms, AutoPerfFrames);
 		}
 	}
@@ -1663,7 +2113,7 @@ void AVBCharacter::TickAutoWeaponTest()
 		}
 	}
 
-	const float T = GetWorldTime() - 8.f;
+	const float T = AutoRunTime() - 8.f;
 	const int32 Next = AutoTestStep + 1;
 	if (Next >= UE_ARRAY_COUNT(Steps) || T < Steps[Next].Time)
 	{
@@ -1675,7 +2125,7 @@ void AVBCharacter::TickAutoWeaponTest()
 	switch (Step.Do)
 	{
 	case EDo::Shot:
-		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("VBAuto_%s"), Step.Shot), false, false);
+		AutoRunShoot(FString::Printf(TEXT("VBAuto_%s"), Step.Shot));
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: screenshot VBAuto_%s (weapon %s, %s, %s)"), Step.Shot,
 			!Weapon ? TEXT("missing") : Weapon->GetForm() == EVBWeaponForm::Awakened ? TEXT("awakened") : TEXT("sealed"),
 			Weapon && Weapon->IsInHand() ? TEXT("in hand") : TEXT("put away"),
@@ -1728,7 +2178,7 @@ void AVBCharacter::TickAutoHairProbe()
 		{ TEXT("Hair_7_NoSkyLight"), TEXT(""), ELights::NoSky },
 	};
 	const float Period = 1.4f;
-	const float T = GetWorldTime() - 8.f;
+	const float T = AutoRunTime() - 8.f;
 	const int32 Index = FMath::FloorToInt32(T / Period);
 	if (T < 0.f || Index > UE_ARRAY_COUNT(Probes))
 	{
@@ -1797,26 +2247,115 @@ void AVBCharacter::MeasureFootSlide(float DeltaSeconds)
 	// A planted foot does not move over the ground. While running, each foot is planted for part of every
 	// stride, so the slowest the feet get in the world (the 10th percentile of both feet's horizontal speed
 	// over the window) is how fast the planted foot slides. Legs that do not animate show the full ground speed.
+	//
+	// That figure picks the feet's best moments out of both feet together. The second measurement below takes each
+	// foot by itself and every frame of its planted phases: a phase begins when the ball of the foot comes down to
+	// within 1 cm of its planted height (the lowest it gets; followed slowly, so a change of gait or a slope does
+	// not throw it) and ends when it rises 2 cm above it (thresholds since widened, see below). What the foot
+	// travels over the ground meanwhile is sliding, counted against the ground he covers in the same time.
 	const UVBCharacterMovementComponent* Move = GetVBMovement();
 	static const FName Balls[2] = { TEXT("ball_l"), TEXT("ball_r") };
+	// A frame that took long (a picture being saved) is no step to measure a foot's speed over.
+	const bool bStep = bFootSlideHasPrev && FootSlidePrevDelta > 0.f && FootSlidePrevDelta < 0.1f;
+	// Reading in step (found 2026-12-25 from a frame-by-frame trace). When this runs, the capsule has already
+	// moved for the new frame, but the bones still hold the pose worked out in the frame before: read together,
+	// the body is one frame ahead of the pose. At an even frame rate that only shifts everything by a constant;
+	// frames are never even, and at 600 cm/s every millisecond of difference showed as 0.6 cm of "sliding".
+	// The picture on screen never had that fault (a frame is drawn with its own body and its own pose). So the
+	// feet are now placed with the mesh and the body as they stood when the pose was worked out. The first
+	// figure of the FootSlide line is still read the old way, for comparison with earlier reports.
+	const FTransform MeshNow = GetMesh()->GetComponentTransform();
+	const FVector BodyNow = GetActorLocation();
 	if (Move->IsMovingOnGround())
 	{
+		const FTransform PoseSpace = bFootPoseSpace ? FootPoseSpace : MeshNow;
+		const FVector Body = bFootPoseSpace ? FootPoseBody : BodyNow;
+		const float FloorZ = Body.Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		const float Now = GetWorldTime();
 		for (int32 i = 0; i < 2; ++i)
 		{
-			const FVector Ball = GetMesh()->GetBoneLocation(Balls[i]);
+			const FVector BallAsRead = GetMesh()->GetBoneLocation(Balls[i]);
+			const FVector Ball = PoseSpace.TransformPosition(GetMesh()->GetBoneLocation(Balls[i], EBoneSpaces::ComponentSpace));
 			// What we read now is what the previous frame showed, so its time step is the previous one.
 			if (bFootSlideHasPrev && FootSlidePrevDelta > 0.f)
 			{
-				FootSlideSamples.Add(FVector::Dist2D(Ball, FootSlidePrev[i]) / FootSlidePrevDelta);
+				FootSlideSamples.Add(FVector::Dist2D(BallAsRead, FootSlidePrev[i]) / FootSlidePrevDelta);
+				FootSlideSamplesInStep.Add(FVector::Dist2D(Ball, FootStepPrev[i]) / FootSlidePrevDelta);
 			}
-			FootSlidePrev[i] = Ball;
+			FootSlidePrev[i] = BallAsRead;
+			FootStepPrev[i] = Ball;
+
+			FFootContacts& Foot = FootContacts[i];
+			const float Height = Ball.Z - FloorZ;
+			Foot.Low = FMath::Min(Foot.Low + 1.f * FMath::Min(FootSlidePrevDelta, 0.1f), Height);
+			// Planted is decided by height and by how fast the foot moves up or down only, never by how it moves
+			// over the ground (that is what is being measured). First version: within 1 cm of the lowest height.
+			// The recorded feet dip a centimetre or two below their usual planted height once a stride, so that
+			// found one phase in ten. Second: within 2.5 cm, and hardly moving up or down; in the walk that also
+			// caught the other foot swinging forward low over the ground. Now: within 1.5 cm of the lowest height
+			// to begin (2.5 cm to stay) and hardly moving up or down.
+			const float Rise = bStep ? FMath::Abs(Height - Foot.LastHeight) / FootSlidePrevDelta : 0.f;
+			Foot.LastHeight = Height;
+			const bool bDown = Height < Foot.Low + (Foot.bDown ? 2.5f : 1.5f) && Rise < (Foot.bDown ? 60.f : 25.f);
+			if (bAutoFootTrace && bStep)
+			{
+				UE_LOG(LogVaultborn, Display, TEXT("FootTrace: %s t %.3f dt %.4f body %.1f %.1f foot %.1f %.1f height %.1f %s"),
+					i == 0 ? TEXT("L") : TEXT("R"), Now, FootSlidePrevDelta, Body.X, Body.Y, Ball.X, Ball.Y, Height, bDown ? TEXT("down") : TEXT("-"));
+			}
+			if (!bStep)
+			{
+				// Nothing to measure over this frame: the phase in progress is dropped, not counted.
+				Foot.bDown = false;
+				Foot.TimeAtLastDown = -1.f;
+				continue;
+			}
+			if (bDown && !Foot.bDown)
+			{
+				Foot.Path.Reset();
+				Foot.Times.Reset();
+				Foot.Path.Add(Ball);
+				Foot.Times.Add(0.f);
+				Foot.BodyAtDown = Body;
+				// A stride: from one touch-down of this foot to its next.
+				if (Foot.TimeAtLastDown >= 0.f && Now - Foot.TimeAtLastDown < 1.5f)
+				{
+					++Foot.Strides;
+					Foot.StrideCm += FVector::Dist2D(Body, Foot.BodyAtLastDown);
+					Foot.StrideSeconds += Now - Foot.TimeAtLastDown;
+				}
+				Foot.BodyAtLastDown = Body;
+				Foot.TimeAtLastDown = Now;
+			}
+			else if (bDown)
+			{
+				Foot.Path.Add(Ball);
+				Foot.Times.Add(Foot.Times.Last() + FootSlidePrevDelta);
+			}
+			else if (Foot.bDown)
+			{
+				EndFootContact(Foot);
+			}
+			if (bDown)
+			{
+				Foot.BodyNow = Body;
+			}
+			Foot.bDown = bDown;
 		}
 		bFootSlideHasPrev = true;
+		bFootPoseSpace = true;
 	}
 	else
 	{
 		bFootSlideHasPrev = false;
+		bFootPoseSpace = false;
+		for (FFootContacts& Foot : FootContacts)
+		{
+			Foot.bDown = false;
+			Foot.TimeAtLastDown = -1.f;
+		}
 	}
+	FootPoseSpace = MeshNow;
+	FootPoseBody = BodyNow;
 	FootSlidePrevDelta = DeltaSeconds;
 	{
 		const FVector LeftLocal = GetActorTransform().InverseTransformPosition(GetMesh()->GetBoneLocation(Balls[0]));
@@ -1829,16 +2368,127 @@ void AVBCharacter::MeasureFootSlide(float DeltaSeconds)
 	if (FootSlideTimer >= 0.5f)
 	{
 		FootSlideSamples.Sort();
+		FootSlideSamplesInStep.Sort();
 		const float Slide = FootSlideSamples.Num() > 0 ? FootSlideSamples[FootSlideSamples.Num() / 10] : 0.f;
-		UE_LOG(LogVaultborn, Display, TEXT("FootSlide: ground speed %.0f cm/s, planted foot slides %.0f cm/s (%d samples), left foot swings %.0f cm, lifts %.0f cm"),
-			FootSlideSpeedSum / FMath::Max(FootSlideFrames, 1), Slide, FootSlideSamples.Num(),
+		const float SlideInStep = FootSlideSamplesInStep.Num() > 0 ? FootSlideSamplesInStep[FootSlideSamplesInStep.Num() / 10] : 0.f;
+		UE_LOG(LogVaultborn, Display, TEXT("FootSlide: ground speed %.0f cm/s, planted foot slides %.0f cm/s (%d samples; read in step with the pose: %.0f cm/s), left foot swings %.0f cm, lifts %.0f cm"),
+			FootSlideSpeedSum / FMath::Max(FootSlideFrames, 1), Slide, FootSlideSamples.Num(), SlideInStep,
 			FootSwingMax.X - FootSwingMin.X, FootSwingMax.Z - FootSwingMin.Z);
 		FootSlideSamples.Reset();
+		FootSlideSamplesInStep.Reset();
 		FootSwingMin = FVector(BIG_NUMBER);
 		FootSwingMax = FVector(-BIG_NUMBER);
 		FootSlideTimer = 0.f;
 		FootSlideSpeedSum = 0.f;
 		FootSlideFrames = 0;
+		if (VBCharacterCVars::FootSlide != 0 && VBCharacterCVars::AutoRun == 0)
+		{
+			// By hand (no test running that reports the feet itself): every four windows, if he moved.
+			static int32 Windows = 0;
+			if (++Windows % 4 == 0 && FootContacts[0].Phases + FootContacts[1].Phases > 0)
+			{
+				UE_LOG(LogVaultborn, Display, TEXT("FootContact: %s"), *TakeFootContacts());
+			}
+		}
 	}
+}
+
+void AVBCharacter::EndFootContact(FFootContacts& Foot)
+{
+	const int32 Num = Foot.Path.Num();
+	const float Seconds = Num > 0 ? Foot.Times.Last() : 0.f;
+	const FVector BodyMove = (Foot.BodyNow - Foot.BodyAtDown) * FVector(1.f, 1.f, 0.f);
+	const float BodyCm = BodyMove.Size();
+	// Standing, turning on the spot or shuffling is not a stride: only phases he travels over count.
+	if (Seconds <= 0.f || BodyCm / Seconds < 50.f)
+	{
+		return;
+	}
+	if (Num < 3)
+	{
+		++Foot.Brief;
+		return;
+	}
+	// Where the foot was at a time within the phase (straight between the frames).
+	auto At = [&Foot, Num](float Time)
+	{
+		for (int32 k = 1; k < Num; ++k)
+		{
+			if (Time <= Foot.Times[k])
+			{
+				const float Span = Foot.Times[k] - Foot.Times[k - 1];
+				return FMath::Lerp(Foot.Path[k - 1], Foot.Path[k], Span > 0.f ? (Time - Foot.Times[k - 1]) / Span : 0.f);
+			}
+		}
+		return Foot.Path[Num - 1];
+	};
+	float Slid = 0.f;
+	for (int32 k = 1; k < Num; ++k)
+	{
+		Slid += FVector::Dist2D(Foot.Path[k], Foot.Path[k - 1]);
+	}
+	// The middle half of the phase: the foot rolls on at its start and off at its end, in between it should lie still.
+	const float From = Seconds * 0.25f;
+	const float To = Seconds * 0.75f;
+	float Core = 0.f;
+	FVector Last = At(From);
+	for (int32 k = 1; k < Num; ++k)
+	{
+		if (Foot.Times[k] > From && Foot.Times[k] < To)
+		{
+			Core += FVector::Dist2D(Foot.Path[k], Last);
+			Last = Foot.Path[k];
+		}
+	}
+	Core += FVector::Dist2D(At(To), Last);
+	++Foot.Phases;
+	Foot.PlantedSeconds += Seconds;
+	Foot.SlidCm += Slid;
+	Foot.CoreSlidCm += Core;
+	Foot.AlongCm += FVector::DotProduct((Foot.Path[Num - 1] - Foot.Path[0]) * FVector(1.f, 1.f, 0.f), BodyMove / BodyCm);
+	Foot.BodyCm += BodyCm;
+}
+
+FString AVBCharacter::TakeFootContacts()
+{
+	static const TCHAR* Names[2] = { TEXT("left"), TEXT("right") };
+	FString Text;
+	float BodyCm = 0.f, AlongCm = 0.f, Seconds = 0.f, StrideCm = 0.f, StrideSeconds = 0.f;
+	int32 Strides = 0;
+	for (int32 i = 0; i < 2; ++i)
+	{
+		FFootContacts& Foot = FootContacts[i];
+		if (Foot.Phases == 0)
+		{
+			Text += FString::Printf(TEXT("%s foot: no planted phase measured (%d too short); "), Names[i], Foot.Brief);
+		}
+		else
+		{
+			// Over the middle half of a phase he covers half of what he covers over the whole of it.
+			Text += FString::Printf(TEXT("%s foot: %d planted phases of %.2f s, it slides %.1f cm in each = %.1f %% of the ground he covers meanwhile (%.1f %% in the middle half of the phase), on balance %.1f cm %s; "),
+				Names[i], Foot.Phases, Foot.PlantedSeconds / Foot.Phases, Foot.SlidCm / Foot.Phases,
+				100.f * Foot.SlidCm / Foot.BodyCm, 100.f * Foot.CoreSlidCm / (0.5f * Foot.BodyCm),
+				FMath::Abs(Foot.AlongCm) / Foot.Phases, Foot.AlongCm >= 0.f ? TEXT("ahead") : TEXT("back"));
+		}
+		BodyCm += Foot.BodyCm;
+		AlongCm += Foot.AlongCm;
+		Seconds += Foot.PlantedSeconds;
+		StrideCm += Foot.StrideCm;
+		StrideSeconds += Foot.StrideSeconds;
+		Strides += Foot.Strides;
+		Foot.ClearTotals();
+	}
+	if (Strides > 0 && StrideSeconds > 0.f)
+	{
+		Text += FString::Printf(TEXT("a stride is %.0f cm in %.2f s; "), StrideCm / Strides, StrideSeconds / Strides);
+	}
+	if (Seconds > 0.f && BodyCm - AlongCm > 1.f)
+	{
+		// Under a body moving ahead, a foot that stays in place moves back at the body's speed. The animation
+		// moves it back at its own speed; the difference is the sliding along his way.
+		Text += FString::Printf(TEXT("under him the planted foot is carried back at %.0f cm/s while he moves at %.0f cm/s (the legs would have to play %.2f times as fast, or reach that much further, to stay in place)"),
+			(BodyCm - AlongCm) / Seconds, BodyCm / Seconds, BodyCm / (BodyCm - AlongCm));
+	}
+	return Text;
 }
 #endif

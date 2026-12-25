@@ -190,8 +190,17 @@ public:
 protected:
 	/** Puts everything the hero is made of, and his sword, in the hero light as well as the world's lights. */
 	void PutInHeroLight();
+	/** Tells the coat (the look's swinging parts) about the scabbard he carries, so its tails stay clear of it. */
+	void KeepCoatOffScabbard();
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<USceneComponent>> LookComponents;
+
+	/** The face, when it animates itself (UVBFaceAnimInstance); and whether it does so right now (-1: not yet set). */
+	UPROPERTY(Transient)
+	TObjectPtr<USkeletalMeshComponent> LivingFace;
+	int32 FaceAliveApplied = -1;
+	/** Follows vb.Face.Alive: the face animates itself, or only copies the body's pose. */
+	void UpdateFaceLife();
 
 	/** Creates the Costume's pieces and attaches them to their bones. */
 	void ApplyCostume();
@@ -238,10 +247,41 @@ protected:
 	/** Developer test pilot (vb.Debug.AutoRun). */
 	void TickAutoRun(float DeltaSeconds);
 	void AutoRunScreenshot(const TCHAR* Name, uint32 Bit);
+	/**
+	 * A strip of pictures of frames that follow one another: from the frame bStart is first true, one picture a
+	 * frame, a thirtieth of a second apart in the game's own time (the game's clock is stepped by hand meanwhile,
+	 * so the time a picture takes to save does not show as a jump). True while the strip is being taken.
+	 */
+	bool AutoRunStrip(const TCHAR* Name, bool bStart, int32 Slot);
+	/** Whether a picture can be taken now: not while the game's window is minimised (the engine stops with an error then). */
+	bool AutoRunCanShoot();
+	/** Asks for one picture by its file name, if one can be taken now. */
+	void AutoRunShoot(const FString& Name);
+	bool bAutoRunSaidNoPicture = false;
+	static constexpr int32 AutoRunStripFrames = 8;
+	int32 AutoRunStripFrame[4] = { 0, 0, 0, 0 };      // per strip: 0 not begun, 1..Frames being taken, above: done
+	/**
+	 * The pilot's clock: the world's time, less the time the game spent compiling shaders before the test began.
+	 * A material met for the first time is drawn with the engine's grey stand-in until its shaders are ready, so
+	 * no test begins before the compiler is idle.
+	 */
+	float AutoRunTime() const { return GetWorldTime() - AutoRunHeldSeconds; }
+	float AutoRunHeldSeconds = 0.f;
+	float AutoRunIdleSeconds = 0.f;
+	bool bAutoRunBegun = false;
+	/** AutoRun 14: walk, jog, turn round, sprint, stop on the open lane; each foot's planted phases are measured. */
+	void TickAutoGaitTest();
+	int32 AutoFootCut = 0;
+	bool bAutoGaitLane = false;
+	float AutoGaitLaneY = 0.f;
+	/** Every frame of both feet goes into the log while this is set (the gait test sets it for part of the jog). */
+	bool bAutoFootTrace = false;
 	/** AutoRun 5: jog, hold sprint, release, stop - along the open lane. */
 	void TickAutoSprintTest();
 	/** AutoRun 6: stand still while the camera looks at the hero from the front, the side and the back. */
 	void TickAutoLookTest();
+	/** AutoRun 13: he stands; his blinking, his eyes and his breathing are measured and photographed. */
+	void TickAutoLifeTest();
 	/** AutoRun 7: the sword put away, drawn, changing form and on the back, one screenshot each. */
 	void TickAutoWeaponTest();
 	/** AutoRun 8: a close-up of the hair while lighting parts are switched off one at a time, one screenshot each. */
@@ -282,12 +322,57 @@ protected:
 	void LogWallPose(const TCHAR* MoveName, const FVector& ToWall) const;
 	FVector FootSlidePrev[2];
 	bool bFootSlideHasPrev = false;
+	/** Where the mesh and the body stood when the pose now in the bones was worked out (one frame ago), and the
+	 *  feet placed with those; the same samples as FootSlideSamples, read in step with the pose. */
+	FTransform FootPoseSpace;
+	FVector FootPoseBody = FVector::ZeroVector;
+	bool bFootPoseSpace = false;
+	FVector FootStepPrev[2];
+	TArray<float> FootSlideSamplesInStep;
 	float FootSlidePrevDelta = 0.f;
 	/** Horizontal world speed of both feet, one sample per foot per frame, for the current window. */
 	TArray<float> FootSlideSamples;
 	float FootSlideSpeedSum = 0.f;
 	int32 FootSlideFrames = 0;
 	float FootSlideTimer = 0.f;
+	/**
+	 * One foot's planted phases, measured apart from the other foot. A phase lasts from the frame the ball of the
+	 * foot comes down to its planted height to the frame it leaves it; what the foot travels over the ground
+	 * meanwhile is sliding.
+	 */
+	struct FFootContacts
+	{
+		// The phase in progress.
+		float Low = BIG_NUMBER;                 // the planted height: how low the ball of the foot gets (above the capsule's bottom)
+		bool bDown = false;
+		float LastHeight = 0.f;                 // the height one frame earlier (for how fast the foot moves up or down)
+		TArray<FVector> Path;                   // where the ball of the foot was, one place a frame
+		TArray<float> Times;                    // seconds since the phase began, one per place
+		FVector BodyAtDown = FVector::ZeroVector;
+		FVector BodyNow = FVector::ZeroVector;
+		FVector BodyAtLastDown = FVector::ZeroVector;
+		float TimeAtLastDown = -1.f;
+		// Totals since the last report.
+		int32 Phases = 0;
+		int32 Brief = 0;                        // phases too short to measure (fewer than three frames)
+		float PlantedSeconds = 0.f;
+		float SlidCm = 0.f;                     // the way the planted foot went over the ground
+		float CoreSlidCm = 0.f;                 // of that, in the middle half of each phase
+		float AlongCm = 0.f;                    // from start to end along his way (+: the foot skates ahead, -: it slips back)
+		float BodyCm = 0.f;                     // how far he went meanwhile
+		int32 Strides = 0;
+		float StrideCm = 0.f;
+		float StrideSeconds = 0.f;
+		void ClearTotals()
+		{
+			Phases = Brief = Strides = 0;
+			PlantedSeconds = SlidCm = CoreSlidCm = AlongCm = BodyCm = StrideCm = StrideSeconds = 0.f;
+		}
+	};
+	FFootContacts FootContacts[2];
+	void EndFootContact(FFootContacts& Foot);
+	/** What both feet's planted phases showed since the last call, in words; the totals start again. */
+	FString TakeFootContacts();
 	/** Left foot's range of travel in the window (character space, cm): tells a moving leg from a frozen one. */
 	FVector FootSwingMin = FVector(BIG_NUMBER);
 	FVector FootSwingMax = FVector(-BIG_NUMBER);

@@ -8,8 +8,8 @@
 // (GroundSpeed, ShouldMove, IsFalling, Velocity, Character, MovementComponent). No member here may
 // carry one of those names, or the blueprint stops compiling.
 //
-// This class also lays two things over the finished animation (FVBAnimInstanceProxy): the weapon hand's fingers
-// closed around the grip, and the free hand resting on the put-away weapon.
+// This class also lays three things over the finished animation (FVBAnimInstanceProxy): the weapon hand's fingers
+// closed around the grip, the free hand resting on the put-away weapon, and his breathing.
 
 #pragma once
 
@@ -39,8 +39,10 @@ enum class EVBAnimBodyState : uint8
 /**
  * The part of the animation instance that runs on the animation worker thread. It lets the Animation
  * Blueprint's graph produce the pose as usual, then
- *  - turns the finger bones of the weapon hand toward the weapon's grip pose, and
- *  - while the weapon is put away, bends the free arm so that its hand lies on the weapon (the scabbard).
+ *  - turns the finger bones of the weapon hand toward the weapon's grip pose,
+ *  - while the weapon is put away, bends the free arm so that its hand lies on the weapon (the scabbard), and
+ *  - lifts his chest and shoulders with his breath (no clip holds that: it goes on under every clip, slow at
+ *    rest, fast and deep after a sprint).
  *
  * Why here and not in the blueprint's graph: both are data that belongs to the weapon (its grip has a size,
  * its scabbard a place on the body), they are computed by a script, and a graph cannot be edited by a script.
@@ -74,6 +76,9 @@ struct FVBAnimInstanceProxy : public FAnimInstanceProxy
 	/** 0 = the arm follows the animation, 1 = the hand lies on the weapon. */
 	float RestAlpha = 0.f;
 
+	/** How far he has breathed in, times how deep he breathes: 0 = out, 1 = a full quiet breath, more when spent. */
+	float Breath = 0.f;
+
 protected:
 	virtual bool Evaluate_WithRoot(FPoseContext& Output, FAnimNode_Base* InRootNode) override;
 };
@@ -86,6 +91,15 @@ class VAULTBORN_API UVBAnimInstance : public UAnimInstance
 public:
 	/** 0..1: how far the free hand has settled on the put-away weapon. */
 	float GetWeaponRestAlpha() const { return WeaponRestAlpha; }
+
+	/** 0 = breathed out, 1 = breathed in, right now. */
+	float GetBreath() const { return BreathIn; }
+
+	/** How many breaths he has begun. For tests. */
+	int32 GetBreathCount() const { return BreathCount; }
+
+	/** 0 = rested, 1 = spent (after sprinting): his breath is faster and deeper. */
+	float GetExertion() const { return Exertion; }
 
 protected:
 	virtual void NativeInitializeAnimation() override;
@@ -153,6 +167,27 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Weapon", meta = (ClampMin = "0.01"))
 	float WeaponRestBlendTime = 0.3f;
 
+	/** Breaths a minute at rest, and when he is spent. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Breath", meta = (ClampMin = "1"))
+	float BreathsPerMinute = 14.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Breath", meta = (ClampMin = "1"))
+	float BreathsPerMinuteSpent = 34.f;
+
+	/** How deep he breathes at rest (1 = the built amount: the chest rises a few millimetres), and how many times deeper when spent. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Breath", meta = (ClampMin = "0"))
+	float BreathDepth = 1.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Breath", meta = (ClampMin = "1"))
+	float BreathDepthSpent = 2.4f;
+
+	/** Seconds of sprinting until he is spent, and seconds of rest until he has his breath back. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Breath", meta = (ClampMin = "0.1"))
+	float SecondsToSpent = 6.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Breath", meta = (ClampMin = "0.1"))
+	float SecondsToRested = 12.f;
+
 private:
 	UPROPERTY(Transient)
 	TObjectPtr<AVBCharacter> Hero;
@@ -169,4 +204,9 @@ private:
 
 	/** Seconds the hero has been calm enough for the hand to rest. */
 	float WeaponRestWait = 0.f;
+
+	float BreathPhase = 0.f;        // 0..1 through one breath: in for the first 0.4, out for the rest
+	float BreathIn = 0.f;
+	float Exertion = 0.f;
+	int32 BreathCount = 0;
 };
