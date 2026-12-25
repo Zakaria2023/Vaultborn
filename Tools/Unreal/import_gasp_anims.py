@@ -78,6 +78,31 @@ def ik_bake_error(anim):
     return worst
 
 
+def trim_held_frame(anim):
+    """A loop exported as FBX comes back one frame longer, its last frame held (2.5333 s for a loop of 2.5 s):
+    the pose would stand still for a thirtieth of a second every time the loop wraps round. Takes that frame
+    off again when the last two keys of root, hips and both feet are the same. Returns True if it did."""
+    lib = unreal.AnimationLibrary
+    keys = lib.get_num_keys(anim)
+    if keys < 4:
+        return False
+    for bone in ("root", "pelvis", "foot_l", "foot_r", "hand_r"):
+        a = lib.get_bone_pose_for_frame(anim, bone, keys - 1, False)
+        b = lib.get_bone_pose_for_frame(anim, bone, keys - 2, False)
+        turned = abs(a.rotation.x * b.rotation.x + a.rotation.y * b.rotation.y + a.rotation.z * b.rotation.z
+                     + a.rotation.w * b.rotation.w)
+        if (a.translation - b.translation).length() > 1e-3 or abs(turned - 1.0) > 1e-6:
+            return False
+    controller = anim.get_editor_property("controller")
+    if controller is None:
+        unreal.log_warning(f"[VBAnimImport] {anim.get_name()}: held last frame found but the clip cannot be edited (no controller)")
+        return False
+    frames = keys - 1
+    controller.resize_number_of_frames(unreal.FrameNumber(frames - 1), unreal.FrameNumber(frames - 1),
+                                       unreal.FrameNumber(frames), False)
+    return lib.get_num_keys(anim) == keys - 1
+
+
 def asset_name(clip):
     # M_Neutral_Traversal_Vault_... -> AS_Neutral_Traversal_Vault_...
     return "AS_" + (clip[2:] if clip.startswith("M_") else clip)
@@ -123,9 +148,15 @@ def main():
         unreal.log_error(f"[VBAnimImport] skeleton not found: {SKELETON}")
         return
 
-    done = 0
+    # VB_GASP_SINCE=2026-12-25: only the clips converted on or after that day are imported (the others stay as
+    # they are in the project). Without it every listed clip is imported again.
+    since = os.environ.get("VB_GASP_SINCE", "")
+    done = skipped = 0
     for clip, info in clips.items():
         if not info.get("exported"):
+            continue
+        if since and str(info.get("converted", "")) < since:
+            skipped += 1
             continue
         anim = import_clip(clip, skeleton)
         if not anim:
@@ -136,15 +167,16 @@ def main():
             unreal.EditorAssetLibrary.rename_asset(anim.get_path_name(), f"{DEST}/{wanted}")
             anim = unreal.load_asset(f"{DEST}/{wanted}")
         anim.set_editor_property("enable_root_motion", bool(info.get("root_motion")))
+        trimmed = "_Loop" in clip and trim_held_frame(anim)
         bake_ik_bones(anim)
         error = ik_bake_error(anim)
         if error is None or error > 0.5:
             unreal.log_error(f"[VBAnimImport] IK bone bake failed on {wanted}: error {error}")
         unreal.EditorAssetLibrary.save_loaded_asset(anim, False)
         done += 1
-        log(f"{wanted}: {anim.get_play_length():.3f} s, root motion {info.get('root_motion')}, "
-            f"IK bones baked (error {error if error is None else round(error, 3)} cm)")
-    log(f"done: {done}/{len(clips)} clips in {DEST}")
+        log(f"{wanted}: {anim.get_play_length():.4f} s{' (held last frame taken off)' if trimmed else ''}, "
+            f"root motion {info.get('root_motion')}, IK bones baked (error {error if error is None else round(error, 3)} cm)")
+    log(f"done: {done}/{len(clips)} clips in {DEST}" + (f"; {skipped} older ones left as they are" if skipped else ""))
 
 
 main()

@@ -68,6 +68,47 @@ def root_speed(anim):
     return math.hypot(b.x - a.x, b.y - a.y) / length
 
 
+def stance_speed(anim):
+    """How fast a planted foot is carried back under the body in this clip (cm a second, as seen from the root):
+    the speed the ground must pass at for that foot to stay in place. Very nearly the root's own speed, but not
+    exactly: in the recording a planted foot still creeps a little, and it is the feet, not the root marker,
+    that must match the ground.
+
+    A planted phase: from the ball of the foot coming within 1 cm of the lowest it gets until it rises 2 cm above
+    that. Only the middle half of each phase counts: at its two ends the foot is still rolling on or off."""
+    lib = unreal.AnimationLibrary
+    length = anim.get_play_length()
+    dt = 1.0 / 120.0
+    count = int(round(length / dt))
+    total = seconds = 0.0
+    for side in ("l", "r"):
+        chain = ["pelvis", f"thigh_{side}", f"calf_{side}", f"foot_{side}", f"ball_{side}"]
+        places = []
+        for i in range(count + 1):
+            pose = None
+            for bone in chain:
+                local = lib.get_bone_pose_for_time(anim, bone, min(i * dt, length), False)
+                pose = local if pose is None else unreal.MathLibrary.compose_transforms(local, pose)
+            places.append(pose.translation)
+        low = min(p.z for p in places)
+        phases, start, down = [], None, False
+        for i, p in enumerate(places):
+            now = p.z < low + (2.0 if down else 1.0)
+            if now and not down:
+                start = i
+            if down and not now:
+                phases.append((start, i - 1))
+            down = now
+        for first, last in phases:
+            if first == 0 or last - first < 4:      # cut by the clip's start, or too short to have a middle
+                continue
+            quarter = (last - first) // 4
+            a, b = first + quarter, last - quarter
+            total += places[a].y - places[b].y      # the mannequin faces +Y: a planted foot moves toward -Y
+            seconds += (b - a) * dt
+    return total / seconds if seconds > 0.0 else 0.0
+
+
 def foot_strikes(anim, side):
     """Times when the foot is furthest forward of the pelvis (heel strike). Mannequin forward is +Y."""
     pelvis = ["root", "pelvis"]
@@ -141,10 +182,16 @@ def build_blend_space(speeds):
     for clip, _prop in GAITS:
         anim = unreal.load_asset(f"{GASP}/{clip}")
         game_speed = speeds[clip]
-        rate = game_speed / root_speed(anim)
+        # The rate comes from how fast the clip carries a planted foot back, not from the root's travel: the
+        # two differ by about one in a hundred, and it is the feet that have to match the ground.
+        feet = stance_speed(anim)
+        if not (0.9 * root_speed(anim) <= feet <= 1.1 * root_speed(anim)):
+            unreal.log_warning(f"[VBLoco] {clip}: planted feet move at {feet:.0f} cm/s but the root at {root_speed(anim):.0f}; the root's speed is used")
+            feet = root_speed(anim)
+        rate = game_speed / feet
         if not (RATE_WARN[0] <= rate <= RATE_WARN[1]):
             unreal.log_warning(f"[VBLoco] {clip}: rate {rate:.2f} is outside {RATE_WARN}; change the game speed")
-        log(f"{clip}: clip {root_speed(anim):.0f} cm/s, game {game_speed:.0f} cm/s, rate {rate:.2f}")
+        log(f"{clip}: root {root_speed(anim):.1f} cm/s, planted feet carried back at {feet:.1f} cm/s, game {game_speed:.0f} cm/s, rate {rate:.4f}")
         for x in (-180.0, 0.0, 180.0):
             samples.append(make_sample(anim, x, game_speed, rate))
 

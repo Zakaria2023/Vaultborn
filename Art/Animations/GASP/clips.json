@@ -105,7 +105,9 @@
       1308.2,
       -1587.5
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27"
   },
   "M_Neutral_Jump_F_Start_Stand_Lfoot": {
     "use": "jump take-off (standing)",
@@ -117,7 +119,9 @@
       0.0,
       -647.6
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27"
   },
   "M_Neutral_Jump_Loop_Fall": {
     "use": "falling loop",
@@ -129,7 +133,10 @@
       0.0,
       -3082.1
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.01
   },
   "M_Neutral_Jump_F_Land_Run_Light_Lfoot": {
     "use": "land (running)",
@@ -141,7 +148,9 @@
       1288.5,
       -489.7
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27"
   },
   "M_Neutral_Jump_F_Land_Stand_Light_Lfoot": {
     "use": "land (standing)",
@@ -153,7 +162,9 @@
       173.7,
       -489.7
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27"
   },
   "M_Neutral_Jump_F_Land_Roll_Lfoot": {
     "use": "land with a roll (high fall)",
@@ -165,7 +176,9 @@
       1841.8,
       -794.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27"
   },
   "M_Neutral_Stand_Idle_Loop": {
     "use": "idle",
@@ -177,7 +190,10 @@
       0.0,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.0
   },
   "M_Neutral_Walk_Loop_F": {
     "use": "walk loop",
@@ -189,7 +205,10 @@
       826.4,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.02
   },
   "M_Neutral_Walk_Loop_F_L_20": {
     "use": "walk loop curving left (lean)",
@@ -201,7 +220,10 @@
       776.6,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.02
   },
   "M_Neutral_Walk_Loop_F_R_20": {
     "use": "walk loop curving right (lean)",
@@ -213,7 +235,10 @@
       776.6,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.02
   },
   "M_Neutral_Run_Loop_F": {
     "use": "jog loop",
@@ -225,7 +250,10 @@
       1291.3,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.0
   },
   "M_Neutral_Run_Loop_F_L_20": {
     "use": "jog loop curving left (lean)",
@@ -237,7 +265,10 @@
       1213.4,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.0
   },
   "M_Neutral_Run_Loop_F_R_20": {
     "use": "jog loop curving right (lean)",
@@ -249,7 +280,10 @@
       1213.4,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.0
   },
   "M_Neutral_Sprint_Loop_F": {
     "use": "sprint loop",
@@ -261,7 +295,10 @@
       1446.3,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.01
   },
   "M_Neutral_Sprint_Loop_F_L_20": {
     "use": "sprint loop curving left (lean)",
@@ -273,7 +310,10 @@
       1359.0,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.0
   },
   "M_Neutral_Sprint_Loop_F_R_20": {
     "use": "sprint loop curving right (lean)",
@@ -285,7 +325,10 @@
       1359.0,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27",
+    "loop_ends_apart_cm": 0.0
   },
   "M_Neutral_Sprint_Start_F_Lfoot": {
     "use": "sprint start (later milestone)",
@@ -297,7 +340,9 @@
       1392.4,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27"
   },
   "M_Neutral_Sprint_Stop_F_Lfoot": {
     "use": "sprint stop (later milestone)",
@@ -309,7 +354,9 @@
       492.0,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27"
   },
   "M_Neutral_Run_Stop_F_Lfoot": {
     "use": "jog stop (later milestone)",
@@ -321,6 +368,8 @@
       434.1,
       0.0
     ],
-    "exported": true
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 15:27"
   }
 }

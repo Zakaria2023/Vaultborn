@@ -13,6 +13,21 @@ What it does:
 
 Nothing is saved into the sample project: the retargeted copies live in memory only and are
 discarded when the editor quits. Vaultborn then imports the FBX files (Tools/Unreal/import_gasp_anims.py).
+
+Run it through the memory guard:
+
+    Tools\\Run\\run_cmdlet_py.ps1 -Project "<GameAnimationSample.uproject>" -Script <this file> -Log vb_gasp_export.log
+
+The feet follow the scaled legs (2026-12-25). The sample's retargeter scales the hips' and the root's travel to
+the size of our mannequin (1.033 times as far) and then, in its step "Blend To Source", puts the feet back where
+the recording has them. For the sample's own use (the two mannequins move as one) that is right; in an exported
+clip it leaves the feet behind the body, a little more with every centimetre travelled: the jog loop's feet
+ended 41.3 cm behind where they began, and snapped forward when the loop wrapped round (measured with
+gasp_retarget_probe.py; with the step off, hips and both ankles close to 0.00 cm). So the clips in
+FEET_FOLLOW_LEGS are converted with that step switched off, in memory only.
+
+The climbing and vaulting clips are left as they were exported the first time (their start times and hand
+positions were tuned by eye on those files): they are only converted again when VB_GASP_TRAVERSAL=1 is set.
 """
 
 import json
@@ -20,7 +35,10 @@ import os
 
 import unreal
 
+import datetime
+
 HERE = os.path.dirname(os.path.abspath(__file__))
+RUN_STAMP = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 OUT_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "Art", "Animations", "GASP"))
 
 ANIM_ROOT = "/Game/Characters/UEFN_Mannequin/Animations"
@@ -62,8 +80,40 @@ CLIPS = {
 }
 
 
+TRAVERSAL = [rel for rel in CLIPS if rel.startswith("Traversal/")]
+# Everything that walks, runs, jumps or lands: converted with the retargeter's "Blend To Source" step off.
+FEET_FOLLOW_LEGS = [rel for rel in CLIPS if rel not in TRAVERSAL]
+
+
 def log(msg):
     unreal.log(f"[VBExport] {msg}")
+
+
+def blend_to_source_steps(controller):
+    """Indices of the retargeter's enabled 'Blend To Source' steps."""
+    out = []
+    for index in range(controller.get_num_retarget_ops()):
+        op = controller.get_op_controller(index)
+        if isinstance(op, unreal.IKRetargetBlendToSourceController) and controller.get_retarget_op_enabled(index):
+            out.append(index)
+    return out
+
+
+def loop_ends(anim):
+    """How far apart (cm) the hips and the two ankles are at a clip's two ends, as seen from its root."""
+    compose = unreal.MathLibrary.compose_transforms
+    length = anim.get_play_length()
+    worst = 0.0
+    for chain in (["pelvis"], ["pelvis", "thigh_l", "calf_l", "foot_l"], ["pelvis", "thigh_r", "calf_r", "foot_r"]):
+        ends = []
+        for t in (0.0, length):
+            pose = None
+            for bone in chain:
+                local = unreal.AnimationLibrary.get_bone_pose_for_time(anim, bone, t, False)
+                pose = local if pose is None else compose(local, pose)
+            ends.append(pose.translation)
+        worst = max(worst, (ends[1] - ends[0]).length())
+    return worst
 
 
 def root_travel(anim):
@@ -79,29 +129,56 @@ def root_travel(anim):
         return None
 
 
-def main():
-    os.makedirs(OUT_DIR, exist_ok=True)
+def retarget(rels, feet_follow_legs):
     assets = []
-    for rel in CLIPS:
+    for rel in rels:
         data = unreal.EditorAssetLibrary.find_asset_data(f"{ANIM_ROOT}/{rel}")
         if not data.is_valid():
             unreal.log_error(f"[VBExport] missing clip {rel}")
             continue
         assets.append(data)
-    log(f"retargeting {len(assets)} clips")
+    if not assets:
+        return []
+    retargeter = unreal.load_asset(RETARGETER)
+    controller = unreal.IKRetargeterController.get_controller(retargeter)
+    off = blend_to_source_steps(controller) if feet_follow_legs else []
+    if feet_follow_legs and not off:
+        raise RuntimeError("the retargeter has no enabled 'Blend To Source' step: check it before exporting")
+    for index in off:
+        controller.set_retarget_op_enabled(index, False)
+    try:
+        inputs = unreal.IKRetargetBatchOperationInputs()
+        inputs.assets_to_retarget = assets
+        inputs.source_mesh = unreal.load_asset(SOURCE_MESH)
+        inputs.target_mesh = unreal.load_asset(TARGET_MESH)
+        inputs.ik_retarget_asset = retargeter
+        inputs.target_path = TEMP_PATH
+        inputs.include_referenced_assets = False
+        inputs.overwrite_existing_files = True
+        results = unreal.IKRetargetBatchOperation.run_batch_retarget(inputs)
+    finally:
+        for index in off:       # as it was; the asset is not saved either way
+            controller.set_retarget_op_enabled(index, True)
+    log(f"retargeted {len(results)} of {len(assets)} clips"
+        + (f" with 'Blend To Source' (step {off}) switched off: the feet follow the scaled legs" if off else " as the retargeter is"))
+    return list(results)
 
-    inputs = unreal.IKRetargetBatchOperationInputs()
-    inputs.assets_to_retarget = assets
-    inputs.source_mesh = unreal.load_asset(SOURCE_MESH)
-    inputs.target_mesh = unreal.load_asset(TARGET_MESH)
-    inputs.ik_retarget_asset = unreal.load_asset(RETARGETER)
-    inputs.target_path = TEMP_PATH
-    inputs.include_referenced_assets = False
-    inputs.overwrite_existing_files = True
-    results = unreal.IKRetargetBatchOperation.run_batch_retarget(inputs)
-    log(f"retargeted {len(results)} clips")
 
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    json_path = os.path.join(OUT_DIR, "clips.json")
     info = {}
+    if os.path.exists(json_path):       # clips not converted in this run keep their entries
+        with open(json_path, encoding="utf-8") as f:
+            info = json.load(f)
+    results = retarget(FEET_FOLLOW_LEGS, True)
+    refit = {data.get_asset().get_name() for data in results if data.get_asset()}
+    if os.environ.get("VB_GASP_TRAVERSAL") == "1":
+        results += retarget(TRAVERSAL, False)
+    else:
+        log(f"{len(TRAVERSAL)} climbing and vaulting clips left as exported before (VB_GASP_TRAVERSAL=1 converts them again)")
+
+    exported = 0
     for data in results:
         anim = data.get_asset()
         if not isinstance(anim, unreal.AnimSequence):
@@ -127,12 +204,22 @@ def main():
             "root_motion": bool(anim.get_editor_property("enable_root_motion")),
             "root_travel_cm": root_travel(anim),
             "exported": bool(ok),
+            "feet_follow_legs": name in refit,
+            "converted": RUN_STAMP,
         }
-        log(f"{'exported' if ok else 'FAILED'} {name} ({info[name]['length_s']} s)")
+        exported += 1 if ok else 0
+        ends = ""
+        if "_Loop" in name:
+            apart = loop_ends(anim)
+            info[name]["loop_ends_apart_cm"] = round(apart, 2)
+            ends = f", its two ends {apart:.2f} cm apart"
+            if apart > 1.0:
+                unreal.log_error(f"[VBExport] {name} does not close: hips or ankles are {apart:.1f} cm apart at its two ends")
+        log(f"{'exported' if ok else 'FAILED'} {name} ({info[name]['length_s']} s, root travels {info[name]['root_travel_cm']}{ends})")
 
-    with open(os.path.join(OUT_DIR, "clips.json"), "w", encoding="utf-8") as f:
+    with open(json_path, "w", encoding="utf-8") as f:
         json.dump(info, f, indent=2)
-    log(f"done: {sum(1 for v in info.values() if v['exported'])} FBX files in {OUT_DIR}")
+    log(f"done: {exported} FBX files written in this run, {sum(1 for v in info.values() if v['exported'])} listed in {json_path}")
 
 
 main()
