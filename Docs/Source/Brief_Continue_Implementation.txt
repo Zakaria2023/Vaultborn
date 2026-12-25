@@ -1,0 +1,232 @@
+VAULTBORN — CONTINUE ACTUAL IMPLEMENTATION
+
+I reviewed the repository through commit 432c964,
+including the movement report, animation acquisition
+plan and latest Blender previews.
+
+Continue the existing master overhaul from the current
+local state. Preserve any newer uncommitted work.
+
+The analysis and acquisition planning are sufficient
+for now. Prioritize visible, playable improvements.
+
+PRIORITY 1 — FINISH THE NEW OUTFIT
+
+Complete the Unreal Engine integration of the latest
+Blender outfit revision.
+
+Inspect:
+
+Tools/Blender/ren_outfit_maps.py
+Tools/Blender/build_ren_outfit.py
+Tools/Unreal/setup_ren_look.py
+
+Import and correctly connect:
+
+- New fitted boots.
+- Updated open coat.
+- Second UV channel.
+- T_Ren_OutfitOpen_CoatDetail.png.
+- T_Ren_OutfitOpen_RestDetail.png.
+
+The new packed texture channels are:
+
+R = Shade
+G = Wear
+B = Silver thread
+A = 1 minus stitching
+
+Use UV channel 1 for the new garment detail atlas.
+
+Preserve the existing primary UV channel.
+
+Import packed masks as linear data with sRGB disabled.
+Preserve the alpha channel and verify compression.
+
+Create realistic material responses for the embroidery,
+stitching, leather, lining, shirt, gloves and boots.
+
+The silver thread must look physically woven into
+the garment, with subtle surface relief and controlled
+reflections.
+
+Prevent bright white decorative lines that look painted
+or artificially glowing.
+
+Check the imported skeleton, bind pose, material slots,
+bone weights and coat physics compatibility.
+
+Run the look test and inspect all eight screenshots.
+
+PRIORITY 2 — CORRECT THE REMAINING CLOTHING PROBLEMS
+
+Inspect the existing gameplay screenshots:
+
+- Jog.png
+- SprintSide.png
+- Stop.png
+- ClimbUp.png
+- Weapon_Sheathed_Left.png
+- WallRun.png
+- WallRun2.png
+
+Correct the following:
+
+- Inflated upper sleeves.
+- Excessive separation of coat tails during jogging.
+- Coat tails passing around or through the thighs.
+- Missing scabbard collision.
+- Unnatural coat behaviour during sudden stops.
+- Ragged silver borders.
+- Excessively bright hair under strong lighting.
+
+Implement a collision blocker following the actual
+scabbard transform.
+
+Improve the existing coat physics without destroying
+the independent movement of the four tails.
+
+Add closer automated camera viewpoints for traversal,
+climbing and wall running.
+
+PRIORITY 3 — IMPLEMENT LOCOMOTION IMPROVEMENTS NOW
+
+Use the already available Game Animation Sample assets.
+
+Connect and test:
+
+- Sprint start.
+- Sprint stop.
+- Run-to-sprint transitions.
+- Sprint-to-run transitions.
+- Directional leaning.
+- Sharp turns.
+- Pivot turns.
+- Jump start.
+- Falling.
+- Light landing.
+- Heavy landing.
+- Landing roll.
+- Sliding.
+- Breathing animation.
+
+The current measured foot sliding is:
+
+Jogging: approximately 9%.
+Sprinting: approximately 8–12%.
+Acceleration: up to 21%.
+
+Investigate animation playback speed, stride length,
+movement velocity and foot contact timing.
+
+Improve the existing measurement system to measure
+each foot separately during genuine planted phases.
+
+Currently MeasureFootSlide uses the 10th percentile
+of both feet's horizontal movement. Preserve that
+measurement for comparison but add contact-specific
+measurements to provide more reliable evidence.
+
+Target below 3% sliding during steady locomotion.
+
+Do not simply manipulate the reported measurements.
+
+PRIORITY 4 — FULL-BODY WALL RUNNING
+
+Begin implementing the procedural wall-running
+solution described in ANIMATION_ACQUISITION_PLAN.md.
+
+Create anatomically believable left and right wall-run
+poses using the existing skeleton.
+
+Implement:
+
+- Independent foot IK.
+- Alternating wall contact.
+- Boot sole alignment.
+- Correct knee bending.
+- Pelvis displacement.
+- Spine adjustment.
+- Shoulder rotation.
+- Wall-side hand placement.
+- Head orientation toward the destination.
+- Natural entry and exit.
+- Wall jumping.
+- Momentum preservation.
+
+The current wall-run test measures the pose only once.
+
+Extend it to record individual foot distances and
+contact phases throughout multiple complete strides.
+
+The supporting foot must contact the wall naturally
+while the other leg transitions through its swing phase.
+
+Check both left and right wall-running directions.
+
+Test in the parkour gym and actual first stage.
+
+PRIORITY 5 — BEGIN COMBAT IMPLEMENTATION
+
+Use the existing animation acquisition plan.
+
+Inspect the locally available template animations:
+
+- MM_Attack_01
+- MM_Attack_02
+- MM_Attack_03
+- MM_ChargedAttack
+- Available hit reactions
+
+Verify their compatibility and actual visual content.
+
+Use suitable animations as clearly identified temporary
+assets while implementing:
+
+- Light attack combo.
+- Heavy attack.
+- Attack buffering.
+- Weapon traces.
+- Training dummy.
+- Damage and health.
+- Dodge invulnerability.
+- Parrying.
+- Perfect parry.
+- Counterattack.
+
+Do not wait for purchased animation packs to develop
+independent combat logic.
+
+Add the missing returning throwing-blade animation
+requirements to the acquisition plan as well.
+
+PRIORITY 6 — ACTUAL STAGE 1 VERIFICATION
+
+Run AutoRun mode 9 on L_FallenKingdom.
+
+Capture all twelve environment viewpoints and record
+performance.
+
+Run mode 12 for actual Stage 1 wall running.
+
+The parkour gym's frame rate must be reported separately
+from actual Stage 1 performance.
+
+Preserve all memory and thermal protections.
+
+EXECUTION RULES
+
+- Implement actual improvements.
+- Do not restart completed analysis.
+- Do not purchase anything.
+- Preserve existing assets and working systems.
+- Continue independent work whenever testing is
+  temporarily blocked.
+- Inspect actual screenshots and consecutive frames.
+- Update PROGRESS.md accurately.
+- Reconcile contradictory milestone statuses.
+- Clearly separate implemented, tested and pending work.
+- Continue the remaining master overhaul milestones.
+
+Start with the Unreal integration of the new outfit,
+then immediately continue with movement improvements.
