@@ -15,6 +15,14 @@ stands in the rain: wetness (darker, shinier), standing water on ground that fac
 places of a mask laid over the world and in the joints of the paving), and a slow change of brightness over
 metres, so that a tiling map does not show its repeats. The plain material is left as it is: a surface that
 needs no weather does not pay for it.
+
+The garment material (M_VB_Garment) is the surface material plus what a piece of clothing has of its own: a
+"detail" map on the mesh's second texture coordinates, where every face has its own place (the tiling scan looks
+the same on every square centimetre). Its channels: R shade (creases, under lapels and belts), G wear (edges and
+fold crests: lighter, smoother), B silver thread (embroidery), A 1 - stitching (rows of stitches beside seams).
+Tools/Blender/ren_outfit_maps.py bakes it. Thread and stitches also stand a little above the leather (a relief
+computed from the map's slope across the screen, so it needs no texture coordinates of its own). It also lets the
+scan's own light and dark drift over a larger span, so that leather is not evenly rough from collar to hem.
 """
 
 import os
@@ -54,15 +62,26 @@ TEXTURE_KINDS = {
     "colour": (True, unreal.TextureCompressionSettings.TC_DEFAULT),
     "normal": (False, unreal.TextureCompressionSettings.TC_NORMALMAP),
     "masks": (False, unreal.TextureCompressionSettings.TC_MASKS),
+    # Four unrelated masks in one picture (a garment's detail map). TC_MASKS would store red, green and blue as one
+    # colour per 4 x 4 block with two end points (BC1/BC3): three masks that do not follow each other smear into
+    # one another there, and a thin thread line gets blocky edges. BC7 costs the same memory (8 bits a pixel) and
+    # keeps the four channels apart far better.
+    "packed": (False, unreal.TextureCompressionSettings.TC_BC7),
     "hdr": (False, unreal.TextureCompressionSettings.TC_HDR_COMPRESSED),     # light values above 1 (a sky)
 }
 
 
-def import_texture(file, destination, kind, name=None):
-    """Imports an image as a texture of the given kind (colour / normal / masks / hdr). An existing asset is reused."""
+def import_texture(file, destination, kind, name=None, newer=False):
+    """Imports an image as a texture of the given kind (colour / normal / masks / hdr). An existing asset is reused;
+    with `newer`, it is imported again when the image file was written after the asset (a map that is baked anew)."""
     name = name or os.path.splitext(os.path.basename(file))[0]
     path = f"{destination}/{name}"
     texture = asset_lib.load_asset(path) if asset_lib.does_asset_exist(path) else None
+    if newer and isinstance(texture, unreal.Texture2D) and os.path.isfile(file):
+        asset_file = os.path.join(PROJECT_DIR, "Content", *path.split("/")[2:]) + ".uasset"
+        if not os.path.isfile(asset_file) or os.path.getmtime(asset_file) < os.path.getmtime(file):
+            log(f"{path}: its image is newer, imported again")
+            texture = None
     if not isinstance(texture, unreal.Texture2D):
         if not os.path.isfile(file):
             fail(f"missing texture file {file}")
@@ -83,6 +102,35 @@ def import_texture(file, destination, kind, name=None):
         texture.set_editor_property("compression_settings", compression)
     asset_lib.save_loaded_asset(texture, True)
     return texture
+
+
+def describe_texture(texture):
+    """One line of what a texture asset is: size as built, colour space, compression, and what its four channels
+    hold in the imported picture (lowest to highest value: a channel that was lost on the way reads 1 to 1)."""
+    facts = []
+    try:
+        size = texture.blueprint_get_built_texture_size()       # does not wait for the build, unlike the size calls
+        facts.append(f"{int(size.x)} x {int(size.y)} as built")
+    except Exception as error:          # noqa: BLE001  (not every engine version offers the question)
+        facts.append(f"size not known ({error})")
+    facts.append("sRGB" if texture.get_editor_property("srgb") else "linear (sRGB off)")
+    facts.append(str(texture.get_editor_property("compression_settings")).split(".")[-1].split(":")[0])
+    try:
+        facts.append("alpha " + ("dropped by the compression" if texture.get_editor_property("compression_no_alpha")
+                                 else "kept by the compression"))
+    except Exception as error:          # noqa: BLE001
+        facts.append(f"compression_no_alpha not readable ({error})")
+    try:
+        answer = texture.compute_texture_source_channel_min_max()
+        low, high = (answer[-2], answer[-1]) if isinstance(answer, tuple) else (None, None)
+        if low is None or (len(answer) == 3 and not answer[0]):
+            facts.append("channel ranges not known")
+        else:
+            facts.append("in the picture " + ", ".join(
+                f"{name} {getattr(low, name):.2f} to {getattr(high, name):.2f}" for name in "rgba"))
+    except Exception as error:          # noqa: BLE001
+        facts.append(f"channel ranges not known ({error})")
+    return f"{texture.get_name()}: " + ", ".join(facts)
 
 
 def import_surface_set(folder, asset_id, destination, colour_suffix="diff"):
@@ -118,6 +166,33 @@ def default_packed_texture():
         with open(os.path.join(folder, name + ".png"), "wb") as handle:
             handle.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
                          + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+    return import_texture(os.path.join(PROJECT_DIR, "Saved", "VB", name + ".png"), MATERIAL_DIR, "masks", name)
+
+
+def _plain_png(name, rgb):
+    """An 8 x 8 picture of one colour in Saved/VB (no alpha channel: it reads as 1)."""
+    import struct
+    import zlib
+    folder = os.path.join(PROJECT_DIR, "Saved", "VB")
+    os.makedirs(folder, exist_ok=True)
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    size = 8
+    rows = (b"\x00" + bytes(rgb) * size) * size
+    file = os.path.join(folder, name + ".png")
+    with open(file, "wb") as handle:
+        handle.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+    return file
+
+
+def default_detail_texture():
+    """The detail map a garment has before it is given one: no shade, no wear, no thread, no stitches
+    (R 1, G 0, B 0, alpha 1)."""
+    name = "T_VB_DefaultDetail"
+    if not asset_lib.does_asset_exist(f"{MATERIAL_DIR}/{name}"):
+        _plain_png(name, (255, 0, 0))
     return import_texture(os.path.join(PROJECT_DIR, "Saved", "VB", name + ".png"), MATERIAL_DIR, "masks", name)
 
 
@@ -200,7 +275,11 @@ def finish_material(material):
     mat_lib.layout_material_expressions(material)
     note = ""
     try:
-        mat_lib.recompile_material(material)
+        # With a renderer this waits for the shaders and gives back what the compiler said, the mistakes in a
+        # Custom node's own code included (those are not found before the shader compiler runs).
+        errors = mat_lib.recompile_material(material)
+        if errors:
+            fail(f"{material.get_path_name()} does not compile:\n  " + "\n  ".join(str(e) for e in errors))
     except RuntimeError as error:
         if "no renderer" not in str(error):
             raise
@@ -218,16 +297,40 @@ def finish_material(material):
     log(f"built {material.get_path_name()}{note}")
 
 
+def check_material(material):
+    """Compiles a material (or reads its finished compile) and says what it costs. Fails when it does not compile.
+    Without a renderer nothing can be compiled: says so and goes on."""
+    try:
+        stats = mat_lib.get_statistics(material)
+    except RuntimeError as error:
+        if "no renderer" in str(error):
+            log(f"{material.get_name()}: not compiled here (this run has no renderer)")
+            return None
+        fail(f"{material.get_path_name()} does not compile: {error}")
+    cost = {name: stats.get_editor_property(name) for name in (
+        "num_pixel_shader_instructions", "num_vertex_shader_instructions", "num_samplers",
+        "num_pixel_texture_samples", "num_uv_scalars")}
+    if cost["num_pixel_shader_instructions"] <= 0:
+        fail(f"{material.get_path_name()}: compiled to nothing ({cost}); its graph has a mistake")
+    log(f"{material.get_name()} compiles: {cost['num_pixel_shader_instructions']} pixel shader instructions, "
+        f"{cost['num_vertex_shader_instructions']} vertex, {cost['num_samplers']} samplers, "
+        f"{cost['num_pixel_texture_samples']} texture samples, {cost['num_uv_scalars']} texture coordinate scalars")
+    return cost
+
+
 SURFACE_VALUES = {"Tiling", "OwnColour", "Brightness", "RoughnessScale", "RoughnessAdd", "Metallic", "MapMetallic",
                   "NormalStrength", "Occlusion", "Glow"}
 WORLD_SURFACE = "M_VB_WorldSurface"
 WEATHER_VALUES = {"Wet", "WetDarken", "WetRoughness", "Puddles", "PuddleSize", "Variation", "VariationSize"}
+GARMENT = "M_VB_Garment"
+GARMENT_VALUES = {"DetailShade", "Wear", "WearRoughness", "Stitch", "StitchRelief", "ThreadMetallic", "ThreadRoughness",
+                  "ThreadRelief", "ThreadGrain", "GrainSpan", "RoughnessVariation", "ColourVariation"}
 
 
 def surface_material(rebuild=False):
     """M_VB_Surface: see the top of this file. Built once; built again if `rebuild` is set or a value is missing
     from the one on disk (it was made by an older version of this file)."""
-    return _surface(SURFACE, SURFACE_VALUES, False, rebuild)
+    return _surface(SURFACE, SURFACE_VALUES, None, rebuild)
 
 
 def world_surface_material(rebuild=False):
@@ -236,10 +339,21 @@ def world_surface_material(rebuild=False):
     high the water stands; PuddleSize, VariationSize: centimetres per repeat of the WeatherMap for the pools and
     for the slow change of brightness; Variation: how strong that change is. WeatherMap: three cloud patterns
     (R broad pools, G how evenly wet / brightness change, B unused)."""
-    return _surface(WORLD_SURFACE, SURFACE_VALUES | WEATHER_VALUES, True, rebuild)
+    return _surface(WORLD_SURFACE, SURFACE_VALUES | WEATHER_VALUES, "weather", rebuild)
 
 
-def _surface(name, values, weather, rebuild):
+def garment_material(rebuild=False):
+    """M_VB_Garment: the surface material plus a garment's own detail map (see the top of this file). Its extra
+    values: DetailMap (on the second texture coordinates); DetailShade 0..1: how far the baked shade darkens;
+    Wear 0..1: how far worn places go toward WearColor, and WearRoughness: the roughness left there (handled
+    leather is smoother); Stitch 0..1, StitchColor and StitchRelief (cm): the seams' stitches; ThreadColor,
+    ThreadMetallic, ThreadRoughness, ThreadRelief (cm it stands above the leather) and ThreadGrain (how much the
+    scan's fine pattern breaks it up): the embroidery's thread; GrainSpan: over how many repeats of the scan its
+    light and dark drifts, RoughnessVariation and ColourVariation: how strongly."""
+    return _surface(GARMENT, SURFACE_VALUES | GARMENT_VALUES, "garment", rebuild)
+
+
+def _surface(name, values, extra, rebuild):
     path = f"{MATERIAL_DIR}/{name}"
     if asset_lib.does_asset_exist(path) and not rebuild:
         material = asset_lib.load_asset(path)
@@ -292,7 +406,6 @@ def _surface(name, values, weather, rebuild):
     g.wire(rough, saturate, "")
     metal = g.node(unreal.MaterialExpressionSaturate, -1)
     g.wire(g.add(g.mul(packed_map, map_metallic, -3, a_out="B"), metallic, -2), metal, "")
-    g.out(metal, unreal.MaterialProperty.MP_METALLIC)
     # Ambient occlusion: from 1 (off) towards the map's value.
     one = g.node(unreal.MaterialExpressionConstant, -3, r=1.0)
     shade = g.lerp(one, packed_map, occlusion, -2, b_out="R")
@@ -302,8 +415,11 @@ def _surface(name, values, weather, rebuild):
     normal = g.lerp(up, normal_map, normal_strength, -2, b_out="RGB")
 
     roughness = saturate
-    if weather:
+    if extra == "weather":
         base, roughness, shade, normal = _weather(g, packed, packed_map, base, saturate, shade, normal, one, up)
+    elif extra == "garment":
+        base, roughness, metal, shade, normal = _garment(g, packed, packed_map, uv, base, saturate, metal, shade, normal, one)
+    g.out(metal, unreal.MaterialProperty.MP_METALLIC)
     g.out(base, unreal.MaterialProperty.MP_BASE_COLOR)
     g.out(roughness, unreal.MaterialProperty.MP_ROUGHNESS)
     g.out(shade, unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
@@ -373,6 +489,127 @@ def _weather(g, default_map, packed_map, base, roughness, shade, normal, one, up
     shade = g.lerp(shade, one, pool, -1)
     normal = g.lerp(normal, up, g.mul(pool, 0.92, -2), -1)
     return base, roughness, shade, normal
+
+
+RELIEF_CODE = """// A height's slope on any surface, from differences across the screen (Mikkelsen 2010): no texture
+// coordinates are needed, so the detail map's own layout does not matter.
+// P: place in the world (cm). N: the surface's direction in the world. S0, Sx, Sy: the detail map here, one pixel
+// to the right and one pixel down. Thread, Stitch: how high thread and stitches stand (cm).
+float h0 = S0.b * Thread + (1.0 - S0.a) * Stitch;
+float hx = Sx.b * Thread + (1.0 - Sx.a) * Stitch;
+float hy = Sy.b * Thread + (1.0 - Sy.a) * Stitch;
+float3 dpdx = ddx(P);
+float3 dpdy = ddy(P);
+float3 r1 = cross(dpdy, N);
+float3 r2 = cross(N, dpdx);
+float det = dot(dpdx, r1);
+float3 grad = sign(det) * ((hx - h0) * r1 + (hy - h0) * r2);
+return normalize(abs(det) * N - grad);"""
+
+
+def _enum(owner, *names):
+    """The first of these names the engine's enum has (they differ between engine versions)."""
+    for name in names:
+        if hasattr(owner, name):
+            return getattr(owner, name)
+    fail(f"{owner.__name__} has none of {names}; it has {[n for n in dir(owner) if n.isupper()]}")
+
+
+def _garment(g, default_map, packed_map, uv, base, roughness, metal, shade, normal, one):
+    """The garment part of M_VB_Garment: takes the tiled surface, hands back the piece of clothing."""
+    detail_shade = g.scalar("DetailShade", 0.85)
+    wear = g.scalar("Wear", 0.6)
+    wear_colour = g.colour("WearColor", unreal.LinearColor(0.10, 0.095, 0.09, 1.0))
+    wear_roughness = g.scalar("WearRoughness", 0.8)
+    stitch = g.scalar("Stitch", 1.0)
+    stitch_colour = g.colour("StitchColor", unreal.LinearColor(0.045, 0.045, 0.05, 1.0))
+    stitch_relief = g.scalar("StitchRelief", 0.012)         # cm
+    # Aged silver, not white: a thread is many fine wires, it scatters light more than polished metal does.
+    thread_colour = g.colour("ThreadColor", unreal.LinearColor(0.30, 0.32, 0.36, 1.0))
+    thread_metallic = g.scalar("ThreadMetallic", 0.85)
+    thread_roughness = g.scalar("ThreadRoughness", 0.5)
+    thread_relief = g.scalar("ThreadRelief", 0.035)         # cm the thread stands above the leather
+    thread_grain = g.scalar("ThreadGrain", 0.3)             # how much the scan's fine pattern breaks the thread up
+    grain_span = g.scalar("GrainSpan", 5.0)
+    rough_variation = g.scalar("RoughnessVariation", 0.15)
+    colour_variation = g.scalar("ColourVariation", 0.2)
+    masks = unreal.MaterialSamplerType.SAMPLERTYPE_MASKS
+
+    # The scan once more, over a larger span: its light and dark drifts across the garment (-1 .. 1).
+    wide = g.node(unreal.MaterialExpressionTextureSampleParameter2D, -5, parameter_name="PackedMap", texture=default_map,
+                  sampler_type=masks, group="Vaultborn")
+    g.wire(g.combine(unreal.MaterialExpressionDivide, uv, grain_span, -6), wide, "UVs")
+    swing = g.combine(unreal.MaterialExpressionSubtract, g.mul(wide, 2.0, -4, a_out="G"), 1.0, -4)
+    base = g.mul(base, g.add(g.mul(swing, colour_variation, -3), 1.0, -3), -2)
+    varied = g.node(unreal.MaterialExpressionSaturate, -2)
+    g.wire(g.mul(roughness, g.add(g.mul(swing, rough_variation, -3), 1.0, -3), -2), varied, "")
+
+    # The detail map, on the second texture coordinates: here, and one pixel to the right and down (for the relief).
+    place = g.node(unreal.MaterialExpressionTextureCoordinate, -8, coordinate_index=1)
+    detail_object = g.node(unreal.MaterialExpressionTextureObjectParameter, -8, parameter_name="DetailMap",
+                           texture=default_detail_texture(), sampler_type=masks, group="Vaultborn")
+    across = g.node(unreal.MaterialExpressionDDX, -7)
+    g.wire(place, across, "")
+    down = g.node(unreal.MaterialExpressionDDY, -7)
+    g.wire(place, down, "")
+    samples = []
+    for where in (place, g.add(place, across, -6), g.add(place, down, -6)):
+        sample = g.node(unreal.MaterialExpressionTextureSample, -5, sampler_type=masks)
+        g.wire(detail_object, sample, "Tex")
+        g.wire(where, sample, "UVs")
+        samples.append(sample)
+    detail = samples[0]
+
+    # Wear: lighter and smoother.
+    worn = g.mul(wear, detail, -4, b_out="G")
+    base = g.lerp(base, wear_colour, worn, -3)
+    roughness = g.mul(varied, g.lerp(one, wear_roughness, worn, -3), -2)
+    # Stitches beside the seams (the map holds 1 - stitching).
+    stitched = g.node(unreal.MaterialExpressionOneMinus, -4)
+    g.wire(detail, stitched, "", "A")
+    base = g.lerp(base, stitch_colour, g.mul(stitch, stitched, -3), -2)
+    # Thread: laid into the leather. Along its two edges it sinks in (a dark rim: 4 x (1 - x) is 1 half way up the
+    # edge and 0 on the thread and beside it); on top, the scan's fine pattern breaks it up like twisted wire.
+    rim = g.mul(g.mul(detail, 4.0, -4, a_out="B"), g.combine(unreal.MaterialExpressionSubtract, 1.0, detail, -4, b_out="B"), -3)
+    base = g.mul(base, g.combine(unreal.MaterialExpressionSubtract, 1.0, g.mul(rim, 0.55, -3), -2), -2)
+    fine = g.add(g.mul(g.combine(unreal.MaterialExpressionSubtract, packed_map, 0.5, -4, a_out="G"), thread_grain, -3), 1.0, -3)
+    base = g.lerp(base, g.mul(thread_colour, fine, -3), detail, -2, alpha_out="B")
+    rough_thread = g.node(unreal.MaterialExpressionSaturate, -3)
+    g.wire(g.mul(thread_roughness, fine, -4), rough_thread, "")
+    roughness = g.lerp(roughness, rough_thread, detail, -2, alpha_out="B")
+    metal = g.lerp(metal, thread_metallic, detail, -2, alpha_out="B")
+    # Shade: over everything, the thread too.
+    dark = g.lerp(one, detail, detail_shade, -3, b_out="R")
+    base = g.mul(base, dark, -1)
+    shade = g.mul(shade, dark, -1)
+
+    # Relief: thread and stitches stand above the leather. The surface's direction is taken into the world, tilted
+    # by the slope of that height, and brought back.
+    source, target = unreal.MaterialVectorCoordTransformSource, unreal.MaterialVectorCoordTransform
+    to_world = g.node(unreal.MaterialExpressionTransform, -3,
+                      transform_source_type=_enum(source, "TRANSFORMSOURCE_TANGENT"), transform_type=_enum(target, "TRANSFORM_WORLD"))
+    g.wire(normal, to_world, "")
+    offsets = unreal.WorldPositionIncludedOffsets
+    world = g.node(unreal.MaterialExpressionWorldPosition, -4,
+                   world_position_shader_offset=_enum(offsets, "WPT_CAMERA_RELATIVE", "WPT_CAMERA_RELATIVE_NO_OFFSETS"))
+    relief = g.node(unreal.MaterialExpressionCustom, -2, code=RELIEF_CODE, description="Thread relief",
+                    output_type=_enum(unreal.CustomMaterialOutputType, "CMOT_FLOAT3"))
+    inputs = []
+    for name in ("P", "N", "S0", "Sx", "Sy", "Thread", "Stitch"):
+        entry = unreal.CustomInput()
+        entry.set_editor_property("input_name", name)
+        inputs.append(entry)
+    relief.set_editor_property("inputs", inputs)
+    g.wire(world, relief, "P")
+    g.wire(to_world, relief, "N")
+    for name, sample in zip(("S0", "Sx", "Sy"), samples):
+        g.wire(sample, relief, name, "RGBA")
+    g.wire(thread_relief, relief, "Thread")
+    g.wire(g.mul(stitch_relief, stitch, -3), relief, "Stitch")
+    to_tangent = g.node(unreal.MaterialExpressionTransform, -1,
+                        transform_source_type=_enum(source, "TRANSFORMSOURCE_WORLD"), transform_type=_enum(target, "TRANSFORM_TANGENT"))
+    g.wire(relief, to_tangent, "")
+    return base, roughness, metal, shade, to_tangent
 
 
 def surface_instance(directory, name, maps=None, scalars=None, colours=None, two_sided=None, parent=None):

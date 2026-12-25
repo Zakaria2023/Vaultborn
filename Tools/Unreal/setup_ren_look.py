@@ -188,7 +188,25 @@ if REVISION == "open":
         "Ren_Shirt": (CLOTH, "#0C0C0F", {"RoughnessScale": 1.05}),
         "Ren_Boots": (LEATHER, "#121114", {"RoughnessScale": 0.82}),
         "Ren_Gloves": (LEATHER, "#111013", {"RoughnessScale": 0.86}),
+        # Silver that is worn, not white: the bound edges and the buckles read as bright painted lines otherwise.
+        "Ren_Trim": (CLOTH, "#8E949E", {"Metallic": 0.9, "RoughnessScale": 0.6}),
+        "Ren_Silver": (None, "#9A9FA8", {"Metallic": 1.0, "RoughnessScale": 0.38}),
     })
+
+# The garment material's values (M_VB_Garment in vb_assets.py), for a revision that has detail maps.
+# By the kind of surface: (how far worn places change, how much lighter they are than the material, (how strongly
+# roughness and colour drift over the garment)). Metal without a scan does not wear or drift here.
+GARMENT_WEAR = {
+    LEATHER: (0.6, 3.2, (0.16, 0.22)),
+    CLOTH: (0.3, 1.8, (0.10, 0.12)),
+    None: (0.0, 1.0, (0.0, 0.0)),
+}
+# By slot: what differs from the material's own defaults.
+GARMENT_VALUES = {
+    "Ren_Coat": {"DetailShade": 0.9, "ThreadRoughness": 0.38},
+    "Ren_Trim": {"Wear": 0.0},
+    "Ren_Sole": {"Wear": 0.25},
+}
 
 asset_lib = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
@@ -525,15 +543,44 @@ def finish_outfit(outfit, body_mesh, body_skeleton, body_bones):
         log("tails: the outfit's file names none; the coat only follows the body")
     maps = {name: vb_assets.import_surface_set(os.path.join(SURFACE_SRC, name), name, SURFACE_DIR)
             for name in SURFACE_SETS}
+    # The outfit's own detail maps (shade, wear, silver thread, stitching), on its second texture coordinates.
+    # A revision built with them gets the garment material; one without keeps the plain surface material.
+    detail = facts.get("detail")
+    detail_maps, parent = {}, None
+    if detail:
+        if detail.get("channels", {}).get("a") != "1 - stitching":
+            raise RuntimeError(f"{OUTFIT_FACTS}: the detail maps were baked by an older build (their alpha is "
+                               f"'{detail.get('channels', {}).get('a')}'); run Tools/Blender/build_ren_outfit.py again")
+        parent = vb_assets.garment_material()
+        for part in ("coat", "rest"):
+            detail_maps[part] = vb_assets.import_texture(os.path.join(OUTFIT_SRC, detail[part]), f"{OUTFIT_DIR}/Maps",
+                                                         "packed", newer=True)
+        log(f"outfit detail maps: {detail['coat']} (a texel is {detail['coat_texel_mm']} mm) on {detail['coat_slots']}, "
+            f"{detail['rest']} ({detail['rest_texel_mm']} mm) on the rest")
+        for texture in detail_maps.values():
+            log("outfit detail map as imported: " + vb_assets.describe_texture(texture))
+        vb_assets.check_material(parent)
     instances = {}
     for slot, (surface, colour, values) in OUTFIT_SURFACES.items():
         scalars = dict(values)
+        slot_maps = dict(maps[surface]) if surface else {}
+        colours = {"Tint": vb_assets.srgb_to_linear(colour)}
         if surface:
             scalars.update({"Tiling": 1.0 / (uv_per_cm * SURFACE_SETS[surface]["span"]), "OwnColour": 0.0,
                             "Brightness": SURFACE_SETS[surface]["brightness"]})
+        if detail:
+            slot_maps["DetailMap"] = detail_maps["coat" if slot in detail["coat_slots"] else "rest"]
+            wear, wear_light, variation = GARMENT_WEAR[surface]
+            tint = colours["Tint"]
+            # Worn places show the material's own colour, lighter and a little greyer.
+            grey = sum(tint) / 3.0
+            colours["WearColor"] = tuple(min(1.0, (0.7 * c + 0.3 * grey) * wear_light + 0.012) for c in tint)
+            colours["StitchColor"] = tuple(min(1.0, c * 3.0 + 0.02) for c in tint)
+            scalars.update({"Wear": wear, "RoughnessVariation": variation[0], "ColourVariation": variation[1]})
+            scalars.update(GARMENT_VALUES.get(slot, {}))
         instances[slot] = vb_assets.surface_instance(
-            MATERIAL_DIR, "MI_VB_" + slot + MATERIAL_ENDING, maps=maps[surface] if surface else None, scalars=scalars,
-            colours={"Tint": vb_assets.srgb_to_linear(colour)})
+            MATERIAL_DIR, "MI_VB_" + slot + MATERIAL_ENDING, maps=slot_maps or None, scalars=scalars,
+            colours=colours, parent=parent)
     slots = list(outfit.get_editor_property("materials"))
     missing = []
     for entry in slots:
