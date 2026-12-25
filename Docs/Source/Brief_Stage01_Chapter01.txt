@@ -1,0 +1,1218 @@
+# VAULTBORN — STAGE 01 PRODUCTION
+# THE FALLEN KINGDOM
+# CHAPTER 01 — THE RETURN
+
+You are acting as our senior Unreal Engine gameplay programmer,
+technical artist, environment artist, cinematic director,
+animation engineer and level designer.
+
+We are officially beginning production of the actual campaign.
+
+PROJECT INFORMATION
+
+Project name: Vaultborn
+Project directory: D:\work\prince-of-persia\
+Engine: Unreal Engine 5.9
+Latest reviewed commit: bd88809
+Main playable map: L_FallenKingdom
+Main character: Kael Vareth (internally Ren)
+Main weapon: Eclipse Fang
+
+Continue from the current working project, including any
+legitimate changes made after the reviewed commit.
+
+This is an implementation task.
+
+You must actively create, modify, import, compile, launch,
+inspect and test the actual game.
+
+Do not finish after creating documentation or proposing plans.
+
+========================================================
+1. UNDERSTAND THE EXISTING PROJECT
+========================================================
+
+Before implementing anything, inspect:
+
+- Docs/STAGE_01_DESIGN.md
+- Docs/CHARACTER_DESIGN.md
+- Docs/ART_DIRECTION.md
+- Docs/GAME_DESIGN_DOCUMENT.md
+- Docs/CAMPAIGN_AND_COMBAT_DESIGN.md
+- Docs/GRAPHICS_AUDIT.md
+- Docs/ASSET_REGISTRY.md
+- Docs/TECHNICAL_ARCHITECTURE.md
+- Docs/VisualOverhaul/PROGRESS.md
+- Docs/VisualOverhaul/Reports/M4_locomotion_second_pass.md
+- Docs/Source/
+- Source/Vaultborn/
+- Content/Vaultborn/
+- Art/Environment/
+- Tools/Blender/
+- Tools/Unreal/
+- Tools/Run/
+- PlayVaultborn.bat
+
+Read the original Stage 01 design document and inspect all
+available concept images in the project.
+
+Review the existing L_FallenKingdom map, including its
+geometry, weather, lighting, navigation, collisions and
+gameplay route.
+
+Inspect the existing environment generation scripts:
+
+- build_fallen_kingdom_kit.py
+- build_fallen_kingdom.py
+
+Preserve the current working systems.
+
+Do not restart the Unreal project.
+Do not replace the character with a mannequin.
+Do not remove the existing animation systems.
+Do not destroy existing assets or unrelated work.
+
+Create a recoverable checkpoint before major map changes.
+
+========================================================
+2. CREATIVE DIRECTION
+========================================================
+
+Vaultborn is an original third-person dark fantasy
+action-adventure game.
+
+Our visual and gameplay references include:
+
+- Devil May Cry 5 — cinematic realism, dramatic destruction,
+  atmospheric lighting and stylish action.
+- Prince of Persia — environmental traversal, architectural
+  parkour and movement flow.
+- Mirror's Edge — momentum, responsive traversal and
+  believable body movement.
+- Dark fantasy Gothic architecture — monumental scale,
+  environmental storytelling and ancient ruined kingdoms.
+
+Create an original visual identity for Vaultborn.
+
+Do not reproduce existing copyrighted characters,
+locations, scenes, models or game assets.
+
+The game must feel mature, grounded, mysterious,
+dangerous and cinematic.
+
+Avoid:
+
+- Cartoon graphics.
+- Plastic-looking materials.
+- Empty environments.
+- Repeated identical architecture.
+- Flat lighting.
+- Primitive geometry visible in the final environment.
+- Excessive bloom.
+- Artificial neon lighting.
+- Oversaturated colors.
+- Floating objects.
+- Perfectly clean medieval buildings.
+- Unreal Engine default prototype aesthetics.
+
+Every visible environment element should have a purpose,
+history and believable physical placement.
+
+========================================================
+3. STAGE 01 — COMPLETE CAMPAIGN STRUCTURE
+========================================================
+
+Stage name: The Fallen Kingdom
+
+Target first-playthrough duration: 18–22 minutes.
+
+The stage contains seven connected chapters.
+
+Chapter 01 — The Return
+00:00–02:00
+Opening cinematic, entrance bridge and movement tutorial.
+
+Chapter 02 — The Silent Streets
+02:00–05:00
+Ruined market, first enemies and combat introduction.
+
+Chapter 03 — The Broken District
+05:00–09:00
+Rooftops, wall running, advanced parkour and exploration.
+
+Chapter 04 — The Courtyard of Souls
+09:00–12:00
+Multiple enemy waves and advanced combat.
+
+Chapter 05 — The Cathedral Ascent
+12:00–15:00
+Vertical traversal, climbing and environmental mechanisms.
+
+Chapter 06 — The Hollow Guardian
+15:00–19:00
+Three-phase boss encounter.
+
+Chapter 07 — The Awakening
+19:00–20:00
+Story revelation, weapon awakening and Stage 02 transition.
+
+Design the environment architecture so these chapters
+can connect naturally in the future.
+
+FOR THIS TASK, IMPLEMENT CHAPTER 01 COMPLETELY.
+
+Do not attempt to implement all seven chapters at once.
+
+Prepare only the necessary visual connections, distant
+landmarks and transition points for Chapter 02.
+
+========================================================
+4. CHAPTER 01 — THE RETURN
+========================================================
+
+LOCATION
+
+The ancient entrance bridge of the fallen kingdom of Vareth.
+
+TIME
+
+Midnight, twenty years after the kingdom's destruction.
+
+WEATHER
+
+Heavy rain, strong wind, distant thunder, intermittent
+lightning and low atmospheric fog.
+
+ATMOSPHERE
+
+Kael has returned to the kingdom where everything began.
+
+The kingdom is silent.
+
+Something ancient is still alive inside the cathedral.
+
+The player should immediately feel that a terrible event
+happened here many years ago.
+
+The environment must communicate this story visually.
+
+PRIMARY OBJECTIVE
+
+Reach the damaged main gates of Vareth.
+
+SECONDARY PURPOSE
+
+Introduce the player naturally to:
+
+- Camera control.
+- Walking.
+- Jogging.
+- Shift sprinting.
+- Jumping.
+- Vaulting.
+- Basic climbing.
+- Environmental awareness.
+
+Chapter 01 should contain approximately two minutes of
+meaningful first-time gameplay including its introduction.
+
+Do not artificially increase duration through long empty
+corridors, forced slow walking or unnecessary waiting.
+
+========================================================
+5. OPENING CINEMATIC
+========================================================
+
+Create an actual in-engine cinematic using Unreal Engine
+Sequencer or an appropriate existing cinematic framework.
+
+Target duration: 15–25 seconds.
+
+Use the real playable character, outfit, sword,
+environment and weather.
+
+SHOT 01 — THE ECLIPSE
+
+Begin with darkness.
+
+The player hears rain, wind and distant thunder.
+
+Fade into a massive eclipsed moon behind moving clouds.
+
+Reveal the silhouettes of ruined cathedral towers.
+
+Lightning briefly reveals the city.
+
+SHOT 02 — THE FALLEN KINGDOM
+
+The camera moves toward the ruined entrance bridge.
+
+Show:
+
+- Broken Gothic towers.
+- Destroyed stone architecture.
+- Torn royal banners.
+- Rain striking the ground.
+- An enormous damaged gate.
+- Distant fires behind the city walls.
+
+SHOT 03 — THE RETURN
+
+Close-up of Kael's boots stepping into a shallow puddle.
+
+Create a believable splash and expanding ripples.
+
+The camera moves upward, revealing:
+
+- Wet leather boots.
+- His moving dark coat.
+- Silver embroidery.
+- Eclipse Fang.
+- His gloved hand.
+- His silver hair and face.
+
+SHOT 04 — THE MEMORY
+
+Kael looks toward the destroyed kingdom.
+
+Use subtle breathing, eye movement, blinking and
+appropriate facial expression.
+
+Kael says:
+
+"Twenty years... and nothing has changed."
+
+Display properly timed subtitles.
+
+Use available original voice assets where possible.
+If voice assets are unavailable, provide working subtitles
+and a clearly documented audio integration point.
+
+SHOT 05 — PLAYER CONTROL
+
+Move the cinematic camera naturally behind Kael.
+
+Blend seamlessly into the actual gameplay camera.
+
+Give control to the player.
+
+Display the chapter title:
+
+VAULTBORN
+THE FALLEN KINGDOM
+CHAPTER I — THE RETURN
+
+Create elegant cinematic typography and fade it naturally.
+
+Allow the cinematic to be skipped.
+
+Skipping must correctly restore gameplay, camera,
+movement, UI and character state.
+
+========================================================
+6. ENVIRONMENT DESIGN
+========================================================
+
+Transform L_FallenKingdom into a believable medieval
+Gothic kingdom entrance.
+
+Preserve useful existing work and replace visually weak
+placeholder assets progressively.
+
+ZONE A — THE ARRIVAL
+
+Create:
+
+- A damaged stone road.
+- Wet medieval paving stones.
+- Fallen leaves and mud.
+- Broken wooden carts.
+- Abandoned shields.
+- Torn royal banners.
+- Small puddles.
+- Cracked stone walls.
+- An abandoned guard position.
+- A readable view toward the kingdom.
+
+ZONE B — THE GREAT BRIDGE
+
+Create a monumental Gothic stone bridge leading toward
+the main gates.
+
+Include:
+
+- Massive supporting arches.
+- Detailed stone railings.
+- Broken parapets.
+- Gothic lanterns.
+- Royal sculptures.
+- Weathered inscriptions.
+- Damaged knight statues.
+- Hanging chains.
+- Broken stone decorations.
+- Distant waterfalls where geographically appropriate.
+- A deep mist-filled abyss beneath the bridge.
+
+The bridge must feel ancient and partially destroyed.
+
+Avoid perfectly symmetrical repeated damage.
+
+ZONE C — THE COLLAPSED SECTION
+
+Create a believable destroyed section of the bridge.
+
+The player must encounter:
+
+- A fallen stone obstacle suitable for vaulting.
+- A broken section requiring a sprint jump.
+- A recoverable ledge.
+- A small climb over damaged architecture.
+- A safe landing area.
+
+Use the existing parkour mechanics.
+
+Measure actual movement capabilities before deciding
+the final gap distances and obstacle heights.
+
+The main route must remain understandable without
+bright artificial arrows or floating platforms.
+
+ZONE D — THE GATES OF VARETH
+
+Create an enormous damaged royal gate.
+
+Include:
+
+- Two monumental Gothic towers.
+- Massive wooden and reinforced iron doors.
+- Damaged kingdom crests.
+- Broken stone lions or original guardian sculptures.
+- Heavy iron chains.
+- Collapsed masonry.
+- Burning braziers.
+- Torn flags.
+- An ancient magical seal.
+- A narrow opening leading into the city.
+
+At the gate, Eclipse Fang reacts subtly to the seal.
+
+The seal emits restrained blue-white energy.
+
+Kael approaches and the gate opens enough for him
+to enter.
+
+Reveal a glimpse of Chapter 02 — The Silent Streets.
+
+End Chapter 01 with a working checkpoint and
+a functional transition point.
+
+========================================================
+7. DISTANT WORLD AND SKYLINE
+========================================================
+
+The world must feel considerably larger than the
+playable bridge.
+
+Create visible distant landmarks:
+
+- The central cathedral.
+- Broken bell towers.
+- Gothic rooftops.
+- Collapsed city walls.
+- Distant castle structures.
+- Mountains and cliffs.
+- Smoke rising from damaged districts.
+- Distant fires.
+- Clouds moving across the eclipse.
+
+The cathedral is the primary visual destination.
+
+The player should recognize it from the opening scene,
+and it should become more prominent as the campaign
+progresses.
+
+Use appropriate LODs, HLODs, impostors and optimized
+background geometry.
+
+Do not construct unnecessary fully detailed interiors
+for distant buildings.
+
+========================================================
+8. REALISTIC ENVIRONMENT ASSET PRODUCTION
+========================================================
+
+Audit the actual quality of existing environment assets.
+
+Use existing tools and compatible asset pipelines,
+including:
+
+- Blender.
+- Unreal Engine Python.
+- Existing Poly Haven assets.
+- Available licensed Fab assets.
+- Available licensed photogrammetry assets.
+- Original procedural geometry.
+- Original hand-authored architectural details.
+
+Use high-quality scanned materials where available.
+
+Build a reusable modular Gothic architecture kit.
+
+Include reusable variations of:
+
+- Stone walls.
+- Gothic arches.
+- Stone columns.
+- Broken columns.
+- Windows.
+- Stained glass.
+- Roof sections.
+- Staircases.
+- Bridge sections.
+- Railings.
+- Gates.
+- Statues.
+- Debris.
+- Decorative trims.
+- Medieval lanterns.
+- Banners and flags.
+
+Use bevelled edges, appropriate architectural proportions,
+surface variation, erosion and convincing damage.
+
+Avoid generating the entire environment from basic
+rectangular shapes with textures applied.
+
+Use high-quality assets for close-up hero objects.
+
+Use only appropriately licensed assets.
+Record their source and license in the asset registry.
+
+Do not purchase assets without my approval.
+Do not redistribute restricted source assets through
+the public GitHub repository.
+
+If a professional-quality asset is unavailable, clearly
+identify what is missing and create the best achievable
+compatible replacement.
+
+========================================================
+9. REALISTIC MATERIALS AND WET SURFACES
+========================================================
+
+Implement physically based environment materials.
+
+Use appropriate:
+
+- Base color.
+- Normal maps.
+- Roughness maps.
+- Ambient occlusion.
+- Height or displacement where supported.
+- Detail normal maps.
+- Macro surface variation.
+
+Create a reusable environment wetness system.
+
+Rain should affect:
+
+- Stones.
+- Bricks.
+- Wood.
+- Iron.
+- Mud.
+- Ground surfaces.
+- Statues.
+- Character clothing where appropriate.
+
+Wetness must vary according to material type,
+surface orientation and exposure.
+
+Implement:
+
+- Water accumulation in low areas.
+- Wet stone highlights.
+- Damp walls.
+- Water streaks.
+- Muddy ground.
+- Subtle moss.
+- Surface cracks.
+- Dirt around architectural foundations.
+- Mineral deposits.
+- Edge wear.
+- Rain-darkened clothing.
+
+Avoid uniform glossy surfaces.
+
+Create natural transitions between dry, damp and
+fully wet areas.
+
+========================================================
+10. LIGHTING AND ATMOSPHERE
+========================================================
+
+Create a believable cinematic nighttime lighting setup.
+
+Main lighting direction:
+
+- Cold blue moonlight.
+- Soft desaturated ambient illumination.
+- Warm orange torchlight.
+- Restrained blue-white supernatural energy.
+
+Use appropriate Unreal Engine systems where supported:
+
+- Lumen.
+- Nanite for suitable environment geometry.
+- Virtual Shadow Maps.
+- Sky Atmosphere.
+- Volumetric Clouds.
+- Exponential Height Fog.
+- Local fog volumes.
+- Post Process Volumes.
+- Reflection systems appropriate to the hardware.
+
+Balance cinematic darkness with gameplay readability.
+
+The player must clearly see:
+
+- Kael's silhouette.
+- His clothing details.
+- Obstacles.
+- Jump destinations.
+- Traversable ledges.
+- Environmental routes.
+
+Create natural contact shadows.
+
+Use controlled exposure.
+
+Avoid:
+
+- Crushed blacks.
+- Excessively bright highlights.
+- Uncontrolled auto-exposure.
+- Excessive depth of field during gameplay.
+- Overpowered character lighting.
+- Excessive motion blur.
+- Strong chromatic aberration.
+- Fog hiding the playable route.
+
+Inspect the environment through the actual third-person
+gameplay camera.
+
+========================================================
+11. WEATHER AND WATER PHYSICS
+========================================================
+
+Improve the existing AVBWeather implementation.
+
+Create functional weather effects using Niagara and
+appropriate Unreal Engine systems.
+
+RAIN
+
+- Directional rainfall influenced by wind.
+- Rain variation and intensity.
+- Ground impact splashes.
+- Rain bouncing from exposed surfaces.
+- Water droplets falling from architectural edges.
+- Rain occlusion under covered areas.
+- Appropriate distance-based particle culling.
+
+PUDDLES
+
+- Reflect surrounding architecture and lighting.
+- Respond to character footsteps with ripples.
+- Create splashes according to movement speed.
+- Produce larger impacts when landing from jumps.
+- Preserve correct character collision.
+- Prevent the character from floating above shallow water.
+
+WIND
+
+- Affect banners.
+- Affect hanging fabric.
+- Affect loose coat sections.
+- Affect leaves and small debris.
+- Maintain consistent directional behavior.
+
+LIGHTNING
+
+- Briefly illuminate the environment.
+- Use irregular timing.
+- Synchronize with appropriately delayed thunder.
+- Avoid constant flashing.
+
+FIRE
+
+- Dynamic flames.
+- Embers.
+- Smoke.
+- Controlled light flickering.
+- Natural illumination of surrounding wet surfaces.
+
+Keep all weather systems optimized for gameplay.
+
+========================================================
+12. CHARACTER INTEGRATION
+========================================================
+
+Use the current production character and all completed
+locomotion improvements.
+
+Preserve:
+
+- Current MetaHuman face.
+- Silver hair.
+- Open dark coat.
+- Silver embroidery.
+- Eclipse Fang.
+- Existing clothing movement.
+- Facial animation.
+- Breathing.
+- Foot locking.
+- Two-bone leg IK.
+- Pelvis compensation.
+- The 32 connected movement recordings.
+
+Verify the character in the real Stage 01 environment.
+
+Inspect:
+
+- Skin under moonlight.
+- Hair under torchlight.
+- Wet clothing appearance.
+- Coat movement during sprinting.
+- Sword and scabbard collisions.
+- Hand and finger placement.
+- Feet on stairs.
+- Feet on slopes.
+- Feet on broken stones.
+- Character shadows.
+- Clothing intersections.
+- Character readability against dark backgrounds.
+
+Do not undertake another complete character redesign.
+
+Correct actual defects discovered in the environment.
+
+========================================================
+13. CRITICAL MOVEMENT RESPONSIVENESS CORRECTION
+========================================================
+
+The latest locomotion report shows excellent foot
+planting but excessive forward travel during turns.
+
+Current reported behavior:
+
+- Sprint 90-degree turn: 382–384 cm forward travel.
+- Sprint reversal: 1.08 seconds.
+- Sprint braking: 144 cm.
+- Jog 90-degree turn: 179–265 cm forward travel.
+
+This could make precision parkour frustrating.
+
+Investigate and improve responsiveness while retaining
+the current animation quality.
+
+Implement or tune where appropriate:
+
+- Dynamic animation playback rates.
+- Movement trajectory correction.
+- Directional motion warping.
+- Shorter transition variants.
+- Animation interruption.
+- Responsive steering.
+- Context-sensitive braking.
+- Capsule and pose synchronization.
+
+The player must retain meaningful control during turns.
+
+Use these as initial gameplay tuning targets:
+
+- Sprint 90-degree forward travel: 150–220 cm.
+- Sprint stopping distance: 80–120 cm.
+- Sprint reversal completion: 0.6–0.8 seconds.
+
+Treat these as tuning targets and validate them against
+the real character, speed and environment.
+
+Do not create unnatural snapping to satisfy numbers.
+
+Preserve:
+
+- Steady foot sliding below 3% per foot.
+- Transition planted-foot drift below 5 cm.
+- Natural knee bending.
+- Foot planting.
+- Momentum.
+- Existing parkour functionality.
+
+Extend automated tests to evaluate forward travel limits.
+
+Do not simply log excessive travel while marking
+the case as passed.
+
+Do not prevent intentional jumps or force the character
+to stop at every ledge.
+
+========================================================
+14. PARKOUR AND ENVIRONMENT COLLISIONS
+========================================================
+
+Verify the existing parkour systems inside the actual
+Chapter 01 environment.
+
+The character must interact correctly with:
+
+- Broken stone walls.
+- Bridge railings.
+- Fallen statues.
+- Wooden obstacles.
+- Damaged stairs.
+- Climbable ledges.
+- Gaps.
+- Uneven surfaces.
+
+Implement accurate collision and traversal detection.
+
+Prevent:
+
+- Character penetration through walls.
+- Walking through large objects.
+- Floating feet.
+- Camera clipping.
+- Accidental traversal through solid geometry.
+- Unintended movement through gates.
+- Getting permanently stuck between objects.
+- Collision snagging on small decorative debris.
+- Jump animations passing through overhead obstacles.
+
+Use appropriate simplified collision for complex meshes.
+
+Keep decorative details from interfering with the
+movement route.
+
+Verify wall running separately on both sides,
+including proper body lean, wall-foot contact,
+entry, exit and wall jumping.
+
+The current ground foot-lock system must release
+correctly when entering parkour states.
+
+Avoid adding advanced mandatory parkour challenges
+to Chapter 01. Those belong primarily to Chapter 03.
+
+========================================================
+15. GAMEPLAY CAMERA
+========================================================
+
+Improve the existing third-person camera.
+
+Create a cinematic but responsive camera system.
+
+Include:
+
+- Smooth camera follow.
+- Appropriate character framing.
+- Controlled camera lag.
+- Camera collision.
+- Camera recovery after collision.
+- Natural camera movement while sprinting.
+- Subtle field-of-view expansion during sprint.
+- Smooth transitions during jumping and vaulting.
+- Controlled landing feedback.
+- Environmental reveal shots where appropriate.
+
+The camera must never regularly pass through:
+
+- Walls.
+- Columns.
+- Gates.
+- Ground.
+- Large environment objects.
+- Character geometry.
+
+Avoid excessive camera shake.
+
+Keep player control predictable.
+
+Provide configurable camera sensitivity and
+camera shake intensity where compatible with
+existing systems.
+
+========================================================
+16. SOUND DESIGN
+========================================================
+
+Create a layered environmental audio system.
+
+Include available original or properly licensed sounds:
+
+- Heavy rainfall.
+- Distant thunder.
+- Wind through broken towers.
+- Hanging chains.
+- Moving banners.
+- Burning torches.
+- Distant collapsing stone.
+- Water dripping.
+- Atmospheric distant creature sounds.
+- Coat movement.
+- Leather movement.
+- Sword movement.
+- Character breathing.
+
+Implement surface-dependent footsteps:
+
+- Wet stone.
+- Dry stone.
+- Mud.
+- Wood.
+- Metal.
+- Shallow water.
+
+Footstep sounds must synchronize with actual foot
+contacts and movement speed.
+
+Use spatial audio, attenuation, occlusion and appropriate
+reverb for covered areas and gates.
+
+Do not use extracted audio or music from existing games.
+
+If assets are missing, build the functional audio
+integration and provide an exact missing-assets list.
+
+Do not claim audio is completed when no audible
+assets are available.
+
+========================================================
+17. TUTORIAL AND USER INTERFACE
+========================================================
+
+Create a minimal, elegant dark fantasy HUD.
+
+During Chapter 01, introduce controls contextually.
+
+Examples:
+
+- WASD — Move
+- Mouse — Look Around
+- Shift — Sprint
+- Space — Jump
+- Contextual vault and climb controls
+
+Read the actual Enhanced Input mappings.
+
+Display the correct keys from the existing project.
+
+Tutorial messages must:
+
+- Appear only when relevant.
+- Disappear after successful completion.
+- Avoid repeatedly interrupting the player.
+- Support keyboard and controller where available.
+- Remain readable against dark environments.
+
+Create a subtle objective display:
+
+"Reach the Gates of Vareth"
+
+Use an original Gothic-inspired visual language with
+restrained silver, charcoal and muted blue details.
+
+Avoid large generic interface panels.
+
+Hide unnecessary combat UI during the opening
+when combat is unavailable.
+
+========================================================
+18. CHECKPOINTS AND RECOVERY
+========================================================
+
+Implement functional Chapter 01 checkpoints.
+
+Required positions:
+
+1. Beginning of the playable bridge.
+2. Before the collapsed bridge section.
+3. At the main gate.
+
+When Kael falls into the abyss:
+
+- Detect the fall.
+- Prevent endless falling.
+- Fade the screen appropriately.
+- Respawn at the last valid checkpoint.
+- Restore movement and camera state.
+- Reset temporary traversal states.
+- Preserve completed tutorial objectives.
+
+Ensure cinematic skipping, restarting, falling and
+checkpoint recovery cannot leave the player frozen.
+
+Prepare save data for:
+
+- Current stage.
+- Current chapter.
+- Last checkpoint.
+- Completed tutorials.
+- Story events.
+- Existing player progression.
+
+Use the existing save architecture where available.
+
+========================================================
+19. PERFORMANCE OPTIMIZATION
+========================================================
+
+Respect the actual hardware and existing memory guards.
+
+The project has previously experienced high GPU
+temperatures and limited available system memory.
+
+Keep the existing safe build and test workflow.
+
+Do not disable thermal or memory protections.
+
+Use:
+
+- Instanced static meshes.
+- Hierarchical instancing.
+- Appropriate Nanite usage.
+- LODs and HLODs.
+- Texture streaming.
+- Distance-based effect culling.
+- Optimized Niagara systems.
+- Reasonable shadow distances.
+- Optimized collision.
+- Appropriate material complexity.
+- Level streaming where justified.
+
+Avoid unnecessary per-frame processing.
+
+Measure:
+
+- CPU frame time.
+- GPU frame time.
+- FPS.
+- RAM consumption.
+- VRAM consumption where available.
+- Texture streaming behavior.
+- Shader compilation stalls.
+- Traversal frame-time spikes.
+
+Maintain a stable 30 FPS on the current laptop's
+safe configuration as the initial baseline.
+
+Provide scalable settings for stronger hardware.
+
+Keep the 1920x1080 output option.
+
+Report the actual internal render resolution separately.
+
+Do not claim native 1080p rendering when using
+a lower internal render percentage.
+
+Do not improve FPS by silently removing the visual
+features requested in this brief.
+
+========================================================
+20. AUTOMATED AND VISUAL TESTING
+========================================================
+
+Use the existing automated test infrastructure.
+
+Run appropriate tests including:
+
+Mode 1 — Parkour course.
+Mode 2 — Wall running.
+Mode 5 — Sprinting.
+Mode 6 — Character appearance.
+Mode 7 — Weapon handling.
+Mode 9 — Stage environment viewpoints.
+Mode 11 — Stage route completion.
+Mode 12 — Wall running in the actual stage.
+Mode 13 — Facial movement and breathing.
+Mode 15 — Movement transitions.
+Mode 16 — Complete locomotion quality cases.
+
+Use the appropriate map for each test.
+
+Add dedicated Stage 01 Chapter 01 tests for:
+
+- Opening cinematic.
+- Cinematic skipping.
+- Camera handover.
+- Tutorial triggers.
+- Bridge traversal.
+- Sprint jump.
+- Vaulting.
+- Slopes and stairs.
+- Collision recovery.
+- Falling and respawning.
+- Checkpoint restoration.
+- Gate interaction.
+- Chapter completion.
+- Transition into Chapter 02.
+
+Run movement measurements at 30 and 60 fixed steps
+where applicable.
+
+Separately measure real-time rendering performance.
+
+Capture actual in-game screenshots of:
+
+01. Opening eclipse.
+02. Cathedral skyline.
+03. Character arrival.
+04. Full entrance bridge.
+05. Character gameplay camera.
+06. Wet stone materials.
+07. Torchlight and reflections.
+08. Rain and puddles.
+09. Sprinting.
+10. Vaulting.
+11. Jumping.
+12. Broken bridge.
+13. Main gate.
+14. Gate interaction.
+15. Chapter ending.
+16. Chapter 02 entrance.
+
+Save evidence under:
+
+Docs/Stage01/Chapter01/Before/
+Docs/Stage01/Chapter01/After/
+Docs/Stage01/Chapter01/Reports/
+
+Inspect the generated screenshots yourself.
+
+Correct visible problems and repeat tests.
+
+Do not use concept art as proof of in-game results.
+Do not use low-quality test rendering as proof of
+final visual quality.
+
+Clearly distinguish:
+
+- Implemented.
+- Compiled.
+- Tested.
+- Visually verified.
+- Failed.
+- Blocked.
+- Not yet implemented.
+
+========================================================
+21. DEFINITION OF DONE
+========================================================
+
+Chapter 01 is considered complete only when:
+
+- The project compiles successfully.
+- PlayVaultborn.bat launches the actual campaign.
+- The opening cinematic works and can be skipped.
+- Kael appears with the correct character assets.
+- The bridge has a coherent Gothic environment.
+- Weather and lighting work in gameplay.
+- Movement remains responsive.
+- Basic parkour is functional.
+- The camera behaves correctly.
+- Tutorials work.
+- Checkpoints work.
+- The player can complete the entire chapter.
+- The gate interaction works.
+- The Chapter 02 transition point exists.
+- Performance is measured.
+- Actual gameplay screenshots are saved.
+- Outstanding issues are documented honestly.
+
+The target is approximately two minutes for a new
+player experiencing the chapter normally.
+
+Record actual completion time.
+
+Do not artificially slow down the character to
+reach the target duration.
+
+========================================================
+22. EXECUTION ORDER
+========================================================
+
+Execute the work in manageable milestones.
+
+MILESTONE 1
+Inspect the existing map and capture the visual baseline.
+Validate the latest movement systems in the real environment.
+
+MILESTONE 2
+Build the complete playable Chapter 01 route,
+including collisions, traversal and checkpoints.
+
+MILESTONE 3
+Produce the Gothic architecture, terrain, bridge,
+environment assets and distant skyline.
+
+MILESTONE 4
+Implement realistic materials, wetness, lighting,
+rain, fog, fire and environmental effects.
+
+MILESTONE 5
+Implement the opening cinematic, story events,
+tutorials and gate interaction.
+
+MILESTONE 6
+Integrate environmental audio and gameplay feedback.
+
+MILESTONE 7
+Optimize, test, capture evidence and correct defects.
+
+Maintain a progress file:
+
+Docs/Stage01/Chapter01/PROGRESS.md
+
+Update it after each milestone.
+
+Create meaningful local Git commits after verified
+milestones while respecting existing repository practices.
+
+Do not commit generated cache folders, private credentials
+or restricted third-party assets.
+
+Do not push externally unless already authorized.
+
+If a milestone encounters a genuine blocker, document
+the exact reason and continue independent work.
+
+Do not repeatedly ask me about routine technical
+implementation decisions.
+
+Use your professional judgment within the established
+creative direction.
+
+========================================================
+FINAL INSTRUCTION
+========================================================
+
+We have spent enough time developing the character
+inside isolated testing environments.
+
+Our next objective is a real, beautiful, playable
+opening chapter of Vaultborn.
+
+The player should feel that they have entered a
+destroyed kingdom with a history, a mystery and
+a dangerous journey ahead.
+
+Prioritize atmosphere, believable architecture,
+responsive gameplay and visual storytelling.
+
+Start implementing Milestone 1 immediately and
+continue through the milestones.
+
+Do not stop after the audit.
+
+Open the game, inspect it, improve it, test it,
+and deliver actual playable results.
