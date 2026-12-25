@@ -140,7 +140,8 @@ if OPEN:
     TROUSERS_OFF, TROUSERS_MIN = 0.9, 0.5
     BOOT_FOOT_OFF, BOOT_SHAFT_OFF, BOOT_MIN = 1.0, 1.4, 0.8
     COAT_OFF, COAT_MIN = 1.5, 1.05
-    SLEEVE_OFF, CUFF_OFF = 1.3, 1.6         # CUFF_OFF: how far the sleeve's plain end stands off his wrist
+    SLEEVE_OFF, CUFF_OFF = 1.0, 1.6         # CUFF_OFF: how far the sleeve's plain end stands off his wrist
+                                            # (SLEEVE_OFF 1.3 read as a padded upper sleeve in the game)
     SKIRT_FLARE = 0.13
     FRONT_OPEN_HEM = 6.0
     TAIL_HALVES, TAIL_CHAINS, TAIL_LINKS = 4, 4, 6      # four tails (front left, back left, back right, front right)
@@ -155,7 +156,9 @@ if OPEN:
 TAILOR_WAIST = (2.4, 1.8, 1.5)      # at the waist: at his sides, in front, behind
 TAILOR_HIPS = 1.2                   # round the hips
 TAILOR_THIGH = 2.0                  # round the thigh, under the shorts
-TAILOR_SLEEVE = 1.2                 # round the upper arm, under the T-shirt's sleeve
+TAILOR_SLEEVE = 1.2                 # round the upper arm, under the T-shirt's sleeve: at least this much (see tailor)
+TAILOR_SLEEVE_MOST = 0.4            # of the upper arm's thickness at most (the sleeve hangs looser than the rest)
+SLEEVE_CLOTH = 0.35                 # what a sleeve that fits keeps between itself and the arm
 TAILOR_MOST = 0.22                  # never more than this part of a limb's own thickness
 FRONT_GAP_NECK, FRONT_GAP_HIP = 4.2, 7.5    # half the width the coat stands open: at the foot of the collar, at the hips
 FRONT_LINED = 9.0           # the coat's body keeps its lining this far back from its two front edges (it can be seen there)
@@ -165,7 +168,9 @@ SIDE_SLIT_FROM = 16.0       # the slits at his sides start this far below the hi
 SHIRT_V = 153.5             # the shirt's open neck comes to a point at this height (his skin ends at 150)
 SHIRT_V_SPREAD, SHIRT_V_RISE = 6.0, 7.5     # the slope of the two edges of that opening: this far aside for this far up
 SHIRT_TUCK = 7.0            # the shirt goes on this far below the belt, inside the trousers
-SLEEVE_FOLDS = 0.28         # depth of the folds where the sleeve gathers at the elbow
+SLEEVE_FOLDS = 0.5          # depth of the folds where the sleeve gathers at the elbow (0.28 could not be seen)
+TRUNK_FOLDS = 0.38          # depth of the folds where the coat is pushed together at the waist
+ANKLE_CREASES = 0.24        # depth of the creases across the front of a boot's ankle
 LAPEL_WIDTH, LAPEL_LENGTH, LAPEL_THICK = 5.2, 27.0, 0.22       # the lapels: widest at the top, down the front edge this far
 BACK_BELT = 3.4             # width of the half belt across the coat's back
 
@@ -439,6 +444,39 @@ def tailor(bm, first, last):
         reach = off.length / CM
         return -off.normalized() * (min(amount, TAILOR_MOST * reach) * CM) if reach > 1e-4 else Vector((0.0, 0.0, 0.0))
 
+    # The T-shirt's sleeves. Below a sleeve's hem the arm is bare, so there its real thickness is known; the
+    # sleeve's own thickness just above the hem then says how far the sleeve stands off the arm. That much, less
+    # what a fitting sleeve keeps, is taken in round the upper arm (the fixed estimate was too little: every
+    # garment made over it, the coat's sleeve above all, came out too full between shoulder and elbow). Toward
+    # the shoulder it runs out to the fixed estimate: a T-shirt lies on the shoulders it hangs from.
+    bm.verts.ensure_lookup_table()
+    sleeve_in = {}
+    for s in "lr":
+        start, axis = limbs["arm", s]
+
+        def place(co, start=start, axis=axis):
+            """(cm along the upper arm from the shoulder, cm out from its middle line)."""
+            rel = co - start
+            t = rel.dot(axis)
+            return t / CM, (rel - axis * t).length / CM
+
+        sleeve = [place(v.co) for v in cloth if arm_weight(weights[v], s) > 0.5]
+        if not sleeve:
+            continue
+        hem_t = max(t for t, _r in sleeve)
+        cloth_r = [r for t, r in sleeve if hem_t - 3.0 <= t <= hem_t - 0.3]
+        skin_r = [r for t, r in (place(bm.verts[i].co) for i in range(first)
+                                 if arm_weight(mains(bm.verts[i], dl), s) > 0.5)
+                  if hem_t + 0.3 <= t <= hem_t + 3.0]
+        if not cloth_r or not skin_r:
+            log(f"T-shirt sleeve {s}: no bare arm found below its hem ({hem_t:.1f} cm down the arm); the fixed estimate stays")
+            continue
+        loose = sum(cloth_r) / len(cloth_r) - sum(skin_r) / len(skin_r)
+        sleeve_in[s] = (hem_t, max(TAILOR_SLEEVE, loose - SLEEVE_CLOTH), place)
+        log(f"T-shirt sleeve {s}: it ends {hem_t:.1f} cm down the upper arm; the bare arm below is "
+            f"{sum(skin_r) / len(skin_r):.1f} cm thick from its middle line, the sleeve above {sum(cloth_r) / len(cloth_r):.1f}: "
+            f"it stands {loose:.1f} cm off him and is taken in by {sleeve_in[s][1]:.1f} cm (the fixed estimate was {TAILOR_SLEEVE})")
+
     axis_y = (Y(bone("pelvis")) + Y(bone("spine_03"))) / 2.0
     moved, most = 0, 0.0
     for v in cloth:
@@ -463,7 +501,16 @@ def tailor(bm, first, last):
                 move += toward(v, "leg", s, TAILOR_THIGH * smoothstep(hem, hem + 8.0, z)) * w
             w = arm_weight(m, s)
             if w > 0.0:                             # the T-shirt's sleeve: closer round the upper arm
-                move += toward(v, "arm", s, TAILOR_SLEEVE) * smoothstep(0.15, 0.7, w)
+                if s in sleeve_in:
+                    _hem, take, place = sleeve_in[s]
+                    t, reach = place(v.co)
+                    amount = lerp(TAILOR_SLEEVE, take, smoothstep(-3.0, 5.0, t))
+                    start, axis = limbs["arm", s]
+                    off = (v.co - start) - axis * (v.co - start).dot(axis)
+                    if reach > 1e-4:
+                        move -= off.normalized() * (min(amount, TAILOR_SLEEVE_MOST * reach) * CM) * smoothstep(0.15, 0.7, w)
+                else:
+                    move += toward(v, "arm", s, TAILOR_SLEEVE) * smoothstep(0.15, 0.7, w)
         if move.length > 1e-5 * CM:
             v.co += move
             moved += 1
@@ -1413,7 +1460,16 @@ def build_boots():
     left = g.cover(skin_points(lambda c, m: leg_weight(m) > 0.5 and ankle < Z(c) < BOOT_TOP - 1.5), 0.5)
     if OPEN:
         log(f"boots: {left} skin points left uncovered by the shafts")
-        return g, boot_lasts(g)
+        feet = boot_lasts(g)
+        # Worn boots crease across the front of the ankle, where the shaft bends with every step. Finer first, so
+        # the creases have points to sit on; the two boots do not mirror each other.
+        g.refine()
+        creased = 0
+        for s, sign, phase in (("l", 1.0, 0.0), ("r", -1.0, 1.7)):
+            creased += bend_creases(g, bone(f"foot_{s}") + UP * (2.5 * CM), UP, FWD, ANKLE_CREASES, 2.3, 3.2,
+                                    wanted=lambda v, sign=sign: X(v.co) * sign > 0.0, phase=phase)
+        log(f"boots: creases across the ankles, {creased} points, up to {ANKLE_CREASES:.2f} cm deep")
+        return g, feet
 
     # The closed revision's foot: the hull of his foot pushed outward, open at the top (the shaft comes down over it).
     feet = Garment("BootFeet", prepare(bmesh.new()))
@@ -1536,7 +1592,7 @@ C_SLEEVE = 4                  # open revision: a sleeve's end; its inside is lea
 if OPEN:
     COAT_SLOTS += ["Ren_Coat", "Ren_Coat"]
 BELT_ROOM = 0.6               # open revision: the coat's fronts stand this much further off him where they cross the belts
-SHOULDER_ROOM = 0.4           # open revision: and this much further over his shoulders
+SHOULDER_ROOM = 0.15          # open revision: and this much further over his shoulders (0.4 read as padding)
 SHOULDER_Z = Z(bone("upperarm_l"))
 # Open revision: how the sleeves are set in (see set_in_sleeves). Along the arm from the shoulder joint, in cm: the
 # sleeve takes over from the trunk between ARMHOLE[0] and ARMHOLE[1], and the rule ends between SLEEVE_RULE[0] and
@@ -1657,6 +1713,7 @@ def build_coat():
         bmesh.ops.smooth_vert(g.bm, verts=g.bm.verts, factor=0.25, use_axis_x=True, use_axis_y=True, use_axis_z=True)
         g.hems_to_planes()
     sleeve_folds(g)
+    trunk_folds(g)
     # Open down the front: the strip between two planes is taken out. The opening is narrow at the foot of the
     # collar and wider at the hips; the two edges it leaves are the coat's front edges.
     front = lambda c, m: arms_weight(m) < 0.3 and Y(c) > HIP_Y
@@ -1719,6 +1776,64 @@ def sleeve_folds(g):
             v.co += v.normal * (SLEEVE_FOLDS * (rings + slant) * smoothstep(0.3, 0.7, w) * CM)
             moved += 1
     log(f"sleeve folds: {moved} points, up to {SLEEVE_FOLDS * 1.3:.2f} cm deep")
+
+
+def trunk_folds(g):
+    """Leather pushed together where his trunk bends: flat folds round the waist, deepest at his sides and across
+    the small of his back, running out a hand above and below, each a little slanted and none quite like the
+    next. Hardly any at the two front edges (they hang free and must stay straight), none under the half belt
+    across the back (it lies flat on the coat). Points move along the coat's own outward direction."""
+    g.bm.normal_update()
+    axis_y = (Y(bone("pelvis")) + Y(bone("spine_03"))) / 2.0
+    moved = 0
+    for v in g.bm.verts:
+        q = Z(v.co) - WAIST
+        if abs(q) > 15.0:
+            continue
+        m = mains(v, g.dl)
+        if arms_weight(m) > 0.3:
+            continue
+        x, y = X(v.co), Y(v.co) - axis_y
+        turn = math.atan2(x, y)                     # 0 in front, a half turn behind
+        side, back = abs(math.sin(turn)), max(0.0, -math.cos(turn))
+        where = 0.1 + 0.9 * max(side ** 1.5, 0.8 * back * back)
+        if Y(v.co) < HIP_Y - 2.0:
+            where *= smoothstep(BACK_BELT * 0.5 + 0.3, BACK_BELT * 0.5 + 1.6, abs(q))
+        rings = (math.exp(-(q / 6.5) ** 2)
+                 * math.sin(2.0 * math.pi * q / 3.4 + 1.4 * math.sin(2.0 * turn) + 0.7 * math.sin(5.0 * turn + 0.6)))
+        where *= smoothstep(-5.0, -1.5, q)        # none at the cut at his hips: the tails hang from that edge
+        if abs(where * rings) < 0.02:
+            continue
+        v.co += v.normal * (TRUNK_FOLDS * where * rings * (1.0 - arms_weight(m) / 0.3) * CM)
+        moved += 1
+    log(f"waist folds: {moved} points of the coat, up to {TRUNK_FOLDS:.2f} cm deep")
+
+
+def bend_creases(g, joint, axis, toward, depth, period, spread, wanted=None, phase=0.0):
+    """Creases across the inside of a bend (the front of an ankle): rings round `axis` at `joint`, deepest on the
+    side `toward`, fading round to the other side and over `spread` cm along the axis. Returns how many points moved."""
+    g.bm.normal_update()
+    side = toward - axis * toward.dot(axis)
+    side.normalize()
+    moved = 0
+    for v in g.bm.verts:
+        if wanted is not None and not wanted(v):
+            continue
+        rel = v.co - joint
+        q = rel.dot(axis) / CM
+        if abs(q) > 2.5 * spread:
+            continue
+        off = rel - axis * rel.dot(axis)
+        if off.length < 1e-6:
+            continue
+        turn = math.atan2(off.dot(axis.cross(side)), off.dot(side))
+        rings = (math.exp(-(q / spread) ** 2) * (0.5 + 0.5 * math.cos(turn)) ** 1.5
+                 * math.sin(2.0 * math.pi * q / period + 0.9 * math.sin(2.0 * turn) + phase))
+        if abs(rings) < 0.02:
+            continue
+        v.co += v.normal * (depth * rings * CM)
+        moved += 1
+    return moved
 
 
 def add_skirt(g, mask):
@@ -3102,6 +3217,8 @@ with open(os.path.join(OUT_DIR, STEM + ".json"), "w", encoding="utf-8") as handl
                # material reads: the coat's for the slots named, the other for all the rest.
                "detail": None if DETAIL is None else {
                    "uv": 1, "channels": {"r": "shade", "g": "wear", "b": "silver thread", "a": "1 - stitching"},
+                   # The thread channel is a cord's profile: this value at a thread's edge, 1 along its crown.
+                   "thread_edge": maps.THREAD_EDGE,
                    "coat": os.path.basename(DETAIL["coat"].filepath_raw), "coat_slots": ["Ren_Coat"],
                    "rest": os.path.basename(DETAIL["rest"].filepath_raw),
                    "coat_texel_mm": DETAIL["coat_texel_mm"], "rest_texel_mm": DETAIL["rest_texel_mm"]},

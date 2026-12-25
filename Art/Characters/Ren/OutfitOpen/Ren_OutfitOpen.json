@@ -24,12 +24,13 @@
    "b": "silver thread",
    "a": "1 - stitching"
   },
+  "thread_edge": 0.35,
   "coat": "T_Ren_OutfitOpen_CoatDetail.png",
   "coat_slots": [
    "Ren_Coat"
   ],
   "rest": "T_Ren_OutfitOpen_RestDetail.png",
-  "coat_texel_mm": 0.506,
+  "coat_texel_mm": 0.503,
   "rest_texel_mm": 1.473
  },
  "tails": {

@@ -55,8 +55,12 @@ METALLIC_ATTRIBUTE = "57C3A161"      # first part of the engine's id for the Met
 # 2026-12-24: a little pigment again (0.02 for the lightest strand, 0.09 for the darkest; before: 0.0003 and
 # 0.0012). With next to none the hair was one chalk-white shape; the concept sheet (02_Kael.png) shows silver
 # with darker strands in it.
-HAIR_VALUES = {"Scatter": 1.0, "HairRoughness": 0.85, "RoughnessVariation": 0.0,
-               "WhiteMelininHigh": 0.02, "WhiteMelininLow": 0.09, "Desat": 1.0}
+# 2026-12-25: with next to no pigment (0.02 / 0.09) and full scatter the hair burned out to plain white in any
+# strong light and lost its strands. A little more pigment and less scatter: silver that keeps its shading.
+# Same day, second try: 0.035 / 0.12 with scatter 0.75 was still plain white in the look room (seen in the game).
+# Pigment in this hair model works slowly near zero; silver that shades needs clearly more of it.
+HAIR_VALUES = {"Scatter": 0.45, "HairRoughness": 0.85, "RoughnessVariation": 0.0,
+               "WhiteMelininHigh": 0.20, "WhiteMelininLow": 0.38, "Desat": 1.0}
 
 # Facial hair left out of the look. The built MetaHuman has stubble (beard and moustache): the design sheet shows
 # a clean-shaven man of 25 to 30, and stubble adds years. () brings it back.
@@ -183,11 +187,12 @@ if REVISION == "open":
     # The open revision's own surfaces (the correction: matte, grainy leather instead of the gloss the closed coat
     # had; navy only inside the coat, darker than before; a shirt of its own cloth). Slots not named stay as above.
     OUTFIT_SURFACES.update({
-        "Ren_Coat": (LEATHER, "#0F1013", {"RoughnessScale": 0.92}),
+        # RoughnessAdd (2026-12-25): the leather's highlights were too strong and too wide for a matte hide.
+        "Ren_Coat": (LEATHER, "#0F1013", {"RoughnessScale": 0.92, "RoughnessAdd": 0.14}),
         "Ren_Lining": (CLOTH, "#15275F", {"RoughnessScale": 0.80, "NormalStrength": 0.6}),
         "Ren_Shirt": (CLOTH, "#0C0C0F", {"RoughnessScale": 1.05}),
-        "Ren_Boots": (LEATHER, "#121114", {"RoughnessScale": 0.82}),
-        "Ren_Gloves": (LEATHER, "#111013", {"RoughnessScale": 0.86}),
+        "Ren_Boots": (LEATHER, "#121114", {"RoughnessScale": 0.82, "RoughnessAdd": 0.10}),
+        "Ren_Gloves": (LEATHER, "#111013", {"RoughnessScale": 0.86, "RoughnessAdd": 0.12}),
         # Silver that is worn, not white: the bound edges and the buckles read as bright painted lines otherwise.
         "Ren_Trim": (CLOTH, "#8E949E", {"Metallic": 0.9, "RoughnessScale": 0.6}),
         "Ren_Silver": (None, "#9A9FA8", {"Metallic": 1.0, "RoughnessScale": 0.38}),
@@ -203,7 +208,10 @@ GARMENT_WEAR = {
 }
 # By slot: what differs from the material's own defaults.
 GARMENT_VALUES = {
-    "Ren_Coat": {"DetailShade": 0.9, "ThreadRoughness": 0.38},
+    # WearRoughness: handled leather is smoother, but 0.8 polished the coat's every edge and fold.
+    "Ren_Coat": {"DetailShade": 0.9, "ThreadRoughness": 0.38, "WearRoughness": 0.92},
+    "Ren_Boots": {"WearRoughness": 0.9},
+    "Ren_Gloves": {"WearRoughness": 0.9},
     "Ren_Trim": {"Wear": 0.0},
     "Ren_Sole": {"Wear": 0.25},
 }
@@ -551,6 +559,9 @@ def finish_outfit(outfit, body_mesh, body_skeleton, body_bones):
         if detail.get("channels", {}).get("a") != "1 - stitching":
             raise RuntimeError(f"{OUTFIT_FACTS}: the detail maps were baked by an older build (their alpha is "
                                f"'{detail.get('channels', {}).get('a')}'); run Tools/Blender/build_ren_outfit.py again")
+        if "thread_edge" not in detail:
+            raise RuntimeError(f"{OUTFIT_FACTS}: the detail maps were baked by an older build (their thread is a flat "
+                               f"stripe, not a cord's profile); run Tools/Blender/build_ren_outfit.py again")
         parent = vb_assets.garment_material()
         for part in ("coat", "rest"):
             detail_maps[part] = vb_assets.import_texture(os.path.join(OUTFIT_SRC, detail[part]), f"{OUTFIT_DIR}/Maps",
@@ -576,7 +587,8 @@ def finish_outfit(outfit, body_mesh, body_skeleton, body_bones):
             grey = sum(tint) / 3.0
             colours["WearColor"] = tuple(min(1.0, (0.7 * c + 0.3 * grey) * wear_light + 0.012) for c in tint)
             colours["StitchColor"] = tuple(min(1.0, c * 3.0 + 0.02) for c in tint)
-            scalars.update({"Wear": wear, "RoughnessVariation": variation[0], "ColourVariation": variation[1]})
+            scalars.update({"Wear": wear, "RoughnessVariation": variation[0], "ColourVariation": variation[1],
+                            "ThreadEdge": float(detail["thread_edge"])})
             scalars.update(GARMENT_VALUES.get(slot, {}))
         instances[slot] = vb_assets.surface_instance(
             MATERIAL_DIR, "MI_VB_" + slot + MATERIAL_ENDING, maps=slot_maps or None, scalars=scalars,

@@ -263,6 +263,15 @@ def new_material(directory, name):
         material = asset_lib.load_asset(path)
         if not isinstance(material, unreal.Material):
             fail(f"{path} is not a material")
+        # A material the hero wears is loaded while the engine starts (his class loads his look), and what is
+        # loaded that early may not be deleted: Unreal stops with "Assertion failed: !IsRooted()". The project's
+        # own helper (Source/Vaultborn/Core/VBDevLibrary) releases this one material's nodes first.
+        helper = getattr(unreal, "VBDevLibrary", None)
+        if helper is None:
+            fail(f"{path} has to be built again, and that needs the project's VBDevLibrary: compile the project first")
+        released = helper.release_material_graph(material)
+        if released:
+            log(f"{name}: {released} nodes had been loaded with the engine and were released to be replaced")
         mat_lib.delete_all_material_expressions(material)
         return material
     material = asset_tools.create_asset(name, directory, unreal.Material, unreal.MaterialFactoryNew())
@@ -324,7 +333,8 @@ WORLD_SURFACE = "M_VB_WorldSurface"
 WEATHER_VALUES = {"Wet", "WetDarken", "WetRoughness", "Puddles", "PuddleSize", "Variation", "VariationSize"}
 GARMENT = "M_VB_Garment"
 GARMENT_VALUES = {"DetailShade", "Wear", "WearRoughness", "Stitch", "StitchRelief", "ThreadMetallic", "ThreadRoughness",
-                  "ThreadRelief", "ThreadGrain", "GrainSpan", "RoughnessVariation", "ColourVariation"}
+                  "ThreadRelief", "ThreadGrain", "ThreadEdge", "ThreadCrown", "GrainSpan", "RoughnessVariation",
+                  "ColourVariation"}
 
 
 def surface_material(rebuild=False):
@@ -494,10 +504,14 @@ def _weather(g, default_map, packed_map, base, roughness, shade, normal, one, up
 RELIEF_CODE = """// A height's slope on any surface, from differences across the screen (Mikkelsen 2010): no texture
 // coordinates are needed, so the detail map's own layout does not matter.
 // P: place in the world (cm). N: the surface's direction in the world. S0, Sx, Sy: the detail map here, one pixel
-// to the right and one pixel down. Thread, Stitch: how high thread and stitches stand (cm).
-float h0 = S0.b * Thread + (1.0 - S0.a) * Stitch;
-float hx = Sx.b * Thread + (1.0 - Sx.a) * Stitch;
-float hy = Sy.b * Thread + (1.0 - Sy.a) * Stitch;
+// to the right and one pixel down. Thread, Stitch: how high thread and stitches stand (cm). Edge: the thread
+// channel's value at a thread's edge; from there to 1 it is the round back of the cord. A third of the height
+// is the step at the edge (the cord lies ON the leather), the rest its rounded back.
+#define VB_HEIGHT(S) (saturate(S.b / Edge) * (0.3 + 0.7 * saturate((S.b - Edge) / (1.0 - Edge))) * Thread + (1.0 - S.a) * Stitch)
+float h0 = VB_HEIGHT(S0);
+float hx = VB_HEIGHT(Sx);
+float hy = VB_HEIGHT(Sy);
+#undef VB_HEIGHT
 float3 dpdx = ddx(P);
 float3 dpdy = ddy(P);
 float3 r1 = cross(dpdy, N);
@@ -528,8 +542,10 @@ def _garment(g, default_map, packed_map, uv, base, roughness, metal, shade, norm
     thread_colour = g.colour("ThreadColor", unreal.LinearColor(0.30, 0.32, 0.36, 1.0))
     thread_metallic = g.scalar("ThreadMetallic", 0.85)
     thread_roughness = g.scalar("ThreadRoughness", 0.5)
-    thread_relief = g.scalar("ThreadRelief", 0.035)         # cm the thread stands above the leather
+    thread_relief = g.scalar("ThreadRelief", 0.07)          # cm the thread stands above the leather
     thread_grain = g.scalar("ThreadGrain", 0.3)             # how much the scan's fine pattern breaks the thread up
+    thread_edge = g.scalar("ThreadEdge", 0.35)              # the map's value at a thread's edge (its bake says which)
+    thread_crown = g.scalar("ThreadCrown", 0.45)            # how much darker a cord's flanks are than its crown
     grain_span = g.scalar("GrainSpan", 5.0)
     rough_variation = g.scalar("RoughnessVariation", 0.15)
     colour_variation = g.scalar("ColourVariation", 0.2)
@@ -568,16 +584,28 @@ def _garment(g, default_map, packed_map, uv, base, roughness, metal, shade, norm
     stitched = g.node(unreal.MaterialExpressionOneMinus, -4)
     g.wire(detail, stitched, "", "A")
     base = g.lerp(base, stitch_colour, g.mul(stitch, stitched, -3), -2)
-    # Thread: laid into the leather. Along its two edges it sinks in (a dark rim: 4 x (1 - x) is 1 half way up the
-    # edge and 0 on the thread and beside it); on top, the scan's fine pattern breaks it up like twisted wire.
-    rim = g.mul(g.mul(detail, 4.0, -4, a_out="B"), g.combine(unreal.MaterialExpressionSubtract, 1.0, detail, -4, b_out="B"), -3)
+    # Thread: a cord laid on the leather. The map's channel is the cord's profile: up to ThreadEdge it is the
+    # cord's outline (is thread: 0..1), above it the round back of the cord (crown: 0 at its flank, 1 on top).
+    is_thread = g.node(unreal.MaterialExpressionSaturate, -4)
+    g.wire(g.combine(unreal.MaterialExpressionDivide, detail, thread_edge, -5, a_out="B"), is_thread, "")
+    crown = g.node(unreal.MaterialExpressionSaturate, -4)
+    g.wire(g.combine(unreal.MaterialExpressionDivide,
+                     g.combine(unreal.MaterialExpressionSubtract, detail, thread_edge, -6, a_out="B"),
+                     g.combine(unreal.MaterialExpressionSubtract, 1.0, thread_edge, -6), -5), crown, "")
+    # Along its two edges it presses into the leather (a dark rim: 4 x (1 - x) is 1 half way up the edge and 0
+    # on the thread and beside it).
+    rim = g.mul(g.mul(is_thread, 4.0, -4), g.combine(unreal.MaterialExpressionSubtract, 1.0, is_thread, -4), -3)
     base = g.mul(base, g.combine(unreal.MaterialExpressionSubtract, 1.0, g.mul(rim, 0.55, -3), -2), -2)
+    # On top the scan's fine pattern breaks it up like twisted wire; its flanks, turned away, are darker than
+    # its crown (seen from afar that is what tells a cord from a painted line).
     fine = g.add(g.mul(g.combine(unreal.MaterialExpressionSubtract, packed_map, 0.5, -4, a_out="G"), thread_grain, -3), 1.0, -3)
-    base = g.lerp(base, g.mul(thread_colour, fine, -3), detail, -2, alpha_out="B")
+    flank = g.combine(unreal.MaterialExpressionSubtract, 1.0,
+                      g.mul(thread_crown, g.combine(unreal.MaterialExpressionSubtract, 1.0, crown, -4), -3), -3)
+    base = g.lerp(base, g.mul(g.mul(thread_colour, fine, -3), flank, -3), is_thread, -2)
     rough_thread = g.node(unreal.MaterialExpressionSaturate, -3)
     g.wire(g.mul(thread_roughness, fine, -4), rough_thread, "")
-    roughness = g.lerp(roughness, rough_thread, detail, -2, alpha_out="B")
-    metal = g.lerp(metal, thread_metallic, detail, -2, alpha_out="B")
+    roughness = g.lerp(roughness, rough_thread, is_thread, -2)
+    metal = g.lerp(metal, thread_metallic, is_thread, -2)
     # Shade: over everything, the thread too.
     dark = g.lerp(one, detail, detail_shade, -3, b_out="R")
     base = g.mul(base, dark, -1)
@@ -595,7 +623,7 @@ def _garment(g, default_map, packed_map, uv, base, roughness, metal, shade, norm
     relief = g.node(unreal.MaterialExpressionCustom, -2, code=RELIEF_CODE, description="Thread relief",
                     output_type=_enum(unreal.CustomMaterialOutputType, "CMOT_FLOAT3"))
     inputs = []
-    for name in ("P", "N", "S0", "Sx", "Sy", "Thread", "Stitch"):
+    for name in ("P", "N", "S0", "Sx", "Sy", "Thread", "Stitch", "Edge"):
         entry = unreal.CustomInput()
         entry.set_editor_property("input_name", name)
         inputs.append(entry)
@@ -605,6 +633,7 @@ def _garment(g, default_map, packed_map, uv, base, roughness, metal, shade, norm
     for name, sample in zip(("S0", "Sx", "Sy"), samples):
         g.wire(sample, relief, name, "RGBA")
     g.wire(thread_relief, relief, "Thread")
+    g.wire(thread_edge, relief, "Edge")
     g.wire(g.mul(stitch_relief, stitch, -3), relief, "Stitch")
     to_tangent = g.node(unreal.MaterialExpressionTransform, -1,
                         transform_source_type=_enum(source, "TRANSFORMSOURCE_WORLD"), transform_type=_enum(target, "TRANSFORM_TANGENT"))

@@ -6,7 +6,11 @@ which every face has a place of its own, and bakes one "detail" map onto it:
 
     R  shade      how much of the open sky a place sees (creases, under the lapels and belts): Cycles
     G  wear       where leather wears: edges that stick out, the crests of folds
-    B  thread     silver thread: the embroidery, drawn as lines on the leather
+    B  thread     silver thread: the embroidery, drawn as lines on the leather. A thread is a cord, not a
+                  stripe: the value says where the thread is AND how high it stands there. From 0 beside the
+                  thread it rises to THREAD_EDGE (0.35) at the thread's edge (within one texel: that is the
+                  thread's outline, kept sharp) and on to 1 along its crown (round, like a cord seen from the
+                  end). The game reads "is thread" as B / 0.35 and "how high" as what lies above 0.35.
     A  stitching  rows of stitches beside the seams, stored upside down: 1 = no stitch, 0 = a stitch. (A picture
                   whose alpha is 0 nearly everywhere counts as see-through to a program that imports it, and
                   Unreal then paints over the colours of its see-through places.)
@@ -27,6 +31,7 @@ import numpy as np
 from mathutils import Vector, kdtree
 
 ATLAS = "Atlas"
+THREAD_EDGE = 0.35      # the thread channel's value at a thread's edge; above it, the cord's round back
 
 
 def log(msg):
@@ -477,9 +482,11 @@ def spread(values, hit, rounds=6):
     return values
 
 
-def line_mask(position, hit, strokes, cm, texel):
+def line_mask(position, hit, strokes, cm, texel, edge=None):
     """How much of each texel a set of drawn lines covers (0..1). position: (H, W, 3) places on the cloth;
-    strokes: [(positions (n, 3), half widths in cm (n,))]; texel: the size of a texel on the cloth in cm."""
+    strokes: [(positions (n, 3), half widths in cm (n,))]; texel: the size of a texel on the cloth in cm.
+    With `edge` the lines are cords: the value is `edge` at a line's edge and rises to 1 along its middle
+    (the round back of a cord), see THREAD_EDGE."""
     mask = np.zeros(hit.shape, np.float32)
     if not strokes:
         return mask
@@ -527,7 +534,11 @@ def line_mask(position, hit, strokes, cm, texel):
             _, index, dist = find(p[i])
             cover = 0.5 + (halves[index] - dist / cm) / texel
             if cover > 0.0:
-                values[i] = cover if cover < 1.0 else 1.0
+                cover = cover if cover < 1.0 else 1.0
+                if edge is not None:
+                    across = dist / cm / halves[index]
+                    cover *= edge + (1.0 - edge) * (math.sqrt(1.0 - across * across) if across < 1.0 else 0.0)
+                values[i] = cover
         mask[r, c] = np.maximum(mask[r, c], values)
     return mask
 
@@ -669,7 +680,7 @@ def bake(obj, coat_materials, threads, seams, cm, folder, stem, hidden=(), coat_
         rgba[..., 1] = spread(drawn[..., 3:4], hit)[..., 0]
         if lines:
             position = drawn[..., :3]
-            rgba[..., 2] = spread(line_mask(position, hit, threads, cm, texel)[..., None], hit, 3)[..., 0]
+            rgba[..., 2] = spread(line_mask(position, hit, threads, cm, texel, THREAD_EDGE)[..., None], hit, 3)[..., 0]
             rgba[..., 3] = spread(line_mask(position, hit, seams, cm, texel)[..., None], hit, 3)[..., 0]
         stitched = (rgba[..., 3] > 0.5).mean()
         rgba[..., 3] = 1.0 - rgba[..., 3]                   # stored upside down: see the top of this file
@@ -677,7 +688,7 @@ def bake(obj, coat_materials, threads, seams, cm, folder, stem, hidden=(), coat_
         result[part] = _save(name, rgba, folder)
         covered = hit.mean()
         log(f"{name}: {size} x {size}, {covered * 100.0:.0f} % of it used, {area_3d / 10000.0:.2f} m2 of surface, "
-            f"a texel is {texel * 10.0:.2f} mm" + (f", thread on {(rgba[..., 2] > 0.5).mean() * 100.0:.1f} % of it, stitches on {stitched * 100.0:.1f} %" if lines else "")
+            f"a texel is {texel * 10.0:.2f} mm" + (f", thread on {(rgba[..., 2] > 0.5 * THREAD_EDGE).mean() * 100.0:.1f} % of it, stitches on {stitched * 100.0:.1f} %" if lines else "")
             + f" ({time.time() - started:.0f} s)")
         result[part + "_texel_mm"] = round(texel * 10.0, 3)
     for image in shade.values():
@@ -735,11 +746,16 @@ def show(obj, images, coat_materials, silver=(0.72, 0.745, 0.785, 1.0)):
             fac, a, b, colour = _mix(tree)                    # silver thread
             b.default_value = silver
             tree.links.new(stitched, a)
-            tree.links.new(split.outputs["Blue"], fac)
+            thread = tree.nodes.new("ShaderNodeMath")         # is thread: the channel over its value at an edge
+            thread.operation = "DIVIDE"
+            thread.use_clamp = True
+            thread.inputs[1].default_value = THREAD_EDGE
+            tree.links.new(split.outputs["Blue"], thread.inputs[0])
+            tree.links.new(thread.outputs["Value"], fac)
             for socket, low, high in (("Metallic", metal, 1.0), ("Roughness", rough, 0.42)):
                 ramp = tree.nodes.new("ShaderNodeMapRange")
                 ramp.inputs["To Min"].default_value = low
                 ramp.inputs["To Max"].default_value = high
-                tree.links.new(split.outputs["Blue"], ramp.inputs["Value"])
+                tree.links.new(thread.outputs["Value"], ramp.inputs["Value"])
                 tree.links.new(ramp.outputs["Result"], shader.inputs[socket])
         tree.links.new(colour, shader.inputs["Base Color"])
