@@ -77,6 +77,40 @@ CLIPS = {
     "Sprint/M_Neutral_Sprint_Start_F_Lfoot": "sprint start (later milestone)",
     "Sprint/M_Neutral_Sprint_Stop_F_Lfoot": "sprint stop (later milestone)",
     "Run/M_Neutral_Run_Stop_F_Lfoot": "jog stop (later milestone)",
+    # Second batch (2026-12-25, brief "Locomotion completion"): the jog's own start, the right-foot variants,
+    # turns on the run by 90 and 180 degrees, starts that turn first, heavy landings.
+    "Run/M_Neutral_Run_Start_F_Lfoot": "jog start, left foot",
+    "Run/M_Neutral_Run_Start_F_Rfoot": "jog start, right foot",
+    "Run/M_Neutral_Run_Stop_F_Rfoot": "jog stop, right foot",
+    "Sprint/M_Neutral_Sprint_Start_F_Rfoot": "sprint start, right foot",
+    "Sprint/M_Neutral_Sprint_Stop_F_Rfoot": "sprint stop, right foot",
+    "Run/M_Neutral_Run_Turn_L_090_Lfoot": "jog, turn 90 left",
+    "Run/M_Neutral_Run_Turn_L_090_Rfoot": "jog, turn 90 left",
+    "Run/M_Neutral_Run_Turn_R_090_Lfoot": "jog, turn 90 right",
+    "Run/M_Neutral_Run_Turn_R_090_Rfoot": "jog, turn 90 right",
+    "Run/M_Neutral_Run_Turn_L_180_Lfoot": "jog, turn back over the left",
+    "Run/M_Neutral_Run_Turn_L_180_Rfoot": "jog, turn back over the left",
+    "Run/M_Neutral_Run_Turn_R_180_Lfoot": "jog, turn back over the right",
+    "Run/M_Neutral_Run_Turn_R_180_Rfoot": "jog, turn back over the right",
+    "Sprint/M_Neutral_Sprint_Turn_L_090_Lfoot": "sprint, turn 90 left",
+    "Sprint/M_Neutral_Sprint_Turn_L_090_Rfoot": "sprint, turn 90 left",
+    "Sprint/M_Neutral_Sprint_Turn_R_090_Lfoot": "sprint, turn 90 right",
+    "Sprint/M_Neutral_Sprint_Turn_R_090_Rfoot": "sprint, turn 90 right",
+    "Sprint/M_Neutral_Sprint_Turn_L_180_Lfoot": "sprint, turn back over the left",
+    "Sprint/M_Neutral_Sprint_Turn_L_180_Rfoot": "sprint, turn back over the left",
+    "Sprint/M_Neutral_Sprint_Turn_R_180_Lfoot": "sprint, turn back over the right",
+    "Sprint/M_Neutral_Sprint_Turn_R_180_Rfoot": "sprint, turn back over the right",
+    "Run/M_Neutral_Run_Reface_Start_F_L_090": "jog start that turns 90 left first",
+    "Run/M_Neutral_Run_Reface_Start_F_R_090": "jog start that turns 90 right first",
+    "Run/M_Neutral_Run_Reface_Start_F_L_180": "jog start that turns back over the left first",
+    "Run/M_Neutral_Run_Reface_Start_F_R_180": "jog start that turns back over the right first",
+    "Sprint/M_Neutral_Sprint_Reface_Start_F_L_090": "sprint start that turns 90 left first",
+    "Sprint/M_Neutral_Sprint_Reface_Start_F_R_090": "sprint start that turns 90 right first",
+    "Sprint/M_Neutral_Sprint_Reface_Start_F_L_180": "sprint start that turns back over the left first",
+    "Sprint/M_Neutral_Sprint_Reface_Start_F_R_180": "sprint start that turns back over the right first",
+    "Jump/M_Neutral_Jump_F_Start_Run_Rfoot": "jump take-off (running), right foot",
+    "Jump/M_Neutral_Jump_F_Land_Stand_Heavy_Lfoot": "hard landing on the spot",
+    "Jump/M_Neutral_Jump_F_Land_Run_Heavy_Lfoot": "hard landing at a run",
 }
 
 
@@ -129,6 +163,19 @@ def root_travel(anim):
         return None
 
 
+def root_turn(anim):
+    """How far the root turns about the vertical from the first to the last frame (degrees, + = to his right)."""
+    try:
+        length = anim.get_play_length()
+        start = unreal.AnimationLibrary.get_bone_pose_for_time(anim, "root", 0.0, False)
+        end = unreal.AnimationLibrary.get_bone_pose_for_time(anim, "root", length, False)
+        turn = end.rotation.rotator().yaw - start.rotation.rotator().yaw
+        return round((turn + 180.0) % 360.0 - 180.0, 1)
+    except Exception as exc:
+        log(f"root turn unavailable for {anim.get_name()}: {exc}")
+        return None
+
+
 def retarget(rels, feet_follow_legs):
     assets = []
     for rel in rels:
@@ -171,7 +218,14 @@ def main():
     if os.path.exists(json_path):       # clips not converted in this run keep their entries
         with open(json_path, encoding="utf-8") as f:
             info = json.load(f)
-    results = retarget(FEET_FOLLOW_LEGS, True)
+    wanted = FEET_FOLLOW_LEGS
+    if os.environ.get("VB_GASP_ONLY_NEW") == "1":
+        # Only the clips that have no exported file yet: the others are not converted (and not imported) again.
+        wanted = [rel for rel in FEET_FOLLOW_LEGS
+                  if not (info.get(rel.rsplit("/", 1)[-1], {}).get("exported")
+                          and os.path.exists(os.path.join(OUT_DIR, rel.rsplit("/", 1)[-1] + ".fbx")))]
+        log(f"VB_GASP_ONLY_NEW=1: {len(wanted)} of {len(FEET_FOLLOW_LEGS)} clips have no exported file yet")
+    results = retarget(wanted, True)
     refit = {data.get_asset().get_name() for data in results if data.get_asset()}
     if os.environ.get("VB_GASP_TRAVERSAL") == "1":
         results += retarget(TRAVERSAL, False)
@@ -203,6 +257,7 @@ def main():
             "length_s": round(anim.get_play_length(), 3),
             "root_motion": bool(anim.get_editor_property("enable_root_motion")),
             "root_travel_cm": root_travel(anim),
+            "root_turn_deg": root_turn(anim),
             "exported": bool(ok),
             "feet_follow_legs": name in refit,
             "converted": RUN_STAMP,
@@ -215,7 +270,7 @@ def main():
             ends = f", its two ends {apart:.2f} cm apart"
             if apart > 1.0:
                 unreal.log_error(f"[VBExport] {name} does not close: hips or ankles are {apart:.1f} cm apart at its two ends")
-        log(f"{'exported' if ok else 'FAILED'} {name} ({info[name]['length_s']} s, root travels {info[name]['root_travel_cm']}{ends})")
+        log(f"{'exported' if ok else 'FAILED'} {name} ({info[name]['length_s']} s, root travels {info[name]['root_travel_cm']}, turns {info[name]['root_turn_deg']} deg{ends})")
 
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(info, f, indent=2)

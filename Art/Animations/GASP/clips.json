@@ -371,5 +371,485 @@
     "exported": true,
     "feet_follow_legs": true,
     "converted": "2026-12-25 15:27"
+  },
+  "M_Neutral_Run_Start_F_Lfoot": {
+    "use": "jog start, left foot",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Start_F_Lfoot",
+    "length_s": 2.6,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1138.9,
+      -0.0
+    ],
+    "root_turn_deg": 0.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Start_F_Rfoot": {
+    "use": "jog start, right foot",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Start_F_Rfoot",
+    "length_s": 2.833,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1259.5,
+      -0.0
+    ],
+    "root_turn_deg": 0.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Stop_F_Rfoot": {
+    "use": "jog stop, right foot",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Stop_F_Rfoot",
+    "length_s": 4.067,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      434.1,
+      0.0
+    ],
+    "root_turn_deg": 0.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Start_F_Rfoot": {
+    "use": "sprint start, right foot",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Start_F_Rfoot",
+    "length_s": 2.633,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1486.0,
+      0.0
+    ],
+    "root_turn_deg": 0.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Stop_F_Rfoot": {
+    "use": "sprint stop, right foot",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Stop_F_Rfoot",
+    "length_s": 4.7,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      515.2,
+      0.0
+    ],
+    "root_turn_deg": 0.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Turn_L_090_Lfoot": {
+    "use": "jog, turn 90 left",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Turn_L_090_Lfoot",
+    "length_s": 3.2,
+    "root_motion": true,
+    "root_travel_cm": [
+      1114.0,
+      528.9,
+      0.0
+    ],
+    "root_turn_deg": -90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Turn_L_090_Rfoot": {
+    "use": "jog, turn 90 left",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Turn_L_090_Rfoot",
+    "length_s": 3.067,
+    "root_motion": true,
+    "root_travel_cm": [
+      1079.5,
+      494.4,
+      0.0
+    ],
+    "root_turn_deg": -90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Turn_R_090_Lfoot": {
+    "use": "jog, turn 90 right",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Turn_R_090_Lfoot",
+    "length_s": 3.1,
+    "root_motion": true,
+    "root_travel_cm": [
+      -1134.1,
+      460.1,
+      0.0
+    ],
+    "root_turn_deg": 90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Turn_R_090_Rfoot": {
+    "use": "jog, turn 90 right",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Turn_R_090_Rfoot",
+    "length_s": 3.133,
+    "root_motion": true,
+    "root_travel_cm": [
+      -1151.3,
+      460.1,
+      0.0
+    ],
+    "root_turn_deg": 90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Turn_L_180_Lfoot": {
+    "use": "jog, turn back over the left",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Turn_L_180_Lfoot",
+    "length_s": 3.433,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      -729.6,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Turn_L_180_Rfoot": {
+    "use": "jog, turn back over the left",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Turn_L_180_Rfoot",
+    "length_s": 3.567,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      -832.9,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Turn_R_180_Lfoot": {
+    "use": "jog, turn back over the right",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Turn_R_180_Lfoot",
+    "length_s": 3.567,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      -850.1,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Turn_R_180_Rfoot": {
+    "use": "jog, turn back over the right",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Turn_R_180_Rfoot",
+    "length_s": 3.4,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      -764.1,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Turn_L_090_Lfoot": {
+    "use": "sprint, turn 90 left",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Turn_L_090_Lfoot",
+    "length_s": 2.967,
+    "root_motion": true,
+    "root_travel_cm": [
+      1417.4,
+      751.9,
+      0.0
+    ],
+    "root_turn_deg": -90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Turn_L_090_Rfoot": {
+    "use": "sprint, turn 90 left",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Turn_L_090_Rfoot",
+    "length_s": 3.167,
+    "root_motion": true,
+    "root_travel_cm": [
+      1572.7,
+      750.1,
+      0.0
+    ],
+    "root_turn_deg": -90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Turn_R_090_Lfoot": {
+    "use": "sprint, turn 90 right",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Turn_R_090_Lfoot",
+    "length_s": 3.1,
+    "root_motion": true,
+    "root_travel_cm": [
+      -1509.7,
+      771.7,
+      0.0
+    ],
+    "root_turn_deg": 90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Turn_R_090_Rfoot": {
+    "use": "sprint, turn 90 right",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Turn_R_090_Rfoot",
+    "length_s": 3.033,
+    "root_motion": true,
+    "root_travel_cm": [
+      -1474.1,
+      755.0,
+      0.0
+    ],
+    "root_turn_deg": 90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Turn_L_180_Lfoot": {
+    "use": "sprint, turn back over the left",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Turn_L_180_Lfoot",
+    "length_s": 3.833,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1120.8,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Turn_L_180_Rfoot": {
+    "use": "sprint, turn back over the left",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Turn_L_180_Rfoot",
+    "length_s": 3.633,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      880.1,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Turn_R_180_Lfoot": {
+    "use": "sprint, turn back over the right",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Turn_R_180_Lfoot",
+    "length_s": 3.667,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1072.6,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Turn_R_180_Rfoot": {
+    "use": "sprint, turn back over the right",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Turn_R_180_Rfoot",
+    "length_s": 3.733,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1120.8,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Reface_Start_F_L_090": {
+    "use": "jog start that turns 90 left first",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Reface_Start_F_L_090",
+    "length_s": 2.8,
+    "root_motion": true,
+    "root_travel_cm": [
+      1276.8,
+      0.0,
+      0.0
+    ],
+    "root_turn_deg": -90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Reface_Start_F_R_090": {
+    "use": "jog start that turns 90 right first",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Reface_Start_F_R_090",
+    "length_s": 2.7,
+    "root_motion": true,
+    "root_travel_cm": [
+      -1225.1,
+      0.0,
+      0.0
+    ],
+    "root_turn_deg": 90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Reface_Start_F_L_180": {
+    "use": "jog start that turns back over the left first",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Reface_Start_F_L_180",
+    "length_s": 2.8,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      -1276.8,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Run_Reface_Start_F_R_180": {
+    "use": "jog start that turns back over the right first",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Run/M_Neutral_Run_Reface_Start_F_R_180",
+    "length_s": 2.733,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      -1242.4,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Reface_Start_F_L_090": {
+    "use": "sprint start that turns 90 left first",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Reface_Start_F_L_090",
+    "length_s": 2.233,
+    "root_motion": true,
+    "root_travel_cm": [
+      1213.1,
+      0.0,
+      0.0
+    ],
+    "root_turn_deg": -90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Reface_Start_F_R_090": {
+    "use": "sprint start that turns 90 right first",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Reface_Start_F_R_090",
+    "length_s": 2.233,
+    "root_motion": true,
+    "root_travel_cm": [
+      -1210.6,
+      0.0,
+      0.0
+    ],
+    "root_turn_deg": 90.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Reface_Start_F_L_180": {
+    "use": "sprint start that turns back over the left first",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Reface_Start_F_L_180",
+    "length_s": 2.9,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      -1678.2,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Sprint_Reface_Start_F_R_180": {
+    "use": "sprint start that turns back over the right first",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Reface_Start_F_R_180",
+    "length_s": 2.767,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      -1581.7,
+      0.0
+    ],
+    "root_turn_deg": -180.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Jump_F_Start_Run_Rfoot": {
+    "use": "jump take-off (running), right foot",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Start_Run_Rfoot",
+    "length_s": 2.433,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1256.5,
+      -1293.4
+    ],
+    "root_turn_deg": 0.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Jump_F_Land_Stand_Heavy_Lfoot": {
+    "use": "hard landing on the spot",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Stand_Heavy_Lfoot",
+    "length_s": 3.767,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      230.6,
+      -723.1
+    ],
+    "root_turn_deg": 0.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
+  },
+  "M_Neutral_Jump_F_Land_Run_Heavy_Lfoot": {
+    "use": "hard landing at a run",
+    "source": "/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Run_Heavy_Lfoot",
+    "length_s": 3.067,
+    "root_motion": true,
+    "root_travel_cm": [
+      0.0,
+      1428.0,
+      -723.1
+    ],
+    "root_turn_deg": 0.0,
+    "exported": true,
+    "feet_follow_legs": true,
+    "converted": "2026-12-25 19:58"
   }
 }
