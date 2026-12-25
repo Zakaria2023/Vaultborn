@@ -51,7 +51,7 @@ float UVBCharacterMovementComponent::GetMaxSpeed() const
 {
 	if (MovementMode == MOVE_Walking || MovementMode == MOVE_NavWalking)
 	{
-		return GroundSpeedCap > 0.f ? FMath::Min(GetGroundSpeedLimit(), GroundSpeedCap) : GetGroundSpeedLimit();
+		return GetGroundSpeedLimit();
 	}
 	if (MovementMode == MOVE_Falling)
 	{
@@ -363,6 +363,7 @@ void UVBCharacterMovementComponent::UpdateCharacterStateBeforeMovement(float Del
 	Super::UpdateCharacterStateBeforeMovement(DeltaSeconds);
 
 	UpdateGroundSpeedLimit(DeltaSeconds);
+	OnPreMove.ExecuteIfBound(DeltaSeconds);
 
 	if (!CharacterOwner || !CharacterOwner->IsLocallyControlled())
 	{

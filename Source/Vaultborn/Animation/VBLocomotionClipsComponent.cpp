@@ -5,6 +5,8 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/Skeleton.h"
+#include "Animation/VBAnimInstance.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
@@ -19,7 +21,7 @@ namespace VBLocomotionCVars
 	static FAutoConsoleVariableRef CVarClips(
 		TEXT("vb.Locomotion.Clips"),
 		Clips,
-		TEXT("1 = stops, the sprint start, jumps, falls and landings play their recorded clips. 0 = the blend space alone (to compare)."),
+		TEXT("1 = starts, stops, turns on the run, jumps, falls and landings play their recorded clips. 0 = the blend space alone (to compare)."),
 		ECVF_Default);
 }
 
@@ -35,8 +37,27 @@ namespace
 		case EVBLocomotionClip::Fall:        return TEXT("fall");
 		case EVBLocomotionClip::Land:        return TEXT("landing");
 		case EVBLocomotionClip::Roll:        return TEXT("landing roll");
+		case EVBLocomotionClip::Turn:        return TEXT("turn");
 		default:                             return TEXT("none");
 		}
+	}
+
+	bool AnySet(const TArray<FVBLocomotionClip>& Family)
+	{
+		for (const FVBLocomotionClip& Each : Family)
+		{
+			if (Each.IsSet())
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** From yaw A to yaw B the short way (degrees, + = to the right). */
+	float TurnBetween(float FromYaw, float ToYaw)
+	{
+		return FMath::FindDeltaAngleDegrees(FromYaw, ToYaw);
 	}
 }
 
@@ -46,6 +67,9 @@ void FVBLocomotionClip::Measure()
 {
 	Travel.Reset();
 	Height.Reset();
+	Place.Reset();
+	Yaw.Reset();
+	Ahead.Reset();
 	Length = 0.f;
 	if (!Anim)
 	{
@@ -55,31 +79,150 @@ void FVBLocomotionClip::Measure()
 	const int32 Count = FMath::FloorToInt32(Length * 60.f) + 1;
 	Travel.Reserve(Count);
 	Height.Reserve(Count);
+	Place.Reserve(Count);
+	Yaw.Reserve(Count);
+	FTransform First = FTransform::Identity;
 	FVector Prev = FVector::ZeroVector;
 	float Way = 0.f;
+	float Turned = 0.f;
+	float LastYaw = 0.f;
 	for (int32 i = 0; i < Count; ++i)
 	{
-		const FVector Root = Anim->ExtractRootTrackTransform(FAnimExtractContext(double(i) / 60.0), nullptr).GetTranslation();
-		if (i > 0)
+		const FTransform Root = Anim->ExtractRootTrackTransform(FAnimExtractContext(double(i) / 60.0), nullptr);
+		const FVector At = Root.GetTranslation();
+		if (i == 0)
 		{
-			Way += FVector::Dist2D(Root, Prev);
+			First = Root;
+		}
+		else
+		{
+			Way += FVector::Dist2D(At, Prev);
 		}
 		Travel.Add(Way);
-		Height.Add(Root.Z);
-		Prev = Root;
+		Height.Add(At.Z);
+		// The mannequin's mesh faces +Y and has its right at -X; a capsule faces +X and has its right at +Y.
+		const FVector Rel = First.GetRotation().UnrotateVector(At - First.GetTranslation());
+		Place.Add(FVector2f(float(Rel.Y), float(-Rel.X)));
+		const float RawYaw = (First.GetRotation().Inverse() * Root.GetRotation()).Rotator().Yaw;
+		Turned += FMath::FindDeltaAngleDegrees(LastYaw, RawYaw);
+		LastYaw = RawYaw;
+		Yaw.Add(Turned);
+		Prev = At;
+	}
+	const int32 Steps = FMath::FloorToInt32(Length * 30.f) + 1;
+	Ahead.Reserve(Steps);
+	for (int32 i = 0; i < Steps; ++i)
+	{
+		Ahead.Add(FeetAhead(Anim, double(i) / 30.0));
+	}
+	// The balls of the feet over the recording's own ground: the pose's place carried along by the recording's root.
+	BallOwn[0].Reset();
+	BallOwn[1].Reset();
+	const USkeleton* Skeleton = Anim->GetSkeleton();
+	if (Skeleton)
+	{
+		const FReferenceSkeleton& Ref = Skeleton->GetReferenceSkeleton();
+		const int32 Balls[2] = { Ref.FindBoneIndex(TEXT("ball_l")), Ref.FindBoneIndex(TEXT("ball_r")) };
+		for (int32 Foot = 0; Foot < 2 && Balls[0] > 0 && Balls[1] > 0; ++Foot)
+		{
+			BallOwn[Foot].Reserve(Count);
+			for (int32 i = 0; i < Count; ++i)
+			{
+				const FAnimExtractContext Context(double(i) / 60.0);
+				FTransform FromRoot = FTransform::Identity;
+				bool bFirst = true;
+				for (int32 Index = Balls[Foot]; Index > 0; Index = Ref.GetParentIndex(Index))
+				{
+					FTransform Local;
+					Anim->GetBoneTransform(Local, FSkeletonPoseBoneIndex(Index), Context, false);
+					FromRoot = bFirst ? Local : FromRoot * Local;
+					bFirst = false;
+				}
+				const FTransform Root = Anim->ExtractRootTrackTransform(Context, nullptr);
+				const FVector Own = First.GetRotation().UnrotateVector(Root.TransformPosition(FromRoot.GetLocation()) - First.GetTranslation());
+				BallOwn[Foot].Add(FVector2f(float(Own.X), float(Own.Y)));
+			}
+		}
 	}
 }
 
-float FVBLocomotionClip::At(const TArray<float>& Table, float Time)
+float FVBLocomotionClip::OwnFootSpeed(int32 Foot, float Time) const
+{
+	const TArray<FVector2f>& Table = BallOwn[FMath::Clamp(Foot, 0, 1)];
+	if (Table.Num() < 3)
+	{
+		return 0.f;
+	}
+	const int32 Index = FMath::Clamp(FMath::RoundToInt32(Time * 60.f), 1, Table.Num() - 2);
+	return (Table[Index + 1] - Table[Index - 1]).Size() * 30.f;
+}
+
+FVector FVBLocomotionClip::BoneFromRoot(const UAnimSequence* Sequence, FName Bone, double Time)
+{
+	const USkeleton* Skeleton = Sequence ? Sequence->GetSkeleton() : nullptr;
+	if (!Skeleton)
+	{
+		return FVector::ZeroVector;
+	}
+	const FReferenceSkeleton& Ref = Skeleton->GetReferenceSkeleton();
+	const FAnimExtractContext Context(Time);
+	// The bone's transform carried up through its parents, the root itself left out (bone 0), so the recording's
+	// travel does not count.
+	FTransform Result = FTransform::Identity;
+	bool bFirst = true;
+	for (int32 Index = Ref.FindBoneIndex(Bone); Index > 0; Index = Ref.GetParentIndex(Index))
+	{
+		FTransform Local;
+		Sequence->GetBoneTransform(Local, FSkeletonPoseBoneIndex(Index), Context, false);
+		Result = bFirst ? Local : Result * Local;
+		bFirst = false;
+	}
+	return Result.GetLocation();
+}
+
+float FVBLocomotionClip::FeetAhead(const UAnimSequence* Sequence, double Time)
+{
+	// The mannequin's mesh faces +Y.
+	return float(BoneFromRoot(Sequence, TEXT("foot_l"), Time).Y - BoneFromRoot(Sequence, TEXT("foot_r"), Time).Y);
+}
+
+float FVBLocomotionClip::At(const TArray<float>& Table, float Time, float PerSecond)
 {
 	if (Table.Num() == 0)
 	{
 		return 0.f;
 	}
-	const float Slot = FMath::Clamp(Time * 60.f, 0.f, float(Table.Num() - 1));
+	const float Slot = FMath::Clamp(Time * PerSecond, 0.f, float(Table.Num() - 1));
 	const int32 Index = FMath::Clamp(FMath::FloorToInt32(Slot), 0, FMath::Max(Table.Num() - 2, 0));
 	const int32 Next = FMath::Min(Index + 1, Table.Num() - 1);
 	return FMath::Lerp(Table[Index], Table[Next], Slot - Index);
+}
+
+FVector2D FVBLocomotionClip::PlaceAt(float Time) const
+{
+	if (Place.Num() == 0)
+	{
+		return FVector2D::ZeroVector;
+	}
+	const float Slot = FMath::Clamp(Time * 60.f, 0.f, float(Place.Num() - 1));
+	const int32 Index = FMath::Clamp(FMath::FloorToInt32(Slot), 0, FMath::Max(Place.Num() - 2, 0));
+	const int32 Next = FMath::Min(Index + 1, Place.Num() - 1);
+	return FVector2D(FMath::Lerp(Place[Index], Place[Next], Slot - Index));
+}
+
+float FVBLocomotionClip::AheadTrendAt(float Time) const
+{
+	const float From = FMath::Max(Time - 0.05f, 0.f);
+	const float To = FMath::Min(Time + 0.05f, Length);
+	return To > From ? (AheadAt(To) - AheadAt(From)) / (To - From) : 0.f;
+}
+
+float FVBLocomotionClip::MatchCost(float Time, float AheadNow, float TrendNow) const
+{
+	// Feet the same distance apart can be in two different steps: the left foot going forward or coming back.
+	const float Trend = AheadTrendAt(Time);
+	const bool bOtherStep = FMath::Abs(TrendNow) > 60.f && FMath::Abs(Trend) > 60.f && (TrendNow > 0.f) != (Trend > 0.f);
+	return FMath::Abs(AheadAt(Time) - AheadNow) + (bOtherStep ? 40.f : 0.f);
 }
 
 float FVBLocomotionClip::SpeedAt(float Time) const
@@ -87,6 +230,18 @@ float FVBLocomotionClip::SpeedAt(float Time) const
 	const float From = FMath::Max(Time - 0.05f, 0.f);
 	const float To = FMath::Min(Time + 0.05f, Length);
 	return To > From ? (TravelAt(To) - TravelAt(From)) / (To - From) : 0.f;
+}
+
+float FVBLocomotionClip::LastTimeAtSpeed(float Speed) const
+{
+	for (float Time = StopTime(); Time > 0.f; Time -= 1.f / 60.f)
+	{
+		if (SpeedAt(Time) >= Speed)
+		{
+			return Time;
+		}
+	}
+	return 0.f;
 }
 
 float FVBLocomotionClip::TimeAtTravel(float Cm) const
@@ -104,6 +259,47 @@ float FVBLocomotionClip::TimeAtTravel(float Cm) const
 		}
 	}
 	return Length;
+}
+
+float FVBLocomotionClip::MoveBeginTime() const
+{
+	for (int32 i = 0; i < Travel.Num(); ++i)
+	{
+		if (Travel[i] > 1.5f || FMath::Abs(Yaw[i]) > 2.f)
+		{
+			return FMath::Max(i - 3, 0) / 60.f;
+		}
+	}
+	return 0.f;
+}
+
+float FVBLocomotionClip::TurnBeginTime() const
+{
+	const float Speed = SpeedAtStart();
+	for (int32 i = 6; i < Travel.Num(); ++i)
+	{
+		const float Time = i / 60.f;
+		if (SpeedAt(Time) < 0.92f * Speed || FMath::Abs(Yaw[i]) > 4.f)
+		{
+			return FMath::Max(i - 2, 0) / 60.f;
+		}
+	}
+	return 0.f;
+}
+
+float FVBLocomotionClip::SteadyTime(float SpeedShare) const
+{
+	const float Speed = SpeedAtEnd();
+	const float Total = TotalYaw();
+	const int32 Last = FMath::Max(Travel.Num() - 1 - FMath::CeilToInt32(EndHold * 60.f), 0);
+	for (int32 i = Last; i >= 0; --i)
+	{
+		if (FMath::Abs(Yaw[i] - Total) > 3.f || SpeedAt(i / 60.f) < SpeedShare * Speed)
+		{
+			return FMath::Min(i + 1, Last) / 60.f;
+		}
+	}
+	return 0.f;
 }
 
 float FVBLocomotionClip::ApexTime() const
@@ -156,24 +352,36 @@ UVBLocomotionClipsComponent::UVBLocomotionClipsComponent()
 
 	// Epic's Game Animation Sample recordings, converted to the mannequin (asset A-005; Tools/Unreal/gasp_export_anims.py
 	// and import_gasp_anims.py). A child Blueprint can set others.
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> RunStopClip(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Run_Stop_F_Lfoot"));
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> SprintStopClip(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Sprint_Stop_F_Lfoot"));
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> SprintStartClip(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Sprint_Start_F_Lfoot"));
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> JumpRunClip(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Jump_F_Start_Run_Lfoot"));
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> JumpStandClip(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Jump_F_Start_Stand_Lfoot"));
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> FallClip(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Jump_Loop_Fall"));
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> LandRunClip(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Jump_F_Land_Run_Light_Lfoot"));
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> LandStandClip(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Jump_F_Land_Stand_Light_Lfoot"));
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> LandRollClip(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_Jump_F_Land_Roll_Lfoot"));
-	RunStop.Anim = RunStopClip.Object;
-	SprintStop.Anim = SprintStopClip.Object;
-	SprintStart.Anim = SprintStartClip.Object;
-	JumpRun.Anim = JumpRunClip.Object;
-	JumpStand.Anim = JumpStandClip.Object;
-	FallLoop.Anim = FallClip.Object;
-	LandRun.Anim = LandRunClip.Object;
-	LandStand.Anim = LandStandClip.Object;
-	LandRoll.Anim = LandRollClip.Object;
+	auto Load = [](const TCHAR* Name) -> UAnimSequence*
+	{
+		ConstructorHelpers::FObjectFinder<UAnimSequence> Finder(*FString::Printf(TEXT("/Game/Vaultborn/Animations/GASP/AS_Neutral_%s"), Name));
+		return Finder.Object;
+	};
+	auto Fill = [&Load](TArray<FVBLocomotionClip>& Family, std::initializer_list<const TCHAR*> Names)
+	{
+		for (const TCHAR* Name : Names)
+		{
+			Family.AddDefaulted_GetRef().Anim = Load(Name);
+		}
+	};
+	Fill(RunStops, { TEXT("Run_Stop_F_Lfoot"), TEXT("Run_Stop_F_Rfoot") });
+	Fill(SprintStops, { TEXT("Sprint_Stop_F_Lfoot"), TEXT("Sprint_Stop_F_Rfoot") });
+	Fill(RunStarts, { TEXT("Run_Start_F_Lfoot"), TEXT("Run_Start_F_Rfoot") });
+	Fill(SprintStarts, { TEXT("Sprint_Start_F_Lfoot"), TEXT("Sprint_Start_F_Rfoot") });
+	Fill(RunRefaces, { TEXT("Run_Reface_Start_F_L_090"), TEXT("Run_Reface_Start_F_R_090"), TEXT("Run_Reface_Start_F_L_180"), TEXT("Run_Reface_Start_F_R_180") });
+	Fill(SprintRefaces, { TEXT("Sprint_Reface_Start_F_L_090"), TEXT("Sprint_Reface_Start_F_R_090"), TEXT("Sprint_Reface_Start_F_L_180"), TEXT("Sprint_Reface_Start_F_R_180") });
+	Fill(RunTurns, { TEXT("Run_Turn_L_090_Lfoot"), TEXT("Run_Turn_L_090_Rfoot"), TEXT("Run_Turn_R_090_Lfoot"), TEXT("Run_Turn_R_090_Rfoot"),
+		TEXT("Run_Turn_L_180_Lfoot"), TEXT("Run_Turn_L_180_Rfoot"), TEXT("Run_Turn_R_180_Lfoot"), TEXT("Run_Turn_R_180_Rfoot") });
+	Fill(SprintTurns, { TEXT("Sprint_Turn_L_090_Lfoot"), TEXT("Sprint_Turn_L_090_Rfoot"), TEXT("Sprint_Turn_R_090_Lfoot"), TEXT("Sprint_Turn_R_090_Rfoot"),
+		TEXT("Sprint_Turn_L_180_Lfoot"), TEXT("Sprint_Turn_L_180_Rfoot"), TEXT("Sprint_Turn_R_180_Lfoot"), TEXT("Sprint_Turn_R_180_Rfoot") });
+	Fill(JumpRuns, { TEXT("Jump_F_Start_Run_Lfoot"), TEXT("Jump_F_Start_Run_Rfoot") });
+	JumpStand.Anim = Load(TEXT("Jump_F_Start_Stand_Lfoot"));
+	FallLoop.Anim = Load(TEXT("Jump_Loop_Fall"));
+	LandRun.Anim = Load(TEXT("Jump_F_Land_Run_Light_Lfoot"));
+	LandStand.Anim = Load(TEXT("Jump_F_Land_Stand_Light_Lfoot"));
+	LandRunHeavy.Anim = Load(TEXT("Jump_F_Land_Run_Heavy_Lfoot"));
+	LandStandHeavy.Anim = Load(TEXT("Jump_F_Land_Stand_Heavy_Lfoot"));
+	LandRoll.Anim = Load(TEXT("Jump_F_Land_Roll_Lfoot"));
 }
 
 void UVBLocomotionClipsComponent::BeginPlay()
@@ -190,15 +398,58 @@ void UVBLocomotionClipsComponent::BeginPlay()
 	// After he has moved this frame, before his pose for this frame is worked out.
 	AddTickPrerequisiteComponent(Move);
 	Hero->GetMesh()->AddTickPrerequisiteComponent(this);
+	Move->OnPreMove.BindUObject(this, &UVBLocomotionClipsComponent::PreMove);
 
-	for (FVBLocomotionClip* Each : { &RunStop, &SprintStop, &SprintStart, &RunStart, &JumpRun, &JumpStand, &FallLoop, &LandRun, &LandStand, &LandRoll })
+	const double Began = FPlatformTime::Seconds();
+	int32 Measured = 0;
+	for (TArray<FVBLocomotionClip>* Family : { &RunStops, &SprintStops, &RunStarts, &SprintStarts, &RunRefaces, &SprintRefaces, &RunTurns, &SprintTurns, &JumpRuns })
+	{
+		for (FVBLocomotionClip& Each : *Family)
+		{
+			Each.Measure();
+			++Measured;
+		}
+	}
+	for (FVBLocomotionClip* Each : { &JumpStand, &FallLoop, &LandRun, &LandStand, &LandRunHeavy, &LandStandHeavy, &LandRoll })
 	{
 		Each->Measure();
+		++Measured;
 	}
-	UE_LOG(LogVaultborn, Log, TEXT("Locomotion clips: the jog's stop ends its travel at %.2f s (%.0f cm), the sprint's at %.2f s (%.0f cm); jump from a run leaves the ground at %.2f s and is highest at %.2f s, from a stand %.2f and %.2f s; landings touch down at %.2f s (run), %.2f s (stand), %.2f s (roll)."),
-		RunStop.StopTime(), RunStop.TotalTravel(), SprintStop.StopTime(), SprintStop.TotalTravel(),
-		JumpRun.LiftOffTime(), JumpRun.ApexTime(), JumpStand.LiftOffTime(), JumpStand.ApexTime(),
-		LandRun.ContactTime(), LandStand.ContactTime(), LandRoll.ContactTime());
+	UE_LOG(LogVaultborn, Log, TEXT("Locomotion clips: %d recordings measured in %.0f ms."), Measured, (FPlatformTime::Seconds() - Began) * 1000.0);
+	for (const TArray<FVBLocomotionClip>* Family : { &RunStarts, &SprintStarts, &RunRefaces, &SprintRefaces })
+	{
+		for (const FVBLocomotionClip& Each : *Family)
+		{
+			if (Each.IsSet())
+			{
+				UE_LOG(LogVaultborn, Log, TEXT("Locomotion clips: start %s: moves from %.2f s, turns %.0f deg, steady at %.2f s (%.0f cm/s, %.0f cm from the start); left foot ahead by %.0f cm at its start"),
+					*GetNameSafe(Each.Anim), Each.MoveBeginTime(), Each.TotalYaw(), Each.SteadyTime(), Each.SpeedAtEnd(), Each.TravelAt(Each.SteadyTime()), Each.AheadAt(Each.MoveBeginTime()));
+			}
+		}
+	}
+	for (const TArray<FVBLocomotionClip>* Family : { &RunTurns, &SprintTurns })
+	{
+		for (const FVBLocomotionClip& Each : *Family)
+		{
+			if (Each.IsSet())
+			{
+				const float Begin = Each.TurnBeginTime();
+				const float Steady = Each.SteadyTime(TurnExitSpeedShare);
+				UE_LOG(LogVaultborn, Log, TEXT("Locomotion clips: turn %s: runs in at %.0f cm/s, turns %.0f deg from %.2f s to %.2f s (%.2f s, %.0f cm of ground), out at %.0f cm/s; left foot ahead by %.0f cm at its start"),
+					*GetNameSafe(Each.Anim), Each.SpeedAtStart(), Each.TotalYaw(), Begin, Steady, Steady - Begin, Each.TravelAt(Steady) - Each.TravelAt(Begin), Each.SpeedAtEnd(), Each.AheadAt(Begin));
+			}
+		}
+	}
+	for (const TArray<FVBLocomotionClip>* Family : { &RunStops, &SprintStops })
+	{
+		for (const FVBLocomotionClip& Each : *Family)
+		{
+			if (Each.IsSet())
+			{
+				UE_LOG(LogVaultborn, Log, TEXT("Locomotion clips: stop %s: its root stops at %.2f s after %.0f cm"), *GetNameSafe(Each.Anim), Each.StopTime(), Each.TotalTravel());
+			}
+		}
+	}
 }
 
 float UVBLocomotionClipsComponent::Position() const
@@ -206,33 +457,20 @@ float UVBLocomotionClipsComponent::Position() const
 	return Montage.IsValid() && Anim ? Anim->Montage_GetPosition(Montage.Get()) : 0.f;
 }
 
+float UVBLocomotionClipsComponent::GetRecordingFootSpeed(int32 Foot) const
+{
+	return Clip != EVBLocomotionClip::None && Recording ? Recording->OwnFootSpeed(Foot, Position()) * PlayRate : 0.f;
+}
+
 FString UVBLocomotionClipsComponent::Describe() const
 {
 	return Clip == EVBLocomotionClip::None ? FString(TEXT("no clip"))
-		: FString::Printf(TEXT("%s at %.2f s"), KindName(Clip), Position());
-}
-
-void UVBLocomotionClipsComponent::SetRate(float Rate)
-{
-	PlayRate = Rate;
-	if (Montage.IsValid() && Anim)
-	{
-		Anim->Montage_SetPlayRate(Montage.Get(), Rate);
-	}
+		: FString::Printf(TEXT("%s at %.2f s%s"), KindName(Clip), Position(), bFollowing ? TEXT(" (moves him)") : TEXT(""));
 }
 
 void UVBLocomotionClipsComponent::Play(EVBLocomotionClip Kind, FVBLocomotionClip& In, float StartTime, float BlendIn, float BlendOut, float Rate, int32 Loops)
 {
-	if (bCarrying)
-	{
-		bCarrying = false;
-		Move->EndGroundCarry();
-	}
-	if (bCapping)
-	{
-		bCapping = false;
-		Move->ClearGroundSpeedCap();
-	}
+	StopFollowing();
 	const float From = FMath::Clamp(StartTime, 0.f, FMath::Max(In.Length - 0.05f, 0.f));
 	// Starting a montage ends the others of its group (one of ours that still plays) over this one's blend-in.
 	UAnimMontage* New = Anim->PlaySlotAnimationAsDynamicMontage(In.Anim, SlotName, BlendIn, BlendOut, Rate, Loops, -1.f, From);
@@ -246,16 +484,34 @@ void UVBLocomotionClipsComponent::Play(EVBLocomotionClip Kind, FVBLocomotionClip
 	Clip = Kind;
 	Recording = &In;
 	PlayRate = Rate;
+	EntryRate = 1.f;
+	EntryAt = From;
 	EndTime = In.Length * Loops;
-	StartedAt = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+	FollowUntil = 0.f;
+	YawScale = 1.f;
 	bRising = false;
 	++Started[static_cast<int32>(Kind)];
-	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: %s, %s from %.2f s at rate %.2f (ground speed %.0f, up %.0f)"),
-		KindName(Kind), *GetNameSafe(In.Anim), From, Rate, Move->Velocity.Size2D(), Move->Velocity.Z);
+	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: %s, %s from %.2f s at rate %.2f (ground speed %.0f, up %.0f; his left foot %.0f cm ahead, the clip's %.0f cm)"),
+		KindName(Kind), *GetNameSafe(In.Anim), From, Rate, Move->Velocity.Size2D(), Move->Velocity.Z, AheadNow, In.AheadAt(From));
 }
 
-void UVBLocomotionClipsComponent::Leave(float BlendOut)
+void UVBLocomotionClipsComponent::Leave(float BlendOut, bool bMatchLoop)
 {
+	if (bMatchLoop && Recording && Move->IsMovingOnGround())
+	{
+		// The loop underneath takes up the stride this clip is in, the clip ends in this very frame, and what its
+		// pose had over the loop's fades out on top of the loop (UVBAnimInstance::HandOver): one body, one stride.
+		if (UVBAnimInstance* Instance = Cast<UVBAnimInstance>(Anim))
+		{
+			Instance->MatchLocomotionPhase(Move->Velocity.Size2D());
+			Instance->HandOver(BlendOut);
+			BlendOut = 0.f;
+		}
+	}
+	if (bFollowing)
+	{
+		Move->GrantGroundSpeed(Move->Velocity.Size2D());   // the speed the recording gave him is his to keep
+	}
 	if (Montage.IsValid() && Anim)
 	{
 		Anim->Montage_Stop(BlendOut, Montage.Get());
@@ -265,21 +521,386 @@ void UVBLocomotionClipsComponent::Leave(float BlendOut)
 
 void UVBLocomotionClipsComponent::Forget()
 {
-	if (bCarrying && Move)
-	{
-		Move->EndGroundCarry();
-	}
-	if (bCapping && Move)
-	{
-		Move->ClearGroundSpeedCap();
-	}
-	bCarrying = false;
-	bCapping = false;
+	StopFollowing();
 	Clip = EVBLocomotionClip::None;
 	Recording = nullptr;
 	Montage.Reset();
 	bRising = false;
 }
+
+void UVBLocomotionClipsComponent::StopFollowing()
+{
+	if (bFollowing)
+	{
+		bFollowing = false;
+		if (Move)
+		{
+			Move->EndGroundCarry();
+		}
+	}
+}
+
+void UVBLocomotionClipsComponent::FollowRoot(float DeltaTime, bool bLocksActions)
+{
+	if (!Recording || DeltaTime <= 0.f)
+	{
+		return;
+	}
+	// What the clip shows in this frame is its root's step from where it stands now to where the frame takes it.
+	const float Now = Position();
+	const float Next = FMath::Min(Now + PlayRate * DeltaTime, Recording->Length);
+	const float ClipYaw = Recording->YawAt(Now);
+	const float Turn = (Recording->YawAt(Next) - ClipYaw) * YawScale;
+	// The step as his body has it (ahead, to his right), then as the world has it from the way he faces.
+	const FVector2D Local = (Recording->PlaceAt(Next) - Recording->PlaceAt(Now)).GetRotated(-ClipYaw);
+	const float Facing = Hero->GetActorRotation().Yaw;
+	const FVector Step = FRotator(0.f, Facing + 0.5f * Turn, 0.f).RotateVector(FVector(Local.X, Local.Y, 0.f));
+	if (FMath::Abs(Turn) > 0.001f)
+	{
+		Hero->SetActorRotation(FRotator(0.f, Facing + Turn, 0.f));
+	}
+	const float StepSpeed = Step.Size2D() / DeltaTime;
+	Move->SetGroundCarry(StepSpeed > 1.f ? Step : Hero->GetActorForwardVector(), StepSpeed > 1.f ? StepSpeed : 0.f, bLocksActions);
+	bFollowing = Move->IsCarried();
+}
+
+FVBLocomotionClip* UVBLocomotionClipsComponent::PickByFeet(TArray<FVBLocomotionClip>& Family, TFunctionRef<bool(const FVBLocomotionClip&)> Fits,
+	TFunctionRef<float(const FVBLocomotionClip&)> EntryTime, float& OutEntry, float EarlySeconds) const
+{
+	FVBLocomotionClip* Best = nullptr;
+	float BestCost = BIG_NUMBER;
+	for (FVBLocomotionClip& Each : Family)
+	{
+		if (!Each.IsSet() || !Fits(Each))
+		{
+			continue;
+		}
+		const float Latest = EntryTime(Each);
+		const float Earliest = FMath::Max(Latest - EarlySeconds, 0.f);
+		for (float Entry = Latest; Entry >= Earliest - 0.001f; Entry -= 1.f / 30.f)
+		{
+			const float Cost = (bHasAhead ? Each.MatchCost(Entry, AheadNow, TrendNow) : 0.f)
+				+ (EarlySeconds > 0.f ? 40.f * (Latest - Entry) / EarlySeconds : 0.f);
+			if (Cost < BestCost)
+			{
+				Best = &Each;
+				BestCost = Cost;
+				OutEntry = Entry;
+			}
+			if (EarlySeconds <= 0.f)
+			{
+				break;
+			}
+		}
+	}
+	return Best;
+}
+
+// ============================================================================ Before the game moves him
+
+void UVBLocomotionClipsComponent::PreMove(float DeltaTime)
+{
+	Anim = Hero && Hero->GetMesh() ? Hero->GetMesh()->GetAnimInstance() : nullptr;
+	if (!Anim || !Move)
+	{
+		return;
+	}
+	const FVector Velocity = Move->Velocity;
+	const float Speed = Velocity.Size2D();
+	const FVector Accel = Move->GetCurrentAcceleration();
+	const bool bInput = !Accel.IsNearlyZero();
+	const FVector Wish = bInput ? Accel.GetSafeNormal2D() : FVector::ZeroVector;
+	if (VBLocomotionCVars::Clips == 0)
+	{
+		StopFollowing();
+		bHadInput = bInput;
+		return;
+	}
+	// A clip of ours that someone else ended (a vault or a dodge started theirs), or that ran out.
+	if (Clip != EVBLocomotionClip::None && (!Montage.IsValid() || !Anim->Montage_IsActive(Montage.Get())))
+	{
+		Forget();
+	}
+	if (Move->IsMovingOnGround())
+	{
+		PreMoveClip(DeltaTime, Speed, bInput, Wish);
+		if (Clip == EVBLocomotionClip::None && !bForeign && !Move->IsDodging() && !Move->IsCarried())
+		{
+			bool bBegan = false;
+			if (bHadInput && !bInput)
+			{
+				bBegan = TryStop(DeltaTime, Speed, Velocity);
+			}
+			else if (bInput)
+			{
+				bBegan = TryTurn(Speed, Velocity, Wish) || TryStart(Wish);
+			}
+			if (bBegan && Clip != EVBLocomotionClip::None)
+			{
+				FollowRoot(DeltaTime, false);
+			}
+		}
+	}
+	else
+	{
+		StopFollowing();
+	}
+	bHadInput = bInput;
+}
+
+void UVBLocomotionClipsComponent::PreMoveClip(float DeltaTime, float Speed, bool bInput, const FVector& Wish)
+{
+	const float Now = Position();
+	switch (Clip)
+	{
+	case EVBLocomotionClip::Stop:
+		if (bInput || Move->IsDodging())
+		{
+			Leave(0.2f, bInput);   // he moves on, or dodges
+			return;
+		}
+		if (EntryRate > 1.f)
+		{
+			const float Rate = FMath::Lerp(EntryRate, 1.f, FMath::SmoothStep(0.f, 1.f, (Now - EntryAt) / StopRateEase));
+			if (!FMath::IsNearlyEqual(Rate, PlayRate, 0.002f))
+			{
+				PlayRate = Rate;
+				Anim->Montage_SetPlayRate(Montage.Get(), Rate);
+			}
+		}
+		if (bFollowing)
+		{
+			if (Now < FollowUntil)
+			{
+				FollowRoot(DeltaTime, false);
+			}
+			else
+			{
+				// The recording's root has arrived: from here the clip is only the body settling. What speed the
+				// capsule has left from the last step is not the recording's (its feet stand): it ends here.
+				StopFollowing();
+				Move->Velocity = FVector(0., 0., Move->Velocity.Z);
+			}
+		}
+		if (Now >= EndTime)
+		{
+			Leave(0.3f);
+		}
+		return;
+
+	case EVBLocomotionClip::SprintStart:
+	{
+		if (!bInput)
+		{
+			Leave(0.15f, true);   // let go again: the stop may follow at once
+			return;
+		}
+		if (Move->WantsToSlowWalk() || Move->IsDodging() || FVector::DotProduct(Wish, WishAtStart) < 0.5f)
+		{
+			Leave(0.2f, true);    // a walk, a dodge, or the stick swung somewhere else
+			return;
+		}
+		const bool bTurned = FMath::Abs(Recording->YawAt(Now) - Recording->TotalYaw()) < 3.f;
+		const float Carried = Recording->SpeedAt(Now) * PlayRate;
+		if (Now >= EndTime || (bTurned && Carried >= 0.97f * Move->GetWantedGroundSpeed()))
+		{
+			Leave(0.3f, true);    // up to speed: the loops take over, in step
+			return;
+		}
+		if (bTurned)
+		{
+			// The stick steers him while the start drives him.
+			const float Facing = Hero->GetActorRotation().Yaw;
+			const float Off = TurnBetween(Facing, Wish.Rotation().Yaw);
+			const float Steer = FMath::Clamp(Off, -StartSteerRate * DeltaTime, StartSteerRate * DeltaTime);
+			if (FMath::Abs(Steer) > 0.01f)
+			{
+				Hero->SetActorRotation(FRotator(0.f, Facing + Steer, 0.f));
+			}
+			WishAtStart = Wish;
+		}
+		FollowRoot(DeltaTime, false);
+		return;
+	}
+
+	case EVBLocomotionClip::Turn:
+		if (!bInput)
+		{
+			Leave(0.2f, true);
+			return;
+		}
+		if (Move->IsDodging() || FVector::DotProduct(Wish, WishAtStart) < 0.5f)
+		{
+			Leave(0.2f, true);    // he changed his mind in the middle of it
+			return;
+		}
+		if (Now >= EndTime)
+		{
+			Leave(0.25f, true);
+			return;
+		}
+		FollowRoot(DeltaTime, false);
+		return;
+
+	case EVBLocomotionClip::Roll:
+		if (Now >= EndTime)
+		{
+			Leave(0.25f, true);
+			return;
+		}
+		FollowRoot(DeltaTime, true);
+		return;
+
+	default:
+		return;
+	}
+}
+
+bool UVBLocomotionClipsComponent::TryStop(float DeltaTime, float Speed, const FVector& Velocity)
+{
+	if (Speed < StopMinSpeed || FVector::DotProduct(Hero->GetActorForwardVector(), Velocity.GetSafeNormal2D()) < 0.7f)
+	{
+		return false;
+	}
+	// The stick was let go at speed. The clip is entered where its root still has the stop's distance to go (or as
+	// far as the game's own braking would take him, if that is further), and from there it moves him.
+	const bool bFromSprint = Speed >= SprintStopMinSpeed && AnySet(SprintStops);
+	const float Braking = Move->PredictStopDistance(Speed, DeltaTime);
+	const float Remaining = FMath::Max(Braking, bFromSprint ? SprintStopDistance : RunStopDistance);
+	// It may be entered a little earlier (StopExtraDistance more ground) where its feet stand more like his own.
+	float Entry = 0.f;
+	const float Early = StopExtraDistance / FMath::Max(Speed * 0.6f, 100.f);
+	FVBLocomotionClip* Stop = PickByFeet(bFromSprint ? SprintStops : RunStops,
+		[](const FVBLocomotionClip&) { return true; },
+		[this, Remaining, Speed](const FVBLocomotionClip& Each)
+		{
+			return FMath::Min(Each.TimeAtTravel(FMath::Max(Each.TotalTravel() - Remaining, 0.f)), Each.LastTimeAtSpeed(StopEntrySpeedShare * Speed / StopMaxRate));
+		}, Entry, Early);
+	if (!Stop)
+	{
+		return false;
+	}
+	// Where the recording is entered it already brakes: at its own rate the capsule would lose the difference in
+	// one frame (850 to 650 cm/s out of a sprint, measured 2026-12-25: the loop underneath shortens its stride with
+	// the speed, and the standing foot jumped 25 cm). So it begins at the rate that gives him the speed he has, and
+	// eases to its own within a quarter of a second: the same ground, covered a little sooner.
+	const float Rate = FMath::Clamp(Speed / FMath::Max(Stop->SpeedAt(Entry), 100.f), 1.f, StopMaxRate);
+	Play(EVBLocomotionClip::Stop, *Stop, Entry, bFromSprint ? 0.2f : 0.15f, 0.3f, Rate);
+	if (Clip != EVBLocomotionClip::Stop)
+	{
+		return false;
+	}
+	EntryRate = Rate;
+	EntryAt = Entry;
+	FollowUntil = Stop->StopTime();
+	EndTime = FollowUntil + (bFromSprint ? SprintStopSettle : RunStopSettle);
+	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: let go at %.0f cm/s; the clip takes him %.0f cm more (the game's own braking: %.0f cm) and plays on until %.2f s"), Speed, Stop->TotalTravel() - Stop->TravelAt(Entry), Braking, EndTime);
+	return true;
+}
+
+bool UVBLocomotionClipsComponent::TryStart(const FVector& Wish)
+{
+	if (Move->WantsToSlowWalk() || StoodSeconds < 0.15f)
+	{
+		return false;
+	}
+	const bool bSprint = Move->WantsToSprint();
+	const float Angle = TurnBetween(Hero->GetActorRotation().Yaw, Wish.Rotation().Yaw);
+	FVBLocomotionClip* Start = nullptr;
+	float Entry = 0.f;
+	float Scale = 1.f;
+	if (FMath::Abs(Angle) >= RefaceMinAngle)
+	{
+		// The stick points somewhere else than he faces: the start that turns first, the recording that turns
+		// nearest to what is asked, played to the angle that is asked.
+		float BestOff = BIG_NUMBER;
+		for (FVBLocomotionClip& Each : bSprint ? SprintRefaces : RunRefaces)
+		{
+			const float Off = FMath::Abs(TurnBetween(Each.TotalYaw(), Angle));
+			if (Each.IsSet() && FMath::Abs(Each.TotalYaw()) > 30.f && Off < BestOff)
+			{
+				Start = &Each;
+				BestOff = Off;
+			}
+		}
+		if (Start)
+		{
+			// The same turn counted the recording's way round (straight back is as much left as right).
+			const float Total = Start->TotalYaw();
+			const float Asked = Total + TurnBetween(Total, Angle);
+			Scale = FMath::Clamp(Asked / Total, 0.5f, 1.5f);
+			Entry = Start->MoveBeginTime();
+		}
+	}
+	if (!Start)
+	{
+		Start = PickByFeet(bSprint ? SprintStarts : RunStarts,
+			[](const FVBLocomotionClip&) { return true; },
+			[](const FVBLocomotionClip& Each) { return Each.MoveBeginTime(); }, Entry);
+		Scale = 1.f;
+	}
+	if (!Start)
+	{
+		return false;
+	}
+	Play(EVBLocomotionClip::SprintStart, *Start, Entry, 0.15f, 0.3f, bSprint ? SprintStartRate : RunStartRate);
+	if (Clip != EVBLocomotionClip::SprintStart)
+	{
+		return false;
+	}
+	YawScale = Scale;
+	WishAtStart = Wish;
+	EndTime = FMath::Min(Start->SteadyTime() + 0.1f, Start->Length - 0.3f);
+	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: the stick is %.0f deg off the way he faces; the start turns %.0f deg and moves him until %.2f s at the latest"), Angle, Start->TotalYaw() * Scale, EndTime);
+	return true;
+}
+
+bool UVBLocomotionClipsComponent::TryTurn(float Speed, const FVector& Velocity, const FVector& Wish)
+{
+	if (Speed < TurnMinSpeed)
+	{
+		return false;
+	}
+	const float Heading = Velocity.Rotation().Yaw;
+	const float Angle = TurnBetween(Heading, Wish.Rotation().Yaw);
+	if (FMath::Abs(Angle) < TurnMinAngle)
+	{
+		return false;
+	}
+	const bool bSprint = Speed >= SprintStopMinSpeed && AnySet(SprintTurns);
+	const float Want = FMath::Abs(Angle) >= TurnBackAngle ? 180.f : 90.f;
+	// Straight back is as much a turn over the left as over the right: there the feet decide.
+	const bool bEitherSide = FMath::Abs(Angle) > 165.f;
+	float Entry = 0.f;
+	FVBLocomotionClip* Turn = PickByFeet(bSprint ? SprintTurns : RunTurns,
+		[Want, Angle, bEitherSide](const FVBLocomotionClip& Each)
+		{
+			const float Total = Each.TotalYaw();
+			return FMath::Abs(FMath::Abs(Total) - Want) < 25.f && (bEitherSide || (Total > 0.f) == (Angle > 0.f));
+		},
+		[](const FVBLocomotionClip& Each) { return Each.TurnBeginTime(); }, Entry, TurnEarlySeconds);
+	if (!Turn)
+	{
+		return false;
+	}
+	const float Rate = FMath::Clamp(Speed / FMath::Max(Turn->SpeedAtStart(), 100.f), 1.f, TurnMaxRate);
+	Play(EVBLocomotionClip::Turn, *Turn, Entry, 0.12f, 0.25f, Rate);
+	if (Clip != EVBLocomotionClip::Turn)
+	{
+		return false;
+	}
+	const float Total = Turn->TotalYaw();
+	const float Asked = Total + TurnBetween(Total, Angle);
+	YawScale = FMath::Clamp(Asked / Total, 0.6f, 1.45f);
+	WishAtStart = Wish;
+	EndTime = FMath::Min(Turn->SteadyTime(TurnExitSpeedShare), Turn->Length - 0.2f);
+	// From the way he runs, not from wherever the game has begun to turn him.
+	Hero->SetActorRotation(FRotator(0.f, Heading, 0.f));
+	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: the stick is %.0f deg off the way he runs; the turn goes %.0f deg and moves him until %.2f s"), Angle, Total * YawScale, EndTime);
+	return true;
+}
+
+// ============================================================================ After the game has moved him
 
 void UVBLocomotionClipsComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
@@ -295,9 +916,20 @@ void UVBLocomotionClipsComponent::TickComponent(float DeltaTime, ELevelTick Tick
 	const FVector Velocity = Move->Velocity;
 	const float Speed = Velocity.Size2D();
 	const bool bInput = !Move->GetCurrentAcceleration().IsNearlyZero();
-	const float StoodBefore = StoodSeconds;
 	StoodSeconds = (bGround && Speed < 30.f) ? StoodSeconds + DeltaTime : 0.f;
 	FallingSeconds = bFalling ? FallingSeconds + DeltaTime : 0.f;
+
+	// His feet as the last frame showed them (this frame's pose is worked out after this).
+	{
+		const USkeletalMeshComponent* Mesh = Hero->GetMesh();
+		const float Ahead = float(Mesh->GetSocketTransform(TEXT("foot_l"), RTS_Component).GetLocation().Y - Mesh->GetSocketTransform(TEXT("foot_r"), RTS_Component).GetLocation().Y);
+		if (bHasAhead && DeltaTime > 0.f)
+		{
+			TrendNow = FMath::Lerp(TrendNow, (Ahead - AheadNow) / DeltaTime, 0.6f);
+		}
+		AheadNow = Ahead;
+		bHasAhead = true;
+	}
 
 	// A clip of ours that someone else ended (a vault or a dodge started theirs), or that ran out.
 	if (Clip != EVBLocomotionClip::None && (!Montage.IsValid() || !Anim->Montage_IsActive(Montage.Get())))
@@ -306,7 +938,11 @@ void UVBLocomotionClipsComponent::TickComponent(float DeltaTime, ELevelTick Tick
 	}
 	// Someone else's clip is on the slot (not counting one that is fading out): nothing of ours starts.
 	const FAnimMontageInstance* Top = Anim->GetActiveMontageInstance();
-	const bool bForeign = Top && Top->Montage != Montage.Get();
+	bForeign = Top && Top->Montage != Montage.Get();
+	if (bFollowing && !Move->IsCarried())
+	{
+		bFollowing = false;   // the movement component let go of him by itself: off the ground, or a dodge
+	}
 
 	if (VBLocomotionCVars::Clips == 0)
 	{
@@ -320,12 +956,6 @@ void UVBLocomotionClipsComponent::TickComponent(float DeltaTime, ELevelTick Tick
 		// The clip that plays.
 		switch (Clip)
 		{
-		case EVBLocomotionClip::Stop:
-			TickStop(Speed, bInput || !bGround || Move->IsDodging());
-			break;
-		case EVBLocomotionClip::SprintStart:
-			TickSprintStart(Speed, bInput, bGround);
-			break;
 		case EVBLocomotionClip::Jump:
 		case EVBLocomotionClip::Fall:
 			TickAir(Velocity, bFalling);
@@ -335,25 +965,37 @@ void UVBLocomotionClipsComponent::TickComponent(float DeltaTime, ELevelTick Tick
 			}
 			break;
 		case EVBLocomotionClip::Land:
-		case EVBLocomotionClip::Roll:
 			TickLand(Speed, bInput, bGround);
+			break;
+		case EVBLocomotionClip::Stop:
+		case EVBLocomotionClip::SprintStart:
+		case EVBLocomotionClip::Turn:
+		case EVBLocomotionClip::Roll:
+			if (!bGround && !bFalling)
+			{
+				Leave(0.15f);   // a wall or a ledge took him
+			}
 			break;
 		default:
 			break;
 		}
 
-		// What begins now.
+		// What begins now, from what happened to him in this frame.
 		if (!bForeign)
 		{
 			if (bWasGround && bFalling)
 			{
 				// Off the ground: a jump (he goes up), or he ran off an edge (the same clip from its highest point on).
-				FVBLocomotionClip& Jump = (Speed >= RunningMinSpeed && JumpRun.IsSet()) ? JumpRun : JumpStand;
+				float LiftOff = 0.f;
+				FVBLocomotionClip* Running = Speed >= RunningMinSpeed
+					? PickByFeet(JumpRuns, [](const FVBLocomotionClip&) { return true; }, [](const FVBLocomotionClip& Each) { return FMath::Max(Each.LiftOffTime() - 0.1f, 0.f); }, LiftOff)
+					: nullptr;
+				FVBLocomotionClip& Jump = Running ? *Running : JumpStand;
 				if (Jump.IsSet())
 				{
 					if (Velocity.Z > 150.f)
 					{
-						const float LiftOff = Jump.LiftOffTime();
+						LiftOff = Jump.LiftOffTime();
 						const float ClipRise = Jump.ApexTime() - LiftOff;
 						const float RealRise = Velocity.Z / FMath::Max(-Move->GetGravityZ(), 1.f);
 						Play(EVBLocomotionClip::Jump, Jump, LiftOff, 0.08f, 0.25f, FMath::Clamp(ClipRise / FMath::Max(RealRise, 0.05f), 0.7f, 1.6f));
@@ -378,122 +1020,16 @@ void UVBLocomotionClipsComponent::TickComponent(float DeltaTime, ELevelTick Tick
 				// In the air with no clip: after a wall jump, a drop from a ledge, a vault that ends in the air.
 				Play(EVBLocomotionClip::Fall, FallLoop, 0.f, 0.3f, 0.25f, 1.f, 1000);
 			}
-			else if (bGround && Clip == EVBLocomotionClip::None && !Move->IsDodging() && !Move->IsCarried())
+			else if (bFalling && Clip != EVBLocomotionClip::None && Clip != EVBLocomotionClip::Jump && Clip != EVBLocomotionClip::Fall)
 			{
-				// How he moved when the stick was let go. This runs after the game has already braked him for one frame,
-				// and at 30 frames a second that one frame takes a jog from 600 to 260 cm/s: judged by the speed left,
-				// no stop ever began at that frame rate (found 2026-12-25 in the first run with fixed steps of 1/30 s).
-				const FVector Before = LastVelocity.SizeSquared2D() > Velocity.SizeSquared2D() ? LastVelocity : Velocity;
-				const float SpeedBefore = Before.Size2D();
-				const bool bAhead = FVector::DotProduct(Hero->GetActorForwardVector(), Before.GetSafeNormal2D()) > 0.7f;
-				if (bHadInput && !bInput && SpeedBefore >= StopMinSpeed && bAhead)
-				{
-					// The stick was let go at speed. The clip is entered where its root still has the stop's distance
-					// to go (or as far as the game's own braking would take him, if that is further), and from
-					// there it carries him: he moves as the recording moves, so the feet it plants stay planted.
-					const bool bFromSprint = SpeedBefore >= SprintStopMinSpeed && SprintStop.IsSet();
-					FVBLocomotionClip& Stop = bFromSprint ? SprintStop : RunStop;
-					if (Stop.IsSet())
-					{
-						const float Braking = Move->PredictStopDistance(Speed, DeltaTime);
-						const float Remaining = FMath::Max(Braking, bFromSprint ? SprintStopDistance : RunStopDistance);
-						CarryDirection = Before.GetSafeNormal2D();
-						Play(EVBLocomotionClip::Stop, Stop, Stop.TimeAtTravel(FMath::Max(Stop.TotalTravel() - Remaining, 0.f)), 0.12f, 0.3f, 1.f);
-						if (Clip == EVBLocomotionClip::Stop)
-						{
-							bCarrying = true;
-							Move->SetGroundCarry(CarryDirection, Stop.SpeedAt(Position()), false);
-							EndTime = Stop.StopTime() + (bFromSprint ? SprintStopSettle : RunStopSettle);
-							UE_LOG(LogVaultborn, Log, TEXT("Locomotion: let go at %.0f cm/s; the clip carries him %.0f cm more (the game's own braking: %.0f cm) and plays on until %.2f s"), SpeedBefore, Remaining, Braking, EndTime);
-						}
-					}
-				}
-				else if (bInput && !Move->WantsToSlowWalk() && StoodBefore >= 0.15f && Speed < 150.f)
-				{
-					// From a stand into a jog or a sprint. He goes no faster than the clip's legs while it plays.
-					// Each gait has its own recording: the sprint's start under a jog reads as a launch that is then
-					// taken back, and measured worse than no clip at all (feet 68 + 99 cm against 118 + 23 cm).
-					const bool bSprint = Move->WantsToSprint();
-					FVBLocomotionClip& Start = bSprint ? SprintStart : RunStart;
-					if (Start.IsSet())
-					{
-						Play(EVBLocomotionClip::SprintStart, Start, SprintStartEntry, 0.15f, 0.3f, 1.f);
-						if (Clip == EVBLocomotionClip::SprintStart)
-						{
-							EndTime = SprintStartEnd;
-							StartMaxRate = bSprint ? SprintStartMaxRate : RunStartMaxRate;
-							bCapping = true;
-							Move->SetGroundSpeedCap(FMath::Max(Start.SpeedAt(SprintStartEntry), 60.f) * StartMaxRate);
-						}
-					}
-				}
+				Leave(0.2f);   // a ground clip, and the ground is gone
 			}
 		}
 	}
 
 	bWasGround = bGround;
 	bWasFalling = bFalling;
-	bHadInput = bInput;
 	LastVelocity = Velocity;
-}
-
-void UVBLocomotionClipsComponent::TickStop(float Speed, bool bEnds)
-{
-	if (bEnds)
-	{
-		Leave(0.2f);   // he moves on, dodges, or the ground is gone
-		return;
-	}
-	const float Now = Position();
-	if (bCarrying)
-	{
-		if (Now < Recording->StopTime() && Move->IsCarried())
-		{
-			Move->SetGroundCarry(CarryDirection, Recording->SpeedAt(Now), false);
-		}
-		else
-		{
-			// The recording's root has arrived. From here the clip is only the body settling.
-			bCarrying = false;
-			Move->EndGroundCarry();
-		}
-	}
-	if (Now >= EndTime)
-	{
-		Leave(0.3f);
-	}
-}
-
-void UVBLocomotionClipsComponent::TickSprintStart(float Speed, bool bInput, bool bGround)
-{
-	if (!bGround)
-	{
-		return;   // a jump: its clip replaces this one below
-	}
-	if (!bInput)
-	{
-		Leave(0.15f);
-		return;
-	}
-	if (Move->WantsToSlowWalk())
-	{
-		Leave(0.25f);
-		return;
-	}
-	const float Now = Position();
-	const float Legs = FMath::Max(Recording->SpeedAt(Now), 60.f);   // how fast the recording goes here (cm/s)
-	// Into a sprint the start may play faster than into a jog; the key can be pressed or let go on the way.
-	StartMaxRate = FMath::FInterpConstantTo(StartMaxRate, Move->WantsToSprint() ? SprintStartMaxRate : RunStartMaxRate, GetWorld()->GetDeltaSeconds(), 2.f);
-	// Left when the clip is at its end, or once its legs carry his full speed at about the rate the loops play at.
-	const float Limit = Move->GetGroundSpeedLimit();
-	if (Now >= EndTime || (Speed >= 0.97f * Limit && Limit / Legs <= StartLeaveRate))
-	{
-		Leave(0.3f);
-		return;
-	}
-	// He goes no faster than these legs can; the clip plays as fast as he really goes.
-	Move->SetGroundSpeedCap(Legs * StartMaxRate);
-	SetRate(FMath::Clamp(Speed / Legs, 0.9f, StartMaxRate));
 }
 
 void UVBLocomotionClipsComponent::TickAir(const FVector& Velocity, bool bFalling)
@@ -506,7 +1042,11 @@ void UVBLocomotionClipsComponent::TickAir(const FVector& Velocity, bool bFalling
 	{
 		// Past the highest point: the way down is as long as it is, the clip plays at its own speed.
 		bRising = false;
-		SetRate(1.f);
+		PlayRate = 1.f;
+		if (Montage.IsValid())
+		{
+			Anim->Montage_SetPlayRate(Montage.Get(), 1.f);
+		}
 	}
 	if (Position() >= EndTime && FallLoop.IsSet())
 	{
@@ -527,26 +1067,29 @@ void UVBLocomotionClipsComponent::StartLanding(float FallSpeed, float Speed, boo
 	const bool bMoving = Speed >= RunningMinSpeed;
 	if (FallSpeed >= RollFallSpeed && (bMoving || bInput) && LandRoll.IsSet())
 	{
-		// A long fall with speed: he rolls it off. The roll carries him along the way he was going.
+		// A long fall with speed: he rolls it off. The roll moves him the way he faces from the next frame on.
 		const float Contact = LandRoll.ContactTime();
 		const float Rate = FMath::Clamp(Speed / FMath::Max(LandRoll.SpeedAt(Contact + 0.1f), 200.f), 1.f, 1.25f);
-		CarryDirection = bMoving ? Move->Velocity.GetSafeNormal2D() : Hero->GetActorForwardVector().GetSafeNormal2D();
+		if (bMoving)
+		{
+			Hero->SetActorRotation(FRotator(0.f, Move->Velocity.Rotation().Yaw, 0.f));
+		}
 		Play(EVBLocomotionClip::Roll, LandRoll, Contact, 0.1f, 0.25f, Rate);
 		if (Clip == EVBLocomotionClip::Roll)
 		{
 			EndTime = Contact + RollSeconds;
-			bCarrying = true;
-			Move->SetGroundCarry(CarryDirection, LandRoll.SpeedAt(Contact) * Rate, true);
 		}
 		return;
 	}
-	if (FallSpeed >= RollFallSpeed && !bSaidNoHeavyLanding)
+	const bool bHeavy = FallSpeed >= HeavyFallSpeed;
+	FVBLocomotionClip* Land = bMoving
+		? (bHeavy && LandRunHeavy.IsSet() ? &LandRunHeavy : &LandRun)
+		: (bHeavy && LandStandHeavy.IsSet() ? &LandStandHeavy : &LandStand);
+	if (!Land->IsSet())
 	{
-		bSaidNoHeavyLanding = true;
-		UE_LOG(LogVaultborn, Warning, TEXT("Locomotion: a hard landing on the spot (%.0f cm/s down) has no recording of its own in the project; the light landing plays."), FallSpeed);
+		Land = &LandStand;
 	}
-	FVBLocomotionClip& Land = (bMoving && LandRun.IsSet()) ? LandRun : LandStand;
-	if (!Land.IsSet())
+	if (!Land->IsSet())
 	{
 		if (Clip != EVBLocomotionClip::None)
 		{
@@ -554,13 +1097,13 @@ void UVBLocomotionClipsComponent::StartLanding(float FallSpeed, float Speed, boo
 		}
 		return;
 	}
-	const float Contact = Land.ContactTime();
-	const bool bRun = &Land == &LandRun;
-	const float Rate = bRun ? FMath::Clamp(Speed / FMath::Max(Land.SpeedAt(Contact + 0.1f), 100.f), 0.85f, 1.35f) : 1.f;
-	Play(EVBLocomotionClip::Land, Land, Contact, 0.08f, 0.25f, Rate);
+	const float Contact = Land->ContactTime();
+	const bool bRun = Land == &LandRun || Land == &LandRunHeavy;
+	const float Rate = bRun ? FMath::Clamp(Speed / FMath::Max(Land->SpeedAt(Contact + 0.1f), 100.f), 0.85f, 1.35f) : 1.f;
+	Play(EVBLocomotionClip::Land, *Land, Contact, 0.08f, 0.25f, Rate);
 	if (Clip == EVBLocomotionClip::Land)
 	{
-		EndTime = Contact + (bRun ? LandRunSeconds : LandStandSeconds);
+		EndTime = Contact + (Land == &LandRun ? LandRunSeconds : Land == &LandRunHeavy ? LandRunHeavySeconds : Land == &LandStandHeavy ? LandStandHeavySeconds : LandStandSeconds);
 	}
 }
 
@@ -568,29 +1111,20 @@ void UVBLocomotionClipsComponent::TickLand(float Speed, bool bInput, bool bGroun
 {
 	if (!bGround)
 	{
-		return;   // off the ground again (the movement component has let go of him): the jump's clip replaces this one
+		return;   // off the ground again: the jump's clip replaces this one
 	}
 	const float Now = Position();
-	if (Clip == EVBLocomotionClip::Roll)
-	{
-		if (Now >= EndTime)
-		{
-			Leave(0.25f);
-			return;
-		}
-		Move->SetGroundCarry(CarryDirection, Recording->SpeedAt(Now) * PlayRate, true);
-		return;
-	}
-	const bool bRun = Recording == &LandRun;
+	const bool bRun = Recording == &LandRun || Recording == &LandRunHeavy;
+	const bool bHeavy = Recording == &LandRunHeavy || Recording == &LandStandHeavy;
 	if (Now >= EndTime)
 	{
-		Leave(bRun ? 0.25f : 0.3f);
+		Leave(bRun ? 0.25f : 0.3f, bRun);
 	}
 	else if (bRun && !bInput)
 	{
-		Leave(0.15f);   // landed running and let go: he stops (the stop clip may follow)
+		Leave(0.15f);   // landed running and let go: he stops
 	}
-	else if (!bRun && bInput && Now >= Recording->ContactTime() + 0.2f)
+	else if (!bRun && bInput && Now >= Recording->ContactTime() + (bHeavy ? 0.45f : 0.2f))
 	{
 		Leave(0.2f);    // landed on the spot and has caught his weight: the stick takes him out of it
 	}

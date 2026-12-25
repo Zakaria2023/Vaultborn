@@ -266,7 +266,7 @@ protected:
 	void AutoRunShoot(const FString& Name);
 	bool bAutoRunSaidNoPicture = false;
 	static constexpr int32 AutoRunStripFrames = 8;
-	int32 AutoRunStripFrame[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };      // per strip: 0 not begun, 1..Frames being taken, above: done
+	int32 AutoRunStripFrame[32] = {};      // per strip: 0 not begun, 1..Frames being taken, above: done
 	/**
 	 * The pilot's clock: the world's time, less the time the game spent compiling shaders before the test began.
 	 * A material met for the first time is drawn with the engine's grey stand-in until its shaders are ready, so
@@ -280,6 +280,29 @@ protected:
 	void TickAutoGaitTest();
 	/** Mode 15: the changes of movement (sprint start, stops, jumps, landings, the roll), each measured. */
 	void TickAutoTransitionTest();
+	/**
+	 * Mode 16: the changes of ground movement one at a time. Every case begins from the same stand at the same
+	 * place facing the same way, so no case inherits anything from the one before (in mode 15 the "jog start"
+	 * was a start that had to turn right round first). Each case is measured by itself and judged against its
+	 * own limits; the run ends with one line that says whether every case stayed within them.
+	 */
+	void TickAutoLocomotionCases();
+	void BeginAutoCaseChange();
+	int32 AutoCase = -1;
+	int32 AutoCasePhase = 0;                // 0 standing at the start, 1 the run-up, 2 the change that is measured
+	float AutoCasePhaseTime = 0.f;
+	bool bAutoCasePlaced = false;
+	FVector AutoCaseHome = FVector::ZeroVector;
+	FVector AutoCaseChangeAt = FVector::ZeroVector;
+	float AutoCaseAnswer = -1.f;            // seconds until the change had happened (-1: it never did)
+	float AutoCaseGround = 0.f;             // cm he still went the old way after the change
+	float AutoCaseHipsFastest = 0.f;        // cm/s, the hips against the capsule
+	float AutoCaseHipsFurthest = 0.f;       // cm, the hips from the capsule's axis
+	FVector AutoCaseHipsBefore = FVector::ZeroVector;
+	bool bAutoCaseHipsBefore = false;
+	int32 AutoCaseClips[3] = { 0, 0, 0 };   // starts, turns, stops begun before the change
+	int32 AutoCasesWithin = 0;
+	TArray<FString> AutoCaseOver;
 	int32 AutoTransitionStep = 0;
 	float AutoTransitionTraceTime = 0.f;
 	int32 AutoFootCut = 0;
@@ -392,6 +415,18 @@ protected:
 	void EndFootContact(FFootContacts& Foot);
 	/** What both feet's planted phases showed since the last call, in words; the totals start again. */
 	FString TakeFootContacts();
+	/** The same as figures (left, right); the totals start again. */
+	struct FFootFigures
+	{
+		int32 Contacts[2] = { 0, 0 };
+		float WorstDriftCm[2] = { 0.f, 0.f };
+		float WorstWayCm[2] = { 0.f, 0.f };
+		int32 Strides[2] = { 0, 0 };            // planted phases he travelled over
+		float SlidePercent[2] = { 0.f, 0.f };   // of the ground he covered meanwhile
+	};
+	FFootFigures TakeFootFigures();
+	/** A foot that is down right now: what it did so far is closed as a contact of its own. */
+	void CloseFootContactsForReport();
 	/** Left foot's range of travel in the window (character space, cm): tells a moving leg from a frozen one. */
 	FVector FootSwingMin = FVector(BIG_NUMBER);
 	FVector FootSwingMax = FVector(-BIG_NUMBER);

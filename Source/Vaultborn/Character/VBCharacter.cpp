@@ -53,6 +53,9 @@
 #include "Weapons/VBWeaponComponent.h"
 #include "Widgets/SWindow.h"
 
+/** cm/s: a foot that the recording itself moves this fast over its own ground is stepping, not planted (a recorded planted foot does under 30). */
+static constexpr float FootOwnSpeedLimit = 150.f;
+
 namespace VBCharacterCVars
 {
 	static int32 DebugMovement = 0;
@@ -60,6 +63,13 @@ namespace VBCharacterCVars
 		TEXT("vb.Debug.Movement"),
 		DebugMovement,
 		TEXT("1 = show the player's movement state on screen (speed, mode, sprint, dodge, coyote time)."),
+		ECVF_Cheat);
+
+	static int32 CaseTrace = 0;
+	static FAutoConsoleVariableRef CVarCaseTrace(
+		TEXT("vb.Debug.CaseTrace"),
+		CaseTrace,
+		TEXT("1 = the locomotion cases (vb.Debug.AutoRun 16) write every frame of both feet to the log: where the clip has them, where they are shown, held or free."),
 		ECVF_Cheat);
 
 	static int32 AutoRun = 0;
@@ -80,6 +90,7 @@ namespace VBCharacterCVars
 		TEXT("13 = life test: he stands; his blinking, his eye movement and his breathing are measured and photographed.\n")
 		TEXT("14 = gait test on the open lane: walk, jog, turn round, sprint, stop; each foot's planted phases are measured.\n")
 		TEXT("15 = transition test on the open floor: sprint start, stops, jumps, landings and the landing roll, each measured.\n")
+		TEXT("16 = locomotion cases: straight and turning starts, turns on the run, braking, Shift pressed and let go, steady gaits; each from the same stand, each judged against its limits.\n")
 		TEXT("Every mode stands still for the first 2.5 seconds (loading hitches), then starts.\n")
 		TEXT("Takes one screenshot the first time it hangs / wall runs / runs up a wall / dodges (Saved/Screenshots)."),
 		ECVF_Cheat);
@@ -993,7 +1004,7 @@ void AVBCharacter::Tick(float DeltaSeconds)
 	{
 		TickAutoRun(DeltaSeconds);
 	}
-	if (VBCharacterCVars::FootSlide != 0 || VBCharacterCVars::AutoRun == 5 || VBCharacterCVars::AutoRun == 14 || VBCharacterCVars::AutoRun == 15)
+	if (VBCharacterCVars::FootSlide != 0 || VBCharacterCVars::AutoRun == 5 || VBCharacterCVars::AutoRun == 14 || VBCharacterCVars::AutoRun == 15 || VBCharacterCVars::AutoRun == 16)
 	{
 		MeasureFootSlide(DeltaSeconds);
 	}
@@ -1235,6 +1246,11 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	if (Mode == 15)
 	{
 		TickAutoTransitionTest();
+		return;
+	}
+	if (Mode == 16)
+	{
+		TickAutoLocomotionCases();
 		return;
 	}
 	if (Mode == 6)
@@ -1665,7 +1681,13 @@ void AVBCharacter::TickAutoTransitionTest()
 	// 13.0 jump on the spot
 	// 15.0 jog, 15.8 lifted 4.5 m into the air while jogging (a long fall with speed: the roll), 18.2 let go
 	// 20.0 lifted 4.5 m on the spot (a hard landing without speed)
-	// 22.4 done.
+	// Then the turns on the run:
+	// 22.6 jog straight ahead from a stand (-X)    24.4 the stick swings back (+X): the turn back at a jog
+	// 26.4 the stick swings 90 degrees (+Y)         28.0 let go
+	// 29.8 sprint toward -X, 90 degrees off the way he faces (a start that turns first)
+	// 31.6 the stick swings back (+X): the turn back at a sprint                  33.8 let go
+	// 35.6 done.
+	// The starts at 4.6, 8.8 and 15.0 point the opposite way to the one he faces: starts that turn back first.
 	// Measured: each foot while it is down (how far it goes over the ground: stops and starts are where feet
 	// slide), and twenty times a second during each change which clip plays, where his hips and feet are.
 	// Pictures: a strip of eight for each change, from his side.
@@ -1689,26 +1711,38 @@ void AVBCharacter::TickAutoTransitionTest()
 		AutoGaitLaneY = GetActorLocation().Y;
 	}
 	UVBCharacterMovementComponent* Move = GetVBMovement();
-	static const float CutTimes[] = { 1.7f, 2.6f, 4.4f, 5.6f, 6.8f, 8.6f };
+	static const float CutTimes[] = { 1.7f, 2.6f, 4.4f, 5.6f, 6.8f, 8.6f, 22.5f, 24.0f, 24.4f, 26.0f, 26.4f, 27.6f, 28.0f, 29.7f, 31.2f, 31.6f, 33.4f, 33.8f, 35.5f };
 	static const TCHAR* CutNames[] = { TEXT("starting into the sprint from a stand"), TEXT("the sprint"), TEXT("stopping from the sprint"),
-		TEXT("getting up to a jog"), TEXT("the jog"), TEXT("stopping from the jog") };
+		TEXT("getting up to a jog"), TEXT("the jog"), TEXT("stopping from the jog"),
+		TEXT("the jumps and falls (not a stride test)"), TEXT("starting into a jog straight ahead"), TEXT("the jog before the turn back"),
+		TEXT("turning back at a jog"), TEXT("the jog before the 90 degree turn"), TEXT("turning 90 degrees at a jog"), TEXT("the jog after it"),
+		TEXT("stopping from that jog"), TEXT("starting into a sprint with a 90 degree turn"), TEXT("the sprint before the turn back"),
+		TEXT("turning back at a sprint"), TEXT("the sprint after it"), TEXT("stopping from that sprint") };
 	if (AutoFootCut < UE_ARRAY_COUNT(CutTimes) && T >= CutTimes[AutoFootCut])
 	{
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: feet, %s (he moves at %.0f cm/s): %s"), CutNames[AutoFootCut], Move->Velocity.Size2D(), *TakeFootContacts());
 		++AutoFootCut;
 	}
-	const bool bSprint = T < 2.6f;
-	const bool bGo = (T >= 0.5f && T < 2.6f) || (T >= 4.6f && T < 6.8f) || (T >= 8.8f && T < 11.4f) || (T >= 15.f && T < 18.2f);
+	const bool bSprint = T < 2.6f || (T >= 29.8f && T < 33.8f);
+	const bool bGo = (T >= 0.5f && T < 2.6f) || (T >= 4.6f && T < 6.8f) || (T >= 8.8f && T < 11.4f) || (T >= 15.f && T < 18.2f)
+		|| (T >= 22.6f && T < 28.f) || (T >= 29.8f && T < 33.8f);
 	const float Along = T < 4.6f ? 1.f : (T < 8.8f ? -1.f : (T < 15.f ? 1.f : -1.f));
 	if (bSprintHeld != bSprint)
 	{
 		bSprintHeld = bSprint;
 		UpdateWantsToSprint();
 	}
-	if (bGo)
+	if (bGo && T < 22.6f)
 	{
 		const float SteerY = FMath::Clamp((AutoGaitLaneY - GetActorLocation().Y) / 300.f, -1.f, 1.f);
 		AddMovementInput(FVector(Along, SteerY * 0.2f, 0.f).GetSafeNormal(), 1.f);
+	}
+	else if (bGo)
+	{
+		// The turns: the stick points exactly along an axis and swings in one frame, as a thumb does.
+		const FVector Stick = T < 24.4f ? FVector(-1.f, 0.f, 0.f) : T < 26.4f ? FVector(1.f, 0.f, 0.f) : T < 28.f ? FVector(0.f, 1.f, 0.f)
+			: T < 31.6f ? FVector(-1.f, 0.f, 0.f) : FVector(1.f, 0.f, 0.f);
+		AddMovementInput(Stick, 1.f);
 	}
 	static const float StepTimes[] = { 9.8f, 13.f, 15.8f, 20.f };
 	static const TCHAR* StepNames[] = { TEXT("jump from the jog"), TEXT("jump on the spot"), TEXT("lifted 4.5 m while jogging"), TEXT("lifted 4.5 m on the spot") };
@@ -1727,7 +1761,8 @@ void AVBCharacter::TickAutoTransitionTest()
 		++AutoTransitionStep;
 	}
 	const bool bTrace = (T > 0.4f && T < 1.9f) || (T > 2.5f && T < 4.2f) || (T > 4.5f && T < 5.7f) || (T > 6.7f && T < 8.4f) || (T > 9.7f && T < 11.2f)
-		|| (T > 12.9f && T < 14.8f) || (T > 15.7f && T < 18.6f) || (T > 19.9f && T < 21.8f);
+		|| (T > 12.9f && T < 14.8f) || (T > 15.7f && T < 18.6f) || (T > 19.9f && T < 21.8f)
+		|| (T > 22.5f && T < 23.8f) || (T > 24.3f && T < 26.f) || (T > 26.3f && T < 27.6f) || (T > 29.7f && T < 31.2f) || (T > 31.5f && T < 33.4f);
 	if (bTrace && T - AutoTransitionTraceTime >= 0.05f)
 	{
 		AutoTransitionTraceTime = T;
@@ -1735,8 +1770,8 @@ void AVBCharacter::TickAutoTransitionTest()
 		const FVector Left = GetMesh()->GetBoneLocation(TEXT("ball_l"));
 		const FVector Right = GetMesh()->GetBoneLocation(TEXT("ball_r"));
 		const FVector Hips = GetMesh()->GetBoneLocation(TEXT("pelvis"));
-		UE_LOG(LogVaultborn, Display, TEXT("Trans: t %.2f, %s, speed %.0f up %.0f; above his capsule's bottom: hips %.0f, left foot %.0f, right foot %.0f; left foot %.0f ahead of the right; hips %.0f ahead of his capsule"),
-			T, LocomotionClips ? *LocomotionClips->Describe() : TEXT("-"), Move->Velocity.Size2D(), Move->Velocity.Z,
+		UE_LOG(LogVaultborn, Display, TEXT("Trans: t %.2f, %s, speed %.0f up %.0f, facing %.0f, at %.0f %.0f; above his capsule's bottom: hips %.0f, left foot %.0f, right foot %.0f; left foot %.0f ahead of the right; hips %.0f ahead of his capsule"),
+			T, LocomotionClips ? *LocomotionClips->Describe() : TEXT("-"), Move->Velocity.Size2D(), Move->Velocity.Z, GetActorRotation().Yaw, GetActorLocation().X, GetActorLocation().Y,
 			Hips.Z - FloorZ, Left.Z - FloorZ, Right.Z - FloorZ,
 			FVector::DotProduct(Left - Right, GetActorForwardVector()),
 			FVector::DotProduct(Hips - GetActorLocation(), GetActorForwardVector()));
@@ -1749,18 +1784,315 @@ void AVBCharacter::TickAutoTransitionTest()
 	AutoRunStrip(TEXT("TransStandJump"), T >= 12.95f, 4, 3);
 	AutoRunStrip(TEXT("TransRoll"), T >= 16.4f, 5, 5);
 	AutoRunStrip(TEXT("TransHardLanding"), T >= 20.6f, 6, 3);
-	if (T >= 22.4f && AutoSprintPhase != 99)
+	AutoRunStrip(TEXT("TransJogStartAhead"), T >= 22.55f, 8, 3);
+	AutoRunStrip(TEXT("TransJogTurnBack"), T >= 24.35f, 9, 4);
+	AutoRunStrip(TEXT("TransJogTurn90"), T >= 26.35f, 10, 3);
+	AutoRunStrip(TEXT("TransSprintStart90"), T >= 29.75f, 11, 3);
+	AutoRunStrip(TEXT("TransSprintTurnBack"), T >= 31.55f, 12, 5);
+	if (T >= 35.6f && AutoSprintPhase != 99)
 	{
 		AutoSprintPhase = 99;
 		if (LocomotionClips)
 		{
-			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: clips started: stop %d, sprint start %d, jump %d, fall %d, landing %d, landing roll %d"),
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: clips started: stop %d, start %d, turn %d, jump %d, fall %d, landing %d, landing roll %d"),
 				LocomotionClips->GetStarted(EVBLocomotionClip::Stop), LocomotionClips->GetStarted(EVBLocomotionClip::SprintStart),
+				LocomotionClips->GetStarted(EVBLocomotionClip::Turn),
 				LocomotionClips->GetStarted(EVBLocomotionClip::Jump), LocomotionClips->GetStarted(EVBLocomotionClip::Fall),
 				LocomotionClips->GetStarted(EVBLocomotionClip::Land), LocomotionClips->GetStarted(EVBLocomotionClip::Roll));
 		}
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: transition test done"));
 	}
+}
+
+namespace
+{
+	/** One case of the locomotion test (mode 16). The stick's directions are the world's: he starts facing +X, so -Y is his left. */
+	struct FVBLocomotionCase
+	{
+		const TCHAR* Name;
+		int32 Kind;            // 0 a start from a stand, 1 a turn on the run, 2 braking, 3 Shift pressed and let go, 4 a steady gait
+		int32 RunUpGait;       // 0 none (from a stand), 1 walk, 2 jog, 3 sprint: how he runs up along +X
+		float RunUpSeconds;
+		FVector2D Stick;       // during the change; zero: let go
+		int32 Gait;            // during the change: 1 walk, 2 jog, 3 sprint
+		float Seconds;         // how long the change is measured
+		float AnswerLimit;     // seconds within which the change must have happened (0: not judged)
+		int32 PictureEvery;    // a picture every so many 1/30 s
+	};
+
+	// The limits. Drift and steady sliding are the brief's ("Locomotion second pass", 2026-12-25); the others are
+	// this test's own reading of "no snapping", "no separation from the capsule" and "responsive controls".
+	constexpr float CaseDriftLimitCm = 5.f;         // a planted foot, from where it came down to where it lifted
+	constexpr float CaseSlideLimitPercent = 3.f;    // steady gaits: sliding per foot, of the ground covered meanwhile
+	constexpr float CaseHipsSpeedLimit = 450.f;     // cm/s, the hips against the capsule (a pose that pops moves them 600 and more)
+	constexpr float CaseHipsReachLimit = 60.f;      // cm, the hips from the capsule's axis (a lean is 30)
+
+	const FVBLocomotionCase LocomotionCases[] = {
+		{ TEXT("straight jog start"),              0, 0, 0.f,  FVector2D(1., 0.),  2, 1.6f, 0.8f, 3 },
+		{ TEXT("straight sprint start"),           0, 0, 0.f,  FVector2D(1., 0.),  3, 1.8f, 1.2f, 3 },
+		{ TEXT("jog start, 90 degrees left"),      0, 0, 0.f,  FVector2D(0., -1.), 2, 1.8f, 1.1f, 4 },
+		{ TEXT("jog start, 90 degrees right"),     0, 0, 0.f,  FVector2D(0., 1.),  2, 1.8f, 1.1f, 4 },
+		{ TEXT("jog start, 180 degrees"),          0, 0, 0.f,  FVector2D(-1., 0.), 2, 2.0f, 1.3f, 4 },
+		{ TEXT("sprint start, 180 degrees"),       0, 0, 0.f,  FVector2D(-1., 0.), 3, 2.2f, 1.6f, 4 },
+		{ TEXT("jog, turn back (180 degrees)"),    1, 2, 1.6f, FVector2D(-1., 0.), 2, 2.2f, 1.3f, 5 },
+		{ TEXT("jog, turn 90 degrees left"),       1, 2, 1.6f, FVector2D(0., -1.), 2, 1.8f, 1.0f, 4 },
+		{ TEXT("jog, turn 90 degrees right"),      1, 2, 1.6f, FVector2D(0., 1.),  2, 1.8f, 1.0f, 4 },
+		{ TEXT("sprint, turn back (180 degrees)"), 1, 3, 2.0f, FVector2D(-1., 0.), 3, 2.6f, 1.6f, 6 },
+		{ TEXT("sprint, turn 90 degrees left"),    1, 3, 2.0f, FVector2D(0., -1.), 3, 2.0f, 1.2f, 4 },
+		{ TEXT("sprint, turn 90 degrees right"),   1, 3, 2.0f, FVector2D(0., 1.),  3, 2.0f, 1.2f, 4 },
+		{ TEXT("jog braking"),                     2, 2, 1.6f, FVector2D(0., 0.),  2, 1.8f, 0.8f, 3 },
+		{ TEXT("sprint braking"),                  2, 3, 2.0f, FVector2D(0., 0.),  2, 2.0f, 0.9f, 3 },
+		{ TEXT("Shift pressed and let go three times at a jog"), 3, 2, 1.6f, FVector2D(1., 0.), 2, 2.4f, 0.f, 9 },
+		{ TEXT("steady walk"),                     4, 1, 1.4f, FVector2D(1., 0.),  1, 3.2f, 0.f, 3 },
+		{ TEXT("steady jog"),                      4, 2, 1.6f, FVector2D(1., 0.),  2, 2.8f, 0.f, 2 },
+		{ TEXT("steady sprint"),                   4, 3, 2.2f, FVector2D(1., 0.),  3, 2.8f, 0.f, 2 },
+	};
+}
+
+void AVBCharacter::BeginAutoCaseChange()
+{
+	TakeFootFigures();   // what the feet did before the change does not belong to it
+	bAutoFootTrace = VBCharacterCVars::CaseTrace != 0;
+	if (bAutoFootTrace)
+	{
+		UE_LOG(LogVaultborn, Display, TEXT("FootTrace: case %d begins at t %.3f"), AutoCase + 1, GetWorldTime());
+	}
+	if (UVBAnimInstance* Anim = Cast<UVBAnimInstance>(GetMesh()->GetAnimInstance()))
+	{
+		Anim->TakeFootLockFigures();
+	}
+	AutoCaseChangeAt = GetActorLocation();
+	AutoCaseAnswer = -1.f;
+	AutoCaseGround = 0.f;
+	AutoCaseHipsFastest = 0.f;
+	AutoCaseHipsFurthest = 0.f;
+	bAutoCaseHipsBefore = false;
+	if (LocomotionClips)
+	{
+		AutoCaseClips[0] = LocomotionClips->GetStarted(EVBLocomotionClip::SprintStart);
+		AutoCaseClips[1] = LocomotionClips->GetStarted(EVBLocomotionClip::Turn);
+		AutoCaseClips[2] = LocomotionClips->GetStarted(EVBLocomotionClip::Stop);
+	}
+}
+
+void AVBCharacter::TickAutoLocomotionCases()
+{
+	const float Now = AutoRunTime();
+	if (Now < 3.f)
+	{
+		return;
+	}
+	UVBCharacterMovementComponent* Move = GetVBMovement();
+	// A fixed camera direction, from his front left and a little above, so turns to either side stay readable.
+	CameraBoom->bDoCollisionTest = false;
+	CameraBoom->TargetArmLength = 560.f;
+	CameraBoom->SocketOffset = FVector::ZeroVector;
+	CameraBoom->TargetOffset = FVector(0.f, 0.f, -10.f);
+	FollowCamera->SetFieldOfView(40.f);
+	Controller->SetControlRotation(FRotator(-14.f, -120.f, 0.f));
+
+	if (AutoCase < 0)
+	{
+		AutoCase = 0;
+		AutoCasePhase = 0;
+		AutoCasePhaseTime = Now;
+		AutoCaseHome = GetActorLocation();
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: locomotion cases: %d cases; limits: a planted foot drifts under %.0f cm, steady sliding under %.0f %% per foot, hips under %.0f cm/s against the capsule and within %.0f cm of it, and each change within its own time"),
+			int32(UE_ARRAY_COUNT(LocomotionCases)), CaseDriftLimitCm, CaseSlideLimitPercent, CaseHipsSpeedLimit, CaseHipsReachLimit);
+	}
+	const int32 Count = UE_ARRAY_COUNT(LocomotionCases);
+	if (AutoCase >= Count)
+	{
+		if (AutoSprintPhase != 99)
+		{
+			AutoSprintPhase = 99;
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: locomotion cases: %d of %d within their limits"), AutoCasesWithin, Count);
+			if (AutoCaseOver.Num() == 0)
+			{
+				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: QUALITY PASSED: every case within its limits"));
+			}
+			else
+			{
+				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: QUALITY FAILED: %d of %d cases over their limits: %s"), AutoCaseOver.Num(), Count, *FString::Join(AutoCaseOver, TEXT("; ")));
+			}
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: locomotion cases done"));
+		}
+		return;
+	}
+	const FVBLocomotionCase& Case = LocomotionCases[AutoCase];
+	const float Since = Now - AutoCasePhaseTime;
+	auto SetGait = [this, Move](int32 Gait)
+	{
+		Move->SetWantsToSlowWalk(Gait == 1);
+		const bool bSprint = Gait == 3;
+		if (bSprintHeld != bSprint)
+		{
+			bSprintHeld = bSprint;
+			UpdateWantsToSprint();
+		}
+	};
+
+	if (AutoCasePhase == 0)
+	{
+		// Every case from the same stand: the same place, facing +X, at rest.
+		if (!bAutoCasePlaced)
+		{
+			bAutoCasePlaced = true;
+			SetGait(2);
+			Move->StopMovementImmediately();
+			SetActorLocationAndRotation(AutoCaseHome, FRotator::ZeroRotator, false, nullptr, ETeleportType::TeleportPhysics);
+		}
+		if (Since >= 1.4f)
+		{
+			AutoCasePhase = Case.RunUpGait > 0 ? 1 : 2;
+			AutoCasePhaseTime = Now;
+			if (AutoCasePhase == 2)
+			{
+				BeginAutoCaseChange();
+			}
+		}
+		return;
+	}
+	if (AutoCasePhase == 1)
+	{
+		SetGait(Case.RunUpGait);
+		AddMovementInput(FVector::ForwardVector, 1.f);
+		if (Since >= Case.RunUpSeconds)
+		{
+			AutoCasePhase = 2;
+			AutoCasePhaseTime = Now;
+			BeginAutoCaseChange();
+		}
+		return;
+	}
+
+	// The change.
+	const FVector Stick(Case.Stick.X, Case.Stick.Y, 0.);
+	int32 Gait = Case.Gait;
+	if (Case.Kind == 3)
+	{
+		Gait = (FMath::FloorToInt32(Since / 0.4f) % 2 == 0) ? 3 : 2;   // Shift: 0.4 s down, 0.4 s up
+	}
+	SetGait(Gait);
+	if (!Stick.IsNearlyZero())
+	{
+		AddMovementInput(Stick, 1.f);
+	}
+	const FVector Velocity = Move->Velocity;
+	const float Wanted = Move->GetWantedGroundSpeed();
+	if (AutoCaseAnswer < 0.f)
+	{
+		const bool bThere = Case.Kind == 0 ? (Velocity.Size2D() >= 0.9f * Wanted && FVector::DotProduct(Velocity.GetSafeNormal2D(), Stick) > 0.94f)
+			: Case.Kind == 1 ? FVector::DotProduct(Velocity, Stick) >= 0.8f * Wanted
+			: Case.Kind == 2 ? Velocity.Size2D() < 10.f
+			: false;
+		if (bThere)
+		{
+			AutoCaseAnswer = Since;
+		}
+	}
+	AutoCaseGround = FMath::Max(AutoCaseGround, float(GetActorLocation().X - AutoCaseChangeAt.X));
+	{
+		// The hips as the capsule sees them: the mesh hangs rigidly in the capsule, so this is free of his travel.
+		const FVector Hips = GetMesh()->GetBoneLocation(TEXT("pelvis"), EBoneSpaces::ComponentSpace);
+		const float Step = GetWorld()->GetDeltaSeconds();
+		if (bAutoCaseHipsBefore && Step > 0.f)
+		{
+			AutoCaseHipsFastest = FMath::Max(AutoCaseHipsFastest, float(FVector::Dist(Hips, AutoCaseHipsBefore)) / Step);
+		}
+		AutoCaseHipsFurthest = FMath::Max(AutoCaseHipsFurthest, float(Hips.Size2D()));
+		AutoCaseHipsBefore = Hips;
+		bAutoCaseHipsBefore = true;
+	}
+	AutoRunStrip(*FString::Printf(TEXT("Case%02d"), AutoCase + 1), true, AutoCase, Case.PictureEvery);
+
+	if (Since < Case.Seconds)
+	{
+		return;
+	}
+	// Judged.
+	const FFootFigures Feet = TakeFootFigures();
+	TArray<FString> Over;
+	FString Text;
+	if (Case.Kind == 4)
+	{
+		Text = FString::Printf(TEXT("sliding left %.1f %% (%d strides), right %.1f %% (%d strides)"), Feet.SlidePercent[0], Feet.Strides[0], Feet.SlidePercent[1], Feet.Strides[1]);
+		for (int32 i = 0; i < 2; ++i)
+		{
+			if (Feet.Strides[i] < 3)
+			{
+				Over.Add(FString::Printf(TEXT("%s foot not measured (%d strides)"), i == 0 ? TEXT("left") : TEXT("right"), Feet.Strides[i]));
+			}
+			else if (Feet.SlidePercent[i] >= CaseSlideLimitPercent)
+			{
+				Over.Add(FString::Printf(TEXT("%s foot slides %.1f %%"), i == 0 ? TEXT("left") : TEXT("right"), Feet.SlidePercent[i]));
+			}
+		}
+	}
+	else
+	{
+		Text = FString::Printf(TEXT("worst planted contact: left drifted %.1f cm (went %.1f), right drifted %.1f cm (went %.1f), %d + %d contacts"),
+			Feet.WorstDriftCm[0], Feet.WorstWayCm[0], Feet.WorstDriftCm[1], Feet.WorstWayCm[1], Feet.Contacts[0], Feet.Contacts[1]);
+		if (Feet.Contacts[0] + Feet.Contacts[1] == 0)
+		{
+			Over.Add(TEXT("no planted contact measured"));
+		}
+		for (int32 i = 0; i < 2; ++i)
+		{
+			if (Feet.WorstDriftCm[i] >= CaseDriftLimitCm)
+			{
+				Over.Add(FString::Printf(TEXT("%s foot drifts %.1f cm"), i == 0 ? TEXT("left") : TEXT("right"), Feet.WorstDriftCm[i]));
+			}
+		}
+	}
+	Text += FString::Printf(TEXT("; hips at most %.0f cm/s against the capsule and %.0f cm from it"), AutoCaseHipsFastest, AutoCaseHipsFurthest);
+	if (AutoCaseHipsFastest >= CaseHipsSpeedLimit)
+	{
+		Over.Add(FString::Printf(TEXT("hips jump at %.0f cm/s"), AutoCaseHipsFastest));
+	}
+	if (AutoCaseHipsFurthest >= CaseHipsReachLimit)
+	{
+		Over.Add(FString::Printf(TEXT("hips %.0f cm from the capsule"), AutoCaseHipsFurthest));
+	}
+	if (Case.AnswerLimit > 0.f)
+	{
+		Text += AutoCaseAnswer >= 0.f ? FString::Printf(TEXT("; done after %.2f s (limit %.1f)"), AutoCaseAnswer, Case.AnswerLimit) : FString(TEXT("; never done within the case"));
+		if (AutoCaseAnswer < 0.f || AutoCaseAnswer > Case.AnswerLimit)
+		{
+			Over.Add(AutoCaseAnswer < 0.f ? FString(TEXT("the change never happened")) : FString::Printf(TEXT("takes %.2f s"), AutoCaseAnswer));
+		}
+	}
+	if (Case.Kind == 1 || Case.Kind == 2)
+	{
+		Text += FString::Printf(TEXT("; %.0f cm more the old way"), AutoCaseGround);
+	}
+	if (UVBAnimInstance* Anim = Cast<UVBAnimInstance>(GetMesh()->GetAnimInstance()))
+	{
+		const FVBFootLockFigures Lock = Anim->TakeFootLockFigures();
+		Text += FString::Printf(TEXT("; foot lock: %d holds, %d let go under strain, furthest pull %.1f cm, legs at most %.0f %% of their length, hips gave %.1f cm"),
+			Lock.Holds, Lock.Strained, Lock.FurthestPullCm, 100.f * Lock.MostStretched, Lock.PelvisFurthestCm);
+	}
+	if (LocomotionClips)
+	{
+		Text += FString::Printf(TEXT("; clips: %d start, %d turn, %d stop"),
+			LocomotionClips->GetStarted(EVBLocomotionClip::SprintStart) - AutoCaseClips[0],
+			LocomotionClips->GetStarted(EVBLocomotionClip::Turn) - AutoCaseClips[1],
+			LocomotionClips->GetStarted(EVBLocomotionClip::Stop) - AutoCaseClips[2]);
+	}
+	if (Over.Num() == 0)
+	{
+		++AutoCasesWithin;
+	}
+	else
+	{
+		AutoCaseOver.Add(FString::Printf(TEXT("%s (%s)"), Case.Name, *FString::Join(Over, TEXT(", "))));
+	}
+	UE_LOG(LogVaultborn, Display, TEXT("AutoRun: case %02d, %s: %s => %s"), AutoCase + 1, Case.Name, *Text,
+		Over.Num() == 0 ? TEXT("WITHIN its limits") : *FString::Printf(TEXT("OVER: %s"), *FString::Join(Over, TEXT(", "))));
+	++AutoCase;
+	AutoCasePhase = 0;
+	AutoCasePhaseTime = Now;
+	bAutoCasePlaced = false;
 }
 
 void AVBCharacter::TickAutoLookTest()
@@ -2442,11 +2774,19 @@ void AVBCharacter::MeasureFootSlide(float DeltaSeconds)
 			// to begin (2.5 cm to stay) and hardly moving up or down.
 			const float Rise = bStep ? FMath::Abs(Height - Foot.LastHeight) / FootSlidePrevDelta : 0.f;
 			Foot.LastHeight = Height;
-			const bool bDown = Height < Foot.Low + (Foot.bDown ? 2.5f : 1.5f) && Rise < (Foot.bDown ? 60.f : 25.f);
+			// Since 2026-12-25 a recording that moves him has a say too: where the recorded man himself moves the
+			// foot over his own ground (a quick low step in a turning start: 500 cm/s within 2 cm of the floor),
+			// the foot is not planted, however low it is. That speed is the recording's alone (its pose carried by
+			// its own root), not how the game shows it: a foot the recording keeps still and the game lets slide
+			// is counted exactly as before. Loops have no ground of their own, so there height alone decides.
+			const float OwnSpeed = LocomotionClips ? LocomotionClips->GetRecordingFootSpeed(i) : 0.f;
+			const bool bDown = Height < Foot.Low + (Foot.bDown ? 2.5f : 1.5f) && Rise < (Foot.bDown ? 60.f : 25.f) && OwnSpeed < FootOwnSpeedLimit;
 			if (bAutoFootTrace && bStep)
 			{
-				UE_LOG(LogVaultborn, Display, TEXT("FootTrace: %s t %.3f dt %.4f body %.1f %.1f foot %.1f %.1f height %.1f %s"),
-					i == 0 ? TEXT("L") : TEXT("R"), Now, FootSlidePrevDelta, Body.X, Body.Y, Ball.X, Ball.Y, Height, bDown ? TEXT("down") : TEXT("-"));
+				UVBAnimInstance* Anim = Cast<UVBAnimInstance>(GetMesh()->GetAnimInstance());
+				UE_LOG(LogVaultborn, Display, TEXT("FootTrace: %s t %.3f dt %.4f body %.1f %.1f foot %.1f %.1f height %.1f low %.1f %s | %s | %s own %.0f loop %.3f"),
+					i == 0 ? TEXT("L") : TEXT("R"), Now, FootSlidePrevDelta, Body.X, Body.Y, Ball.X, Ball.Y, Height, Foot.Low, bDown ? TEXT("down") : TEXT("-"),
+					Anim ? *Anim->DescribeFoot(i) : TEXT(""), LocomotionClips ? *LocomotionClips->Describe() : TEXT(""), OwnSpeed, Anim ? Anim->GetLocomotionPhase() : -1.f);
 			}
 			if (!bStep)
 			{
@@ -2566,7 +2906,10 @@ void AVBCharacter::EndFootContact(FFootContacts& Foot)
 	{
 		return;
 	}
-	if (Num < 3)
+	// Two readings are one step over the ground, and that is a measurement. (Three were asked for until
+	// 2026-12-25: at 30 frames a second a sprinting foot is down for two or three frames, and the steady sprint
+	// then counted no stride at all.)
+	if (Num < 2)
 	{
 		++Foot.Brief;
 		return;
@@ -2611,17 +2954,10 @@ void AVBCharacter::EndFootContact(FFootContacts& Foot)
 	Foot.BodyCm += BodyCm;
 }
 
-FString AVBCharacter::TakeFootContacts()
+void AVBCharacter::CloseFootContactsForReport()
 {
-	static const TCHAR* Names[2] = { TEXT("left"), TEXT("right") };
-	FString Text;
-	float BodyCm = 0.f, AlongCm = 0.f, Seconds = 0.f, StrideCm = 0.f, StrideSeconds = 0.f;
-	int32 Strides = 0;
-	float AllSlid[2] = { 0.f, 0.f }, AllSeconds[2] = { 0.f, 0.f }, WorstWay[2] = { 0.f, 0.f }, WorstDrift[2] = { 0.f, 0.f };
-	int32 Contacts[2] = { 0, 0 };
-	for (int32 i = 0; i < 2; ++i)
+	for (FFootContacts& Foot : FootContacts)
 	{
-		FFootContacts& Foot = FootContacts[i];
 		// A foot that is down right now: what it did so far belongs to this report, the rest to the next.
 		if (Foot.bDown && Foot.Path.Num() >= 2)
 		{
@@ -2633,6 +2969,38 @@ FString AVBCharacter::TakeFootContacts()
 			Foot.Times.Add(0.f);
 			Foot.BodyAtDown = Foot.BodyNow;
 		}
+	}
+}
+
+AVBCharacter::FFootFigures AVBCharacter::TakeFootFigures()
+{
+	CloseFootContactsForReport();
+	FFootFigures Out;
+	for (int32 i = 0; i < 2; ++i)
+	{
+		FFootContacts& Foot = FootContacts[i];
+		Out.Contacts[i] = Foot.Contacts;
+		Out.WorstDriftCm[i] = Foot.WorstDriftCm;
+		Out.WorstWayCm[i] = Foot.WorstWayCm;
+		Out.Strides[i] = Foot.Phases;
+		Out.SlidePercent[i] = Foot.BodyCm > 0.f ? 100.f * Foot.SlidCm / Foot.BodyCm : 0.f;
+		Foot.ClearTotals();
+	}
+	return Out;
+}
+
+FString AVBCharacter::TakeFootContacts()
+{
+	static const TCHAR* Names[2] = { TEXT("left"), TEXT("right") };
+	FString Text;
+	float BodyCm = 0.f, AlongCm = 0.f, Seconds = 0.f, StrideCm = 0.f, StrideSeconds = 0.f;
+	int32 Strides = 0;
+	float AllSlid[2] = { 0.f, 0.f }, AllSeconds[2] = { 0.f, 0.f }, WorstWay[2] = { 0.f, 0.f }, WorstDrift[2] = { 0.f, 0.f };
+	int32 Contacts[2] = { 0, 0 };
+	CloseFootContactsForReport();
+	for (int32 i = 0; i < 2; ++i)
+	{
+		FFootContacts& Foot = FootContacts[i];
 		AllSlid[i] = Foot.AllSlidCm;
 		AllSeconds[i] = Foot.AllSeconds;
 		Contacts[i] = Foot.Contacts;

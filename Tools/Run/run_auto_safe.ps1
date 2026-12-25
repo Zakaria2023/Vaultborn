@@ -29,6 +29,10 @@ param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 
 #                                           or pictures are missing
 #   RESULT: NOT RUN                exit 2   it never started: too little free memory, another Unreal running, a build
 #   RESULT: STOPPED (memory guard) exit 3   the memory guard ended it: nothing is known about the test itself
+#   RESULT: QUALITY FAILED         exit 4   it ran to its end, and its own measurements are over their limits (the
+#                                           test logged "AutoRun: QUALITY FAILED: ..."). Running through is not passing.
+# A test that judges its measurements logs "AutoRun: QUALITY PASSED" or "AutoRun: QUALITY FAILED"; PASSED then means
+# both: it ran to its end, and the measurements are within their limits.
 # A test that did not run or did not finish has not passed, and is not to be reported as passed.
 $proj = (Resolve-Path "$PSScriptRoot\..\..").Path
 $exe = "D:\work\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe"
@@ -105,6 +109,13 @@ function Invoke-GameTest {
         if ($new.Count -lt $MinPictures) { return @{ State = "failed"; Text = "only $($new.Count) of $MinPictures picture(s) $Pictures were written; $figures" } }
         $figures = "$figures; $($new.Count) picture(s) $Pictures written"
     }
+    # The test's own verdict on what it measured, if it gives one. It ran to its end either way.
+    $verdict = @(Select-String -Path $log -Pattern 'AutoRun: QUALITY (PASSED|FAILED)' | Select-Object -Last 1)
+    if ($verdict.Count -gt 0) {
+        $said = ($verdict[0].Line -replace '^.*AutoRun: QUALITY ', '').Trim()
+        if ($said -like 'FAILED*') { return @{ State = "quality"; Text = "the test ran to its end, and its measurements are over their limits: $($said -replace '^FAILED:?\s*', ''); $figures" } }
+        $figures = "$figures; quality: $($said -replace '^PASSED:?\s*', '')"
+    }
     return @{ State = "passed"; Text = $figures }
 }
 
@@ -112,6 +123,7 @@ function Exit-WithResult($r) {
     switch ($r.State) {
         "passed" { "RESULT: PASSED ($passName): $($r.Text)"; exit 0 }
         "failed" { "RESULT: FAILED ($passName): $($r.Text)"; exit 1 }
+        "quality" { "RESULT: QUALITY FAILED ($passName): $($r.Text)"; exit 4 }
         "guard"  { "RESULT: STOPPED (memory guard) ($passName): $($r.Text)"; exit 3 }
         default  { "RESULT: NOT RUN ($passName): $($r.Text)"; exit 2 }
     }
@@ -132,7 +144,7 @@ while (((Get-Date) - $start).TotalMinutes -lt $WaitMinutes) {
         $r = Invoke-GameTest
         # Only a run the memory guard ended (or one that could not start) is worth another try; a test that ran and
         # failed has failed.
-        if ($r.State -eq "passed" -or $r.State -eq "failed" -or $try -ge $Tries) { Exit-WithResult $r }
+        if ($r.State -eq "passed" -or $r.State -eq "failed" -or $r.State -eq "quality" -or $try -ge $Tries) { Exit-WithResult $r }
         "try {0} did not count: {1}" -f $try, $r.Text
         $good = 0
     }

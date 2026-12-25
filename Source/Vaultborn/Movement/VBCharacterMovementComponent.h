@@ -51,13 +51,14 @@ public:
 	bool WantsToSprint() const { return bWantsToSprint; }
 	void SetWantsToSlowWalk(bool bInWants) { bWantsToSlowWalk = bInWants; }
 	bool WantsToSlowWalk() const { return bWantsToSlowWalk; }
-
+	/** The ground speed the held keys ask for: slow walk, jog or sprint (cm/s). */
+	float GetWantedGroundSpeed() const { return bWantsToSlowWalk ? SlowWalkSpeed : (bWantsToSprint ? SprintSpeed : MaxWalkSpeed); }
 	/**
-	 * While a start clip plays he cannot go faster than its legs do: the ground speed is held under Cap (cm/s)
-	 * until ClearGroundSpeedCap. Everything else stays his own: steering, turning, stopping, jumping, dodging.
+	 * A recording has brought him up to this ground speed (a start, a turn on the run): the speed limit, which by
+	 * itself only rises at SpeedLimitRiseRate, is lifted to it, never above what the held keys ask for. Without
+	 * this he would be braked back to the limit the moment the recording lets go of him.
 	 */
-	void SetGroundSpeedCap(float Cap) { GroundSpeedCap = FMath::Max(Cap, 1.f); }
-	void ClearGroundSpeedCap() { GroundSpeedCap = 0.f; }
+	void GrantGroundSpeed(float Speed) { GroundSpeedLimit = FMath::Max(GetGroundSpeedLimit(), FMath::Min(Speed, GetWantedGroundSpeed())); }
 
 	UFUNCTION(BlueprintPure, Category = "Vaultborn|Movement")
 	bool IsSprinting() const;
@@ -87,10 +88,10 @@ public:
 	bool CanDodge() const;
 
 	/**
-	 * A clip carries him over the ground (the landing roll, the last steps of a stop): from now on he moves along
-	 * Direction at Speed whatever the stick says, and does not turn, until EndGroundCarry. It ends by itself when
-	 * he leaves the ground or dodges. Call it again to change the speed as the clip goes on.
-	 * bLocksActions: he can neither jump nor dodge meanwhile (the roll). Without it both still work (a stop).
+	 * A clip carries him over the ground (a start, a stop, a turn on the run, the landing roll): from now on he
+	 * moves along Direction at Speed whatever the stick says, and the game does not turn him, until EndGroundCarry.
+	 * It ends by itself when he leaves the ground or dodges. Call it again each frame as the clip goes on.
+	 * bLocksActions: he can neither jump nor dodge meanwhile (the roll). Without it both still work.
 	 */
 	void SetGroundCarry(const FVector& Direction, float Speed, bool bLocksActions);
 	void EndGroundCarry() { bCarried = false; }
@@ -103,6 +104,15 @@ public:
 	 * second, about 20 cm at 30.)
 	 */
 	float PredictStopDistance(float Speed, float FrameSeconds) const;
+
+	/**
+	 * Called in every frame just before the game moves him, with the frame's length: the stick's wish for this
+	 * frame is known (GetCurrentAcceleration), he has not moved yet. For UVBLocomotionClipsComponent, which decides
+	 * here whether a recording takes the capsule over; decided after the move, the game's own braking or turning
+	 * has already had one frame.
+	 */
+	DECLARE_DELEGATE_OneParam(FVBPreMove, float);
+	FVBPreMove OnPreMove;
 
 	// ---------------------------------------------------------------- Traversal tuning (cm, s)
 
@@ -379,8 +389,6 @@ private:
 	bool bWantsToSlowWalk = false;
 	/** See GetGroundSpeedLimit. 0 until the first update. */
 	float GroundSpeedLimit = 0.f;
-	/** See SetGroundSpeedCap. 0 = none. */
-	float GroundSpeedCap = 0.f;
 	void UpdateGroundSpeedLimit(float DeltaSeconds);
 
 	bool bCarried = false;

@@ -19,7 +19,8 @@ public class Vaultborn : ModuleRules
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {
-			"AnimationCore",     // the engine's two-bone arm solver: the free hand on the scabbard (Animation/VBAnimInstance.cpp)
+			"AnimationCore",     // the engine's two-bone solver: the free hand on the scabbard, the legs on the ground (Animation/VBAnimInstance.cpp)
+			"AnimGraphRuntime",  // FAnimNode_Slot: the blueprint's slot node is told to keep its ground loops running under a clip (Animation/VBAnimInstance.cpp)
 			"HairStrandsCore",   // UGroomComponent: MetaHuman hair on the hero (Character/VBBodyLook.h)
 			"Niagara",           // particle effects of the weapon's transformation (Weapons/VBWeapon.h)
 			"SlateCore"          // SWindow: the test pilot asks whether the game's window is minimised (Character/VBCharacter.cpp)
