@@ -1,0 +1,35 @@
+Continue the previous implementation brief from commit f40fdef.
+
+The new garment material, fitted boots and embroidery
+are successfully integrated into Unreal.
+
+Do not repeat the completed integration.
+
+Correct the remaining visual problems:
+
+- Excessively bright white hair.
+- Inflated upper sleeves and shoulders.
+- Flat-looking silver embroidery.
+- Excessive leather highlights.
+- Missing natural garment compression folds.
+
+Then continue immediately with:
+
+1. Clothing collision and scabbard clearance.
+2. Improved locomotion and sprint animations.
+3. Foot sliding correction.
+4. Full-body wall running with individual foot IK.
+5. Parkour animation transitions.
+6. Combat and parrying implementation.
+7. Actual Stage 1 environment verification.
+
+Follow the existing master overhaul and continuation
+briefs already saved in Docs/Source.
+
+Prioritize playable improvements.
+
+Do not spend the entire development session making
+small clothing adjustments.
+
+Continue implementing, compiling, testing and
+inspecting the actual results.
