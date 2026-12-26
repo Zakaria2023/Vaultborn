@@ -119,7 +119,8 @@
     "FK_Cobble"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "e7573c70aea0355f"
   },
   "SM_FK_Deck_Broken_1600": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Deck_Broken_1600.fbx",
@@ -143,7 +144,8 @@
     "FK_Cobble"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "8199b711e63f91b9"
   },
   "SM_FK_Deck_BreakA_1600": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Deck_BreakA_1600.fbx",
@@ -167,7 +169,8 @@
     "FK_Cobble"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "212f68a2536dad80"
   },
   "SM_FK_Deck_BreakB_1600": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Deck_BreakB_1600.fbx",
@@ -191,7 +194,8 @@
     "FK_Cobble"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "cba6983450fcb0fc"
   },
   "SM_FK_PierButtress": {
    "file": "Art/Environment/FallenKingdom/SM_FK_PierButtress.fbx",
@@ -214,7 +218,8 @@
     "FK_Rough"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "7107153181873fc4"
   },
   "SM_FK_Parapet_335": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Parapet_335.fbx",
@@ -236,7 +241,8 @@
     "FK_Trim"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "592748cc3f4bd48b"
   },
   "SM_FK_Parapet_Broken": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Parapet_Broken.fbx",
@@ -258,7 +264,8 @@
     "FK_Trim"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "09900f8459bb22f4"
   },
   "SM_FK_Statue": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Statue.fbx",
@@ -279,7 +286,8 @@
     "FK_Trim"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "03839fba14b67091"
   },
   "SM_FK_Statue_Stump": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Statue_Stump.fbx",
@@ -300,7 +308,8 @@
     "FK_Trim"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "19213297dc1ec94a"
   },
   "SM_FK_Statue_Fallen": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Statue_Fallen.fbx",
@@ -321,7 +330,8 @@
     "FK_Trim"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "8f615e7726a242ad"
   },
   "SM_FK_Pedestal_240": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Pedestal_240.fbx",
@@ -344,7 +354,8 @@
     "FK_Rough"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "97dba508c14c05f2"
   },
   "SM_FK_Cresset": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Cresset.fbx",
@@ -373,7 +384,8 @@
      -0.0,
      245.0
     ]
-   }
+   },
+   "fingerprint": "7e0cefb381cd4b16"
   },
   "SM_FK_WallTorch": {
    "file": "Art/Environment/FallenKingdom/SM_FK_WallTorch.fbx",
@@ -401,7 +413,8 @@
      45.0,
      36.0
     ]
-   }
+   },
+   "fingerprint": "dc7af0b2a0222bbe"
   },
   "SM_FK_BannerPole": {
    "file": "Art/Environment/FallenKingdom/SM_FK_BannerPole.fbx",
@@ -424,7 +437,8 @@
     "FK_Metal"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "a49bf77c0451d8ee"
   },
   "SM_FK_Banner": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Banner.fbx",
@@ -446,7 +460,8 @@
     "FK_Banner"
    ],
    "collision": "none",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "b7646b0f4e4e36fa"
   },
   "SM_FK_Banner_Torn": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Banner_Torn.fbx",
@@ -468,7 +483,8 @@
     "FK_Banner"
    ],
    "collision": "none",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "586a4e497c2d83a8"
   },
   "SM_FK_Gatehouse": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Gatehouse.fbx",
@@ -493,7 +509,8 @@
     "FK_Glass"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "0b9831a824549707"
   },
   "SM_FK_GateTower": {
    "file": "Art/Environment/FallenKingdom/SM_FK_GateTower.fbx",
@@ -519,7 +536,8 @@
     "FK_Glass"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "b2d64706ee90a3d7"
   },
   "SM_FK_Portcullis": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Portcullis.fbx",
@@ -540,7 +558,8 @@
     "FK_Metal"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "c453769d8e206081"
   },
   "SM_FK_GateLeaf": {
    "file": "Art/Environment/FallenKingdom/SM_FK_GateLeaf.fbx",
@@ -562,7 +581,8 @@
     "FK_Door"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "73869727dffef9ad"
   },
   "SM_FK_CityWall_1600": {
    "file": "Art/Environment/FallenKingdom/SM_FK_CityWall_1600.fbx",
@@ -587,7 +607,8 @@
     "FK_Glass"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "2ee0d78555093fb7"
   },
   "SM_FK_Bastion": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Bastion.fbx",
@@ -610,7 +631,8 @@
     "FK_Slate"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "cb66b62fcf8d3c2d"
   },
   "SM_FK_GuardWall_1340": {
    "file": "Art/Environment/FallenKingdom/SM_FK_GuardWall_1340.fbx",
@@ -633,7 +655,8 @@
     "FK_Rough"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "d5de69b339e9c6b7"
   },
   "SM_FK_GuardWall_1600": {
    "file": "Art/Environment/FallenKingdom/SM_FK_GuardWall_1600.fbx",
@@ -656,7 +679,8 @@
     "FK_Rough"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "3d392a79bc44165e"
   },
   "SM_FK_GuardianWall": {
    "file": "Art/Environment/FallenKingdom/SM_FK_GuardianWall.fbx",
@@ -680,7 +704,8 @@
     "FK_Slate"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "432609b8985c7c93"
   },
   "SM_FK_Cliff_3200": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Cliff_3200.fbx",
@@ -701,7 +726,8 @@
     "FK_Cliff"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "65fc89a6a87dabb8"
   },
   "SM_FK_Crag_3200": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Crag_3200.fbx",
@@ -722,7 +748,8 @@
     "FK_Cliff"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "952ae7f56e7d8f6e"
   },
   "SM_FK_Pylon": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Pylon.fbx",
@@ -747,7 +774,8 @@
     "FK_Roof"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "7c810010d8af4411"
   },
   "SM_FK_Pylon_Broken": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Pylon_Broken.fbx",
@@ -770,7 +798,8 @@
     "FK_Rough"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "62b76f1907184bca"
   },
   "SM_FK_Barricade_400": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Barricade_400.fbx",
@@ -791,7 +820,8 @@
     "FK_Rough"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "477f2f99e0cbedd0"
   },
   "SM_FK_Stakes": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Stakes.fbx",
@@ -812,7 +842,8 @@
     "FK_Wood"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "c7b84814dcf8482b"
   },
   "SM_FK_Ground_1600": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Ground_1600.fbx",
@@ -834,7 +865,8 @@
     "FK_Cobble"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "235dc56051e20314"
   },
   "SM_FK_Rubble_Pile": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Rubble_Pile.fbx",
@@ -856,7 +888,8 @@
     "FK_Trim"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "8c63e4fbc084ceb7"
   },
   "SM_FK_Block_Fallen": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Block_Fallen.fbx",
@@ -877,7 +910,8 @@
     "FK_Trim"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "106ffa327f5a1e3f"
   },
   "SM_FK_House_A": {
    "file": "Art/Environment/FallenKingdom/SM_FK_House_A.fbx",
@@ -904,7 +938,8 @@
     "FK_Glass"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "90c16d1ae6493254"
   },
   "SM_FK_House_B": {
    "file": "Art/Environment/FallenKingdom/SM_FK_House_B.fbx",
@@ -931,7 +966,8 @@
     "FK_Glass"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "b793f94640c237b5"
   },
   "SM_FK_House_C": {
    "file": "Art/Environment/FallenKingdom/SM_FK_House_C.fbx",
@@ -958,7 +994,8 @@
     "FK_Glass"
    ],
    "collision": "complex_as_simple",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "c5287e03a3c6165e"
   },
   "SM_FK_Skyline_A": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Skyline_A.fbx",
@@ -980,7 +1017,8 @@
     "FK_Roof"
    ],
    "collision": "none",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "b6a0a4a593758565"
   },
   "SM_FK_Skyline_B": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Skyline_B.fbx",
@@ -1002,7 +1040,8 @@
     "FK_Roof"
    ],
    "collision": "none",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "61fc975743686af5"
   },
   "SM_FK_Skyline_C": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Skyline_C.fbx",
@@ -1024,7 +1063,8 @@
     "FK_Roof"
    ],
    "collision": "none",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "f6eae3f04e57cae0"
   },
   "SM_FK_Cathedral": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Cathedral.fbx",
@@ -1049,7 +1089,8 @@
     "FK_Glass"
    ],
    "collision": "none",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "6c74ed0450a77f39"
   },
   "SM_FK_RainShell": {
    "file": "Art/Environment/FallenKingdom/SM_FK_RainShell.fbx",
@@ -1070,7 +1111,8 @@
     "FK_Rain"
    ],
    "collision": "none",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "e91012f5674a09d1"
   },
   "SM_FK_SkyDome": {
    "file": "Art/Environment/FallenKingdom/SM_FK_SkyDome.fbx",
@@ -1091,7 +1133,8 @@
     "FK_Sky"
    ],
    "collision": "none",
-   "sockets": {}
+   "sockets": {},
+   "fingerprint": "11085641c0d468f6"
   },
   "SM_St1_Flame": {
    "shared": "/Game/Vaultborn/Environment/Stage01/SM_St1_Flame",

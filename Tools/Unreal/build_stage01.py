@@ -47,6 +47,8 @@ MAP_PATH = "/Game/Vaultborn/Maps/L_Stage01"
 ART_DIR = os.path.join(vb_assets.PROJECT_DIR, "Art", "Environment")
 LAYOUT_FILE = os.path.join(ART_DIR, "Stage01", "stage01_layout.json")
 REIMPORT = "--reimport" in sys.argv
+# --reimport=SM_A,SM_B: import only these meshes again
+REIMPORT_NAMES = {name for arg in sys.argv if arg.startswith("--reimport=") for name in arg.split("=", 1)[1].split(",") if name}
 SHOTS_ONLY = "--shots-only" in sys.argv
 SCREENSHOT = "--screenshot" in sys.argv or SHOTS_ONLY
 
@@ -307,10 +309,10 @@ def run_import(fbx, folder, name, combine):
     asset_tools.import_asset_tasks([task])
 
 
-def import_static(fbx, folder, name, combine):
-    """One FBX file as one static mesh named `name`."""
+def import_static(fbx, folder, name, combine, again=False):
+    """One FBX file as one static mesh named `name`. A mesh that exists is kept unless `again` (or --reimport)."""
     existing = static_meshes_in(folder) if asset_lib.does_directory_exist(folder) else {}
-    if name in existing and not REIMPORT:
+    if name in existing and not REIMPORT and not again:
         return existing[name]
     run_import(fbx, folder, name, combine)
     after = static_meshes_in(folder)
@@ -349,15 +351,50 @@ def size_text(mesh):
     return (f"min {box.min.x:.0f},{box.min.y:.0f},{box.min.z:.0f} max {box.max.x:.0f},{box.max.y:.0f},{box.max.z:.0f}")
 
 
+def same_shape(mesh, entry):
+    """Does a mesh in Unreal have the size and the triangle count the layout file expects?"""
+    want = entry["bounds_cm"]
+    box = mesh.get_bounding_box()
+    off = max(abs(a - b) for a, b in zip((box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z),
+                                         want["min"] + want["max"]))
+    return off <= 2.0 and mesh.get_num_triangles(0) == entry.get("triangles", mesh.get_num_triangles(0))
+
+
 def import_kit(materials, card, flame):
+    """Imports the kit. A mesh that Unreal already has is imported again when the layout file's mark of it
+    ("fingerprint", written by the kit script) differs from the mark it was imported with. Those marks are kept
+    beside the layout file (<stage>_imported.json), which belongs in git together with the meshes."""
     meshes = {}
+    state_file = LAYOUT_FILE.replace("_layout.json", "_imported.json")
+    imported = {}
+    if os.path.isfile(state_file):
+        with open(state_file, encoding="utf-8") as handle:
+            imported = json.load(handle)
+    existing = static_meshes_in(STAGE_DIR) if asset_lib.does_directory_exist(STAGE_DIR) else {}
+    again_names = []
     for name, entry in LAYOUT["meshes"].items():
         if "shared" in entry:           # a mesh another stage owns (its shape and its materials stay that stage's)
             meshes[name] = asset_lib.load_asset(entry["shared"])
             if not isinstance(meshes[name], unreal.StaticMesh):
                 raise RuntimeError(f"{name}: the shared mesh {entry['shared']} does not exist; build its stage first")
             continue
-        mesh = import_static(os.path.join(vb_assets.PROJECT_DIR, *entry["file"].split("/")), STAGE_DIR, name, combine=False)
+        mark = entry.get("fingerprint")
+        again = name in REIMPORT_NAMES
+        if mark and name in existing and not again and not REIMPORT:
+            if name not in imported:
+                # no record yet (a mesh from before the marks existed): it counts as current if it has the
+                # expected size and triangle count
+                if same_shape(existing[name], entry):
+                    imported[name] = mark
+                else:
+                    again = True
+            elif imported[name] != mark:
+                again = True
+        if name in existing and (again or REIMPORT):
+            again_names.append(name)
+        mesh = import_static(os.path.join(vb_assets.PROJECT_DIR, *entry["file"].split("/")), STAGE_DIR, name, combine=False, again=again)
+        if mark and (again or REIMPORT or name not in existing):
+            imported[name] = mark
         order = entry["slots"]
 
         def pick(slot, index, order=order, name=name):
@@ -388,7 +425,11 @@ def import_kit(materials, card, flame):
             unreal.log_warning(f"[{LOG_NAME}] {name}: size differs from the layout file by {off:.0f} cm ({size_text(mesh)}; "
                                f"expected min {want['min']} max {want['max']})")
         meshes[name] = mesh
-    log(f"kit: {len(meshes)} meshes")
+    if imported:
+        with open(state_file, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(imported, handle, indent=1, sort_keys=True)
+            handle.write("\n")
+    log(f"kit: {len(meshes)} meshes; imported again because their files changed: {', '.join(again_names) if again_names else 'none'}")
     return meshes
 
 

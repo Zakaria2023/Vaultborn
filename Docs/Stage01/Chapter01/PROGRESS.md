@@ -74,9 +74,13 @@ Faults found and fixed while testing (all in this commit):
   out than it may begin.
 
 **Known and open:**
-- The level build does not import a mesh again when its file changed: three changed meshes (the Guardian Wall's
-  stair and end piece, the barricade's stones, the deeper bed under break A) are in the Art files but not yet in
-  the game. The stair as the game has it now is overshot even at a walk. Next step.
+- (Fixed in the next commit.) The level build did not import a mesh again when its file had changed, so three
+  changed meshes were in the Art files but not in the game. Now the kit script writes a mark of each mesh's content
+  into the layout file, the level script imports a mesh again when its mark differs from the one it was imported
+  with (`fallen_kingdom_imported.json`), and the kit script leaves the file of an unchanged mesh alone. With the
+  real meshes in the game all three routes passed again (24.3 s, 23.6 s, 31.2 s). The stair down from the wall
+  (three steps of 1.5 m, 2 m deep) is taken as two drops of 3 m with ordinary landings: he gains speed in the air
+  and skips every other step.
 - In the hang the wrists measure 23 to 27 cm below the edge. Not yet looked at in a picture.
 - Nothing of milestone 2 has been seen in pictures yet.
 

@@ -39,6 +39,7 @@ Conventions (the same as Tools/Blender/build_eclipse_fang.py and the gothic kit)
     * material slots (fixed names, a piece carries only the ones it uses): see MAT_NAMES.
 """
 
+import hashlib
 import json
 import math
 import os
@@ -1147,6 +1148,36 @@ def export_fbx(obj, extras):
         filepath=os.path.join(OUT_DIR, obj.name + ".fbx"), use_selection=True, object_types={"MESH", "EMPTY"},
         apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y",
         mesh_smooth_type="FACE", use_mesh_modifiers=True, add_leaf_bones=False, bake_anim=False)
+
+
+def fingerprint(pc, obj, extras):
+    """A short mark of everything that goes into a piece's FBX file: its points (to a tenth of a millimetre), faces,
+    material slots, UVs, sockets and collision hulls. The level scripts import a mesh again when its mark has changed,
+    and the kit scripts leave a file alone whose mark has not (an FBX file carries its writing time, so the files
+    themselves cannot be compared)."""
+    mark = hashlib.sha1()
+
+    def feed(mesh):
+        for items, key, kind, width in ((mesh.vertices, "co", np.float32, 3), (mesh.loops, "vertex_index", np.int32, 1),
+                                        (mesh.polygons, "loop_total", np.int32, 1), (mesh.polygons, "material_index", np.int32, 1),
+                                        (mesh.polygons, "use_smooth", np.bool_, 1)):
+            values = np.empty(len(items) * width, kind)
+            items.foreach_get(key, values)
+            mark.update(np.round(values, 4).tobytes() if kind is np.float32 else values.tobytes())
+        for layer in mesh.uv_layers:
+            values = np.empty(len(layer.data) * 2, np.float32)
+            layer.data.foreach_get("uv", values)
+            mark.update(layer.name.encode() + np.round(values, 4).tobytes())
+
+    feed(obj.data)
+    mark.update(repr([m.name for m in obj.data.materials]).encode())
+    for extra in sorted(extras, key=lambda o: o.name):
+        mark.update(extra.name.encode())
+        mark.update(repr([round(v, 4) for v in extra.location]).encode())
+        if extra.type == "MESH":
+            feed(extra.data)
+    mark.update(pc.collision.encode())
+    return mark.hexdigest()[:16]
 
 
 def mesh_info(pc, obj):

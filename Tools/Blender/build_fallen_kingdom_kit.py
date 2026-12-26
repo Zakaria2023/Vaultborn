@@ -1657,15 +1657,26 @@ def main():
     bpy.context.scene.collection.children.link(collection)
     meshes = {}
     triangles = 0
+    before = {}                 # the marks of the files on disk, from the layout file of the last run
+    try:
+        with open(os.path.join(kit.OUT_DIR, "fallen_kingdom_layout.json"), encoding="utf-8") as handle:
+            before = {name: entry.get("fingerprint") for name, entry in json.load(handle)["meshes"].items()}
+    except (OSError, ValueError, KeyError):
+        pass
+    written = []
     for piece in build_kit():
         obj, extras = kit.to_object(piece, collection)
         info = kit.mesh_info(piece, obj)
+        info["fingerprint"] = kit.fingerprint(piece, obj, extras)
         meshes[piece.name] = info
         triangles += info["triangles"]
         size = [round((b - a) / 100.0, 2) for a, b in zip(info["bounds_cm"]["min"], info["bounds_cm"]["max"])]
         log(f"{piece.name}: {size[0]} x {size[1]} x {size[2]} m, {info['triangles']} tris, slots {', '.join(info['slots'])}")
-        if not kit.SKIP_EXPORT:
+        # a piece that has not changed keeps its file as it is (and Unreal keeps its mesh)
+        same = before.get(piece.name) == info["fingerprint"] and os.path.isfile(os.path.join(kit.OUT_DIR, piece.name + ".fbx"))
+        if not kit.SKIP_EXPORT and not same:
             kit.export_fbx(obj, extras)
+            written.append(piece.name)
         obj.hide_render = True
         for extra in extras:
             extra.hide_render = True
@@ -1683,6 +1694,11 @@ def main():
     path = write_layout(layout, meshes, sky)
     log(f"kit: {len(meshes) - 1} meshes, {triangles} triangles; layout: {len(layout.pieces)} pieces "
         f"({placed} triangles placed), {len(layout.props)} props, {len(layout.lights)} lights -> {path}")
+    if kit.SKIP_EXPORT:
+        log("no mesh files written (--skip-export)")
+    else:
+        log(f"mesh files written: {len(written)} of {len(meshes) - 1}" + (f" ({', '.join(written)})" if 0 < len(written) <= 12 else "")
+            + "; the others have not changed")
     if kit.RENDER:
         build_preview(path)
 
