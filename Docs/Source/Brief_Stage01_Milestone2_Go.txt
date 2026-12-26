@@ -1,0 +1,20 @@
+Continue Stage 01, Chapter 01 — The Return.
+
+Read PROGRESS.md and Brief_Stage01_Parkour_Direction.txt.
+
+Begin Milestone 2 immediately. Preserve the completed
+movement responsiveness improvements.
+
+Implement all three connected parkour sequences with
+continuous momentum, stylish transitions, realistic body
+movement, forgiving checkpoints and optional advanced shortcuts.
+
+Make parkour the defining experience from the opening minute.
+
+Test both wall-running directions, failed jumps, recovery,
+collision, animation transitions and route completion.
+
+Capture full-speed gameplay and screenshots for review.
+Measure the actual chapter duration.
+
+Continue until Milestone 2 is implemented and verified.

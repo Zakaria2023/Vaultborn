@@ -250,6 +250,37 @@ protected:
 	int32 SafeGroundCount = 0;
 	float SafeGroundTime = 0.f;
 
+	/**
+	 * A fall from the route of a chapter (World/VBChapter.h): below the chapter's fall height the picture fades
+	 * out, he is put back at the last checkpoint with every traversal state cleared, and the picture fades in.
+	 * Stage 0: nothing; 1: fading out; 2: put back, the picture still dark.
+	 */
+	void UpdateFallRecovery();
+	int32 FallRecoverStage = 0;
+	float FallRecoverTime = 0.f;
+	int32 FallRecoveries = 0;
+	bool bResumeChecked = false;
+
+public:
+	/** Fade out, dark, fade in (s). */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Chapter")
+	float FallFadeOut = 0.35f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Chapter")
+	float FallDarkSeconds = 0.3f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Chapter")
+	float FallFadeIn = 0.5f;
+
+	/** Puts him at this place, facing this way, standing still, out of whatever move he was in. */
+	void PlaceAt(const FTransform& Where);
+
+	/** How often a fall has put him back at a checkpoint. */
+	int32 GetFallRecoveries() const { return FallRecoveries; }
+	bool IsRecoveringFromFall() const { return FallRecoverStage != 0; }
+
+protected:
+
 #if !UE_BUILD_SHIPPING
 	/** Developer test pilot (vb.Debug.AutoRun). */
 	void TickAutoRun(float DeltaSeconds);
@@ -259,7 +290,48 @@ protected:
 	 * frame, a thirtieth of a second apart in the game's own time (the game's clock is stepped by hand meanwhile,
 	 * so the time a picture takes to save does not show as a jump). True while the strip is being taken.
 	 */
-	bool AutoRunStrip(const TCHAR* Name, bool bStart, int32 Slot, int32 Every = 1);
+	bool AutoRunStrip(const TCHAR* Name, bool bStart, int32 Slot, int32 Every = 1, int32 Count = AutoRunStripFrames);
+	/**
+	 * AutoRun 17: the chapter's route, point by point (AVBRoutePoint in the level), in one of its variants
+	 * (vb.Debug.RouteVariant: 0 = A the main way, 1 = B the advanced way, 2 = C recovery). AutoRun 18: only says
+	 * where the game began (the checkpoint of the save file).
+	 */
+	void TickAutoRoute(float DeltaSeconds);
+	void AutoRouteLogState();
+	struct FAutoRouteStrip
+	{
+		FString Name;
+		int32 Every = 2;
+		int32 Count = 16;
+	};
+	TArray<TWeakObjectPtr<class AVBRoutePoint>> AutoRoute;
+	TArray<FAutoRouteStrip> AutoRouteStrips;
+	int32 AutoRouteIndex = -1;              // -1 not begun, Num(): done
+	FVector AutoRouteFrom = FVector::ZeroVector;
+	float AutoRouteBegan = 0.f;
+	float AutoRouteWaitUntil = -1.f;
+	float AutoRouteBlockedFor = 0.f;
+	float AutoRouteJumpTime = -10.f;
+	float AutoRouteMovedTime = 0.f;
+	FVector AutoRouteMovedAt = FVector::ZeroVector;
+	int32 AutoRouteFalls = 0;
+	bool bAutoRouteReleaseJump = false;
+	bool bAutoRoutePressJump = false;
+	bool bAutoRouteFailed = false;
+	FString AutoRouteState;
+	float AutoRouteStateTime = 0.f;
+	float AutoRouteAirTopSpeed = 0.f;
+	FVector AutoRouteStateAt = FVector::ZeroVector;
+	int32 AutoRouteSeriesFrame = 0;
+	// What the wall run and the hang measured, frame by frame (cm from the wall / the edge).
+	int32 AutoRouteWallFrames = 0;
+	int32 AutoRouteWallTouching = 0;
+	float AutoRouteWallNearest[2] = { 0.f, 0.f };
+	float AutoRouteWallFurthest[2] = { 0.f, 0.f };
+	float AutoRouteWallLean = 0.f;
+	int32 AutoRouteHangFrames = 0;
+	float AutoRouteHangWorst = 0.f;
+	TArray<FString> AutoRouteMoves;
 	/** Whether a picture can be taken now: not while the game's window is minimised (the engine stops with an error then). */
 	bool AutoRunCanShoot();
 	/** Asks for one picture by its file name, if one can be taken now. */

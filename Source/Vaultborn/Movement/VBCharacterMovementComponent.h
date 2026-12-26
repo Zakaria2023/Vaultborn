@@ -156,6 +156,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Traversal")
 	float HangMeshForwardOffset = 20.f;
 
+	/** How much further out than that the body may hang where the wall beside the grip is not straight. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Traversal")
+	float HangMaxBackOff = 16.f;
+
+	/** How far the mesh reaches in toward the wall in the hang he is in (the offset above plus what the wall asked for). */
+	float GetHangMeshOffset() const { return HangMeshForwardOffset + HangBackOff; }
+
 	// ---------------------------------------------------------------- Traversal animations (D-015)
 	// Unset entries fall back to the plain scripted paths (no animation).
 
@@ -320,6 +327,8 @@ private:
 	void StartMantle(const FVBLedge& Ledge, float Duration);
 	void StartHang(const FVBLedge& Ledge);
 	FVector GetHangLocation(const FVBLedge& Ledge) const;
+	bool FindHangLocation(const FVBLedge& Ledge, FVector& OutLocation, float& OutBackOff) const;
+	float HangBackOff = 0.f;
 	void StartScriptedMove(EVBTraversalAction Action, TArray<FVector> Points, float Duration, const FVector& FaceDirection, EMovementMode EndMode, const FVector& ExitVelocity);
 
 	// Clip-driven traversal (D-015)

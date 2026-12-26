@@ -20,7 +20,7 @@ namespace VBMovementCVars
 	static FAutoConsoleVariableRef CVarDebugTraversal(
 		TEXT("vb.Debug.Traversal"),
 		DebugTraversal,
-		TEXT("1 = draw the ledge-detection traces (green = hit, red = blocked/missing)."),
+		TEXT("1 = draw the ledge-detection traces (green = hit, red = blocked/missing). 2 = also log, for every obstacle he runs at, why the running vault did or did not begin."),
 		ECVF_Cheat);
 }
 
@@ -317,7 +317,19 @@ void UVBCharacterMovementComponent::TryAutoVault()
 	}
 
 	FVBLedge Ledge;
-	if (FindLedgeAhead(Dir, 35.f, VaultMaxHeight, 25.f, 30.f, Ledge) && Ledge.bThin)
+	const bool bFound = FindLedgeAhead(Dir, 35.f, VaultMaxHeight, 25.f, 30.f, Ledge);
+	if (VBMovementCVars::DebugTraversal >= 2)
+	{
+		FHitResult Hit;
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(VBAutoVaultDebug), false, CharacterOwner);
+		const FVector Start = UpdatedComponent->GetComponentLocation() - FVector(0.f, 0.f, 60.f);
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Start, Start + Dir * 140.f, ECC_Visibility, Params))
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoVault: wall %.0f cm ahead, speed %.0f: found %d (fail step %d), thin %d, height %.0f, room %d; %s"),
+				Hit.Distance, Velocity.Size2D(), bFound ? 1 : 0, VBLedgeDetection::GLastFail, Ledge.bThin ? 1 : 0, Ledge.Height, Ledge.bRoomOnTop ? 1 : 0, *VBLedgeDetection::GLastFailText);
+		}
+	}
+	if (bFound && Ledge.bThin)
 	{
 		StartVault(Ledge);
 	}
@@ -385,6 +397,22 @@ FVector UVBCharacterMovementComponent::GetHangLocation(const FVBLedge& Ledge) co
 	FVector Location = Ledge.WallPoint + Ledge.WallNormal * (Radius + 3.f);
 	Location.Z = Ledge.TopPoint.Z - HangDrop;
 	return Location;
+}
+
+bool UVBCharacterMovementComponent::FindHangLocation(const FVBLedge& Ledge, FVector& OutLocation, float& OutBackOff) const
+{
+	// A broken edge is rarely straight: where the wall beside the grip stands a little forward, the body hangs that
+	// much further out (the mesh reaches in by the same amount, so the hands stay on the edge).
+	const FVector Ideal = GetHangLocation(Ledge);
+	for (OutBackOff = 0.f; OutBackOff <= HangMaxBackOff + 0.01f; OutBackOff += 4.f)
+	{
+		OutLocation = Ideal + Ledge.WallNormal * OutBackOff;
+		if (VBLedgeDetection::CapsuleFits(*CharacterOwner, OutLocation))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 float UVBCharacterMovementComponent::GetWallRunSide() const
@@ -468,14 +496,16 @@ void UVBCharacterMovementComponent::StartMantle(const FVBLedge& Ledge, float Dur
 
 void UVBCharacterMovementComponent::StartHang(const FVBLedge& Ledge)
 {
-	CurrentLedge = Ledge;
-	const FVector HangLocation = GetHangLocation(Ledge);
-	if (!VBLedgeDetection::CapsuleFits(*CharacterOwner, HangLocation))
+	FVector HangLocation;
+	float BackOff = 0.f;
+	if (!FindHangLocation(Ledge, HangLocation, BackOff))
 	{
 		return;
 	}
+	CurrentLedge = Ledge;
+	HangBackOff = BackOff;
 
-	UE_LOG(LogVaultborn, Log, TEXT("Traversal: grab ledge (height %.0f cm above feet)"), Ledge.Height);
+	UE_LOG(LogVaultborn, Log, TEXT("Traversal: grab ledge (height %.0f cm above feet; the body hangs %.0f cm further out than on a straight wall)"), Ledge.Height, BackOff);
 	// Short pull into the hang so it doesn't pop. The catch clip is started so it reaches its
 	// hang pose (LedgeGrabAnim.EndTime) when the pull ends; the pose is then held (HoldHangPose).
 	const float PullTime = 0.12f;
@@ -900,13 +930,15 @@ void UVBCharacterMovementComponent::PhysHang(float DeltaTime)
 	{
 		return;
 	}
-	const FVector NewLocation = GetHangLocation(NewLedge);
-	if (!VBLedgeDetection::CapsuleFits(*CharacterOwner, NewLocation))
+	FVector NewLocation;
+	float NewBackOff = 0.f;
+	if (!FindHangLocation(NewLedge, NewLocation, NewBackOff))
 	{
 		return;
 	}
 
 	CurrentLedge = NewLedge;
+	HangBackOff = NewBackOff;
 	const FVector Delta = NewLocation - Current;
 	MoveUpdatedComponent(Delta, (-NewLedge.WallNormal).ToOrientationQuat(), false);
 	Velocity = Delta / DeltaTime;
@@ -1104,7 +1136,9 @@ void UVBCharacterMovementComponent::PhysWallRun(float DeltaTime)
 	float UpSpeed = Velocity.Z + GetGravityZ() * WallRunGravityScale * DeltaTime;
 
 	FHitResult WallHit;
-	if (WallMoveElapsed > WallRunMaxTime || !TraceWall(-WallNormal, 40.f, WallHit))
+	// The wall is looked for further out than a wall run may begin (45 cm): a run that began at the limit must not
+	// end in the same frame; the correction below then draws him in to the wall.
+	if (WallMoveElapsed > WallRunMaxTime || !TraceWall(-WallNormal, 60.f, WallHit))
 	{
 		// Out of time, or the wall ended: carry on through the air.
 		EndWallMove(WallRunDirection * WallRunHorizontalSpeed * 0.9f + WallNormal * 120.f + FVector::UpVector * UpSpeed);

@@ -4,6 +4,7 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Character/VBInputConfig.h"
 #include "Character/VBPlayerController.h"
 #include "Character/VBSwingingMeshComponent.h"
@@ -16,6 +17,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/SkeletalMesh.h"
 #include "EnhancedInputComponent.h"
+#include "GameFramework/PlayerStart.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "InputActionValue.h"
@@ -52,6 +54,7 @@
 #include "Weapons/VBWeapon.h"
 #include "Weapons/VBWeaponComponent.h"
 #include "Widgets/SWindow.h"
+#include "World/VBChapter.h"
 
 /** cm/s: a foot that the recording itself moves this fast over its own ground is stepping, not planted (a recorded planted foot does under 30). */
 static constexpr float FootOwnSpeedLimit = 150.f;
@@ -116,6 +119,20 @@ namespace VBCharacterCVars
 		FaceAlive,
 		TEXT("1 = the hero's face runs its own animation: it follows the body, blinks and moves its eyes (the default).\n")
 		TEXT("0 = the face only copies the body's pose, as before: its lids and eyes never move."),
+		ECVF_Cheat);
+
+	static int32 RouteVariant = 0;
+	static FAutoConsoleVariableRef CVarRouteVariant(
+		TEXT("vb.Debug.RouteVariant"),
+		RouteVariant,
+		TEXT("Which way the route pilot (vb.Debug.AutoRun 17) takes through the chapter: 0 = A, the main way; 1 = B, the advanced way; 2 = C, recovery (a fall, a jump that falls short)."),
+		ECVF_Cheat);
+
+	static int32 RouteSeries = 0;
+	static FAutoConsoleVariableRef CVarRouteSeries(
+		TEXT("vb.Debug.RouteSeries"),
+		RouteSeries,
+		TEXT("N > 0: the route pilot (vb.Debug.AutoRun 17) takes a picture of every N-th frame of the whole run (VBAuto_Route<variant>_<number>)."),
 		ECVF_Cheat);
 
 	static int32 FootSlide = 0;
@@ -750,6 +767,113 @@ void AVBCharacter::FellOutOfWorld(const UDamageType& DmgType)
 	UE_LOG(LogVaultborn, Display, TEXT("Fell out of the world at %s; back on the ground at %s"), *FellAt.ToCompactString(), *SafeGroundLocation[1].ToCompactString());
 }
 
+void AVBCharacter::PlaceAt(const FTransform& Where)
+{
+	UVBCharacterMovementComponent* Move = GetVBMovement();
+	Move->StopMovementImmediately();
+	Move->SetMovementMode(MOVE_Falling);   // ends a hang, a wall run, a vault or a dodge; he settles onto the ground
+	StopJumping();
+	JumpPressedTime = -1000.f;
+	DodgePressedTime = -1000.f;
+	WalkedOffLedgeTime = -1000.f;
+	if (UAnimInstance* Anim = GetMesh()->GetAnimInstance())
+	{
+		Anim->Montage_Stop(0.1f);   // whatever clip was playing belongs to the place he left
+	}
+	const FRotator Facing(0.f, Where.Rotator().Yaw, 0.f);
+	// A finger above the spot, so he settles onto the ground instead of starting inside it.
+	TeleportTo(Where.GetLocation() + FVector(0.f, 0.f, 2.f), Facing, false, true);
+	if (Controller)
+	{
+		Controller->SetControlRotation(FRotator(-6.f, Facing.Yaw, 0.f));
+	}
+	// The place he stood before is no place to come back to any more.
+	SafeGroundCount = 0;
+}
+
+void AVBCharacter::UpdateFallRecovery()
+{
+	UVBChapterSubsystem* Chapter = UVBChapterSubsystem::Get(this);
+	if (!Chapter || !Chapter->HasChapter())
+	{
+		return;
+	}
+	const float Now = GetWorldTime();
+	APlayerController* Player = Cast<APlayerController>(Controller);
+	if (!bResumeChecked && Controller)
+	{
+		// The game begins where the save file says he last was.
+		bResumeChecked = true;
+		FTransform At;
+		if (Chapter->GetResume(At))
+		{
+			PlaceAt(At);
+			UE_LOG(LogVaultborn, Display, TEXT("Chapter: the game begins at the saved checkpoint \"%s\" (%s)"),
+				*Chapter->GetLastCheckpoint()->CheckpointId.ToString(), *At.GetLocation().ToCompactString());
+		}
+	}
+	if (FallRecoverStage == 0)
+	{
+		if (GetActorLocation().Z >= Chapter->GetFallLimitZ())
+		{
+			return;
+		}
+		FallRecoverStage = 1;
+		FallRecoverTime = Now;
+		Chapter->CountFall();
+		if (Player)
+		{
+			Player->SetIgnoreMoveInput(true);
+			if (Player->PlayerCameraManager)
+			{
+				Player->PlayerCameraManager->StartCameraFade(0.f, 1.f, FallFadeOut, FLinearColor::Black, false, true);
+			}
+		}
+		UE_LOG(LogVaultborn, Display, TEXT("Chapter: he fell from the route at %s; the picture fades"), *GetActorLocation().ToCompactString());
+		return;
+	}
+	if (FallRecoverStage == 1 && Now - FallRecoverTime >= FallFadeOut)
+	{
+		FTransform At;
+		const TCHAR* Where = TEXT("the last checkpoint");
+		if (!Chapter->GetRespawn(At))
+		{
+			// Before the first checkpoint: where the level begins.
+			Where = TEXT("the start");
+			At = FTransform(GetActorRotation(), SafeGroundCount > 0 ? SafeGroundLocation[1] : GetActorLocation());
+			for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
+			{
+				At = FTransform(It->GetActorRotation(), It->GetActorLocation());
+				break;
+			}
+		}
+		PlaceAt(At);
+		// What was held when he fell is let go: he stands, at a jog's pace, until the player says otherwise.
+		bSprintToggled = false;
+		UpdateWantsToSprint();
+		FallRecoverStage = 2;
+		FallRecoverTime = Now;
+		UE_LOG(LogVaultborn, Display, TEXT("Chapter: back at %s (%s)"), Where, *At.GetLocation().ToCompactString());
+		return;
+	}
+	if (FallRecoverStage == 2 && Now - FallRecoverTime >= FallDarkSeconds)
+	{
+		if (Player)
+		{
+			Player->SetIgnoreMoveInput(false);
+			if (Player->PlayerCameraManager)
+			{
+				Player->PlayerCameraManager->StartCameraFade(1.f, 0.f, FallFadeIn, FLinearColor::Black, false, false);
+			}
+		}
+		FallRecoverStage = 0;
+		++FallRecoveries;
+		const UVBCharacterMovementComponent* Move = GetVBMovement();
+		UE_LOG(LogVaultborn, Display, TEXT("Chapter: recovered from fall %d: on the ground %s, speed %.0f, the picture fades in"),
+			FallRecoveries, Move->IsMovingOnGround() ? TEXT("yes") : TEXT("no"), Move->Velocity.Size());
+	}
+}
+
 void AVBCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
@@ -995,6 +1119,7 @@ void AVBCharacter::Tick(float DeltaSeconds)
 
 	UpdateMeshOffset(DeltaSeconds);
 	RememberSafeGround();
+	UpdateFallRecovery();
 
 	// The player's motion blur option (vb.Graphics.MotionBlur) is a setting of this camera, not of the level.
 	FollowCamera->PostProcessSettings.bOverride_MotionBlurAmount = true;
@@ -1043,7 +1168,7 @@ void AVBCharacter::UpdateMeshOffset(float DeltaSeconds)
 
 	// Hands to the ledge: while hanging, the mesh moves in toward the wall (the capsule must stay clear of it).
 	const bool bMeshToWall = Move->IsHanging() || Move->GetTraversalAction() == EVBTraversalAction::GrabLedge;
-	const float TargetForward = bMeshToWall ? Move->HangMeshForwardOffset : 0.f;
+	const float TargetForward = bMeshToWall ? Move->GetHangMeshOffset() : 0.f;
 	float NewForward = FMath::FInterpTo(MeshForwardOffset, TargetForward, DeltaSeconds, 10.f);
 	if (FMath::IsNearlyEqual(NewForward, TargetForward, 0.02f))
 	{
@@ -1119,12 +1244,12 @@ void AVBCharacter::DrawMovementDebug() const
 }
 
 #if !UE_BUILD_SHIPPING
-bool AVBCharacter::AutoRunStrip(const TCHAR* Name, bool bStart, int32 Slot, int32 Every)
+bool AVBCharacter::AutoRunStrip(const TCHAR* Name, bool bStart, int32 Slot, int32 Every, int32 Count)
 {
 	// Every: a picture of every so-many-th frame (1 = each frame, 1/30 s apart; 3 = 0.1 s apart, for moves that take longer).
 	Every = FMath::Max(Every, 1);
 	int32& Frame = AutoRunStripFrame[Slot];
-	const int32 Last = AutoRunStripFrames * Every;
+	const int32 Last = Count * Every;
 	if (Frame > Last || (Frame == 0 && !bStart))
 	{
 		return false;
@@ -1144,7 +1269,7 @@ bool AVBCharacter::AutoRunStrip(const TCHAR* Name, bool bStart, int32 Slot, int3
 		{
 			FApp::SetUseFixedTimeStep(false);
 		}
-		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: strip VBAuto_%s done (%d pictures, %d/30 s apart)"), Name, AutoRunStripFrames, Every);
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: strip VBAuto_%s done (%d pictures, %d/30 s apart)"), Name, Count, Every);
 		return false;
 	}
 	if ((Frame - 1) % Every == 0)
@@ -1288,6 +1413,11 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	if (Mode == 10)
 	{
 		TickAutoPresetSweep();
+		return;
+	}
+	if (Mode == 17 || Mode == 18)
+	{
+		TickAutoRoute(DeltaSeconds);
 		return;
 	}
 	if (Mode == 11)
@@ -1511,6 +1641,357 @@ void AVBCharacter::TickAutoRun(float DeltaSeconds)
 	{
 		AutoRunTimer = 0.f;
 		Input_JumpStarted(FInputActionValue());
+	}
+}
+
+void AVBCharacter::AutoRouteLogState()
+{
+	const UVBCharacterMovementComponent* Move = GetVBMovement();
+	const float Now = AutoRunTime();
+	FString State;
+	if (IsRecoveringFromFall())
+	{
+		State = TEXT("fall recovery");
+	}
+	else if (Move->IsHanging())
+	{
+		State = TEXT("hang");
+	}
+	else if (Move->IsWallRunning())
+	{
+		State = Move->GetWallRunSide() > 0.f ? TEXT("wall run (wall on his right)") : TEXT("wall run (wall on his left)");
+	}
+	else if (Move->IsWallClimbing())
+	{
+		State = TEXT("run up wall");
+	}
+	else if (Move->IsTraversing())
+	{
+		switch (Move->GetTraversalAction())
+		{
+		case EVBTraversalAction::Vault:     State = TEXT("vault"); break;
+		case EVBTraversalAction::Mantle:    State = TEXT("climb onto"); break;
+		case EVBTraversalAction::GrabLedge: State = TEXT("catch ledge"); break;
+		case EVBTraversalAction::ClimbUp:   State = TEXT("climb up"); break;
+		default:                            State = TEXT("traversal"); break;
+		}
+	}
+	else if (Move->IsFalling())
+	{
+		State = TEXT("air");
+	}
+	else
+	{
+		const EVBLocomotionClip Clip = LocomotionClips ? LocomotionClips->GetClip() : EVBLocomotionClip::None;
+		State = Clip == EVBLocomotionClip::Roll ? TEXT("landing roll") : Clip == EVBLocomotionClip::Land ? TEXT("landing") : TEXT("ground");
+	}
+
+	// Measured on every frame of a wall run: how far the balls of the feet are from the wall's surface.
+	if (Move->IsWallRunning())
+	{
+		const FVector ToWall = GetActorRightVector() * Move->GetWallRunSide();
+		FHitResult Wall;
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(VBAutoRoute), false, this);
+		if (GetWorld()->LineTraceSingleByChannel(Wall, GetActorLocation(), GetActorLocation() + ToWall * 140.f, ECC_Visibility, Params))
+		{
+			const float Feet[2] = {
+				float(FVector::DotProduct(GetMesh()->GetBoneLocation(TEXT("ball_l")) - Wall.ImpactPoint, Wall.ImpactNormal)),
+				float(FVector::DotProduct(GetMesh()->GetBoneLocation(TEXT("ball_r")) - Wall.ImpactPoint, Wall.ImpactNormal)) };
+			const float Hips = FVector::DotProduct(GetMesh()->GetBoneLocation(TEXT("pelvis")) - Wall.ImpactPoint, Wall.ImpactNormal);
+			const float Head = FVector::DotProduct(GetMesh()->GetBoneLocation(TEXT("head")) - Wall.ImpactPoint, Wall.ImpactNormal);
+			for (int32 i = 0; i < 2; ++i)
+			{
+				AutoRouteWallNearest[i] = AutoRouteWallFrames == 0 ? Feet[i] : FMath::Min(AutoRouteWallNearest[i], Feet[i]);
+				AutoRouteWallFurthest[i] = AutoRouteWallFrames == 0 ? Feet[i] : FMath::Max(AutoRouteWallFurthest[i], Feet[i]);
+			}
+			++AutoRouteWallFrames;
+			AutoRouteWallTouching += FMath::Min(Feet[0], Feet[1]) <= 12.f ? 1 : 0;
+			AutoRouteWallLean = FMath::Max(AutoRouteWallLean, FMath::Abs(MeshRoll));
+			UE_LOG(LogVaultborn, Display, TEXT("RouteWall: %.3f s: lean %.0f deg; cm from the wall: left foot %.0f, right foot %.0f, hips %.0f, head %.0f; %.0f cm above the road"),
+				Now, FMath::Abs(MeshRoll), Feet[0], Feet[1], Hips, Head, GetActorLocation().Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+		}
+	}
+	// And on every frame of a hang: how far each hand is from the edge it holds (out from the wall, and up).
+	if (Move->IsHanging())
+	{
+		const FVBLedge& Ledge = Move->GetCurrentLedge();
+		float Worst = 0.f;
+		FString Text;
+		for (const TCHAR* Bone : { TEXT("hand_l"), TEXT("hand_r") })
+		{
+			const FVector Hand = GetMesh()->GetBoneLocation(Bone);
+			const float Out = FVector::DotProduct(Hand - Ledge.WallPoint, Ledge.WallNormal);
+			const float Up = Hand.Z - Ledge.TopPoint.Z;
+			Worst = FMath::Max(Worst, FMath::Sqrt(Out * Out + Up * Up));
+			Text += FString::Printf(TEXT(" %s %.0f out, %.0f up;"), Bone, Out, Up);
+		}
+		++AutoRouteHangFrames;
+		AutoRouteHangWorst = FMath::Max(AutoRouteHangWorst, Worst);
+		UE_LOG(LogVaultborn, Display, TEXT("RouteHang: %.3f s: cm from the edge:%s"), Now, *Text);
+	}
+
+	if (State == AutoRouteState)
+	{
+		return;
+	}
+	const FVector Here = GetActorLocation();
+	const float Feet = Here.Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	if (AutoRouteState.StartsWith(TEXT("wall run")) && AutoRouteWallFrames > 0)
+	{
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: %s: %d frames, %.2f s, %.0f cm along the wall, lean up to %.0f deg; a foot within 12 cm of the wall in %d frames; left foot %.0f to %.0f cm from it, right foot %.0f to %.0f cm"),
+			*AutoRouteState, AutoRouteWallFrames, Now - AutoRouteStateTime, FVector::Dist2D(Here, AutoRouteStateAt), AutoRouteWallLean, AutoRouteWallTouching,
+			AutoRouteWallNearest[0], AutoRouteWallFurthest[0], AutoRouteWallNearest[1], AutoRouteWallFurthest[1]);
+		AutoRouteWallFrames = AutoRouteWallTouching = 0;
+		AutoRouteWallLean = 0.f;
+	}
+	if (AutoRouteState == TEXT("hang") && AutoRouteHangFrames > 0)
+	{
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: hang: %d frames, %.2f s; the hand furthest from the edge was %.0f cm from it"), AutoRouteHangFrames, Now - AutoRouteStateTime, AutoRouteHangWorst);
+		AutoRouteHangFrames = 0;
+		AutoRouteHangWorst = 0.f;
+	}
+	if (AutoRouteState == TEXT("air"))
+	{
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: the air took %.2f s and %.0f cm over the ground; fastest fall %.0f cm/s"), Now - AutoRouteStateTime, FVector::Dist2D(Here, AutoRouteStateAt), AutoRouteAirTopSpeed);
+	}
+	UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: %.2f s: %s -> %s at X %.0f Y %.0f, feet at Z %.0f (speed %.0f over the ground, %.0f up)"),
+		Now - AutoRouteBegan, AutoRouteState.IsEmpty() ? TEXT("start") : *AutoRouteState, *State, Here.X, Here.Y, Feet, Move->Velocity.Size2D(), Move->Velocity.Z);
+	if (State != TEXT("ground") && State != TEXT("air"))
+	{
+		AutoRouteMoves.Add(State);
+	}
+	AutoRouteState = State;
+	AutoRouteStateTime = Now;
+	AutoRouteStateAt = Here;
+	AutoRouteAirTopSpeed = 0.f;
+}
+
+void AVBCharacter::TickAutoRoute(float DeltaSeconds)
+{
+	UVBCharacterMovementComponent* Move = GetVBMovement();
+	const float Now = AutoRunTime();
+	UVBChapterSubsystem* Chapter = UVBChapterSubsystem::Get(this);
+	const TCHAR Letter = TEXT("ABC")[FMath::Clamp(VBCharacterCVars::RouteVariant, 0, 2)];
+	if (AutoRouteIndex < 0)
+	{
+		if (Now < 2.5f)
+		{
+			return;
+		}
+		AutoRouteIndex = 0;
+		if (VBCharacterCVars::AutoRun == 18)
+		{
+			// Nothing is run: where did the game begin?
+			const AVBCheckpoint* Last = Chapter ? Chapter->GetLastCheckpoint() : nullptr;
+			const float Off = Last ? float(FVector::Dist2D(GetActorLocation(), Last->GetActorLocation())) : -1.f;
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: resume check: the save holds checkpoint %s; he stands at %s, %.0f cm from it, %s"),
+				Last ? *Last->CheckpointId.ToString() : TEXT("none"), *GetActorLocation().ToCompactString(), Off, Move->IsMovingOnGround() ? TEXT("on the ground") : TEXT("not on the ground"));
+			if (Off >= 0.f && Off < 150.f && Move->IsMovingOnGround())
+			{
+				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: QUALITY PASSED: the game began at the saved checkpoint"));
+			}
+			else
+			{
+				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: QUALITY FAILED: the game did not begin at a saved checkpoint"));
+			}
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: resume check done"));
+			bAutoRouteFailed = true;   // nothing more to do
+			return;
+		}
+		// A run begins at the chapter's start, whatever the save file says.
+		if (Chapter)
+		{
+			Chapter->NewGame();
+		}
+		for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
+		{
+			PlaceAt(FTransform(It->GetActorRotation(), It->GetActorLocation()));
+			break;
+		}
+		for (TActorIterator<AVBRoutePoint> It(GetWorld()); It; ++It)
+		{
+			if (It->Variants.Contains(FString::Chr(Letter)))
+			{
+				AutoRoute.Add(*It);
+			}
+		}
+		AutoRoute.Sort([](const TWeakObjectPtr<AVBRoutePoint>& A, const TWeakObjectPtr<AVBRoutePoint>& B) { return A->Order < B->Order; });
+		AutoRouteFrom = GetActorLocation();
+		AutoRouteBegan = Now;
+		AutoRouteMovedTime = Now;
+		AutoRouteMovedAt = GetActorLocation();
+		AutoRouteFalls = FallRecoveries;
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route %c: %d points, from %s"), Letter, AutoRoute.Num(), *GetActorLocation().ToCompactString());
+		if (AutoRoute.Num() == 0)
+		{
+			UE_LOG(LogVaultborn, Warning, TEXT("AutoRun: this level has no route points for variant %c"), Letter);
+		}
+	}
+	if (bAutoRouteReleaseJump)
+	{
+		bAutoRouteReleaseJump = false;
+		Input_JumpCompleted(FInputActionValue());
+	}
+	if (bAutoRoutePressJump && !Move->IsTraversing())
+	{
+		// One frame after the point: the stick already points at the next one, the way a player aims and then jumps.
+		// While a vault or a climb still plays the key would do nothing: he presses as it ends.
+		bAutoRoutePressJump = false;
+		Input_JumpStarted(FInputActionValue());
+		bAutoRouteReleaseJump = true;
+		AutoRouteJumpTime = Now;
+	}
+	if (bAutoRouteFailed || AutoRouteIndex >= AutoRoute.Num())
+	{
+		return;
+	}
+
+	// Pictures: the strips that have begun, and the series of the whole run.
+	for (int32 i = 0; i < AutoRouteStrips.Num(); ++i)
+	{
+		AutoRunStrip(*AutoRouteStrips[i].Name, true, i, AutoRouteStrips[i].Every, AutoRouteStrips[i].Count);
+	}
+	if (VBCharacterCVars::RouteSeries > 0 && (AutoRouteSeriesFrame++ % VBCharacterCVars::RouteSeries) == 0)
+	{
+		AutoRunShoot(FString::Printf(TEXT("VBAuto_Route%c_%04d"), Letter, AutoRouteSeriesFrame / VBCharacterCVars::RouteSeries + 1));
+	}
+
+	AutoRouteLogState();
+	if (Move->IsFalling())
+	{
+		AutoRouteAirTopSpeed = FMath::Max(AutoRouteAirTopSpeed, float(-Move->Velocity.Z));
+	}
+
+	AVBRoutePoint* Point = AutoRoute[AutoRouteIndex].Get();
+	const FVector Here = GetActorLocation();
+	FVector Target = Point->GetActorLocation();
+	bool bFallPoint = Point->Action == TEXT("Fall");
+	auto Fail = [this, Letter](const FString& Why)
+	{
+		bAutoRouteFailed = true;
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: QUALITY FAILED: route %c: %s"), Letter, *Why);
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route done"));
+	};
+
+	// A fall the route did not ask for ends the run: he would only run at the same gap again.
+	if (FallRecoveries > AutoRouteFalls && !bFallPoint)
+	{
+		Fail(FString::Printf(TEXT("he fell on the way to point %d (%s) and was put back at a checkpoint"), Point->Order, *Point->Note));
+		return;
+	}
+	if (IsRecoveringFromFall())
+	{
+		AutoRouteMovedTime = Now;
+		return;
+	}
+	// He hangs: a moment for the picture, then up.
+	if (Move->IsHanging())
+	{
+		AutoRouteMovedTime = Now;
+		if (Now - AutoRouteStateTime > 0.35f && !Move->TryClimbUp())
+		{
+			Fail(FString::Printf(TEXT("he hangs at %s with no room to climb up"), *Here.ToCompactString()));
+		}
+		return;
+	}
+
+	// A point he has reached hands over to the next one in the same frame: the stick is never let go between two
+	// points (a frame without it reads as "stick released" and begins a stop).
+	for (int32 Guard = 0; Guard < 4; ++Guard)
+	{
+		const FVector Leg = (Target - AutoRouteFrom).GetSafeNormal2D();
+		const bool bReached = bFallPoint ? FallRecoveries > AutoRouteFalls
+			: (FVector::Dist2D(Here, Target) < Point->Radius || (!Leg.IsNearlyZero() && FVector::DotProduct(Here - Target, Leg) >= 0.f));
+		if (!bReached)
+		{
+			break;
+		}
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: point %d at %.2f s, at X %.0f Y %.0f Z %.0f, speed %.0f: %s"),
+			Point->Order, Now - AutoRouteBegan, Here.X, Here.Y, Here.Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), Move->Velocity.Size2D(), *Point->Note);
+		if (!Point->Strip.IsEmpty() && AutoRouteStrips.Num() < UE_ARRAY_COUNT(AutoRunStripFrame))
+		{
+			AutoRouteStrips.Add({ Point->Strip + FString::Chr(Letter), FMath::Max(Point->StripEvery, 1), FMath::Max(Point->StripCount, 1) });
+		}
+		if (Point->Action == TEXT("Jump"))
+		{
+			bAutoRoutePressJump = true;
+			AutoRouteJumpTime = Now;
+		}
+		if (Point->Wait > 0.f)
+		{
+			AutoRouteWaitUntil = Now + Point->Wait;
+		}
+		AutoRouteFrom = bFallPoint ? Here : Target;
+		AutoRouteFalls = FallRecoveries;
+		const bool bEnd = Point->Action == TEXT("End");
+		++AutoRouteIndex;
+		if (bEnd || AutoRouteIndex >= AutoRoute.Num())
+		{
+			AutoRouteIndex = AutoRoute.Num();
+			if (bSprintHeld)
+			{
+				bSprintHeld = false;
+				UpdateWantsToSprint();
+			}
+			const UVBSaveGame* Save = Chapter ? Chapter->GetSave() : nullptr;
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route %c: every point reached; %.1f s from the first step to the last point; %d fall(s) put him back; the save holds checkpoint %s (progression %d)"),
+				Letter, Now - AutoRouteBegan, FallRecoveries, Save ? *Save->LastCheckpoint.ToString() : TEXT("-"), Save ? Save->Progression : 0);
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route %c: moves in order: %s"), Letter, *FString::Join(AutoRouteMoves, TEXT(", ")));
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: QUALITY PASSED: route %c ran from its start to its end"), Letter);
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route done"));
+			return;
+		}
+		Point = AutoRoute[AutoRouteIndex].Get();
+		Target = Point->GetActorLocation();
+		bFallPoint = Point->Action == TEXT("Fall");
+	}
+
+	// Nothing has moved for a long time: the route is stuck.
+	if (FVector::Dist(Here, AutoRouteMovedAt) > 50.f || Move->MovementMode == MOVE_Custom)
+	{
+		AutoRouteMovedAt = Here;
+		AutoRouteMovedTime = Now;
+	}
+	else if (Now - AutoRouteMovedTime > 6.f)
+	{
+		Fail(FString::Printf(TEXT("he got no further than %s on the way to point %d (%s)"), *Here.ToCompactString(), Point->Order, *Point->Note));
+		return;
+	}
+
+	if (Now < AutoRouteWaitUntil)
+	{
+		AutoRouteMovedTime = Now;
+		return;   // he stands
+	}
+	const bool bSprint = Point->Gait == TEXT("Sprint");
+	if (bSprintHeld != bSprint)
+	{
+		bSprintHeld = bSprint;
+		UpdateWantsToSprint();
+	}
+	Move->SetWantsToSlowWalk(Point->Gait == TEXT("Walk"));
+	const FVector Dir = (Target - Here).GetSafeNormal2D();
+	AddMovementInput(Dir, 1.f);
+	// The camera looks where he goes, the way a player keeps it.
+	const FRotator Look = FMath::RInterpTo(Controller->GetControlRotation(), FRotator(-10.f, Dir.Rotation().Yaw, 0.f), DeltaSeconds, 2.5f);
+	Controller->SetControlRotation(Look);
+
+	// Stopped by something he can climb: the jump key.
+	const bool bStopped = Move->IsMovingOnGround() && Move->Velocity.Size2D() < 60.f;
+	AutoRouteBlockedFor = bStopped ? AutoRouteBlockedFor + DeltaSeconds : 0.f;
+	if (AutoRouteBlockedFor > 0.3f && Now - AutoRouteJumpTime > 0.6f)
+	{
+		FHitResult Hit;
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(VBAutoRouteAhead), false, this);
+		const FVector Start = Here - FVector(0.f, 0.f, 40.f);
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Start, Start + Dir * 110.f, ECC_Visibility, Params))
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: stopped by something %.0f cm ahead at X %.0f Y %.0f: the jump key"), Hit.Distance, Here.X, Here.Y);
+			Input_JumpStarted(FInputActionValue());
+			bAutoRouteReleaseJump = true;
+			AutoRouteJumpTime = Now;
+			AutoRouteBlockedFor = 0.f;
+		}
 	}
 }
 

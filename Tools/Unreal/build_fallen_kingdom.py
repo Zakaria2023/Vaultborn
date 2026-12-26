@@ -15,7 +15,8 @@ What it does (safe to run again; in the level it only replaces actors it created
   2. Imports the kit (SM_FK_*.fbx) and the scanned boulders into /Game/Vaultborn/Environment/FallenKingdom.
   3. Creates (or opens) /Game/Vaultborn/Maps/L_FallenKingdom, removes the actors tagged "VBFallenKingdom" and
      places the pieces, the fires, the moon, the sky, fog, the weather (rain and lightning), the picture
-     viewpoints, the test pilot's marks and the player start. Sets the height below which a fall counts as lost.
+     viewpoints, the test pilot's marks, the chapter (its checkpoints, the pilot's route) and the player start.
+     Sets the height below which a fall counts as lost.
   4. Saves the level.
 
 Options:  --reimport   import the meshes again even if they exist
@@ -361,6 +362,42 @@ def place_marks():
     spot.set_editor_property("tags", [unreal.Name(base.TAG), unreal.Name("VBTestWallRun")])
 
 
+def place_chapter():
+    """What makes the level a chapter of the campaign (Source/Vaultborn/World/VBChapter.h): which chapter it is and
+    below which height a fall counts, its checkpoints, and the test pilot's route (vb.Debug.AutoRun 17)."""
+    chapter = LAYOUT["chapter"]
+    info = base.spawn(unreal.VBChapterInfo, unreal.Vector(0.0, 0.0, 400.0))
+    info.set_editor_property("stage", unreal.Name(chapter["stage"]))
+    info.set_editor_property("chapter", unreal.Name(chapter["chapter"]))
+    info.set_editor_property("title", chapter["title"])
+    info.set_editor_property("objective", chapter["objective"])
+    info.set_editor_property("fall_limit_z", float(chapter["fall_z_cm"]))
+    base.tag(info, "ChapterInfo", "Play")
+    for point in LAYOUT["checkpoints"]:
+        # unreal.Rotator(roll, pitch, yaw)
+        actor = base.spawn(unreal.VBCheckpoint, unreal.Vector(*point["location"]), unreal.Rotator(0.0, 0.0, point["yaw"]))
+        actor.set_editor_property("checkpoint_id", unreal.Name(point["id"]))
+        actor.set_editor_property("order", int(point["order"]))
+        actor.set_editor_property("title", point["title"])
+        actor.get_editor_property("box").set_editor_property("box_extent", unreal.Vector(*point["box"]))
+        base.tag(actor, f"Checkpoint_{point['order']}_{point['id']}", "Play/Checkpoints")
+    for point in LAYOUT["pilot"]:
+        actor = base.spawn(unreal.VBRoutePoint, unreal.Vector(*point["location"]))
+        actor.set_editor_property("order", int(point["order"]))
+        actor.set_editor_property("variants", point["variants"])
+        actor.set_editor_property("action", unreal.Name(point["action"]) if point["action"] else unreal.Name())
+        actor.set_editor_property("gait", unreal.Name(point["gait"]))
+        actor.set_editor_property("radius", float(point["radius_cm"]))
+        actor.set_editor_property("wait", float(point["wait_s"]))
+        actor.set_editor_property("strip", point["strip"])
+        actor.set_editor_property("strip_every", int(point["strip_every"]))
+        actor.set_editor_property("strip_count", int(point["strip_count"]))
+        actor.set_editor_property("note", point["note"])
+        base.tag(actor, f"Route_{point['order']:02d}_{point['variants']}", "Play/Route")
+    log(f"chapter {chapter['stage']} {chapter['chapter']}: {len(LAYOUT['checkpoints'])} checkpoints, "
+        f"{len(LAYOUT['pilot'])} route points, a fall counts below Z {chapter['fall_z_cm']}")
+
+
 def build():
     materials = stage_materials()
     meshes = base.import_kit(materials, None, None)
@@ -371,6 +408,7 @@ def build():
     place_night(meshes)
     base.place_views()
     place_marks()
+    place_chapter()
     start = LAYOUT["player_start"]
     # unreal.Rotator(roll, pitch, yaw)
     base.tag(base.spawn(unreal.PlayerStart, unreal.Vector(*start["location"]), unreal.Rotator(0.0, START_LOOK_UP, start["yaw"])),

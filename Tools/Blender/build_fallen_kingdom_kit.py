@@ -23,8 +23,9 @@ Writes into Art/Environment/FallenKingdom/:
 Conventions are those of build_stage01_kit.py: Blender x forward (toward the gates), y left, z up; a piece's
 front looks along its own -y; the layout file is written in Unreal terms (centimetres, Y right).
 Sizes that matter for play: parapets 145 cm (too high to vault by accident: the hero vaults up to 130 cm),
-the barricade 100 cm high and 60 cm thick (a vault), the break in the bridge 3.4 to 4.1 m (a running jump,
-which carries him about 5 m).
+the barricade 100 cm high and 60 cm thick (a vault), the hole in span 2 3.4 to 4.1 m (a running jump, which
+carries him about 5 m), and the three parkour sequences of the chapter (the fallen barricade, the collapsing
+bridge, the Guardian Wall): see section 2 and the layout file's "route".
 """
 
 import json
@@ -289,6 +290,122 @@ def deck_span(name, gap=0.0, seed=11):
                     ROUGH, (-side, 0, -0.2))     # the broken masonry
         for y, e in ((-w, edge[0]), (w, edge[-1])):
             pc.face([(xc, y, zc), (e, y, 0), (xc, y, 0)], WALL, (0, y, 0))
+    return pc
+
+
+# ---- the collapsed spans before the gates (chapter 1's second parkour sequence). Their sizes come from what the
+# hero does in the game (Docs/Stage01/Chapter01/Reports/M2_route_and_parkour.md): a sprint jump carries his feet
+# 7.0 to 7.1 m at their own level (measured), his hands catch an edge that is 1.0 to 2.45 m above his feet, from the ground he
+# climbs 2.3 m, and a wall run lasts 1.1 s (7.7 to 9.4 m).
+BREAK_A = 4.3                    # break A: the road is gone 4.3 m to both sides of the span's middle (8.6 m)
+SHELF_DEPTH, SHELF_Z = 3.5, -2.2  # under its far edge the fill broke off along a course: a bed he can land on
+#                                   (3.5 m deep: a jump at a jog from the last metre of road still reaches it; no
+#                                   deeper, or its top would lie above the vault's point, which is 2 m under the road)
+B_NEAR, B_FAR = 5.8, 4.4         # break B: the road ends 5.8 m before the middle, begins again 4.4 m after it
+B_RIBBON, RIBBON_W = 2.4, 1.8    # along the wall that still stands, a ribbon of road reaches 2 m further back
+SIDE_WALL = 1.0                  # the footing of a side wall that still stands: the outer metre of the deck
+
+
+def arch_z(pts, x):
+    """Height of the bridge arch's underside at x (between the piers)."""
+    for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+        if xa - 1e-9 <= x <= xb + 1e-9:
+            return za if xb - xa < 1e-9 else za + (zb - za) * (x - xa) / (xb - xa)
+    raise ValueError(f"no arch at x {x}")
+
+
+def span_part(pc, x0, x1, y0, y1, z_top=0.0, top=COBBLE, cut=None, open_y=None, rag=0.0, rng=None):
+    """A part of a 16 m span that still stands: its top at z_top between x0..x1 and y0..y1, under it the arch
+    (beyond 6.4 m from the middle: the pier, down into the fog). A side that is the bridge's own edge is dressed
+    like the whole span's; any other side is broken masonry.
+    cut: the ends that are breaks, {"-x" or "+x": the height their broken face goes down to (None: to the arch)}.
+    Such an end is drawn over open_y = (from, to) only, and its edge is ragged by up to `rag` metres: the stone
+    only ever gives way, so the break is never narrower than x0 / x1 say."""
+    pts = [(x, ARCH_SPRING + z) for x, z in kit.arch_full(ARCH_HW, ARCH_RISE)]
+    cut = cut or {}
+    xs = sorted({x0, x1} | {x for x, _ in pts if x0 + 1e-6 < x < x1 - 1e-6})
+
+    def under(x, toward):                        # the underside at x, for the stretch that lies toward +-1 of it
+        if abs(x) < ARCH_HW - 1e-6 or (abs(abs(x) - ARCH_HW) < 1e-6 and toward * x < 0):
+            return arch_z(pts, max(-ARCH_HW, min(ARCH_HW, x)))
+        return PIER_FOOT
+
+    for y, out in ((y0, -1), (y1, 1)):
+        dressed = abs(abs(y) - DECK_HW) < 1e-6
+        for xa, xb in zip(xs, xs[1:]):
+            za, zb = under(xa, 1), under(xb, -1)
+            if not dressed:
+                pc.face([(xa, y, za), (xb, y, zb), (xb, y, z_top), (xa, y, z_top)], ROUGH, (0, out, 0))
+                continue
+            band = min(-0.9, z_top)
+            if za == PIER_FOOT:
+                pc.face([(xa, y, PIER_FOOT), (xb, y, PIER_FOOT), (xb, y, ARCH_SPRING), (xa, y, ARCH_SPRING)], ROUGH, (0, out, 0))
+                za = zb = ARCH_SPRING
+            pc.face([(xa, y, za), (xb, y, zb), (xb, y, band), (xa, y, band)], WALL, (0, out, 0))
+            if z_top > band:
+                pc.face([(xa, y, band), (xb, y, band), (xb, y, z_top), (xa, y, z_top)], TRIM, (0, out, 0))
+        if dressed and z_top > -0.4:             # the string course under the parapet
+            ya, yb = (y - 0.2, y) if out < 0 else (y, y + 0.2)
+            pc.box((x0, ya, -0.75), (x1, yb, -0.45), TRIM, skip="+y" if out < 0 else "-y")
+    arc = [x for x in xs if abs(x) <= ARCH_HW + 1e-6]
+    for part in ([x for x in arc if x <= 1e-9], [x for x in arc if x >= -1e-9]):      # the vault, its point kept sharp
+        if len(part) > 1:
+            pc.surf([[(x, y0, arch_z(pts, x)) for x in part], [(x, y1, arch_z(pts, x)) for x in part]], WALL,
+                    toward=(0.0, (y0 + y1) / 2.0, ARCH_SPRING))
+    for side in (-1, 1):                         # the pier's face under the arch
+        x = side * ARCH_HW
+        if x0 < x < x1:
+            pc.face([(x, y0, PIER_FOOT), (x, y1, PIER_FOOT), (x, y1, ARCH_SPRING), (x, y0, ARCH_SPRING)], ROUGH, (-side, 0, 0))
+
+    oy0, oy1 = open_y if open_y else (y0, y1)
+    n = max(1, round((oy1 - oy0) / 1.0))
+    ys = [oy0 + (oy1 - oy0) * k / n for k in range(n + 1)]
+    lines = {}
+    for end, x, sign in (("-x", x0, 1.0), ("+x", x1, -1.0)):
+        ragged = end in cut and rag and rng
+        lines[end] = [x + sign * (rng.uniform(0.0, rag) if ragged and 0 < k < n else 0.0) for k in range(n + 1)]
+    for k in range(n):
+        pc.face([(lines["-x"][k], ys[k], z_top), (lines["+x"][k], ys[k], z_top),
+                 (lines["+x"][k + 1], ys[k + 1], z_top), (lines["-x"][k + 1], ys[k + 1], z_top)], top, (0, 0, 1))
+    for ya, yb in ((y0, oy0), (oy1, y1)):
+        if yb - ya > 1e-6:
+            pc.face([(x0, ya, z_top), (x1, ya, z_top), (x1, yb, z_top), (x0, yb, z_top)], top, (0, 0, 1))
+    for end, x, sign in (("-x", x0, 1.0), ("+x", x1, -1.0)):
+        if end not in cut:
+            continue
+        foot = cut[end] if cut[end] is not None else under(x, sign)
+        for k in range(n):
+            pc.face([(lines[end][k], ys[k], z_top), (lines[end][k + 1], ys[k + 1], z_top), (x, ys[k + 1], foot), (x, ys[k], foot)],
+                    ROUGH, (-sign, 0, -0.2))
+
+
+def deck_break_a():
+    """The span with the first great break (sequence 2: the sprint jump and the caught edge). 8.6 m of road are
+    gone. The far edge is whole and square enough for his hands; 2.2 m under it the masonry broke off along a
+    course and left a bed 3.1 m deep: whoever falls short lands there and climbs back up. On the left the
+    bridge's side wall and its arch still stand (the barbican's wall is built on them: a wall to run along)."""
+    pc = Piece("SM_FK_Deck_BreakA_1600")
+    rng = random.Random(29)
+    w = DECK_HW
+    wall = w - SIDE_WALL
+    span_part(pc, -8.0, -BREAK_A, -w, w, cut={"+x": None}, open_y=(-w, wall), rag=0.15, rng=rng)
+    span_part(pc, BREAK_A, 8.0, -w, w, cut={"-x": SHELF_Z}, open_y=(-w, wall), rag=0.15, rng=rng)
+    span_part(pc, BREAK_A - SHELF_DEPTH, BREAK_A, -w, wall, z_top=SHELF_Z, top=ROUGH, cut={"-x": None}, rag=0.2, rng=rng)
+    span_part(pc, -BREAK_A, BREAK_A, wall, w, top=TRIM)
+    return pc
+
+
+def deck_break_b():
+    """The span with the second break (sequence 2: the wall run). The road is gone for 10.2 m: too far to jump.
+    On the right the side wall and its arch still stand, with a ribbon of road along them at the far end."""
+    pc = Piece("SM_FK_Deck_BreakB_1600")
+    rng = random.Random(31)
+    w = DECK_HW
+    wall = -w + SIDE_WALL
+    span_part(pc, -8.0, -B_NEAR, -w, w, cut={"+x": None}, open_y=(wall, w), rag=0.15, rng=rng)
+    span_part(pc, B_FAR, 8.0, -w, w, cut={"-x": None}, open_y=(wall + RIBBON_W, w), rag=0.15, rng=rng)
+    span_part(pc, B_RIBBON, B_FAR, wall, wall + RIBBON_W, cut={"-x": None}, rag=0.1, rng=rng)
+    span_part(pc, -B_NEAR, B_FAR, -w, wall, top=TRIM)
     return pc
 
 
@@ -614,12 +731,13 @@ def bastion():
     return pc
 
 
-def guard_wall():
-    """13.4 m of the court's guard wall, 1 m thick; its front is y = 0. The lower 6 m are flat dressed stone with
-    nothing on them: a wall to run along (a ledge within reach of a wall run would be grabbed, so the string
-    course sits above it). Over that a row of blind arches, a coping and battlements, 9 m in all."""
-    pc = Piece("SM_FK_GuardWall_1340")
-    f, h, n = FRONT, 6.7, 8
+def guard_wall(name="SM_FK_GuardWall_1340", h=6.7, n=8):
+    """A run of guard wall (13.4 m in the court, 16 m on the bridge's last spans), 1 m thick; its front is y = 0.
+    The lower 6 m are flat dressed stone with nothing on them: a wall to run along (a ledge within reach of a wall
+    run would be grabbed, so the string course sits above it). Over that a row of blind arches, a coping and
+    battlements, 9 m in all."""
+    pc = Piece(name)
+    f = FRONT
     bay = 2 * h / n
     pc.rect(f, -h, h, 0.0, 6.0, WALL)
     pc.box((-h, -0.14, 6.0), (h, 0.0, 6.3), TRIM, skip="+y")
@@ -634,6 +752,76 @@ def guard_wall():
     pc.rect(Plane((0, 1.0, 0), (1, 0, 0), (0, -1, 0)), -h, h, 0.0, 7.7, ROUGH)
     for x, out in ((-h, -1), (h, 1)):
         pc.face([(x, 0, 0), (x, 1.0, 0), (x, 1.0, 7.7), (x, 0, 7.7)], WALL, (out, 0, 0))
+    return pc
+
+
+# The Guardian Wall (chapter 1's third parkour sequence): the cross wall of the barbican at the bridge's end. Its
+# gate is shut (the portcullis is down), so the way on is over it. Heights are the hero's: from the ground he
+# climbs up to 2.3 m at a time.
+GW_HALF, GW_THICK = 6.7, 2.4
+GW_WALK = 6.0                    # the wall walk
+GW_TIER = 3.85                   # its left end is broken down to here (2.1 m above the pier's block before it)
+GW_STEP = -4.0                   # ... left of this line
+GW_ARCH = (3.0, 2.8, 2.2)        # the gate: half width, springing, rise (its point at 5 m)
+GW_BREACH = (-1.3, 1.9, 0.15, 5.3)   # the walk is broken over the gate: from, to (at the walk), how much narrower its floor is on each side, the floor
+GW_STAIR = (5.0, 6.7, 2.0, 1.5)  # behind the right end, what is left of the stair: from, to, and the depth and height
+#                                  of one of its three steps (4.5, 3.0, 1.5 m: no drop he has to roll off). 2 m deep:
+#                                  walking off an edge he lands 1.5 m from it (measured: steps of 1.4 m he overshot)
+
+
+def guardian_wall():
+    """13.4 m of wall, 2.4 m thick, its front y = 0 (toward the bridge), its back toward the court. Left of the
+    gate the end has fallen to 3.85 m and is the second step of the climb (the first is the pier's block in front
+    of it); a step of 2.15 m leads on up to the walk at 6 m. Over the gate the walk is breached 3.2 m wide and
+    0.7 m deep (its sides steep enough to count as walls): a jump, and whoever falls in climbs out. The right half has no parapet toward the court: from
+    there he drops 6 m into it, or steps down by what is left of the stair (4.5, 3.0 and 1.5 m)."""
+    pc = Piece("SM_FK_GuardianWall")
+    rng = random.Random(37)
+    h, t = GW_HALF, GW_THICK
+    hw, zs, rise = GW_ARCH
+    b0, b1, inset, bz = GW_BREACH
+    breach = ((-1, b0, b0 + inset), (1, b1, b1 - inset))          # side, its edge at the walk, at the floor
+    for pl in (FRONT, Plane((0, t, 0), (1, 0, 0), (0, -1, 0))):
+        for x0, x1, top in ((-h, GW_STEP, GW_TIER), (GW_STEP, -hw, GW_WALK), (hw, h, GW_WALK)):
+            pc.layers(pl, x0, x1, [(0.0, 1.0, ROUGH), (1.0, top, WALL)])
+        pc.arch_top(pl, 0.0, hw, zs, rise, bz, WALL)
+        for side, edge, floor in breach:
+            a, b = sorted((side * hw, edge))
+            pc.rect(pl, a, b, bz, GW_WALK, WALL)
+            pc.face([pl(edge, bz), pl(floor, bz), pl(edge, GW_WALK)], WALL, pl.out)
+    pc.soffit(FRONT, 0.0, hw, zs, rise, 0.0, t, TRIM)
+    for side in (-1, 1):
+        x = side * hw
+        pc.face([(x, 0, 0), (x, t, 0), (x, t, zs), (x, 0, zs)], TRIM, (-side, 0, 0))
+        top = GW_TIER if side < 0 else GW_WALK
+        pc.face([(side * h, 0, 0), (side * h, t, 0), (side * h, t, top), (side * h, 0, top)], WALL, (side, 0, 0))
+    pc.face([(-h, 0, GW_TIER), (GW_STEP, 0, GW_TIER), (GW_STEP, t, GW_TIER), (-h, t, GW_TIER)], ROUGH, (0, 0, 1))
+    pc.face([(GW_STEP, 0, GW_TIER), (GW_STEP, t, GW_TIER), (GW_STEP, t, GW_WALK), (GW_STEP, 0, GW_WALK)], ROUGH, (-1, 0, 0))
+    for x0, x1 in ((GW_STEP, b0), (b1, h)):
+        pc.face([(x0, 0, GW_WALK), (x1, 0, GW_WALK), (x1, t, GW_WALK), (x0, t, GW_WALK)], SLATE, (0, 0, 1))
+    pc.face([(b0 + inset, 0, bz), (b1 - inset, 0, bz), (b1 - inset, t, bz), (b0 + inset, t, bz)], ROUGH, (0, 0, 1))
+    for side, edge, floor in breach:
+        pc.face([(floor, 0, bz), (edge, 0, GW_WALK), (edge, t, GW_WALK), (floor, t, bz)], ROUGH, (-side, 0, 0.2))
+
+    def battlement(x0, x1, y0, y1):              # a low wall with merlons on it
+        pc.box((x0, y0, GW_WALK), (x1, y1, GW_WALK + 0.45), TRIM, skip="-z")
+        x = x0 + 0.25
+        while x + 1.0 <= x1 - 0.2:
+            pc.box((x, y0, GW_WALK + 0.45), (x + 1.0, y1, GW_WALK + 1.0), TRIM, skip="-z")
+            x += 1.6
+    battlement(GW_STEP + 0.8, b0, 0.0, 0.4)      # toward the bridge; the first 80 cm stay open: where he climbs on
+    battlement(b1, h, 0.0, 0.4)
+    pc.box((GW_STEP, t - 0.3, GW_WALK), (b0, t, GW_WALK + 1.0), TRIM, skip="-z")       # toward the court, left half only
+    for bx, by, s in ((-6.3, 1.9, 0.28), (-6.2, 1.1, 0.2), (-5.9, 2.1, 0.16)):          # stones left on the broken end
+        pc.hull([(bx - s, by - s * 0.8, GW_TIER), (bx + s, by - s * 0.8, GW_TIER), (bx + s, by + s * 0.8, GW_TIER),
+                 (bx - s, by + s * 0.8, GW_TIER), (bx - s, by - s * 0.8, GW_TIER + s * 1.2), (bx + s, by - s * 0.8, GW_TIER + s * 1.2),
+                 (bx + s, by + s * 0.8, GW_TIER + s * 1.2), (bx - s, by + s * 0.8, GW_TIER + s * 1.2)], TRIM, 0.03, rng)
+    sx0, sx1, sd, sh = GW_STAIR
+    for k in range(3):
+        pc.box((sx0, t + sd * k, 0.0), (sx1, t + sd * (k + 1), sh * (3 - k)), ROUGH, mats={"+z": SLATE}, skip="-z -y")
+    # the right end of the walk: what is left of the turret's wall, too high to vault (1.5 m), so a run along the
+    # walk ends against it and not in the gorge
+    pc.box((h - 0.5, 0.4, GW_WALK), (h, t, GW_WALK + 1.5), TRIM, skip="-z")
     return pc
 
 
@@ -670,11 +858,15 @@ def barricade():
 
     def j():
         return rng.uniform(-0.03, 0.03)
+    # the stones touch (they overlap by 4 mm): an open joint would let the game's search for the top of the wall
+    # fall through it, and the hero would run into the wall instead of vaulting it. The joints show by the stones'
+    # faces standing a little in or out; the tops of the upper course differ by millimetres so none flickers.
     for z0, z1, joints in ((0.0, 0.5, (-2.0, -0.7, 0.75, 2.0)), (0.5, 1.0, (-2.0, -1.3, 0.1, 1.25, 2.0))):
         for x0, x1 in zip(joints, joints[1:]):
-            a, b = x0 + 0.012, x1 - 0.012
+            a, b = x0 - 0.002, x1 + 0.002
+            top = z1 - (rng.uniform(0.0, 0.006) if z1 > 0.9 else 0.0)
             pc.hull([(a, -t + j(), z0), (b, -t + j(), z0), (b, t + j(), z0), (a, t + j(), z0),
-                     (a, -t + j(), z1), (b, -t + j(), z1), (b, t + j(), z1), (a, t + j(), z1)], ROUGH)
+                     (a, -t + j(), top), (b, -t + j(), top), (b, t + j(), top), (a, t + j(), top)], ROUGH)
     return pc
 
 
@@ -824,10 +1016,12 @@ def build_kit():
         pc.name = name
         return pc
     return [
-        deck_span("SM_FK_Deck_1600"), deck_span("SM_FK_Deck_Broken_1600", GAP), pier_buttress(), parapet(), parapet_broken(),
+        deck_span("SM_FK_Deck_1600"), deck_span("SM_FK_Deck_Broken_1600", GAP), deck_break_a(), deck_break_b(),
+        pier_buttress(), parapet(), parapet_broken(),
         statue(), statue_stump(), statue_fallen(), pedestal(), cresset(), wall_torch(), banner_pole(),
         banner("SM_FK_Banner", False, 41), banner("SM_FK_Banner_Torn", True, 42),
         gatehouse(), gate_tower(), portcullis(), gate_leaf(), city_wall(), bastion(), guard_wall(),
+        guard_wall("SM_FK_GuardWall_1600", 8.0, 10), guardian_wall(),
         cliff("SM_FK_Cliff_3200", 61), cliff("SM_FK_Crag_3200", 62, crag=4.0),
         pylon("SM_FK_Pylon", False), pylon("SM_FK_Pylon_Broken", True), barricade(), stakes(),
         kit.floor_slab("SM_FK_Ground_1600", 8.0, 1.0, COBBLE, ROUGH),
@@ -975,7 +1169,10 @@ def write_sky(sky):
 
 
 # ====================================================================== 8. the layout
-BROKEN_SPAN = 4            # which of the six spans has lost its crown (0 = the first): the break is at x 70.3..73.7
+BROKEN_SPAN = 2            # which of the six spans has lost its crown (0 = the first): the hole is at x 38.3..41.7
+BREAK_A_SPAN, BREAK_B_SPAN = 4, 5      # the two great breaks: x 67.7..76.3 and x 82.2..92.4
+BARRICADE_X = 33.2
+GUARDIAN_X = 96.0          # the front of the Guardian Wall
 
 
 class Stage(kit.Layout):
@@ -1026,47 +1223,78 @@ def build_layout(sky):
     for x, y, turn, s in ((-1.2, -4.2, 20, 1.0), (-6.5, -6.4, 70, 1.3), (-9.5, 7.6, -30, 1.1)):
         put("SM_FK_Block_Fallen", x, y, 0, turn, s, "Ruin")
 
-    # ---- the bridge: six spans, x 0..96
+    # ---- the bridge: six spans, x 0..96. Span 2 has lost its crown (sequence 1), spans 4 and 5 most of their road
+    # (sequence 2); y is to the LEFT here (the layout file is written with Y to the right).
+    decks = {BROKEN_SPAN: "SM_FK_Deck_Broken_1600", BREAK_A_SPAN: "SM_FK_Deck_BreakA_1600", BREAK_B_SPAN: "SM_FK_Deck_BreakB_1600"}
     for k in range(6):
-        put("SM_FK_Deck_Broken_1600" if k == BROKEN_SPAN else "SM_FK_Deck_1600", 8 + 16 * k, 0, 0, group="Bridge")
+        put(decks.get(k, "SM_FK_Deck_1600"), 8 + 16 * k, 0, 0, group="Bridge")
     for k in range(7):
         put("SM_FK_PierButtress", 16 * k, -5.0, 0, 0, group="Bridge")
         put("SM_FK_PierButtress", 16 * k, 5.0, 0, 180, group="Bridge")
+    # Parapets: (span, run, side) -> the turn of a broken run, or None where nothing stands (side 1 = left).
+    # A broken run is whole at one end and gone beyond its middle, so nothing hangs over a break.
+    broken = {(BROKEN_SPAN, 1, 1): 0, (BROKEN_SPAN, 1, -1): 0, (BROKEN_SPAN, 2, 1): 180, (BROKEN_SPAN, 2, -1): 180,
+              (BREAK_A_SPAN, 0, -1): 0, (BREAK_A_SPAN, 1, -1): None, (BREAK_A_SPAN, 2, -1): None, (BREAK_A_SPAN, 3, -1): 180,
+              (BREAK_B_SPAN, 0, 1): None, (BREAK_B_SPAN, 1, 1): None, (BREAK_B_SPAN, 2, 1): None, (BREAK_B_SPAN, 3, 1): 180}
+    for j in range(4):                                # where a side wall of the barbican stands there is no parapet
+        broken[(BREAK_A_SPAN, j, 1)] = None
+        broken[(BREAK_B_SPAN, j, -1)] = None
     for k in range(6):
         for j in range(4):
             x = 16 * k + 1.3 + 3.35 * (j + 0.5)
-            for y in (-4.7, 4.7):
-                if k == BROKEN_SPAN and j in (1, 2):
-                    put("SM_FK_Parapet_Broken", x, y, 0, 0 if j == 1 else 180, group="Bridge")
-                else:
-                    put("SM_FK_Parapet_335", x, y, 0, group="Bridge")
+            for side in (-1, 1):
+                if (k, j, side) not in broken:
+                    put("SM_FK_Parapet_335", x, side * 4.7, 0, group="Bridge")
+                elif broken[(k, j, side)] is not None:
+                    put("SM_FK_Parapet_Broken", x, side * 4.7, 0, broken[(k, j, side)], group="Bridge")
     on_piers = {0: ("fire", "fire"), 16: ("statue", "statue"), 32: ("fire", "dead"), 48: ("stump", "statue"),
-                64: ("fire", "fire"), 80: ("statue", "stump"), 96: ("fire", "fire")}
+                64: (None, "fire"), 80: (None, None), 96: (None, None)}
     for x, kinds in on_piers.items():                 # left and right; the statues half face whoever comes
         for kind, y, turn in zip(kinds, (5.425, -5.425), (-30.0, -150.0)):
             if kind in ("fire", "dead"):
                 lay.cresset(x, y, PLINTH_TOP, lit=kind == "fire")
-            else:
+            elif kind:
                 put("SM_FK_Statue" if kind == "statue" else "SM_FK_Statue_Stump", x, y, PLINTH_TOP, turn, 1.0, "Statues")
-    put("SM_FK_Statue_Fallen", 45.0, 2.4, 0, 65, 1.0, "Statues")             # the top of the statue at x 48
-    put("SM_FK_Rubble_Pile", 46.8, 3.5, 0, 10, 0.45, "Ruin")
-    put("SM_FK_Statue_Fallen", 83.5, -2.9, 0, -140, 1.0, "Statues")          # and of the one at x 80
-    for x, y, turn, s in ((43.6, 3.6, 15, 0.8), (47.5, 1.2, 60, 0.6), (82.0, -3.8, 40, 0.7), (85.2, -1.9, -20, 0.5),
-                          (67.5, 1.5, 30, 0.7), (76.2, -2.2, 75, 0.9), (68.9, -3.0, 5, 0.5)):
+    put("SM_FK_Statue_Fallen", 45.6, 2.9, 0, 65, 1.0, "Statues")             # the top of the statue at x 48
+    put("SM_FK_Rubble_Pile", 46.8, 3.6, 0, 10, 0.45, "Ruin")
+    for x, y, turn, s in ((43.6, 3.7, 15, 0.8), (47.8, 2.4, 60, 0.6), (65.2, -3.5, 30, 0.7), (78.9, 3.2, 75, 0.8),
+                          (63.4, 3.4, 5, 0.5), (94.3, -1.2, 20, 0.6)):
         put("SM_FK_Block_Fallen", x, y, 0, turn, s, "Ruin")
-    banners = ((8, "whole", "whole"), (24, "whole", "torn"), (40, "torn", None), (56, "whole", "whole"), (88, "torn", "whole"))
+    banners = ((8, "whole", "whole"), (24, "whole", "torn"), (45.6, None, "torn"), (56, "whole", "whole"))
     for x, left, right in banners:                    # poles at the middle of the spans, the yards over the road
         for kind, side in ((left, 1), (right, -1)):
             put("SM_FK_BannerPole", x, side * 4.2, 0, 180 if side > 0 else 0, group="Banners")
             if kind:
                 put("SM_FK_Banner" if kind == "whole" else "SM_FK_Banner_Torn", x, side * 3.25, 6.5, -90, 1.0, "Banners")
 
-    # ---- the last barricade, across the road at x 36: 100 cm high, 60 cm thick (a vault)
-    for y in (-2.0, 2.0):
-        put("SM_FK_Barricade_400", 36, y, 0, 90, group="Barricade")
+    # ---- sequence 1, the fallen barricade: across the road at x 33.2, 100 cm high, 60 cm thick (a vault), and
+    # 5 m beyond it the hole where span 2 lost its crown (3.4 to 4.1 m: a running jump)
+    # one whole piece across the middle of the road (no joint where he runs), a shorter one to each side
+    put("SM_FK_Barricade_400", BARRICADE_X, 0.0, 0, 90, group="Barricade")
     for side in (-1, 1):
-        put("SM_FK_Rubble_Pile", 36.1, side * 4.25, 0, 30 * side, 0.42, "Barricade")
-        put("SM_FK_Stakes", 35.1, side * 3.3, 0, -90, 1.0, "Barricade")
+        put("SM_FK_Barricade_400", BARRICADE_X + 0.04 * side, side * 3.19, 0, 90 + 180 * (side > 0), (0.6, 1.0, 1.0), group="Barricade")
+    for side in (-1, 1):
+        put("SM_FK_Rubble_Pile", BARRICADE_X + 0.1, side * 4.25, 0, 30 * side, 0.42, "Barricade")
+        put("SM_FK_Stakes", BARRICADE_X - 0.9, side * 3.3, 0, -90, 1.0, "Barricade")
+
+    # ---- sequence 2, the collapsing bridge: the barbican's side walls still stand on what is left of spans 4
+    # (left) and 5 (right): flat dressed stone to run along. Their torches hang above his reach.
+    put("SM_FK_GuardWall_1600", 16 * BREAK_A_SPAN + 8, DECK_HW - SIDE_WALL, 0, 0, group="Barbican")
+    put("SM_FK_GuardWall_1600", 16 * BREAK_B_SPAN + 8, -(DECK_HW - SIDE_WALL), 0, 180, group="Barbican")
+    for x in (66.0, 78.0):
+        lay.torch(x, DECK_HW - SIDE_WALL, 4.9, 0)
+    for x in (82.0, 93.5):
+        lay.torch(x, -(DECK_HW - SIDE_WALL), 4.9, 180)
+
+    # ---- sequence 3, the Guardian Wall: the barbican's cross wall at the bridge's end, its gate shut. The way on is
+    # over it: the pier's block on the left (1.75 m), the wall's broken end (3.85 m), the walk (6 m), the breach
+    # over the gate, and down into the court on the far side.
+    put("SM_FK_GuardianWall", GUARDIAN_X, 0, 0, -90, group="Barbican")
+    put("SM_FK_Portcullis", GUARDIAN_X + GW_THICK / 2.0, 0, 0, -90, (1.0, 1.0, 0.78), "Barbican")
+    for y in (3.5, -3.5):
+        lay.torch(GUARDIAN_X, y, 3.4, -90)
+    for y in (3.3, -2.9):
+        lay.torch(GUARDIAN_X + GW_THICK, y, 3.6, 90)
 
     # ---- the court before the gates: x 96..112, 44.8 m wide
     put("SM_FK_Bastion", 104, 0, 0, group="Court")
@@ -1141,12 +1369,106 @@ def build_layout(sky):
     return lay
 
 
+def checkpoints():
+    """Where the chapter remembers him (Unreal centimetres). A fall puts him back at the last one he passed; the
+    game saves it. box: the half size of the space that counts as passing it."""
+    def cp(name, title, x, y, box, yaw=0.0):
+        return {"id": name, "title": title, "order": len(out) + 1, "location": [x * 100.0, -y * 100.0, 100.0], "yaw": yaw,
+                "box": [box[0] * 100.0, box[1] * 100.0, 300.0]}
+    out = []
+    out.append(cp("BridgeStart", "The bridge of Vareth", 1.5, 0.0, (0.6, 4.4)))
+    out.append(cp("BeforeBreak", "Before the collapsed spans", 62.0, 0.0, (0.6, 4.4)))
+    out.append(cp("Barbican", "Between the breaks", 79.0, 0.0, (0.6, 4.4)))
+    out.append(cp("Court", "The court of the guardians", 103.6, 0.0, (0.6, 22.0)))
+    out.append(cp("Gate", "The gates of Vareth", 110.2, 0.0, (0.6, 6.0)))
+    return out
+
+
+def pilot_route():
+    """The test pilot's way through the chapter (vb.Debug.AutoRun 17): points he runs to, one after the other,
+    and what he does on arriving ("Jump": the jump key one frame later, with the stick already toward the next
+    point). variants: which runs use a point: A the main way (sprint jump and caught edge, wall run on the right,
+    wall jump, the drop into the court), B the advanced way (wall run on the left over the first break, the right
+    wall run to its end), C the forgiving way (a fall at each break, the jump that falls short onto the bed and
+    the climb back, through the breach on foot, the stair down into the court).
+    He presses jump by himself where something he can climb has stopped him, and pulls himself up when he hangs.
+    Written in Blender's terms here (y to the left), stored in Unreal's."""
+    out = []
+
+    def pt(variants, x, y, z=0.0, action="", gait="Sprint", radius=0.6, wait=0.0, strip="", every=2, count=16, note=""):
+        out.append({"order": len(out) + 1, "variants": variants, "location": [round(x * 100.0, 1), round(-y * 100.0, 1), round(z * 100.0 + 100.0, 1)],
+                    "action": action, "gait": gait, "radius_cm": radius * 100.0, "wait_s": wait, "strip": strip,
+                    "strip_every": every, "strip_count": count, "note": note})
+    near_a = 16 * BREAK_A_SPAN + 8 - BREAK_A          # 67.7: where the road ends at break A
+    far_a = 16 * BREAK_A_SPAN + 8 + BREAK_A           # 76.3: where it begins again
+    near_b = 16 * BREAK_B_SPAN + 8 - B_NEAR           # 82.2
+    wall = DECK_HW - SIDE_WALL                        # 4.0: the face of a side wall
+    gx = GUARDIAN_X + 1.2                             # the middle of the Guardian Wall's thickness
+    pt("ABC", 1.5, 0.0, gait="Jog", note="onto the bridge: checkpoint 1")
+    pt("ABC", BARRICADE_X - 2.2, 0.0, strip="Seq1", every=3, count=28, note="sequence 1 begins: the barricade is 2 m ahead (he vaults it by running into it)")
+    pt("ABC", 37.6, 0.0, action="Jump", note="the hole: a running jump")
+    pt("ABC", 47.0, 0.0, note="sequence 1 is behind him")
+    pt("ABC", 62.0, 0.0, note="checkpoint 2, before the collapsed spans")
+
+    def wall_run_b(v, tag):
+        pt(v, near_b - 0.4, -(wall - 0.8), action="Jump", strip=tag, every=2, count=30, note="break B: jump at the wall on the right, run along it")
+        pt(v, near_b + 5.9, -(wall - 0.45), action="Jump", radius=0.3, note="the wall jump")
+        pt(v, 94.0, 2.6, note="landed before the Guardian Wall")
+    # A: the main way
+    pt("A", near_a - 3.2, 0.0, strip="Seq2Jump", every=3, count=30, note="sequence 2 begins")
+    # from the last 40 cm of road his hands reach the far edge so high that he swings straight up onto it (measured:
+    # 0.98 s in the air, up in 0.38 s); from a metre before the edge he catches it hanging, the case run here
+    pt("A", near_a - 1.05, 0.0, action="Jump", radius=0.2, note="break A: the sprint jump, a metre before the edge; his hands catch the far edge and he hangs")
+    pt("A", far_a + 1.0, 0.0, note="pulled up onto the far side")
+    pt("A", far_a + 3.0, -2.2, note="toward the wall on the right")
+    wall_run_b("A", "Seq2WallRight")
+    # B: the advanced way
+    pt("B", near_a - 3.2, 2.6, strip="Seq2WallLeft", every=2, count=30, note="sequence 2, advanced: toward the wall on the left")
+    pt("B", near_a - 0.45, wall - 0.8, action="Jump", note="break A: jump at the left wall, run along it across the break")
+    pt("B", far_a + 0.6, wall - 0.45, note="along the left wall to the far side (the stick stays toward the wall)")
+    pt("B", far_a + 2.7, -1.6, note="on the far side, across to the right")
+    pt("B", near_b - 0.4, -(wall - 0.8), action="Jump", strip="Seq2WallRightB", every=2, count=30, note="break B: the wall run to its end, no wall jump")
+    pt("B", 93.6, -3.1, note="the ribbon of road along the wall")
+    pt("B", 94.4, 1.0, note="across to the left, before the Guardian Wall")
+    # C: the forgiving way: two falls, the bed under break A, the stair down
+    pt("C", near_a + 2.0, 0.0, z=-6.0, action="Fall", gait="Jog", note="he runs over the edge of break A: the fall, the fade, the checkpoint")
+    pt("C", near_a - 0.35, 0.0, action="Jump", gait="Jog", radius=0.2, strip="Seq2Short", every=4, count=30,
+       note="a jump at a jog: it falls short, onto the bed 2.2 m under the far edge")
+    pt("C", far_a - 0.7, 0.0, z=SHELF_Z, action="Jump", gait="Jog", radius=0.3, note="on the bed; the jump key at the broken face: he climbs back onto the road (2.2 m)")
+    pt("C", far_a + 1.0, 0.0, gait="Jog", note="back on the road")
+    pt("C", near_b + 2.5, -1.0, z=-6.0, action="Fall", gait="Jog", note="he runs into break B without the wall: the fall, the fade, checkpoint 3")
+    pt("C", near_b - 2.4, -2.6, note="break B, the second try")
+    wall_run_b("C", "Seq2WallRightC")
+    # sequence 3, all three ways: the jump key each time he reaches the next step
+    pt("ABC", 95.3, 2.6, strip="Seq3Climb", every=4, count=36, note="sequence 3 begins: toward the pier's block")
+    pt("ABC", 95.3, 3.45, action="Jump", gait="Jog", radius=0.3, note="the jump key before the block: he climbs onto it (1.75 m)")
+    pt("ABC", 95.3, 4.9, z=1.75, action="Jump", gait="Jog", note="on the block; the jump key toward the wall's broken end (3.85 m)")
+    pt("ABC", gx, 4.85, z=GW_TIER, action="Jump", gait="Jog", radius=0.3, note="on the broken end; the jump key toward the step up to the wall walk (6 m)")
+    pt("ABC", gx, 3.3, z=GW_WALK, gait="Jog", strip="Seq3Walk", every=3, count=30, note="on the wall walk")
+    pt("AB", gx, -GW_BREACH[0] + 0.35, z=GW_WALK, action="Jump", gait="Jog", note="the breach over the gate: a jump")
+    pt("C", gx, 0.6, z=GW_BREACH[3], gait="Jog", note="no jump: he steps down into the breach (70 cm)")
+    pt("C", gx, -(GW_BREACH[1] - 0.75), z=GW_BREACH[3], action="Jump", gait="Jog", radius=0.3, note="the jump key at its far side: he climbs out")
+    pt("ABC", gx + 0.05, -3.3, z=GW_WALK, gait="Jog", strip="Seq3Descent", every=4, count=30, note="across the breach")
+    pt("AB", GUARDIAN_X + 5.6, -3.4, gait="Jog", note="the drop into the court (6 m): he rolls it off")
+    sd = GW_STAIR[2]
+    pt("C", gx, -5.6, z=GW_WALK, gait="Jog", radius=0.3, note="the stair at the right end of the walk")
+    for k in range(3):
+        pt("C", GUARDIAN_X + GW_THICK + sd * (k + 0.5), -5.6, z=GW_STAIR[3] * (2 - k) + GW_STAIR[3], gait="Walk", radius=0.3,
+           note="down the stair: the step at %.1f m" % (GW_STAIR[3] * (3 - k)))
+    pt("C", GUARDIAN_X + GW_THICK + sd * 3 + 0.9, -5.6, gait="Walk", radius=0.3, note="off the last step into the court")
+    pt("ABC", 108.0, 0.0, note="across the court")
+    pt("ABC", 110.3, 0.0, note="the gate: the last checkpoint")
+    pt("ABC", 124.0, 0.0, gait="Jog", action="End", note="through the gate passage: the goal")
+    return out
+
+
 def write_layout(lay, meshes, sky):
     data = {
         "stage": "Stage 01 - The Fallen Kingdom, chapter 1 \"The Return\": the bridge and the main gates of Vareth",
         "coordinates": "Unreal: centimetres, X forward (toward the gates), Y right, Z up, yaw in degrees; pitch and roll are 0",
-        "footprint": "road X -4800..0; bridge X 0..9600, 10 m wide, the road is Z 0; court X 9600..11200; "
-                     "gate passage X 11200..12400; first street to X 17000",
+        "footprint": "road X -4800..0; bridge X 0..9600, 10 m wide, the road is Z 0 (hole X 3830..4170, break A X 6770..7630, "
+                     "break B X 8220..9240); the Guardian Wall X 9600..9840; court to X 11200; gate passage X 11200..12400; "
+                     "first street to X 17000",
         "uv": {"metres_per_uv_unit": kit.UV_M, "note": "box-projected in piece axes; banner, rain and sky have their own UVs"},
         "materials": MATERIAL_GUIDE,
         "special_slots": {"FK_Rain": "the rain material", "FK_Sky": "the sky material"},
@@ -1163,14 +1485,28 @@ def write_layout(lay, meshes, sky):
         "puddles": "Art/Environment/FallenKingdom/T_FK_Puddles.png",
         "sky": sky,
         "kill_z_cm": -3000.0,
+        "chapter": {"stage": "Stage01", "chapter": "Chapter01", "title": "The Return", "objective": "Reach the Gates of Vareth",
+                    "fall_z_cm": -700.0,
+                    "note": "below fall_z_cm he has fallen from the bridge: the picture fades and he is back at the last checkpoint"},
+        "checkpoints": checkpoints(),
+        "pilot": pilot_route(),
         "route": [
             {"step": 1, "move": "start", "at": [-800, 0, 0], "note": "walk to the bridge between its two head towers"},
-            {"step": 2, "move": "run, sprint", "from": [0, 0, 0], "to": [3500, 0, 0], "note": "the open bridge: camera, sprint"},
-            {"step": 3, "move": "vault", "at": [3600, 0, 0],
+            {"step": 2, "move": "run, sprint", "from": [0, 0, 0], "to": [3200, 0, 0], "note": "the open bridge: camera, sprint"},
+            {"step": 3, "move": "sequence 1, the fallen barricade: vault", "at": [BARRICADE_X * 100, 0, 0],
              "size": "barricade 100 cm high, 60 cm thick, across the road from Y -400 to 400; stakes left and right of the middle lane"},
-            {"step": 4, "move": "jump", "from": [7030, 0, 0], "to": [7370, 0, 0],
-             "size": "the break: 340 to 410 cm across the whole road; a fall returns him to the bridge"},
-            {"step": 5, "move": "walk", "at": [10400, 0, 0], "note": "the court before the gates, the two guardians"},
+            {"step": 3.5, "move": "sequence 1: jump", "from": [3830, 0, 0], "to": [4170, 0, 0],
+             "size": "the hole where span 2 lost its crown: 340 to 410 cm across the whole road"},
+            {"step": 4, "move": "sequence 2, the collapsing bridge: sprint jump, caught edge, climb up", "from": [6770, 0, 0], "to": [7630, 0, 0],
+             "size": "break A: 860 to 890 cm; the far edge is caught by the hands; 220 cm under it a bed 310 cm deep for "
+                     "whoever falls short; on the left the side wall still stands (the advanced way: a wall run across)"},
+            {"step": 4.5, "move": "sequence 2: wall run on the right, wall jump", "from": [8220, 400, 0], "to": [9240, 400, 0],
+             "size": "break B: 1020 cm, too far to jump; the right side wall stands, a ribbon of road 180 cm wide along it "
+                     "from X 9040; the wall jump lands on the far side's road from X 9240"},
+            {"step": 5, "move": "sequence 3, the Guardian Wall: climb, wall walk, jump the breach, drop into the court",
+             "from": [9530, -490, 0], "to": [10300, 320, 0],
+             "size": "steps of 175, 210 and 215 cm up to the walk at 600 cm; the breach 320 cm wide and 70 cm deep; "
+                     "the drop into the court 600 cm (a rolled landing), or by the stair turret's stump 280 and 140 cm"},
             {"step": 5.5, "move": "wall run (not needed to go on)", "from": [9900, 2140, 0], "to": [11200, 2140, 0],
              "size": "the guard wall on the court's right side: 13.4 m long, flat for its lower 6 m"},
             {"step": 6, "move": "goal", "at": [12400, 0, 0], "note": "through the gate passage, under the stuck portcullis"},
@@ -1182,12 +1518,20 @@ def write_layout(lay, meshes, sky):
              "note": "on the bridge: banners, statues, the gatehouse"},
             {"name": "3_Statue", "location": [1250, -120, 190], "look_at": [1600, 540, 330], "fov": 70,
              "note": "a hooded statue on its pier"},
-            {"name": "4_Barricade", "location": [2950, 230, 210], "look_at": [3650, 0, 60], "fov": 75,
-             "note": "the last barricade"},
-            {"name": "5_Break", "location": [6480, -230, 240], "look_at": [7400, 60, -120], "fov": 80,
-             "note": "the break in the bridge between its fires"},
-            {"name": "6_Court", "location": [9750, -330, 190], "look_at": [11300, 0, 1150], "fov": 85,
+            {"name": "4_Barricade", "location": [2700, 230, 210], "look_at": [3650, 0, 20], "fov": 75,
+             "note": "sequence 1: the last barricade and the hole behind it"},
+            {"name": "5_BreakA", "location": [6350, 250, 260], "look_at": [7700, -60, -80], "fov": 80,
+             "note": "sequence 2: the first break, the left side wall, the bed under the far edge"},
+            {"name": "5b_BreakB", "location": [7950, -330, 250], "look_at": [9300, 300, 120], "fov": 80,
+             "note": "sequence 2: the second break and the wall to run along"},
+            {"name": "5c_GuardianWall", "location": [9330, 60, 190], "look_at": [9700, -330, 420], "fov": 85,
+             "note": "sequence 3: the Guardian Wall from the bridge: the shut gate, the climb on the left"},
+            {"name": "5d_WallWalk", "location": [9720, -560, 800], "look_at": [9720, 400, 560], "fov": 80,
+             "note": "sequence 3: the wall walk and the breach over the gate"},
+            {"name": "6_Court", "location": [10420, -330, 190], "look_at": [11300, 0, 1150], "fov": 85,
              "note": "the court, the guardians, the doorway"},
+            {"name": "6b_Descent", "location": [10650, 620, 210], "look_at": [9840, 330, 330], "fov": 75,
+             "note": "sequence 3 from the court: the wall's back, the drop, the stair turret's stump"},
             {"name": "7_Doorway", "location": [10700, 120, 180], "look_at": [11700, 0, 520], "fov": 80,
              "note": "the doorway: portcullis, leaves, torches"},
             {"name": "8_Street", "location": [12550, -60, 180], "look_at": [17000, 0, 700], "fov": 80,
@@ -1198,6 +1542,8 @@ def write_layout(lay, meshes, sky):
              "note": "the guard wall on the court's right side, a wall to run along"},
             {"name": "A_Side", "location": [1500, 7500, 2600], "look_at": [9500, 0, 300], "fov": 60,
              "note": "from the air beside the bridge: the arches, the wall, the city (not a place the player reaches)"},
+            {"name": "B_Breaks", "location": [7900, -2600, 1500], "look_at": [8300, 0, -100], "fov": 60,
+             "note": "from the air on the left: both breaks, the two side walls, the Guardian Wall (not a place the player reaches)"},
         ],
         "preview_cameras": {name: {"location": [round(c[0][0] * 100), round(-c[0][1] * 100), round(c[0][2] * 100)],
                                    "look_at": [round(c[1][0] * 100), round(-c[1][1] * 100), round(c[1][2] * 100)],

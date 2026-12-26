@@ -1,0 +1,500 @@
+# VAULTBORN — CINEMATIC RAIN AND WEATHER OVERHAUL
+
+Act as a senior Unreal Engine 5 technical artist, Niagara VFX
+specialist and rendering engineer.
+
+Improve the existing rain system in Vaultborn to achieve
+photorealistic, cinematic dark fantasy rainfall suitable
+for a high-quality third-person action game.
+
+PROJECT:
+D:/work/prince-of-persia/
+
+MAP:
+L_FallenKingdom
+
+IMPORTANT:
+Preserve all existing gameplay, movement, parkour, combat,
+character systems and ongoing Chapter 01 development.
+
+Do not restart the project or replace the existing map.
+
+==================================================
+1. INVESTIGATE THE EXISTING IMPLEMENTATION
+==================================================
+
+Read and understand:
+
+- Source/Vaultborn/World/VBWeather.h
+- Source/Vaultborn/World/VBWeather.cpp
+- Tools/Unreal/build_fallen_kingdom.py
+- Tools/Blender/build_fallen_kingdom_kit.py
+- Docs/Source/Brief_Stage01_Chapter01.txt
+- Docs/Stage01/Chapter01/PROGRESS.md
+
+Inspect the existing M_FK_Rain material, RainShell,
+lighting, fog, wet surfaces and weather configuration.
+
+Review the existing gameplay screenshots inside:
+
+Docs/Stage01/Chapter01/Before/Full/
+
+Current visual problems:
+
+- Rain looks like a transparent curtain.
+- Excessively thick and bright rain streaks.
+- Rain obscures the character and architecture.
+- Uniform rainfall across the entire screen.
+- Insufficient environmental interaction.
+- Weak sense of depth.
+- Artificial appearance during camera movement.
+
+Identify the root causes and implement the improvements.
+
+==================================================
+2. REALISTIC NIAGARA RAIN SYSTEM
+==================================================
+
+Replace the dominant camera-attached rain shell with
+a world-space Niagara rainfall system.
+
+Use the existing weather actor to control it.
+
+Implement three rainfall distance layers.
+
+NEAR RAIN — approximately 0–5 meters:
+
+- Sparse, thin, fast-moving droplets.
+- Very subtle transparency.
+- Fade particles extremely close to the camera.
+- Avoid large distracting white streaks.
+- Preserve character visibility.
+
+MID-DISTANCE RAIN — approximately 5–30 meters:
+
+- The primary visible rainfall.
+- Natural variation in droplet length and velocity.
+- Wind-influenced direction.
+- Realistic lighting response.
+- Subtle variations in density.
+
+DISTANT RAIN — approximately 30–100 meters:
+
+- Low-cost atmospheric rainfall.
+- Subtle rain haze integrated with existing fog.
+- Distance-based fading.
+- Preserve the castle silhouette and architectural depth.
+
+Treat these distances as initial tuning values.
+
+Use camera-following spawn volumes with world-space
+particle simulation so existing droplets remain independent
+of camera rotation and movement.
+
+Keep the existing rain shell disabled by default once
+the replacement is verified. It may remain as a low-end
+fallback if necessary.
+
+Never render both systems at full intensity.
+
+==================================================
+3. RAIN APPEARANCE
+==================================================
+
+Create physically believable raindrops.
+
+- Thin, tapered streaks.
+- Natural motion direction.
+- Variable length based on velocity and exposure.
+- Realistic falling speeds.
+- Subtle turbulence.
+- Soft particle intersections.
+- Low brightness in unlit areas.
+- Stronger visibility around torches and moonlight.
+- Appropriate reaction to lightning flashes.
+
+Rain should inherit the atmosphere of its surroundings.
+
+Avoid:
+
+- Glowing white lines.
+- Identical repeated streaks.
+- Snow-like particles.
+- Excessive motion blur.
+- Screen-space rain overlays.
+- Rain that rotates with the camera.
+- Rain that looks painted onto the screen.
+
+Initially reduce the perceived foreground rain density
+by approximately 60–75% compared with the current screenshots.
+
+Maintain the feeling of a heavy storm through environmental
+interaction, sound, wind and atmospheric depth.
+
+==================================================
+4. DYNAMIC WIND AND STORM BEHAVIOR
+==================================================
+
+Implement a shared wind and rainfall controller.
+
+Include:
+
+- Wind direction.
+- Wind speed.
+- Gradual gusts.
+- Rain intensity.
+- Storm intensity.
+- Smooth weather transitions.
+- Controlled randomness.
+
+Rain should occasionally change direction slightly
+during wind gusts.
+
+Synchronize wind behavior where supported with:
+
+- Character coat.
+- Hair.
+- Flags and banners.
+- Smoke.
+- Vegetation.
+- Water surfaces.
+- Atmospheric particles.
+
+Avoid synchronized repetitive animation.
+
+==================================================
+5. GROUND IMPACTS AND SPLASHES
+==================================================
+
+Rain must interact visibly with the environment.
+
+Implement optimized Niagara impact effects for:
+
+- Stone roads.
+- Castle walls.
+- Wooden surfaces.
+- Metal surfaces.
+- Mud.
+- Puddles.
+- Broken architecture.
+
+Include:
+
+- Small water crowns.
+- Tiny bouncing droplets.
+- Subtle impact mist.
+- Water scattering.
+- Randomized impact sizes.
+- Surface-dependent responses.
+
+Use an efficient sampled impact system.
+
+Do not perform an individual CPU collision trace
+for every raindrop.
+
+Prioritize visible surfaces near the player.
+
+Use pooling, distance culling and appropriate GPU
+simulation where supported.
+
+==================================================
+6. REALISTIC PUDDLES AND WET SURFACES
+==================================================
+
+Improve the existing wet environment materials.
+
+Implement:
+
+- Physically believable roughness variation.
+- Wetness masks.
+- Water accumulation in cracks.
+- Rain-darkened stone.
+- Partial wetness under shelter.
+- Water flowing down vertical walls.
+- Subtle reflective puddles in low areas.
+- Animated raindrop ripple normals.
+- Overlapping circular ripples.
+
+Prevent every surface from looking like polished glass.
+
+Preserve detailed stone textures and surface imperfections.
+
+Puddles should reflect nearby architecture, torches,
+the sky and character where supported by the renderer.
+
+==================================================
+7. CHARACTER AND WATER INTERACTION
+==================================================
+
+Make Kael react visually to rainfall.
+
+Implement where supported by the existing character assets:
+
+- Gradually darker wet clothing.
+- Realistic wet leather.
+- Subtle moisture on exposed skin.
+- Wet hair material response.
+- Water droplets on armor and weapons.
+- Water dripping from coat edges.
+- Subtle water spray during fast movement.
+
+Connect water effects to actual animation foot contacts.
+
+Walking through puddles:
+- Small ripples and subtle splashes.
+
+Running:
+- Directional water displacement.
+
+Sprinting:
+- Stronger backward water spray.
+
+Jump landing:
+- Larger impact splash based on landing velocity.
+
+Sliding:
+- Continuous directional spray.
+
+Wall running:
+- Small water impacts at actual wall foot contacts.
+
+Do not change character collision, movement speed,
+parkour physics or animation timing.
+
+==================================================
+8. ROOF AND SHELTER OCCLUSION
+==================================================
+
+Prevent rain from passing through:
+
+- Roofs.
+- Bridges.
+- Covered corridors.
+- Castle interiors.
+- Archways.
+- Balconies.
+- Overhanging architecture.
+
+Replace the current camera-only roof fading behavior
+with spatially aware rain occlusion where practical.
+
+When the player stands inside a building:
+
+- No direct rain should appear indoors.
+- Outdoor rainfall must remain visible through openings.
+- Rain should remain visible beyond the doorway.
+- Transitions must remain smooth.
+- Water may drip naturally from exposed roof edges.
+
+Use an optimized solution appropriate for this map,
+such as cached height data, authored shelter volumes
+or suitable Niagara collision techniques.
+
+==================================================
+9. CINEMATIC LIGHTING AND ATMOSPHERE
+==================================================
+
+Maintain the dark fantasy visual identity.
+
+Target atmosphere:
+
+- Midnight storm.
+- Cold moonlight.
+- Warm torchlight.
+- Wet Gothic architecture.
+- Distant atmospheric mist.
+- Dramatic but readable silhouettes.
+- Occasional lightning.
+
+Improve how rainfall reacts to lighting.
+
+Torchlight should reveal nearby droplets with subtle
+warm highlights.
+
+Moonlight should create restrained silver highlights.
+
+Lightning should briefly reveal rainfall and distant
+architecture without washing out the screen.
+
+Preserve the existing lightning system and controls.
+
+Avoid excessive bloom, fog, blue grading and exposure
+changes that hide environmental details.
+
+==================================================
+10. GAMEPLAY VISIBILITY — CRITICAL
+==================================================
+
+Vaultborn is a fast-paced parkour and stylish combat game.
+
+The rain must never interfere with gameplay readability.
+
+The player must clearly recognize:
+
+- Kael's silhouette.
+- Enemies and incoming attacks.
+- Jump destinations.
+- Ledge edges.
+- Wall-running surfaces.
+- Broken bridge gaps.
+- Climbable architecture.
+- Landing locations.
+- Environmental hazards.
+
+Test visibility while:
+
+- Standing.
+- Walking.
+- Sprinting.
+- Rapidly rotating the camera.
+- Jumping.
+- Wall running.
+- Fighting.
+- Entering and leaving covered areas.
+
+Avoid camera lens droplets during normal gameplay.
+
+If cinematic lens droplets are implemented, restrict
+them to optional cinematic sequences.
+
+==================================================
+11. PERFORMANCE OPTIMIZATION
+==================================================
+
+Investigate the actual hardware and existing performance
+budget before selecting particle counts.
+
+Implement:
+
+- GPU particle simulation where appropriate.
+- Niagara scalability settings.
+- Distance-based culling.
+- Particle count limits.
+- Fixed bounds where appropriate.
+- Reduced translucent overdraw.
+- Efficient material instructions.
+- Pooled splash effects.
+- Quality presets.
+- No unnecessary per-frame CPU traces.
+
+Target a rain rendering cost of approximately 1–2 ms
+on the development hardware where achievable.
+
+Measure and report actual costs.
+
+Preserve the existing gameplay frame-rate target.
+
+Do not lower global graphics quality or internal
+resolution to hide performance regressions.
+
+==================================================
+12. DEVELOPER CONTROLS
+==================================================
+
+Preserve existing commands:
+
+vb.Weather.Rain
+vb.Weather.Lightning
+vb.Weather.Strike
+
+Add configurable controls for:
+
+vb.Weather.RainIntensity
+vb.Weather.RainDensity
+vb.Weather.RainOpacity
+vb.Weather.RainWind
+vb.Weather.RainSplash
+vb.Weather.RainQuality
+vb.Weather.Wetness
+
+Provide weather presets:
+
+0 — Clear
+1 — Light drizzle
+2 — Moderate cinematic rain
+3 — Heavy storm
+4 — Extreme supernatural storm
+
+Use a balanced cinematic storm as the Stage 01 default.
+
+Expose appropriate parameters through Unreal Editor
+properties and material instances.
+
+==================================================
+13. VALIDATION AND BEFORE/AFTER COMPARISON
+==================================================
+
+Compile the project and launch the actual game.
+
+Capture matching before-and-after screenshots at the
+same camera positions, exposure and graphics settings.
+
+Required captures:
+
+01. Opening gameplay view.
+02. Castle bridge.
+03. Broken bridge gap.
+04. Castle entrance.
+05. Character close-up.
+06. Torchlight rainfall.
+07. Moonlight rainfall.
+08. Ground splashes.
+09. Puddle reflections.
+10. Character sprinting.
+11. Wall running.
+12. Under a covered archway.
+13. Lightning flash.
+14. Heavy storm.
+15. Moderate cinematic rain.
+
+Also capture continuous gameplay footage if available.
+
+Save evidence inside:
+
+Docs/Stage01/Chapter01/After/RainOverhaul/
+
+Create a report containing:
+
+- Original implementation problems.
+- Changes implemented.
+- Files and assets modified.
+- Niagara systems created.
+- Before-and-after GPU timings.
+- CPU timings.
+- Average FPS and frame-time spikes.
+- Memory usage.
+- Remaining limitations.
+- Recommended weather settings.
+
+Verify that rebuilding the map through the existing
+generation pipeline preserves all improvements.
+
+==================================================
+14. FINAL INSTRUCTIONS
+==================================================
+
+Do not stop after creating documentation or scripts.
+
+Implement the actual working effects and integrate them
+into the playable Stage 01 map.
+
+Use Unreal Editor scripting, C++, Niagara, materials
+and existing project tools as appropriate.
+
+If a Niagara or material editing operation cannot be
+automated with the installed engine tools, explain the
+specific limitation and provide exact manual steps.
+
+Do not claim that untested features are complete.
+
+Do not modify unrelated gameplay systems.
+
+Preserve existing uncommitted work.
+
+The final visual objective is a believable midnight
+storm in a fallen Gothic kingdom, with cinematic rainfall,
+realistic environmental interaction and excellent
+gameplay visibility.
+
+The player should feel the intensity of the storm while
+being able to see every important gameplay detail.

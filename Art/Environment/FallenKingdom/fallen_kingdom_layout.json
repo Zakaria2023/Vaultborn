@@ -1,7 +1,7 @@
 {
  "stage": "Stage 01 - The Fallen Kingdom, chapter 1 \"The Return\": the bridge and the main gates of Vareth",
  "coordinates": "Unreal: centimetres, X forward (toward the gates), Y right, Z up, yaw in degrees; pitch and roll are 0",
- "footprint": "road X -4800..0; bridge X 0..9600, 10 m wide, the road is Z 0; court X 9600..11200; gate passage X 11200..12400; first street to X 17000",
+ "footprint": "road X -4800..0; bridge X 0..9600, 10 m wide, the road is Z 0 (hole X 3830..4170, break A X 6770..7630, break B X 8220..9240); the Guardian Wall X 9600..9840; court to X 11200; gate passage X 11200..12400; first street to X 17000",
  "uv": {
   "metres_per_uv_unit": 2.0,
   "note": "box-projected in piece axes; banner, rain and sky have their own UVs"
@@ -136,6 +136,54 @@
     ]
    },
    "triangles": 292,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Cobble"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Deck_BreakA_1600": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Deck_BreakA_1600.fbx",
+   "bounds_cm": {
+    "min": [
+     -800.0,
+     -520.0,
+     -4600.0
+    ],
+    "max": [
+     800.0,
+     520.0,
+     0.0
+    ]
+   },
+   "triangles": 422,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Cobble"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_Deck_BreakB_1600": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_Deck_BreakB_1600.fbx",
+   "bounds_cm": {
+    "min": [
+     -800.0,
+     -520.0,
+     -4600.0
+    ],
+    "max": [
+     800.0,
+     520.0,
+     0.0
+    ]
+   },
+   "triangles": 368,
    "slots": [
     "FK_Wall",
     "FK_Trim",
@@ -587,6 +635,53 @@
    "collision": "complex_as_simple",
    "sockets": {}
   },
+  "SM_FK_GuardWall_1600": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_GuardWall_1600.fbx",
+   "bounds_cm": {
+    "min": [
+     -800.0,
+     -114.0,
+     0.0
+    ],
+    "max": [
+     800.0,
+     14.0,
+     900.0
+    ]
+   },
+   "triangles": 710,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
+  "SM_FK_GuardianWall": {
+   "file": "Art/Environment/FallenKingdom/SM_FK_GuardianWall.fbx",
+   "bounds_cm": {
+    "min": [
+     -670.0,
+     -840.0,
+     0.0
+    ],
+    "max": [
+     670.0,
+     -0.0,
+     750.0
+    ]
+   },
+   "triangles": 318,
+   "slots": [
+    "FK_Wall",
+    "FK_Trim",
+    "FK_Rough",
+    "FK_Slate"
+   ],
+   "collision": "complex_as_simple",
+   "sockets": {}
+  },
   "SM_FK_Cliff_3200": {
    "file": "Art/Environment/FallenKingdom/SM_FK_Cliff_3200.fbx",
    "bounds_cm": {
@@ -681,14 +776,14 @@
    "file": "Art/Environment/FallenKingdom/SM_FK_Barricade_400.fbx",
    "bounds_cm": {
     "min": [
-     -198.8,
+     -200.2,
      -32.8,
      0.0
     ],
     "max": [
-     198.8,
-     32.8,
-     100.0
+     200.2,
+     32.9,
+     99.8
     ]
    },
    "triangles": 84,
@@ -1515,7 +1610,7 @@
    "group": "Bridge"
   },
   {
-   "mesh": "SM_FK_Deck_1600",
+   "mesh": "SM_FK_Deck_Broken_1600",
    "location": [
     4000,
     0.0,
@@ -1545,7 +1640,7 @@
    "group": "Bridge"
   },
   {
-   "mesh": "SM_FK_Deck_Broken_1600",
+   "mesh": "SM_FK_Deck_BreakA_1600",
    "location": [
     7200,
     0.0,
@@ -1560,7 +1655,7 @@
    "group": "Bridge"
   },
   {
-   "mesh": "SM_FK_Deck_1600",
+   "mesh": "SM_FK_Deck_BreakB_1600",
    "location": [
     8800,
     0.0,
@@ -2055,7 +2150,7 @@
    "group": "Bridge"
   },
   {
-   "mesh": "SM_FK_Parapet_335",
+   "mesh": "SM_FK_Parapet_Broken",
    "location": [
     3832.5,
     470.0,
@@ -2070,7 +2165,7 @@
    "group": "Bridge"
   },
   {
-   "mesh": "SM_FK_Parapet_335",
+   "mesh": "SM_FK_Parapet_Broken",
    "location": [
     3832.5,
     -470.0,
@@ -2085,13 +2180,13 @@
    "group": "Bridge"
   },
   {
-   "mesh": "SM_FK_Parapet_335",
+   "mesh": "SM_FK_Parapet_Broken",
    "location": [
     4167.5,
     470.0,
     0
    ],
-   "yaw": 0.0,
+   "yaw": 180.0,
    "scale": [
     1.0,
     1.0,
@@ -2100,13 +2195,13 @@
    "group": "Bridge"
   },
   {
-   "mesh": "SM_FK_Parapet_335",
+   "mesh": "SM_FK_Parapet_Broken",
    "location": [
     4167.5,
     -470.0,
     0
    ],
-   "yaw": 0.0,
+   "yaw": 180.0,
    "scale": [
     1.0,
     1.0,
@@ -2265,7 +2360,7 @@
    "group": "Bridge"
   },
   {
-   "mesh": "SM_FK_Parapet_335",
+   "mesh": "SM_FK_Parapet_Broken",
    "location": [
     6697.5,
     470.0,
@@ -2280,54 +2375,9 @@
    "group": "Bridge"
   },
   {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    6697.5,
-    -470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
    "mesh": "SM_FK_Parapet_Broken",
    "location": [
-    7032.5,
-    470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_Broken",
-   "location": [
-    7032.5,
-    -470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_Broken",
-   "location": [
-    7367.5,
+    7702.5,
     470.0,
     0
    ],
@@ -2342,161 +2392,11 @@
   {
    "mesh": "SM_FK_Parapet_Broken",
    "location": [
-    7367.5,
+    9302.5,
     -470.0,
     0
    ],
    "yaw": 180.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    7702.5,
-    470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    7702.5,
-    -470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    8297.5,
-    470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    8297.5,
-    -470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    8632.5,
-    470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    8632.5,
-    -470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    8967.5,
-    470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    8967.5,
-    -470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    9302.5,
-    470.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Bridge"
-  },
-  {
-   "mesh": "SM_FK_Parapet_335",
-   "location": [
-    9302.5,
-    -470.0,
-    0
-   ],
-   "yaw": 0.0,
    "scale": [
     1.0,
     1.0,
@@ -2673,36 +2573,6 @@
    "mesh": "SM_FK_Cresset",
    "location": [
     6400,
-    -542.5,
-    175.0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Fires"
-  },
-  {
-   "mesh": "SM_St1_Flame",
-   "location": [
-    6400,
-    -542.5,
-    385.0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.27,
-    1.27,
-    1.2
-   ],
-   "group": "Flames"
-  },
-  {
-   "mesh": "SM_FK_Cresset",
-   "location": [
-    6400,
     542.5,
     175.0
    ],
@@ -2718,96 +2588,6 @@
    "mesh": "SM_St1_Flame",
    "location": [
     6400,
-    542.5,
-    385.0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.27,
-    1.27,
-    1.2
-   ],
-   "group": "Flames"
-  },
-  {
-   "mesh": "SM_FK_Statue",
-   "location": [
-    8000,
-    -542.5,
-    175.0
-   ],
-   "yaw": 30.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Statues"
-  },
-  {
-   "mesh": "SM_FK_Statue_Stump",
-   "location": [
-    8000,
-    542.5,
-    175.0
-   ],
-   "yaw": 150.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Statues"
-  },
-  {
-   "mesh": "SM_FK_Cresset",
-   "location": [
-    9600,
-    -542.5,
-    175.0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Fires"
-  },
-  {
-   "mesh": "SM_St1_Flame",
-   "location": [
-    9600,
-    -542.5,
-    385.0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.27,
-    1.27,
-    1.2
-   ],
-   "group": "Flames"
-  },
-  {
-   "mesh": "SM_FK_Cresset",
-   "location": [
-    9600,
-    542.5,
-    175.0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Fires"
-  },
-  {
-   "mesh": "SM_St1_Flame",
-   "location": [
-    9600,
     542.5,
     385.0
    ],
@@ -2822,8 +2602,8 @@
   {
    "mesh": "SM_FK_Statue_Fallen",
    "location": [
-    4500.0,
-    -240.0,
+    4560.0,
+    -290.0,
     0
    ],
    "yaw": 295.0,
@@ -2838,7 +2618,7 @@
    "mesh": "SM_FK_Rubble_Pile",
    "location": [
     4680.0,
-    -350.0,
+    -360.0,
     0
    ],
    "yaw": 350.0,
@@ -2850,25 +2630,10 @@
    "group": "Ruin"
   },
   {
-   "mesh": "SM_FK_Statue_Fallen",
-   "location": [
-    8350.0,
-    290.0,
-    0
-   ],
-   "yaw": 140.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Statues"
-  },
-  {
    "mesh": "SM_FK_Block_Fallen",
    "location": [
     4360.0,
-    -360.0,
+    -370.0,
     0
    ],
    "yaw": 345.0,
@@ -2882,8 +2647,8 @@
   {
    "mesh": "SM_FK_Block_Fallen",
    "location": [
-    4750.0,
-    -120.0,
+    4780.0,
+    -240.0,
     0
    ],
    "yaw": 300.0,
@@ -2897,38 +2662,8 @@
   {
    "mesh": "SM_FK_Block_Fallen",
    "location": [
-    8200.0,
-    380.0,
-    0
-   ],
-   "yaw": 320.0,
-   "scale": [
-    0.7,
-    0.7,
-    0.7
-   ],
-   "group": "Ruin"
-  },
-  {
-   "mesh": "SM_FK_Block_Fallen",
-   "location": [
-    8520.0,
-    190.0,
-    0
-   ],
-   "yaw": 20.0,
-   "scale": [
-    0.5,
-    0.5,
-    0.5
-   ],
-   "group": "Ruin"
-  },
-  {
-   "mesh": "SM_FK_Block_Fallen",
-   "location": [
-    6750.0,
-    -150.0,
+    6520.0,
+    350.0,
     0
    ],
    "yaw": 330.0,
@@ -2942,23 +2677,23 @@
   {
    "mesh": "SM_FK_Block_Fallen",
    "location": [
-    7620.0,
-    220.0,
+    7890.0,
+    -320.0,
     0
    ],
    "yaw": 285.0,
    "scale": [
-    0.9,
-    0.9,
-    0.9
+    0.8,
+    0.8,
+    0.8
    ],
    "group": "Ruin"
   },
   {
    "mesh": "SM_FK_Block_Fallen",
    "location": [
-    6890.0,
-    300.0,
+    6340.0,
+    -340.0,
     0
    ],
    "yaw": 355.0,
@@ -2970,6 +2705,21 @@
    "group": "Ruin"
   },
   {
+   "mesh": "SM_FK_Block_Fallen",
+   "location": [
+    9430.0,
+    120.0,
+    0
+   ],
+   "yaw": 340.0,
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "group": "Ruin"
+  },
+  {
    "mesh": "SM_FK_BannerPole",
    "location": [
     800,
@@ -3092,11 +2842,26 @@
   {
    "mesh": "SM_FK_BannerPole",
    "location": [
-    4000,
+    4560.0,
     -420.0,
     0
    ],
    "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Banners"
+  },
+  {
+   "mesh": "SM_FK_BannerPole",
+   "location": [
+    4560.0,
+    420.0,
+    0
+   ],
+   "yaw": 0.0,
    "scale": [
     1.0,
     1.0,
@@ -3107,82 +2872,7 @@
   {
    "mesh": "SM_FK_Banner_Torn",
    "location": [
-    4000,
-    -325.0,
-    650.0
-   ],
-   "yaw": 90.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Banners"
-  },
-  {
-   "mesh": "SM_FK_BannerPole",
-   "location": [
-    4000,
-    420.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Banners"
-  },
-  {
-   "mesh": "SM_FK_BannerPole",
-   "location": [
-    5600,
-    -420.0,
-    0
-   ],
-   "yaw": 180.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Banners"
-  },
-  {
-   "mesh": "SM_FK_Banner",
-   "location": [
-    5600,
-    -325.0,
-    650.0
-   ],
-   "yaw": 90.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Banners"
-  },
-  {
-   "mesh": "SM_FK_BannerPole",
-   "location": [
-    5600,
-    420.0,
-    0
-   ],
-   "yaw": 0.0,
-   "scale": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "group": "Banners"
-  },
-  {
-   "mesh": "SM_FK_Banner",
-   "location": [
-    5600,
+    4560.0,
     325.0,
     650.0
    ],
@@ -3197,7 +2887,7 @@
   {
    "mesh": "SM_FK_BannerPole",
    "location": [
-    8800,
+    5600,
     -420.0,
     0
    ],
@@ -3210,9 +2900,9 @@
    "group": "Banners"
   },
   {
-   "mesh": "SM_FK_Banner_Torn",
+   "mesh": "SM_FK_Banner",
    "location": [
-    8800,
+    5600,
     -325.0,
     650.0
    ],
@@ -3227,7 +2917,7 @@
   {
    "mesh": "SM_FK_BannerPole",
    "location": [
-    8800,
+    5600,
     420.0,
     0
    ],
@@ -3242,7 +2932,7 @@
   {
    "mesh": "SM_FK_Banner",
    "location": [
-    8800,
+    5600,
     325.0,
     650.0
    ],
@@ -3257,8 +2947,8 @@
   {
    "mesh": "SM_FK_Barricade_400",
    "location": [
-    3600,
-    200.0,
+    3320.0,
+    0.0,
     0
    ],
    "yaw": 270.0,
@@ -3272,13 +2962,28 @@
   {
    "mesh": "SM_FK_Barricade_400",
    "location": [
-    3600,
-    -200.0,
+    3316.0,
+    319.0,
     0
    ],
    "yaw": 270.0,
    "scale": [
+    0.6,
     1.0,
+    1.0
+   ],
+   "group": "Barricade"
+  },
+  {
+   "mesh": "SM_FK_Barricade_400",
+   "location": [
+    3324.0,
+    -319.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    0.6,
     1.0,
     1.0
    ],
@@ -3287,7 +2992,7 @@
   {
    "mesh": "SM_FK_Rubble_Pile",
    "location": [
-    3610.0,
+    3330.0,
     425.0,
     0
    ],
@@ -3302,7 +3007,7 @@
   {
    "mesh": "SM_FK_Stakes",
    "location": [
-    3510.0,
+    3230.0,
     330.0,
     0
    ],
@@ -3317,7 +3022,7 @@
   {
    "mesh": "SM_FK_Rubble_Pile",
    "location": [
-    3610.0,
+    3330.0,
     -425.0,
     0
    ],
@@ -3332,7 +3037,7 @@
   {
    "mesh": "SM_FK_Stakes",
    "location": [
-    3510.0,
+    3230.0,
     -330.0,
     0
    ],
@@ -3343,6 +3048,306 @@
     1.0
    ],
    "group": "Barricade"
+  },
+  {
+   "mesh": "SM_FK_GuardWall_1600",
+   "location": [
+    7200,
+    -400.0,
+    0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Barbican"
+  },
+  {
+   "mesh": "SM_FK_GuardWall_1600",
+   "location": [
+    8800,
+    400.0,
+    0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Barbican"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    6600.0,
+    -400.0,
+    490.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    6600.0,
+    -355.0,
+    500.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    7800.0,
+    -400.0,
+    490.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    7800.0,
+    -355.0,
+    500.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    8200.0,
+    400.0,
+    490.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    8200.0,
+    355.0,
+    500.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    9350.0,
+    400.0,
+    490.0
+   ],
+   "yaw": 180.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    9350.0,
+    355.0,
+    500.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_GuardianWall",
+   "location": [
+    9600.0,
+    0.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Barbican"
+  },
+  {
+   "mesh": "SM_FK_Portcullis",
+   "location": [
+    9720.0,
+    0.0,
+    0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    0.78
+   ],
+   "group": "Barbican"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    9600.0,
+    -350.0,
+    340.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    9555.0,
+    -350.0,
+    350.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    9600.0,
+    350.0,
+    340.0
+   ],
+   "yaw": 90.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    9555.0,
+    350.0,
+    350.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    9840.0,
+    -330.0,
+    360.0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    9885.0,
+    -330.0,
+    370.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
+  },
+  {
+   "mesh": "SM_FK_WallTorch",
+   "location": [
+    9840.0,
+    290.0,
+    360.0
+   ],
+   "yaw": 270.0,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "group": "Fires"
+  },
+  {
+   "mesh": "SM_St1_Flame",
+   "location": [
+    9885.0,
+    290.0,
+    370.0
+   ],
+   "yaw": 0.0,
+   "scale": [
+    0.7874,
+    0.7874,
+    0.744
+   ],
+   "group": "Flames"
   },
   {
    "mesh": "SM_FK_Bastion",
@@ -5629,24 +5634,6 @@
    "type": "point",
    "location": [
     6400,
-    -542.5,
-    435.0
-   ],
-   "color": [
-    1.0,
-    0.56,
-    0.22
-   ],
-   "intensity_cd": 420,
-   "attenuation_radius_cm": 2400,
-   "cast_shadows": false,
-   "blender_watts": 1008.0
-  },
-  {
-   "name": "Cresset",
-   "type": "point",
-   "location": [
-    6400,
     542.5,
     435.0
    ],
@@ -5661,40 +5648,148 @@
    "blender_watts": 1008.0
   },
   {
-   "name": "Cresset",
+   "name": "Torch",
    "type": "point",
    "location": [
-    9600,
-    -542.5,
-    435.0
+    6600.0,
+    -355.0,
+    531.0
    ],
    "color": [
     1.0,
     0.56,
     0.22
    ],
-   "intensity_cd": 420,
-   "attenuation_radius_cm": 2400,
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
    "cast_shadows": false,
-   "blender_watts": 1008.0
+   "blender_watts": 576.0
   },
   {
-   "name": "Cresset",
+   "name": "Torch",
    "type": "point",
    "location": [
-    9600,
-    542.5,
-    435.0
+    7800.0,
+    -355.0,
+    531.0
    ],
    "color": [
     1.0,
     0.56,
     0.22
    ],
-   "intensity_cd": 420,
-   "attenuation_radius_cm": 2400,
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
    "cast_shadows": false,
-   "blender_watts": 1008.0
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    8200.0,
+    355.0,
+    531.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    9350.0,
+    355.0,
+    531.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    9555.0,
+    -350.0,
+    381.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    9555.0,
+    350.0,
+    381.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    9885.0,
+    -330.0,
+    401.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
+  },
+  {
+   "name": "Torch",
+   "type": "point",
+   "location": [
+    9885.0,
+    290.0,
+    401.0
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.22
+   ],
+   "intensity_cd": 240,
+   "attenuation_radius_cm": 1600,
+   "cast_shadows": false,
+   "blender_watts": 576.0
   },
   {
    "name": "Cresset",
@@ -5922,6 +6017,880 @@
   "note": "radiance as photographed (linear); the level script scales it to the night it wants"
  },
  "kill_z_cm": -3000.0,
+ "chapter": {
+  "stage": "Stage01",
+  "chapter": "Chapter01",
+  "title": "The Return",
+  "objective": "Reach the Gates of Vareth",
+  "fall_z_cm": -700.0,
+  "note": "below fall_z_cm he has fallen from the bridge: the picture fades and he is back at the last checkpoint"
+ },
+ "checkpoints": [
+  {
+   "id": "BridgeStart",
+   "title": "The bridge of Vareth",
+   "order": 1,
+   "location": [
+    150.0,
+    -0.0,
+    100.0
+   ],
+   "yaw": 0.0,
+   "box": [
+    60.0,
+    440.00000000000006,
+    300.0
+   ]
+  },
+  {
+   "id": "BeforeBreak",
+   "title": "Before the collapsed spans",
+   "order": 2,
+   "location": [
+    6200.0,
+    -0.0,
+    100.0
+   ],
+   "yaw": 0.0,
+   "box": [
+    60.0,
+    440.00000000000006,
+    300.0
+   ]
+  },
+  {
+   "id": "Barbican",
+   "title": "Between the breaks",
+   "order": 3,
+   "location": [
+    7900.0,
+    -0.0,
+    100.0
+   ],
+   "yaw": 0.0,
+   "box": [
+    60.0,
+    440.00000000000006,
+    300.0
+   ]
+  },
+  {
+   "id": "Court",
+   "title": "The court of the guardians",
+   "order": 4,
+   "location": [
+    10360.0,
+    -0.0,
+    100.0
+   ],
+   "yaw": 0.0,
+   "box": [
+    60.0,
+    2200.0,
+    300.0
+   ]
+  },
+  {
+   "id": "Gate",
+   "title": "The gates of Vareth",
+   "order": 5,
+   "location": [
+    11020.0,
+    -0.0,
+    100.0
+   ],
+   "yaw": 0.0,
+   "box": [
+    60.0,
+    600.0,
+    300.0
+   ]
+  }
+ ],
+ "pilot": [
+  {
+   "order": 1,
+   "variants": "ABC",
+   "location": [
+    150.0,
+    -0.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "onto the bridge: checkpoint 1"
+  },
+  {
+   "order": 2,
+   "variants": "ABC",
+   "location": [
+    3100.0,
+    -0.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "Seq1",
+   "strip_every": 3,
+   "strip_count": 28,
+   "note": "sequence 1 begins: the barricade is 2 m ahead (he vaults it by running into it)"
+  },
+  {
+   "order": 3,
+   "variants": "ABC",
+   "location": [
+    3760.0,
+    -0.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the hole: a running jump"
+  },
+  {
+   "order": 4,
+   "variants": "ABC",
+   "location": [
+    4700.0,
+    -0.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "sequence 1 is behind him"
+  },
+  {
+   "order": 5,
+   "variants": "ABC",
+   "location": [
+    6200.0,
+    -0.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "checkpoint 2, before the collapsed spans"
+  },
+  {
+   "order": 6,
+   "variants": "A",
+   "location": [
+    6450.0,
+    -0.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "Seq2Jump",
+   "strip_every": 3,
+   "strip_count": 30,
+   "note": "sequence 2 begins"
+  },
+  {
+   "order": 7,
+   "variants": "A",
+   "location": [
+    6665.0,
+    -0.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Sprint",
+   "radius_cm": 20.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "break A: the sprint jump, a metre before the edge; his hands catch the far edge and he hangs"
+  },
+  {
+   "order": 8,
+   "variants": "A",
+   "location": [
+    7730.0,
+    -0.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "pulled up onto the far side"
+  },
+  {
+   "order": 9,
+   "variants": "A",
+   "location": [
+    7930.0,
+    220.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "toward the wall on the right"
+  },
+  {
+   "order": 10,
+   "variants": "A",
+   "location": [
+    8180.0,
+    320.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "Seq2WallRight",
+   "strip_every": 2,
+   "strip_count": 30,
+   "note": "break B: jump at the wall on the right, run along it"
+  },
+  {
+   "order": 11,
+   "variants": "A",
+   "location": [
+    8810.0,
+    355.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Sprint",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the wall jump"
+  },
+  {
+   "order": 12,
+   "variants": "A",
+   "location": [
+    9400.0,
+    -260.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "landed before the Guardian Wall"
+  },
+  {
+   "order": 13,
+   "variants": "B",
+   "location": [
+    6450.0,
+    -260.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "Seq2WallLeft",
+   "strip_every": 2,
+   "strip_count": 30,
+   "note": "sequence 2, advanced: toward the wall on the left"
+  },
+  {
+   "order": 14,
+   "variants": "B",
+   "location": [
+    6725.0,
+    -320.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "break A: jump at the left wall, run along it across the break"
+  },
+  {
+   "order": 15,
+   "variants": "B",
+   "location": [
+    7690.0,
+    -355.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "along the left wall to the far side (the stick stays toward the wall)"
+  },
+  {
+   "order": 16,
+   "variants": "B",
+   "location": [
+    7900.0,
+    160.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "on the far side, across to the right"
+  },
+  {
+   "order": 17,
+   "variants": "B",
+   "location": [
+    8180.0,
+    320.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "Seq2WallRightB",
+   "strip_every": 2,
+   "strip_count": 30,
+   "note": "break B: the wall run to its end, no wall jump"
+  },
+  {
+   "order": 18,
+   "variants": "B",
+   "location": [
+    9360.0,
+    310.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the ribbon of road along the wall"
+  },
+  {
+   "order": 19,
+   "variants": "B",
+   "location": [
+    9440.0,
+    -100.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "across to the left, before the Guardian Wall"
+  },
+  {
+   "order": 20,
+   "variants": "C",
+   "location": [
+    6970.0,
+    -0.0,
+    -500.0
+   ],
+   "action": "Fall",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "he runs over the edge of break A: the fall, the fade, the checkpoint"
+  },
+  {
+   "order": 21,
+   "variants": "C",
+   "location": [
+    6735.0,
+    -0.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Jog",
+   "radius_cm": 20.0,
+   "wait_s": 0.0,
+   "strip": "Seq2Short",
+   "strip_every": 4,
+   "strip_count": 30,
+   "note": "a jump at a jog: it falls short, onto the bed 2.2 m under the far edge"
+  },
+  {
+   "order": 22,
+   "variants": "C",
+   "location": [
+    7560.0,
+    -0.0,
+    -120.0
+   ],
+   "action": "Jump",
+   "gait": "Jog",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "on the bed; the jump key at the broken face: he climbs back onto the road (2.2 m)"
+  },
+  {
+   "order": 23,
+   "variants": "C",
+   "location": [
+    7730.0,
+    -0.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "back on the road"
+  },
+  {
+   "order": 24,
+   "variants": "C",
+   "location": [
+    8470.0,
+    100.0,
+    -500.0
+   ],
+   "action": "Fall",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "he runs into break B without the wall: the fall, the fade, checkpoint 3"
+  },
+  {
+   "order": 25,
+   "variants": "C",
+   "location": [
+    7980.0,
+    260.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "break B, the second try"
+  },
+  {
+   "order": 26,
+   "variants": "C",
+   "location": [
+    8180.0,
+    320.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "Seq2WallRightC",
+   "strip_every": 2,
+   "strip_count": 30,
+   "note": "break B: jump at the wall on the right, run along it"
+  },
+  {
+   "order": 27,
+   "variants": "C",
+   "location": [
+    8810.0,
+    355.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Sprint",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the wall jump"
+  },
+  {
+   "order": 28,
+   "variants": "C",
+   "location": [
+    9400.0,
+    -260.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "landed before the Guardian Wall"
+  },
+  {
+   "order": 29,
+   "variants": "ABC",
+   "location": [
+    9530.0,
+    -260.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "Seq3Climb",
+   "strip_every": 4,
+   "strip_count": 36,
+   "note": "sequence 3 begins: toward the pier's block"
+  },
+  {
+   "order": 30,
+   "variants": "ABC",
+   "location": [
+    9530.0,
+    -345.0,
+    100.0
+   ],
+   "action": "Jump",
+   "gait": "Jog",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the jump key before the block: he climbs onto it (1.75 m)"
+  },
+  {
+   "order": 31,
+   "variants": "ABC",
+   "location": [
+    9530.0,
+    -490.0,
+    275.0
+   ],
+   "action": "Jump",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "on the block; the jump key toward the wall's broken end (3.85 m)"
+  },
+  {
+   "order": 32,
+   "variants": "ABC",
+   "location": [
+    9720.0,
+    -485.0,
+    485.0
+   ],
+   "action": "Jump",
+   "gait": "Jog",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "on the broken end; the jump key toward the step up to the wall walk (6 m)"
+  },
+  {
+   "order": 33,
+   "variants": "ABC",
+   "location": [
+    9720.0,
+    -330.0,
+    700.0
+   ],
+   "action": "",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "Seq3Walk",
+   "strip_every": 3,
+   "strip_count": 30,
+   "note": "on the wall walk"
+  },
+  {
+   "order": 34,
+   "variants": "AB",
+   "location": [
+    9720.0,
+    -165.0,
+    700.0
+   ],
+   "action": "Jump",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the breach over the gate: a jump"
+  },
+  {
+   "order": 35,
+   "variants": "C",
+   "location": [
+    9720.0,
+    -60.0,
+    630.0
+   ],
+   "action": "",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "no jump: he steps down into the breach (70 cm)"
+  },
+  {
+   "order": 36,
+   "variants": "C",
+   "location": [
+    9720.0,
+    115.0,
+    630.0
+   ],
+   "action": "Jump",
+   "gait": "Jog",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the jump key at its far side: he climbs out"
+  },
+  {
+   "order": 37,
+   "variants": "ABC",
+   "location": [
+    9725.0,
+    330.0,
+    700.0
+   ],
+   "action": "",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "Seq3Descent",
+   "strip_every": 4,
+   "strip_count": 30,
+   "note": "across the breach"
+  },
+  {
+   "order": 38,
+   "variants": "AB",
+   "location": [
+    10160.0,
+    340.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the drop into the court (6 m): he rolls it off"
+  },
+  {
+   "order": 39,
+   "variants": "C",
+   "location": [
+    9720.0,
+    560.0,
+    700.0
+   ],
+   "action": "",
+   "gait": "Jog",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the stair at the right end of the walk"
+  },
+  {
+   "order": 40,
+   "variants": "C",
+   "location": [
+    9940.0,
+    560.0,
+    550.0
+   ],
+   "action": "",
+   "gait": "Walk",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "down the stair: the step at 4.5 m"
+  },
+  {
+   "order": 41,
+   "variants": "C",
+   "location": [
+    10140.0,
+    560.0,
+    400.0
+   ],
+   "action": "",
+   "gait": "Walk",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "down the stair: the step at 3.0 m"
+  },
+  {
+   "order": 42,
+   "variants": "C",
+   "location": [
+    10340.0,
+    560.0,
+    250.0
+   ],
+   "action": "",
+   "gait": "Walk",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "down the stair: the step at 1.5 m"
+  },
+  {
+   "order": 43,
+   "variants": "C",
+   "location": [
+    10530.0,
+    560.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Walk",
+   "radius_cm": 30.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "off the last step into the court"
+  },
+  {
+   "order": 44,
+   "variants": "ABC",
+   "location": [
+    10800.0,
+    -0.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "across the court"
+  },
+  {
+   "order": 45,
+   "variants": "ABC",
+   "location": [
+    11030.0,
+    -0.0,
+    100.0
+   ],
+   "action": "",
+   "gait": "Sprint",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "the gate: the last checkpoint"
+  },
+  {
+   "order": 46,
+   "variants": "ABC",
+   "location": [
+    12400.0,
+    -0.0,
+    100.0
+   ],
+   "action": "End",
+   "gait": "Jog",
+   "radius_cm": 60.0,
+   "wait_s": 0.0,
+   "strip": "",
+   "strip_every": 2,
+   "strip_count": 16,
+   "note": "through the gate passage: the goal"
+  }
+ ],
  "route": [
   {
    "step": 1,
@@ -5942,7 +6911,7 @@
     0
    ],
    "to": [
-    3500,
+    3200,
     0,
     0
    ],
@@ -5950,38 +6919,73 @@
   },
   {
    "step": 3,
-   "move": "vault",
+   "move": "sequence 1, the fallen barricade: vault",
    "at": [
-    3600,
+    3320.0000000000005,
     0,
     0
    ],
    "size": "barricade 100 cm high, 60 cm thick, across the road from Y -400 to 400; stakes left and right of the middle lane"
   },
   {
-   "step": 4,
-   "move": "jump",
+   "step": 3.5,
+   "move": "sequence 1: jump",
    "from": [
-    7030,
+    3830,
     0,
     0
    ],
    "to": [
-    7370,
+    4170,
     0,
     0
    ],
-   "size": "the break: 340 to 410 cm across the whole road; a fall returns him to the bridge"
+   "size": "the hole where span 2 lost its crown: 340 to 410 cm across the whole road"
+  },
+  {
+   "step": 4,
+   "move": "sequence 2, the collapsing bridge: sprint jump, caught edge, climb up",
+   "from": [
+    6770,
+    0,
+    0
+   ],
+   "to": [
+    7630,
+    0,
+    0
+   ],
+   "size": "break A: 860 to 890 cm; the far edge is caught by the hands; 220 cm under it a bed 310 cm deep for whoever falls short; on the left the side wall still stands (the advanced way: a wall run across)"
+  },
+  {
+   "step": 4.5,
+   "move": "sequence 2: wall run on the right, wall jump",
+   "from": [
+    8220,
+    400,
+    0
+   ],
+   "to": [
+    9240,
+    400,
+    0
+   ],
+   "size": "break B: 1020 cm, too far to jump; the right side wall stands, a ribbon of road 180 cm wide along it from X 9040; the wall jump lands on the far side's road from X 9240"
   },
   {
    "step": 5,
-   "move": "walk",
-   "at": [
-    10400,
-    0,
+   "move": "sequence 3, the Guardian Wall: climb, wall walk, jump the breach, drop into the court",
+   "from": [
+    9530,
+    -490,
     0
    ],
-   "note": "the court before the gates, the two guardians"
+   "to": [
+    10300,
+    320,
+    0
+   ],
+   "size": "steps of 175, 210 and 215 cm up to the walk at 600 cm; the breach 320 cm wide and 70 cm deep; the drop into the court 600 cm (a rolled landing), or by the stair turret's stump 280 and 140 cm"
   },
   {
    "step": 5.5,
@@ -6058,37 +7062,82 @@
   {
    "name": "4_Barricade",
    "location": [
-    2950,
+    2700,
     230,
     210
    ],
    "look_at": [
     3650,
     0,
-    60
+    20
    ],
    "fov": 75,
-   "note": "the last barricade"
+   "note": "sequence 1: the last barricade and the hole behind it"
   },
   {
-   "name": "5_Break",
+   "name": "5_BreakA",
    "location": [
-    6480,
-    -230,
-    240
+    6350,
+    250,
+    260
    ],
    "look_at": [
-    7400,
-    60,
-    -120
+    7700,
+    -60,
+    -80
    ],
    "fov": 80,
-   "note": "the break in the bridge between its fires"
+   "note": "sequence 2: the first break, the left side wall, the bed under the far edge"
+  },
+  {
+   "name": "5b_BreakB",
+   "location": [
+    7950,
+    -330,
+    250
+   ],
+   "look_at": [
+    9300,
+    300,
+    120
+   ],
+   "fov": 80,
+   "note": "sequence 2: the second break and the wall to run along"
+  },
+  {
+   "name": "5c_GuardianWall",
+   "location": [
+    9330,
+    60,
+    190
+   ],
+   "look_at": [
+    9700,
+    -330,
+    420
+   ],
+   "fov": 85,
+   "note": "sequence 3: the Guardian Wall from the bridge: the shut gate, the climb on the left"
+  },
+  {
+   "name": "5d_WallWalk",
+   "location": [
+    9720,
+    -560,
+    800
+   ],
+   "look_at": [
+    9720,
+    400,
+    560
+   ],
+   "fov": 80,
+   "note": "sequence 3: the wall walk and the breach over the gate"
   },
   {
    "name": "6_Court",
    "location": [
-    9750,
+    10420,
     -330,
     190
    ],
@@ -6099,6 +7148,21 @@
    ],
    "fov": 85,
    "note": "the court, the guardians, the doorway"
+  },
+  {
+   "name": "6b_Descent",
+   "location": [
+    10650,
+    620,
+    210
+   ],
+   "look_at": [
+    9840,
+    330,
+    330
+   ],
+   "fov": 75,
+   "note": "sequence 3 from the court: the wall's back, the drop, the stair turret's stump"
   },
   {
    "name": "7_Doorway",
@@ -6174,6 +7238,21 @@
    ],
    "fov": 60,
    "note": "from the air beside the bridge: the arches, the wall, the city (not a place the player reaches)"
+  },
+  {
+   "name": "B_Breaks",
+   "location": [
+    7900,
+    -2600,
+    1500
+   ],
+   "look_at": [
+    8300,
+    0,
+    -100
+   ],
+   "fov": 60,
+   "note": "from the air on the left: both breaks, the two side walls, the Guardian Wall (not a place the player reaches)"
   }
  ],
  "preview_cameras": {

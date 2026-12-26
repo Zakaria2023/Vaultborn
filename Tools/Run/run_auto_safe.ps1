@@ -1,4 +1,4 @@
-param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 2, [double]$MinFreeCommitGB = 1.5, [string]$Exec = "", [string]$Map = "/Game/Vaultborn/Maps/L_ParkourGym", [double]$WaitFreeGB = 0, [int]$WaitMinutes = 30, [int]$Tries = 3, [int]$ResX = 1280, [int]$ResY = 720, [switch]$Offscreen, [int]$Cores = 0, [switch]$NoPictures, [switch]$Lean, [switch]$Leanest, [string]$Pictures = "", [int]$MinPictures = 1, [int]$FixedFps = 0)
+param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 2, [double]$MinFreeCommitGB = 1.5, [string]$Exec = "", [string]$Map = "/Game/Vaultborn/Maps/L_ParkourGym", [double]$WaitFreeGB = 0, [int]$WaitMinutes = 30, [int]$Tries = 3, [int]$ResX = 1280, [int]$ResY = 720, [switch]$Offscreen, [int]$Cores = 0, [switch]$NoPictures, [switch]$Lean, [switch]$Leanest, [string]$Pictures = "", [int]$MinPictures = 1, [int]$FixedFps = 0, [string]$MoreArgs = "")
 # One game test: starts the standalone game (1280x720, or -ResX / -ResY) with the test pilot "vb.Debug.AutoRun <Mode>", waits for a
 # marker line in the log, then closes the game. The log is Saved\Logs\vb_auto<Mode>.log, the pictures are in
 # Saved\Screenshots\WindowsEditor\. Stops the game early if the PC's free memory drops below the floor.
@@ -75,6 +75,9 @@ function Invoke-GameTest {
     if ($Lean -and $Leanest) { $gameArgs = ($gameArgs -replace 'r\.Streaming\.PoolSize=500', 'r.Streaming.PoolSize=250,r.SkeletalMeshLODBias=1') + " -nosound" }
     if ($Cores -gt 0) { $gameArgs = "$gameArgs -corelimit=$Cores" }
     if ($FixedFps -gt 0) { $gameArgs = "$gameArgs -UseFixedTimeStep -FPS=$FixedFps" }
+    # -MoreArgs "<text>": more of the game's own command line, e.g. "-VBSaveSlot=VaultbornTest" (the chapter's save
+    # file goes to another slot: a test never touches the player's own) or "-VBNewGame".
+    if ($MoreArgs) { $gameArgs = "$gameArgs $MoreArgs" }
     $p = Start-Process -FilePath $exe -ArgumentList $gameArgs -PassThru
     $found = $false; $peak = 0.0; $lowest = 999.0; $guard = $false
     for ($i = 0; $i -lt $MaxSeconds; $i++) {

@@ -37,9 +37,14 @@ namespace VBLedgeDetection
 		return !World->OverlapBlockingTestByChannel(Location, FQuat::Identity, Capsule->GetCollisionObjectType(), Shape, MakeParams(Character));
 	}
 
+	int32 GLastFail = 0;
+	FString GLastFailText;
+
 	bool FindLedge(const ACharacter& Character, const FQuery& Query, FVBLedge& OutLedge, bool bDebugDraw)
 	{
 		OutLedge = FVBLedge();
+		GLastFail = 0;
+		GLastFailText.Reset();
 
 		const UWorld* World = Character.GetWorld();
 		const UCapsuleComponent* Capsule = Character.GetCapsuleComponent();
@@ -73,11 +78,14 @@ namespace VBLedgeDetection
 		}
 		if (!bWall || WallHit.bStartPenetrating || FMath::Abs(WallHit.ImpactNormal.Z) > 0.3f)
 		{
+			GLastFail = !bWall ? 1 : WallHit.bStartPenetrating ? 2 : 3;
 			return false;
 		}
 		FVector WallNormal = FVector(WallHit.ImpactNormal.X, WallHit.ImpactNormal.Y, 0.f).GetSafeNormal();
+		GLastFailText = FString::Printf(TEXT("wall %s at %s, normal %s;"), *GetNameSafe(WallHit.GetActor()), *WallHit.ImpactPoint.ToCompactString(), *WallHit.ImpactNormal.ToCompactString());
 		if (FVector::DotProduct(WallNormal, -Fwd) < 0.5f)
 		{
+			GLastFail = 4;
 			return false;   // wall at too steep an angle to us
 		}
 
@@ -88,40 +96,58 @@ namespace VBLedgeDetection
 		const FVector WallXY = FVector(WallHit.ImpactPoint.X, WallHit.ImpactPoint.Y, 0.f);
 		FHitResult TopHit;
 		bool bTop = false;
+		// An open joint between two stones can swallow a single line: where the line just inside the face finds
+		// nothing at all, it is tried again a hand's width to each side along the wall.
+		const FVector Along = FVector(-WallNormal.Y, WallNormal.X, 0.f);
 		for (const float Offset : { -20.f, 8.f, 22.f, 36.f })
 		{
-			const FVector P = WallXY + WallNormal * Offset;
-			const FVector TopStart = FVector(P.X, P.Y, TraceTopZ);
-			const FVector TopEnd = FVector(P.X, P.Y, Query.Feet.Z + Query.MinHeight - 5.f);
-			FHitResult Hit;
-			if (World->LineTraceSingleByChannel(Hit, TopStart, TopEnd, ECC_Visibility, Params)
-				&& !Hit.bStartPenetrating && Hit.ImpactNormal.Z >= 0.7f)
+			for (const float Side : { 0.f, 7.f, -7.f })
 			{
-				const float H = Hit.ImpactPoint.Z - Query.Feet.Z;
-				// Hand room: the space just above this edge, seen from our side, must be open.
-				// (This also rejects surfaces hidden inside a wall, e.g. where wall pieces stack.)
-				FHitResult HandHit;
-				const FVector HandPoint = Hit.ImpactPoint + FVector::UpVector * 12.f;
-				const FVector HandStart = HandPoint + WallNormal * (ProbeLength + 20.f);
-				const bool bHandBlocked = World->LineTraceSingleByChannel(HandHit, HandStart, HandPoint, ECC_Visibility, Params);
-				if (H >= Query.MinHeight && H <= Query.MaxHeight && !bHandBlocked)
+				const FVector P = WallXY + WallNormal * Offset + Along * Side;
+				const FVector TopStart = FVector(P.X, P.Y, TraceTopZ);
+				const FVector TopEnd = FVector(P.X, P.Y, Query.Feet.Z + Query.MinHeight - 5.f);
+				FHitResult Hit;
+				const bool bHit = World->LineTraceSingleByChannel(Hit, TopStart, TopEnd, ECC_Visibility, Params);
+				if (bHit && !Hit.bStartPenetrating && Hit.ImpactNormal.Z >= 0.7f)
 				{
-					TopHit = Hit;
-					bTop = true;
-					if (bDebugDraw)
+					const float H = Hit.ImpactPoint.Z - Query.Feet.Z;
+					// Hand room: the space just above this edge, seen from our side, must be open.
+					// (This also rejects surfaces hidden inside a wall, e.g. where wall pieces stack.)
+					FHitResult HandHit;
+					const FVector HandPoint = Hit.ImpactPoint + FVector::UpVector * 12.f;
+					const FVector HandStart = HandPoint + WallNormal * (ProbeLength + 20.f);
+					const bool bHandBlocked = World->LineTraceSingleByChannel(HandHit, HandStart, HandPoint, ECC_Visibility, Params);
+					GLastFailText += FString::Printf(TEXT(" [at %.0f: top %.0f cm, hand %s]"), Offset, H,
+						bHandBlocked ? *FString::Printf(TEXT("blocked by %s %.0f cm along"), *GetNameSafe(HandHit.GetActor()), HandHit.Distance) : TEXT("free"));
+					if (H >= Query.MinHeight && H <= Query.MaxHeight && !bHandBlocked)
 					{
-						DrawDebugLine(World, TopStart, Hit.ImpactPoint, FColor::Green, false, LifeTime);
+						TopHit = Hit;
+						bTop = true;
+						if (bDebugDraw)
+						{
+							DrawDebugLine(World, TopStart, Hit.ImpactPoint, FColor::Green, false, LifeTime);
+						}
 					}
-					break;
+					break;   // a surface was found here: the lines beside it would say the same
+				}
+				GLastFailText += FString::Printf(TEXT(" [at %.0f%+.0f: %s]"), Offset, Side, bHit ? *FString::Printf(TEXT("top slopes, normal z %.2f"), Hit.ImpactNormal.Z) : TEXT("nothing under the line"));
+				if (bDebugDraw)
+				{
+					DrawDebugLine(World, TopStart, TopEnd, FColor::Red, false, LifeTime);
+				}
+				if (bHit || Offset > 0.f)
+				{
+					break;   // only the line inside the wall is tried again, and only where it found nothing
 				}
 			}
-			if (bDebugDraw)
+			if (bTop)
 			{
-				DrawDebugLine(World, TopStart, TopEnd, FColor::Red, false, LifeTime);
+				break;
 			}
 		}
 		if (!bTop)
 		{
+			GLastFail = 5;
 			return false;
 		}
 		const float Height = TopHit.ImpactPoint.Z - Query.Feet.Z;
@@ -152,9 +178,16 @@ namespace VBLedgeDetection
 		const bool bDepth = World->LineTraceSingleByChannel(DepthHit, DepthStart, DepthEnd, ECC_Visibility, Params);
 		if (bDepth && !DepthHit.bStartPenetrating && DepthHit.ImpactPoint.Z < TopHit.ImpactPoint.Z - 40.f && DepthHit.ImpactNormal.Z > 0.7f)
 		{
-			// The top ends within MaxVaultDepth and there is floor behind: thin obstacle.
-			OutLedge.bThin = true;
-			OutLedge.LandingPoint = DepthHit.ImpactPoint - WallNormal * (Radius * 0.5f);
+			// The top ends within MaxVaultDepth and there is floor behind: thin obstacle. A second line beside the
+			// first must agree, so that a joint in a deep block is not taken for its far side.
+			FHitResult Beside;
+			const FVector Shift = FVector(-WallNormal.Y, WallNormal.X, 0.f) * 7.f;
+			const bool bBeside = World->LineTraceSingleByChannel(Beside, DepthStart + Shift, DepthEnd + Shift, ECC_Visibility, Params);
+			if (!bBeside || Beside.ImpactPoint.Z < TopHit.ImpactPoint.Z - 40.f)
+			{
+				OutLedge.bThin = true;
+				OutLedge.LandingPoint = DepthHit.ImpactPoint - WallNormal * (Radius * 0.5f);
+			}
 		}
 		if (bDebugDraw)
 		{
