@@ -12,11 +12,18 @@ The game needs about 9 GB of free memory for its full picture in this map. While
 hair as cards). The game used 4.4 GB at its peak; 2.2 GB stayed free.
 
 They show **what stands where and how it is shaped**. They do **not** show the game's real light, shadows and
-materials. A full-quality baseline is still owed and needs about 9 GB free.
+materials.
 
-Command used:
+**Added the same evening: the full-quality baseline.** Once about 11 GB were free, the same twelve views were taken
+with the game's real picture, in the configuration `PlayVaultborn.bat` uses: 1920x1080 output, drawn internally at
+67 % (1286x724) and scaled up, 30 frames a second. They are in `../Before/Full/`. Still the map before any work of
+this brief. The game used 6.9 GB at its peak; 4.5 GB stayed free; every view held 30 frames a second (33.3 ms).
+
+Commands used:
 `Tools\Run\run_auto_safe.ps1 -Mode 9 -Marker "level views done" -Map /Game/Vaultborn/Maps/L_FallenKingdom -Lean -ResX 960 -ResY 540 -Cores 6 -Pictures "VBAuto_View_*" -MinPictures 12`
-Result: PASSED, 12 pictures written.
+Result: PASSED, 12 pictures written (low-memory mode).
+`... -ResX 1920 -ResY 1080 -Exec "r.ScreenPercentage 67,t.MaxFPS 30" -Cores 6 -Pictures "VBAuto_View_*" -MinPictures 12`
+Result: PASSED, 12 pictures written (full quality).
 
 ## 2. What exists
 
@@ -86,4 +93,4 @@ Both ran with the new movement of commit `bd88809` (recordings, foot lock, leg I
 |---|---|---|---|
 | Without drawing (movement tests) | 2.0 GB | 3.1 to 4.4 GB | yes |
 | Low-memory picture, 960x540, this map | 4.4 GB | 2.2 GB | yes, just |
-| Full picture, this map | about 7.5 to 9 GB (earlier measurements) | | **no: needs about 9 GB free** |
+| Full picture, this map, 1920x1080 at 67 % | 6.9 GB (measured in the evening) | 4.5 GB | in the morning no; in the evening yes (11.8 GB were free) |

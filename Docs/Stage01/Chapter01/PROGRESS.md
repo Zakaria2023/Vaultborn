@@ -16,15 +16,16 @@ Last updated: 2026-12-26.
 
 | | |
 |---|---|
-| Current milestone | **1** done except the full-quality pictures (memory). Next: the movement correction of the brief's section 13, then milestone 2 |
-| Blocked right now | Full-quality pictures of the stage: the game needs about 9 GB of free memory, 6 to 7 GB are free |
-| What you can do | Close programs you do not need (browser tabs, extra editor windows) until about 9 GB are free. Everything else goes on without it |
+| Current milestone | **1** done. **Section 13** (turns and stops) done. Next: **milestone 2**, the route with its three parkour sequences |
+| Blocked right now | Nothing |
+| Memory | Full-quality pictures of the stage need about 7 GB for the game plus a reserve: with 11 to 12 GB free (the evening of 2026-12-26) they run. With 6 to 7 GB free they do not; then only the low-memory picture mode runs |
 
 ## Milestones
 
 | # | Milestone | State |
 |---|---|---|
-| 1 | Inspect the map, baseline pictures, movement checked in the real map | Inspected. Baseline pictures: low-memory mode only (`Before/Lean/`, 12 views); full quality **blocked** (memory). Movement: route and wall run **tested**, both passed. Report: `Reports/M1_baseline_and_audit.md` |
+| 1 | Inspect the map, baseline pictures, movement checked in the real map | **Done.** Baseline pictures: 12 views in the low-memory mode (`Before/Lean/`) and the same 12 at full quality (`Before/Full/`, 1920x1080 at 67 % internal resolution, 30 fps held). Movement: route and wall run **tested**, both passed. Report: `Reports/M1_baseline_and_audit.md` |
+| 13 | The brief's section 13: turns and stops answer faster | **Done: implemented, compiled, tested, seen in stills.** Sprint quarter turn 184 to 195 cm (target 150 to 220), sprint turn back 0.67 to 0.73 s (target 0.6 to 0.8), sprint braking 100 to 101 cm (target 80 to 120). 20 of 20 cases within their limits at 60 and at 30 steps a second; seven regression tests passed. Not judged: how it feels at full speed (that needs you at the keyboard). Report: `Reports/S13_turns_and_stops.md`, pictures: `After/S13_Responsiveness/` |
 | 2 | Playable route: collisions, traversal, checkpoints | not started |
 | 3 | Gothic architecture, bridge, skyline | not started |
 | 4 | Materials, wetness, light, rain, fog, fire | not started |
@@ -42,8 +43,8 @@ course, still about two minutes. Left and right wall runs are both to be tested,
 consecutive frames of each sequence saved. This replaces the first brief's line that advanced parkour belongs to
 Chapter 03 only.
 
-Section 13 of the brief (turns and stops answer too slowly) is treated as its own step before milestone 2, because
-the route's gaps and heights are to be sized from the measured movement.
+Section 13 of the brief (turns and stops answer too slowly) was treated as its own step before milestone 2, because
+the route's gaps and heights are to be sized from the measured movement. It is done (see the table).
 
 ## Standing facts
 

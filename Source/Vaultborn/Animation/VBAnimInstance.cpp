@@ -190,6 +190,7 @@ namespace
 	constexpr float FootGaining = 25.f;         // cm/s more than the frame before: gaining speed
 	constexpr float FootMaxPull = 18.f;         // cm: further than this no foot is pulled; the hold is let go (and counted)
 	constexpr float FootPullEase = 0.07f;       // s: a foot let go returns to the clip with this time constant (95 % in 0.2 s)
+	constexpr float StrideEase = 0.08f;         // s: a foot let go returns to its shortened reach with this time constant
 	constexpr float FootTeleport = 60.f;        // cm: a hold further away than this was left behind by a teleport
 	constexpr float GroundMost = 25.f;          // cm: a foot is raised or lowered to the ground by this much at most
 	constexpr float GroundEase = 14.f;          // 1/s
@@ -254,6 +255,31 @@ void FVBAnimInstanceProxy::LayFeet(FCompactPose& Pose)
 	const float Step = bNewFrame ? FMath::Clamp(FeetDeltaSeconds, 0.f, 0.1f) : 0.f;
 	const float Weight = FMath::SmoothStep(0.f, 1.f, FeetWeight);
 
+	// The stride's shortening. Where a turn or a stop lets him run on less far than its recording does, the capsule
+	// takes only a share of the recording's steps along one way of the world (StrideAxis); the feet must cover as
+	// much less ground, or a standing foot slides (a recorded stride of 150 cm that carries him 75 cm would slide
+	// it 75 cm). Each foot therefore carries an offset along that way, Foot.Stride:
+	//   - A foot in the air goes where its reach from the hips, played at the share, puts it: it comes down nearer.
+	//   - A foot that is held gets back exactly what the capsule's step lost, frame by frame, so it stands however
+	//     the share changes meanwhile. (Scaling its reach as well moved a foot planted far out by a quarter of a
+	//     metre when the share came in, measured 2026-12-26: the hold strained and let go.)
+	//   - From one to the other nothing jumps: what the two differ by at the change fades out with StrideEase.
+	// The hips take part: how far the clip has them from where they rest over the capsule, along that way, is played
+	// at the share too. A sprint's stop throws them 41 cm ahead of the capsule; left at full size beside a capsule
+	// that stops sooner, the body would still be seen to lunge as far as before.
+	// Everything below works on the feet and hips so moved.
+	const FVector HipAt = InMeshSpace(Pose, Pelvis).GetLocation();
+	const FVector StrideWay = FVector(StrideAxis.X, StrideAxis.Y, 0.).GetSafeNormal();   // the world's, level
+	const float Shortening = StrideWay.IsNearlyZero() ? 0.f : FMath::Clamp(1.f - StrideShare, 0.f, 1.f);
+	const float HipAlong = FVector::DotProduct(MeshToWorld.TransformVectorNoScale(HipAt), StrideWay);
+	const float HipRest = FVector::DotProduct(MeshToWorld.TransformVectorNoScale(InMeshSpaceAtRest(Bones, Pelvis)), StrideWay);
+	const FVector StrideHips = MeshToWorld.InverseTransformVectorNoScale(-Shortening * (HipAlong - HipRest) * StrideWay);   // mesh space
+	const bool bNewWay = bNewFrame && FVector::DotProduct(StrideWay, StrideWayBefore) < 0.999;
+	if (bNewFrame)
+	{
+		StrideWayBefore = StrideWay;
+	}
+
 	FVBLeg Legs[2];
 	for (int32 i = 0; i < 2; ++i)
 	{
@@ -277,9 +303,30 @@ void FVBAnimInstanceProxy::LayFeet(FCompactPose& Pose)
 
 		// Where the pose has the ball of the foot (the pull is counted from here), and where the graph alone has it
 		// (whether the foot stands is judged by that).
-		const FVector Reference = bHandingOver ? GraphBall[i] + FootRest[i] * HandOverShare : Leg.BallAt;   // mesh space
+		const FVector Clip = bHandingOver ? GraphBall[i] + FootRest[i] * HandOverShare : Leg.BallAt;   // mesh space
+		if (bNewFrame)
+		{
+			// The clip's ball of the foot from the mesh's origin, turned as the world is: a foot that stands in the
+			// recording moves in this by the recording's own step, the other way.
+			const FVector Turned = MeshToWorld.TransformVectorNoScale(Clip);
+			const FVector Goal = -Shortening * (FVector::DotProduct(Turned, StrideWay) - HipRest) * StrideWay;
+			if (Foot.bLocked && Foot.bHasClipBefore)
+			{
+				Foot.Stride -= Shortening * FVector::DotProduct(Turned - Foot.ClipBefore, StrideWay) * StrideWay;
+			}
+			else
+			{
+				const FVector Off = bNewWay ? Foot.Stride - Goal : (Foot.Stride - Foot.StrideGoal) * FMath::Exp(-Step / StrideEase);
+				Foot.Stride = Goal + Off;
+			}
+			Foot.StrideGoal = Goal;
+			Foot.ClipBefore = Turned;
+			Foot.bHasClipBefore = true;
+		}
+		const FVector StrideInMesh = MeshToWorld.InverseTransformVectorNoScale(Foot.Stride);
+		const FVector Reference = Clip + StrideInMesh;   // mesh space
 		const FVector Ball = MeshToWorld.TransformPosition(Reference);
-		const FVector Judged = bHasGraphBall ? GraphBall[i] : Leg.BallAt;
+		const FVector Judged = (bHasGraphBall ? GraphBall[i] : Leg.BallAt) + StrideInMesh;
 		const FVector JudgedInWorld = MeshToWorld.TransformPosition(Judged);
 		if (bNewFrame)
 		{
@@ -324,7 +371,7 @@ void FVBAnimInstanceProxy::LayFeet(FCompactPose& Pose)
 					Foot.Pull = FVector::ZeroVector;
 				}
 				else if (Height > FootLiftHeight || Rise > FootLiftRise || Speed > FootSwingSpeed || RecordingFootSpeed[i] > FootOwnSpeed
-					|| (Heel > FootHeelUp && bGaining && Speed > FootSwingSpeedHeelUp))
+					|| (Heel > FootHeelUp && bGaining && Speed > FootSwingSpeedHeelUp && !bRecordingFootStands[i]))
 				{
 					Foot.bLocked = false;   // the clip takes the foot off the ground; what pull is left eases out below
 				}
@@ -387,7 +434,7 @@ void FVBAnimInstanceProxy::LayFeet(FCompactPose& Pose)
 		{
 			continue;
 		}
-		const FVector Hip = Leg.ThighAt.GetLocation() + FVector(0., 0., Drop);
+		const FVector Hip = Leg.ThighAt.GetLocation() + StrideHips + FVector(0., 0., Drop);
 		const double Length = FVector::Dist(Leg.ThighAt.GetLocation(), Leg.CalfAt.GetLocation()) + FVector::Dist(Leg.CalfAt.GetLocation(), Leg.FootAt.GetLocation());
 		// As far as the clip itself stretches the leg is never too far.
 		const double Can = FMath::Max(0.985 * Length, FVector::Dist(Leg.ThighAt.GetLocation(), Leg.FootAt.GetLocation()));
@@ -409,11 +456,12 @@ void FVBAnimInstanceProxy::LayFeet(FCompactPose& Pose)
 		PelvisShift = FVector::ZeroVector;
 	}
 	PelvisFurthest = FMath::Max(PelvisFurthest, static_cast<float>(PelvisShift.Size()));
-	if (!PelvisShift.IsNearlyZero(0.01))
+	const FVector HipsMove = PelvisShift + StrideHips;   // the hold's give and the stride's shortening together
+	if (!HipsMove.IsNearlyZero(0.01))
 	{
 		const FCompactPoseBoneIndex Parent = Bones.GetParentBoneIndex(Pelvis);
 		const FQuat ParentTurn = Parent.IsValid() ? InMeshSpace(Pose, Parent).GetRotation() : FQuat::Identity;
-		Pose[Pelvis].AddToTranslation(ParentTurn.UnrotateVector(PelvisShift));
+		Pose[Pelvis].AddToTranslation(ParentTurn.UnrotateVector(HipsMove));
 	}
 
 	for (const FVBLeg& Leg : Legs)
@@ -423,9 +471,9 @@ void FVBAnimInstanceProxy::LayFeet(FCompactPose& Pose)
 			continue;
 		}
 		FTransform ThighAt = Leg.ThighAt, CalfAt = Leg.CalfAt, FootAt = Leg.FootAt;
-		ThighAt.AddToTranslation(PelvisShift);
-		CalfAt.AddToTranslation(PelvisShift);
-		FootAt.AddToTranslation(PelvisShift);
+		ThighAt.AddToTranslation(HipsMove);
+		CalfAt.AddToTranslation(HipsMove);
+		FootAt.AddToTranslation(HipsMove);
 		const bool bMoves = !Leg.Goal.Equals(FootAt.GetLocation(), 0.02);
 		const bool bTilts = !Leg.Tilt.IsIdentity(1.e-4);
 		if (!bMoves && !bTilts)
@@ -777,6 +825,27 @@ void UVBAnimInstance::HandOver(float Seconds)
 	Proxy.HandOverSeconds = Seconds;
 }
 
+bool UVBAnimInstance::GetStandingPoint(FVector& OutPoint)
+{
+	const FVBAnimInstanceProxy& Proxy = GetProxyOnGameThread<FVBAnimInstanceProxy>();
+	FVector Sum = FVector::ZeroVector;
+	int32 Held = 0;
+	for (const FVBAnimInstanceProxy::FFoot& Foot : Proxy.Feet)
+	{
+		if (Foot.bLocked)
+		{
+			Sum += Foot.LockBall;
+			++Held;
+		}
+	}
+	if (Held == 0 || Proxy.FeetWeight <= 0.f)
+	{
+		return false;
+	}
+	OutPoint = Sum / Held;
+	return true;
+}
+
 FString UVBAnimInstance::DescribeFoot(int32 Index)
 {
 	const FVBAnimInstanceProxy& Proxy = GetProxyOnGameThread<FVBAnimInstanceProxy>();
@@ -866,7 +935,9 @@ void UVBAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		for (int32 i = 0; i < 2; ++i)
 		{
 			Proxy.RecordingFootSpeed[i] = Clips ? Clips->GetRecordingFootSpeed(i) : 0.f;
+			Proxy.bRecordingFootStands[i] = Clips && Clips->GetRecordingFootStands(i);
 		}
+		Proxy.StrideShare = Clips ? Clips->GetStrideWarp(Proxy.StrideAxis) : 1.f;
 
 		// The ground under each foot against the ground under his middle: nought on a level floor, so nothing
 		// changes there; on a slope or a step the legs reach for it.

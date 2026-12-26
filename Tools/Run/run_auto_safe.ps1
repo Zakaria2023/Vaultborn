@@ -1,4 +1,4 @@
-param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 2, [double]$MinFreeCommitGB = 1.5, [string]$Exec = "", [string]$Map = "/Game/Vaultborn/Maps/L_ParkourGym", [double]$WaitFreeGB = 0, [int]$WaitMinutes = 30, [int]$Tries = 3, [int]$ResX = 1280, [int]$ResY = 720, [switch]$Offscreen, [int]$Cores = 0, [switch]$NoPictures, [switch]$Lean, [string]$Pictures = "", [int]$MinPictures = 1, [int]$FixedFps = 0)
+param([int]$Mode, [string]$Marker, [int]$MaxSeconds = 150, [int]$ExtraSeconds = 2, [double]$MinFreeCommitGB = 1.5, [string]$Exec = "", [string]$Map = "/Game/Vaultborn/Maps/L_ParkourGym", [double]$WaitFreeGB = 0, [int]$WaitMinutes = 30, [int]$Tries = 3, [int]$ResX = 1280, [int]$ResY = 720, [switch]$Offscreen, [int]$Cores = 0, [switch]$NoPictures, [switch]$Lean, [switch]$Leanest, [string]$Pictures = "", [int]$MinPictures = 1, [int]$FixedFps = 0)
 # One game test: starts the standalone game (1280x720, or -ResX / -ResY) with the test pilot "vb.Debug.AutoRun <Mode>", waits for a
 # marker line in the log, then closes the game. The log is Saved\Logs\vb_auto<Mode>.log, the pictures are in
 # Saved\Screenshots\WindowsEditor\. Stops the game early if the PC's free memory drops below the floor.
@@ -47,7 +47,7 @@ function Read-FreeGB {
     return $null
 }
 
-$passName = if ($NoPictures) { "telemetry pass, nothing drawn" } elseif ($Lean) { "rendered pass, lean picture" } else { "rendered pass" }
+$passName = if ($NoPictures) { "telemetry pass, nothing drawn" } elseif ($Lean -and $Leanest) { "rendered pass, leanest picture" } elseif ($Lean) { "rendered pass, lean picture" } else { "rendered pass" }
 if ($FixedFps -gt 0) { $passName = "$passName, fixed steps of 1/$FixedFps s" }
 $shots = Join-Path $proj "Saved\Screenshots\WindowsEditor"
 
@@ -69,6 +69,10 @@ function Invoke-GameTest {
     # strands, no Lumen, no virtual shadow maps, a small texture pool, the lowest texture quality. For looking at how he
     # MOVES when the PC has too little free memory for the full picture; never for judging how he looks.
     if ($Lean) { $gameArgs = "$gameArgs -dpcvars=r.HairStrands.Strands=0,r.DynamicGlobalIlluminationMethod=0,r.ReflectionMethod=2,r.Shadow.Virtual.Enable=0,r.Streaming.PoolSize=500,sg.TextureQuality=0,sg.ShadowQuality=1,sg.EffectsQuality=1,sg.PostProcessQuality=1,r.ScreenPercentage=75" }
+    # -Leanest (with -Lean): less memory still, for when the lean picture misses the room by a few hundred MB: no sound,
+    # half the texture pool, the body's meshes one level of detail down. Only for looking at how he moves.
+    # (The engine reads only the first -dpcvars on the line, so the lean list is rewritten, not added to.)
+    if ($Lean -and $Leanest) { $gameArgs = ($gameArgs -replace 'r\.Streaming\.PoolSize=500', 'r.Streaming.PoolSize=250,r.SkeletalMeshLODBias=1') + " -nosound" }
     if ($Cores -gt 0) { $gameArgs = "$gameArgs -corelimit=$Cores" }
     if ($FixedFps -gt 0) { $gameArgs = "$gameArgs -UseFixedTimeStep -FPS=$FixedFps" }
     $p = Start-Process -FilePath $exe -ArgumentList $gameArgs -PassThru

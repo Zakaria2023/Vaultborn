@@ -104,6 +104,7 @@ struct FVBLocomotionClip
 	 * account of which foot is planted, free of how the game plays it.
 	 */
 	float OwnFootSpeed(int32 Foot, float Time) const;
+	bool HasOwnFootSpeed() const { return BallOwn[0].Num() >= 3 && BallOwn[1].Num() >= 3; }
 	/** How fast the left foot gains on the right one around Time (cm/s). */
 	float AheadTrendAt(float Time) const;
 	/** How unlike the clip's feet at Time are to feet that stand AheadNow apart and change at TrendNow (cm; 0 = alike). */
@@ -129,7 +130,19 @@ struct FVBLocomotionClip
 	 * The first moment from which on the turn is done and the root runs at SpeedShare of the recording's final
 	 * speed or more (starts and turns).
 	 */
-	float SteadyTime(float SpeedShare = 0.9f) const;
+	float SteadyTime(float SpeedShare = 0.9f, float YawSlack = 3.f) const;
+	/**
+	 * How far the recording's root still goes the way it faces at Entry (cm): the furthest point of its path along
+	 * that way, not its end (a turn back comes back). Its turning is played at YawShare. With Share under 1 its steps
+	 * along that way are shortened to Share, the shortening coming in and going out as AdvanceWarp has it; Rate is
+	 * how fast it plays (clip seconds per game second).
+	 */
+	float RunOnFrom(float Entry, float Until, float YawShare, float Share = 1.f, float EaseSeconds = 0.f, float Rate = 1.f) const;
+	/**
+	 * One step of the shortening: Now goes toward Goal while the root still travels the old way (AlongShare: that
+	 * part of its step, 0..1), and back to 1 once it no longer does; a full change takes EaseSeconds.
+	 */
+	static float AdvanceWarp(float Now, float Goal, float AlongShare, float EaseSeconds, float DeltaSeconds);
 	/** The moment the root is highest (jump clips). */
 	float ApexTime() const;
 	/** The last moment before that at which the root is still on the ground it started on (jump clips). */
@@ -167,8 +180,23 @@ public:
 	/** How fast the recording that plays moves the ball of a foot (0 left, 1 right) over its own ground right now (cm/s); 0 without one. For tests. */
 	float GetRecordingFootSpeed(int32 Foot) const;
 
+	/**
+	 * True where a recording that moves him keeps this foot still on its own ground (slower than FootStandsSpeed).
+	 * False without such a recording: then nobody knows. The foot hold uses it: a foot the recording keeps standing
+	 * is not let go for looking as if it were about to leave (the fade into the recording looks like that).
+	 */
+	bool GetRecordingFootStands(int32 Foot) const;
+
 	/** True while a recording moves him. */
 	bool IsFollowingRoot() const { return bFollowing; }
+
+	/**
+	 * The stride's shortening right now. A turn or a stop out of a run lets him run on less far than its recording
+	 * does: the recording's steps along OutAxis (a way of the world, level) move him only the returned share of
+	 * their length (1 = as recorded), and the pose has to shorten the feet's reach from the hips along that way by
+	 * the same share, or the standing foot would slide.
+	 */
+	float GetStrideWarp(FVector& OutAxis) const { OutAxis = WarpAxis; return WarpNow; }
 
 	/** How often each kind has been started since play began. For tests. */
 	int32 GetStarted(EVBLocomotionClip Kind) const { return Started[static_cast<int32>(Kind)]; }
@@ -298,18 +326,78 @@ public:
 	float TurnMaxRate = 1.4f;
 
 	/**
-	 * A turn lets go of him once it has turned him and brought him back up to this share of the recording's final
-	 * speed; the game's own acceleration gives him the rest. Lower answers the stick sooner.
+	 * A turn lets go of him once it has turned him (to within TurnExitYawSlack degrees) and brought him back up to
+	 * this share of the recording's final speed; the game's own acceleration and steering give him the rest. Lower
+	 * answers the stick sooner. (0.8 and 3 degrees until 2026-12-26: the recorded runners take a second and more to
+	 * get back up to speed, and a sprint's turn back took 1.08 s.)
 	 */
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "0.3", ClampMax = "1"))
-	float TurnExitSpeedShare = 0.8f;
+	float TurnExitSpeedShare = 0.6f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "0", ClampMax = "45"))
+	float TurnExitYawSlack = 12.f;
+
+	/**
+	 * A turn lets him run on the old way for his speed times this, at most (s): 0.218 is 185 cm out of a sprint and
+	 * 131 cm out of a jog. The recordings run on further (a sprint's quarter turn: 388 cm); their steps along the old
+	 * way are shortened to fit, and the stride with them.
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "0.05"))
+	float TurnRunOnSeconds = 0.218f;
+
+	/** The same for a stop: 0.118 is 100 cm out of a sprint. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Stop", meta = (ClampMin = "0.05"))
+	float StopRunOnSeconds = 0.118f;
+
+	/** Steps are never shortened below this share of the recording's own: shorter than that no longer reads as running. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "0.2", ClampMax = "1"))
+	float WarpMinShare = 0.4f;
+
+	/** Seconds over which the shortening comes in and goes out. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "0.02"))
+	float WarpEase = 0.12f;
+
+	/**
+	 * While a turn's recording plants its foot and pivots (its root slower than 45 % of its run-in speed, easing out
+	 * up to 75 %), it plays at this rate at least: the recorded man takes 0.6 s over a half turn on the spot.
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "1"))
+	float TurnPivotRate = 1.7f;
+
+	/**
+	 * Seconds over which a turn's recording fades in. The recording is entered where it already brakes, its hips up
+	 * to 14 cm lower than the running loop's; over 0.12 s the fade alone moved the hips at 468 cm/s (a stick 135
+	 * degrees off at a sprint, 2026-12-26), which reads as a jolt. The capsule answers at once all the same: only
+	 * the pose takes this long to arrive.
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "0.05"))
+	float TurnBlendIn = 0.18f;
+
+	/** cm: a held foot further than this from the capsule's axis is no point to turn him about (see FollowRoot). */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "0"))
+	float PivotReach = 90.f;
+
+	/** cm/s: a recording that moves its foot slower than this over its own ground keeps it standing (GetRecordingFootStands). */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Feet", meta = (ClampMin = "0"))
+	float FootStandsSpeed = 60.f;
+
+	/**
+	 * cm/s: when a recording hands over to the loops, the loop is fitted for the speed his gait asks for, as far as
+	 * that is within this of the speed he has (what he gains or loses while the hand-over fades).
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Feet", meta = (ClampMin = "0"))
+	float LoopMatchReach = 400.f;
+
+	/** While a turn moves him, the stick still steers: once the recording has turned, at this many degrees a second. */
+	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "0"))
+	float TurnSteerRate = 240.f;
 
 	/**
 	 * A turn or a stop may begin up to this much earlier in its recording (s of run-in, cm of ground) when the
 	 * feet there stand more like his own: he runs on for a step before he plants, on the foot the recording plants.
 	 */
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Turn", meta = (ClampMin = "0"))
-	float TurnEarlySeconds = 0.3f;
+	float TurnEarlySeconds = 0.15f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Vaultborn|Stop", meta = (ClampMin = "0"))
 	float StopExtraDistance = 60.f;
@@ -388,11 +476,16 @@ private:
 
 	bool TryStop(float DeltaTime, float Speed, const FVector& Velocity);
 	bool TryStart(const FVector& Wish);
-	bool TryTurn(float Speed, const FVector& Velocity, const FVector& Wish);
+	bool TryTurn(float DeltaTime, float Speed, const FVector& Velocity, const FVector& Wish);
+	/** The share (WarpMinShare..1) at which a recording's steps the old way have to be played for it to run on AllowedCm from Entry. */
+	float ShareForRunOn(const FVBLocomotionClip& In, float Entry, float Until, float YawShare, float AllowedCm, float Rate) const;
 	void PreMoveClip(float DeltaTime, float Speed, bool bInput, const FVector& Wish);
 	void TickAir(const FVector& Velocity, bool bFalling);
 	void TickLand(float Speed, bool bInput, bool bGround);
 	void StartLanding(float FallSpeed, float Speed, bool bInput);
+	/** vb.Locomotion.Dump: every turn and stop recording's root, a tenth of a second apart, into the log. */
+	void DumpClips() const;
+	bool bDumped = false;
 
 	UPROPERTY(Transient)
 	TObjectPtr<ACharacter> Hero;
@@ -414,6 +507,12 @@ private:
 	bool bFollowing = false;                     // the recording moves him
 	bool bFollowLocks = false;                   // ... and he can neither jump nor dodge out of it (the roll)
 	float YawScale = 1.f;                        // a turn recorded as 90 degrees played as 75: 0.83
+	// The shortening of the run-on (GetStrideWarp).
+	FVector WarpAxis = FVector::ForwardVector;   // the way he ran when the turn or the stop began
+	float WarpGoal = 1.f;                        // the share the recording's steps along it are played at
+	float WarpNow = 1.f;                         // ... right now (eased)
+	float AlongShareNow = 0.f;                   // how much of the recording's step goes along it right now (0..1)
+	bool bWarpAdvanced = false;                  // this frame a recording's step carried the shortening on
 	FVector WishAtStart = FVector::ForwardVector; // where the stick pointed when a turn or a start began
 	bool bRising = false;                        // jump: still on the way up
 	bool bForeign = false;                       // someone else's clip is on the slot

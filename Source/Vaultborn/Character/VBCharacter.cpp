@@ -65,6 +65,13 @@ namespace VBCharacterCVars
 		TEXT("1 = show the player's movement state on screen (speed, mode, sprint, dodge, coyote time)."),
 		ECVF_Cheat);
 
+	static int32 CaseFirst = 1;
+	static FAutoConsoleVariableRef CVarCaseFirst(
+		TEXT("vb.Debug.CaseFirst"),
+		CaseFirst,
+		TEXT("The locomotion cases (vb.Debug.AutoRun 16) begin with this case (1 = all of them). For taking the pictures in several short runs when memory is short."),
+		ECVF_Default);
+
 	static int32 CaseTrace = 0;
 	static FAutoConsoleVariableRef CVarCaseTrace(
 		TEXT("vb.Debug.CaseTrace"),
@@ -1818,10 +1825,17 @@ namespace
 		float Seconds;         // how long the change is measured
 		float AnswerLimit;     // seconds within which the change must have happened (0: not judged)
 		int32 PictureEvery;    // a picture every so many 1/30 s
+		float TravelMost = 0.f;   // turns and braking: cm he may still go the old way after the change, at most (0: not judged)
+		float TravelLeast = 0.f;  // ... and at least (0: not judged). Under it the change is harder than asked for.
+		float AnswerLeast = 0.f;  // seconds the change must take at least (0: not judged)
 	};
 
 	// The limits. Drift and steady sliding are the brief's ("Locomotion second pass", 2026-12-25); the others are
 	// this test's own reading of "no snapping", "no separation from the capsule" and "responsive controls".
+	// Since 2026-12-26 (the Stage 01 brief, section 13) how far he still goes the old way is judged too. Three of
+	// those figures are the brief's own targets, given as ranges, and both ends count: a sprint's quarter turn
+	// 150 to 220 cm, a sprint's stop 80 to 120 cm, a sprint's turn back done in 0.6 to 0.8 s. The jog's figures are
+	// this test's own, scaled from them by the speeds (600 against 850 cm/s).
 	constexpr float CaseDriftLimitCm = 5.f;         // a planted foot, from where it came down to where it lifted
 	constexpr float CaseSlideLimitPercent = 3.f;    // steady gaits: sliding per foot, of the ground covered meanwhile
 	constexpr float CaseHipsSpeedLimit = 450.f;     // cm/s, the hips against the capsule (a pose that pops moves them 600 and more)
@@ -1834,18 +1848,22 @@ namespace
 		{ TEXT("jog start, 90 degrees right"),     0, 0, 0.f,  FVector2D(0., 1.),  2, 1.8f, 1.1f, 4 },
 		{ TEXT("jog start, 180 degrees"),          0, 0, 0.f,  FVector2D(-1., 0.), 2, 2.0f, 1.3f, 4 },
 		{ TEXT("sprint start, 180 degrees"),       0, 0, 0.f,  FVector2D(-1., 0.), 3, 2.2f, 1.6f, 4 },
-		{ TEXT("jog, turn back (180 degrees)"),    1, 2, 1.6f, FVector2D(-1., 0.), 2, 2.2f, 1.3f, 5 },
-		{ TEXT("jog, turn 90 degrees left"),       1, 2, 1.6f, FVector2D(0., -1.), 2, 1.8f, 1.0f, 4 },
-		{ TEXT("jog, turn 90 degrees right"),      1, 2, 1.6f, FVector2D(0., 1.),  2, 1.8f, 1.0f, 4 },
-		{ TEXT("sprint, turn back (180 degrees)"), 1, 3, 2.0f, FVector2D(-1., 0.), 3, 2.6f, 1.6f, 6 },
-		{ TEXT("sprint, turn 90 degrees left"),    1, 3, 2.0f, FVector2D(0., -1.), 3, 2.0f, 1.2f, 4 },
-		{ TEXT("sprint, turn 90 degrees right"),   1, 3, 2.0f, FVector2D(0., 1.),  3, 2.0f, 1.2f, 4 },
-		{ TEXT("jog braking"),                     2, 2, 1.6f, FVector2D(0., 0.),  2, 1.8f, 0.8f, 3 },
-		{ TEXT("sprint braking"),                  2, 3, 2.0f, FVector2D(0., 0.),  2, 2.0f, 0.9f, 3 },
+		{ TEXT("jog, turn back (180 degrees)"),    1, 2, 1.6f, FVector2D(-1., 0.), 2, 2.2f, 0.8f, 5, 135.f },
+		{ TEXT("jog, turn 90 degrees left"),       1, 2, 1.6f, FVector2D(0., -1.), 2, 1.8f, 0.8f, 4, 155.f },
+		{ TEXT("jog, turn 90 degrees right"),      1, 2, 1.6f, FVector2D(0., 1.),  2, 1.8f, 0.8f, 4, 155.f },
+		{ TEXT("sprint, turn back (180 degrees)"), 1, 3, 2.0f, FVector2D(-1., 0.), 3, 2.6f, 0.8f, 6, 190.f, 0.f, 0.6f },
+		{ TEXT("sprint, turn 90 degrees left"),    1, 3, 2.0f, FVector2D(0., -1.), 3, 2.0f, 1.0f, 4, 220.f, 150.f },
+		{ TEXT("sprint, turn 90 degrees right"),   1, 3, 2.0f, FVector2D(0., 1.),  3, 2.0f, 1.0f, 4, 220.f, 150.f },
+		{ TEXT("jog braking"),                     2, 2, 1.6f, FVector2D(0., 0.),  2, 1.8f, 0.8f, 3, 85.f },
+		{ TEXT("sprint braking"),                  2, 3, 2.0f, FVector2D(0., 0.),  2, 2.0f, 0.9f, 3, 120.f, 80.f },
 		{ TEXT("Shift pressed and let go three times at a jog"), 3, 2, 1.6f, FVector2D(1., 0.), 2, 2.4f, 0.f, 9 },
 		{ TEXT("steady walk"),                     4, 1, 1.4f, FVector2D(1., 0.),  1, 3.2f, 0.f, 3 },
 		{ TEXT("steady jog"),                      4, 2, 1.6f, FVector2D(1., 0.),  2, 2.8f, 0.f, 2 },
 		{ TEXT("steady sprint"),                   4, 3, 2.2f, FVector2D(1., 0.),  3, 2.8f, 0.f, 2 },
+		// Stick angles no recording was made for (2026-12-26): the recording nearest to the angle is played and its
+		// turn is stretched or cut to where the stick points. Limits as for the quarter turns of the same gait.
+		{ TEXT("sprint, turn 135 degrees left"),   1, 3, 2.0f, FVector2D(-0.7071, -0.7071), 3, 2.2f, 1.0f, 5, 220.f },
+		{ TEXT("jog, turn 135 degrees right"),     1, 2, 1.6f, FVector2D(-0.7071, 0.7071),  2, 2.0f, 0.8f, 4, 155.f },
 	};
 }
 
@@ -1891,14 +1909,15 @@ void AVBCharacter::TickAutoLocomotionCases()
 	FollowCamera->SetFieldOfView(40.f);
 	Controller->SetControlRotation(FRotator(-14.f, -120.f, 0.f));
 
+	const int32 FirstCase = FMath::Clamp(VBCharacterCVars::CaseFirst - 1, 0, int32(UE_ARRAY_COUNT(LocomotionCases)) - 1);
 	if (AutoCase < 0)
 	{
-		AutoCase = 0;
+		AutoCase = FirstCase;
 		AutoCasePhase = 0;
 		AutoCasePhaseTime = Now;
 		AutoCaseHome = GetActorLocation();
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: locomotion cases: %d cases; limits: a planted foot drifts under %.0f cm, steady sliding under %.0f %% per foot, hips under %.0f cm/s against the capsule and within %.0f cm of it, and each change within its own time"),
-			int32(UE_ARRAY_COUNT(LocomotionCases)), CaseDriftLimitCm, CaseSlideLimitPercent, CaseHipsSpeedLimit, CaseHipsReachLimit);
+			int32(UE_ARRAY_COUNT(LocomotionCases)) - FirstCase, CaseDriftLimitCm, CaseSlideLimitPercent, CaseHipsSpeedLimit, CaseHipsReachLimit);
 	}
 	const int32 Count = UE_ARRAY_COUNT(LocomotionCases);
 	if (AutoCase >= Count)
@@ -1906,14 +1925,14 @@ void AVBCharacter::TickAutoLocomotionCases()
 		if (AutoSprintPhase != 99)
 		{
 			AutoSprintPhase = 99;
-			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: locomotion cases: %d of %d within their limits"), AutoCasesWithin, Count);
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: locomotion cases: %d of %d within their limits"), AutoCasesWithin, Count - FirstCase);
 			if (AutoCaseOver.Num() == 0)
 			{
 				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: QUALITY PASSED: every case within its limits"));
 			}
 			else
 			{
-				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: QUALITY FAILED: %d of %d cases over their limits: %s"), AutoCaseOver.Num(), Count, *FString::Join(AutoCaseOver, TEXT("; ")));
+				UE_LOG(LogVaultborn, Display, TEXT("AutoRun: QUALITY FAILED: %d of %d cases over their limits: %s"), AutoCaseOver.Num(), Count - FirstCase, *FString::Join(AutoCaseOver, TEXT("; ")));
 			}
 			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: locomotion cases done"));
 		}
@@ -1999,6 +2018,11 @@ void AVBCharacter::TickAutoLocomotionCases()
 		if (bAutoCaseHipsBefore && Step > 0.f)
 		{
 			AutoCaseHipsFastest = FMath::Max(AutoCaseHipsFastest, float(FVector::Dist(Hips, AutoCaseHipsBefore)) / Step);
+			if (bAutoFootTrace)
+			{
+				UE_LOG(LogVaultborn, Display, TEXT("HipsTrace: t %.3f hips %.1f %.1f %.1f moved at %.0f cm/s | %s"), Now, Hips.X, Hips.Y, Hips.Z,
+					float(FVector::Dist(Hips, AutoCaseHipsBefore)) / Step, LocomotionClips ? *LocomotionClips->Describe() : TEXT(""));
+			}
 		}
 		AutoCaseHipsFurthest = FMath::Max(AutoCaseHipsFurthest, float(Hips.Size2D()));
 		AutoCaseHipsBefore = Hips;
@@ -2056,15 +2080,32 @@ void AVBCharacter::TickAutoLocomotionCases()
 	}
 	if (Case.AnswerLimit > 0.f)
 	{
-		Text += AutoCaseAnswer >= 0.f ? FString::Printf(TEXT("; done after %.2f s (limit %.1f)"), AutoCaseAnswer, Case.AnswerLimit) : FString(TEXT("; never done within the case"));
+		const FString Allowed = Case.AnswerLeast > 0.f ? FString::Printf(TEXT("asked: %.1f to %.1f"), Case.AnswerLeast, Case.AnswerLimit) : FString::Printf(TEXT("limit %.1f"), Case.AnswerLimit);
+		Text += AutoCaseAnswer >= 0.f ? FString::Printf(TEXT("; done after %.2f s (%s)"), AutoCaseAnswer, *Allowed) : FString(TEXT("; never done within the case"));
 		if (AutoCaseAnswer < 0.f || AutoCaseAnswer > Case.AnswerLimit)
 		{
 			Over.Add(AutoCaseAnswer < 0.f ? FString(TEXT("the change never happened")) : FString::Printf(TEXT("takes %.2f s"), AutoCaseAnswer));
+		}
+		else if (AutoCaseAnswer < Case.AnswerLeast)
+		{
+			Over.Add(FString::Printf(TEXT("done in %.2f s, sooner than asked"), AutoCaseAnswer));
 		}
 	}
 	if (Case.Kind == 1 || Case.Kind == 2)
 	{
 		Text += FString::Printf(TEXT("; %.0f cm more the old way"), AutoCaseGround);
+		if (Case.TravelMost > 0.f)
+		{
+			Text += Case.TravelLeast > 0.f ? FString::Printf(TEXT(" (asked: %.0f to %.0f)"), Case.TravelLeast, Case.TravelMost) : FString::Printf(TEXT(" (limit %.0f)"), Case.TravelMost);
+			if (AutoCaseGround > Case.TravelMost)
+			{
+				Over.Add(FString::Printf(TEXT("runs on %.0f cm"), AutoCaseGround));
+			}
+			else if (AutoCaseGround < Case.TravelLeast)
+			{
+				Over.Add(FString::Printf(TEXT("runs on only %.0f cm, shorter than asked"), AutoCaseGround));
+			}
+		}
 	}
 	if (UVBAnimInstance* Anim = Cast<UVBAnimInstance>(GetMesh()->GetAnimInstance()))
 	{

@@ -11,6 +11,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/ScopeExit.h"
 #include "Movement/VBCharacterMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Vaultborn.h"
@@ -22,6 +23,20 @@ namespace VBLocomotionCVars
 		TEXT("vb.Locomotion.Clips"),
 		Clips,
 		TEXT("1 = starts, stops, turns on the run, jumps, falls and landings play their recorded clips. 0 = the blend space alone (to compare)."),
+		ECVF_Default);
+
+	static int32 Warp = 1;
+	static FAutoConsoleVariableRef CVarWarp(
+		TEXT("vb.Locomotion.Warp"),
+		Warp,
+		TEXT("1 = a turn or a stop out of a run lets him run on only as far as the game allows (the recording's steps the old way and the stride are shortened), the pivot plays faster, and the stick steers a turn. 0 = as recorded (to compare)."),
+		ECVF_Default);
+
+	static int32 Dump = 0;
+	static FAutoConsoleVariableRef CVarDump(
+		TEXT("vb.Locomotion.Dump"),
+		Dump,
+		TEXT("1 = when play begins, the log gets every turn and stop recording's root every tenth of a second (where it is, how fast, how far turned)."),
 		ECVF_Default);
 }
 
@@ -287,14 +302,54 @@ float FVBLocomotionClip::TurnBeginTime() const
 	return 0.f;
 }
 
-float FVBLocomotionClip::SteadyTime(float SpeedShare) const
+float FVBLocomotionClip::AdvanceWarp(float Now, float Goal, float AlongShare, float EaseSeconds, float DeltaSeconds)
+{
+	const float Target = AlongShare > 0.15f ? Goal : 1.f;
+	if (EaseSeconds <= 0.f)
+	{
+		return Target;
+	}
+	// A full change (from as recorded to the goal, or back) takes EaseSeconds.
+	const float PerSecond = FMath::Max(1.f - FMath::Min(Goal, Now), 0.1f) / EaseSeconds;
+	return FMath::FInterpConstantTo(Now, Target, DeltaSeconds, PerSecond);
+}
+
+float FVBLocomotionClip::RunOnFrom(float Entry, float Until, float YawShare, float Share, float EaseSeconds, float Rate) const
+{
+	// The same sums as UVBLocomotionClipsComponent::FollowRoot, a sixtieth of the recording at a time, in a frame
+	// whose X is the way the root faces at Entry.
+	const float Step = 1.f / 60.f;
+	float Along = 0.f, Furthest = 0.f, Facing = 0.f, Now = 1.f;
+	for (float Time = Entry; Time < Until - 1.e-4f; Time += Step)
+	{
+		const float Next = FMath::Min(Time + Step, Until);
+		const float ClipYaw = YawAt(Time);
+		const float Turn = (YawAt(Next) - ClipYaw) * YawShare;
+		const FVector2D Local = (PlaceAt(Next) - PlaceAt(Time)).GetRotated(-ClipYaw);
+		const FVector2D World = Local.GetRotated(Facing + 0.5f * Turn);
+		Facing += Turn;
+		float Forward = static_cast<float>(World.X);
+		const float Size = static_cast<float>(World.Size());
+		const float AlongShare = Size > 1.e-3f ? FMath::Max(Forward, 0.f) / Size : 0.f;
+		Now = AdvanceWarp(Now, Share, AlongShare, EaseSeconds, (Next - Time) / FMath::Max(Rate, 0.1f));
+		if (Forward > 0.f)
+		{
+			Forward *= Now;
+		}
+		Along += Forward;
+		Furthest = FMath::Max(Furthest, Along);
+	}
+	return Furthest;
+}
+
+float FVBLocomotionClip::SteadyTime(float SpeedShare, float YawSlack) const
 {
 	const float Speed = SpeedAtEnd();
 	const float Total = TotalYaw();
 	const int32 Last = FMath::Max(Travel.Num() - 1 - FMath::CeilToInt32(EndHold * 60.f), 0);
 	for (int32 i = Last; i >= 0; --i)
 	{
-		if (FMath::Abs(Yaw[i] - Total) > 3.f || SpeedAt(i / 60.f) < SpeedShare * Speed)
+		if (FMath::Abs(Yaw[i] - Total) > YawSlack || SpeedAt(i / 60.f) < SpeedShare * Speed)
 		{
 			return FMath::Min(i + 1, Last) / 60.f;
 		}
@@ -452,6 +507,29 @@ void UVBLocomotionClipsComponent::BeginPlay()
 	}
 }
 
+void UVBLocomotionClipsComponent::DumpClips() const
+{
+	for (const TArray<FVBLocomotionClip>* Family : { &RunTurns, &SprintTurns, &RunStops, &SprintStops })
+	{
+		for (const FVBLocomotionClip& Each : *Family)
+		{
+			if (!Each.IsSet())
+			{
+				continue;
+			}
+			FString Table;
+			for (float Time = 0.f; Time <= Each.Length; Time += 0.1f)
+			{
+				const FVector2D Place = Each.PlaceAt(Time);
+				Table += FString::Printf(TEXT(" | %.1f: %.0f %.0f, %.0f cm/s, %.0f deg, feet %.0f %.0f"), Time, Place.X, Place.Y, Each.SpeedAt(Time), Each.YawAt(Time),
+					Each.OwnFootSpeed(0, Time), Each.OwnFootSpeed(1, Time));
+			}
+			UE_LOG(LogVaultborn, Display, TEXT("ClipDump: %s (%.2f s)%s"), *GetNameSafe(Each.Anim), Each.Length, *Table);
+		}
+	}
+	UE_LOG(LogVaultborn, Display, TEXT("ClipDump: done"));
+}
+
 float UVBLocomotionClipsComponent::Position() const
 {
 	return Montage.IsValid() && Anim ? Anim->Montage_GetPosition(Montage.Get()) : 0.f;
@@ -460,6 +538,13 @@ float UVBLocomotionClipsComponent::Position() const
 float UVBLocomotionClipsComponent::GetRecordingFootSpeed(int32 Foot) const
 {
 	return Clip != EVBLocomotionClip::None && Recording ? Recording->OwnFootSpeed(Foot, Position()) * PlayRate : 0.f;
+}
+
+bool UVBLocomotionClipsComponent::GetRecordingFootStands(int32 Foot) const
+{
+	// Only a recording that moves him can say so: its ground is then the game's ground.
+	return Clip != EVBLocomotionClip::None && Recording && bFollowing && Recording->HasOwnFootSpeed()
+		&& Recording->OwnFootSpeed(Foot, Position()) * PlayRate < FootStandsSpeed;
 }
 
 FString UVBLocomotionClipsComponent::Describe() const
@@ -489,6 +574,7 @@ void UVBLocomotionClipsComponent::Play(EVBLocomotionClip Kind, FVBLocomotionClip
 	EndTime = In.Length * Loops;
 	FollowUntil = 0.f;
 	YawScale = 1.f;
+	WarpGoal = 1.f;
 	bRising = false;
 	++Started[static_cast<int32>(Kind)];
 	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: %s, %s from %.2f s at rate %.2f (ground speed %.0f, up %.0f; his left foot %.0f cm ahead, the clip's %.0f cm)"),
@@ -503,7 +589,12 @@ void UVBLocomotionClipsComponent::Leave(float BlendOut, bool bMatchLoop)
 		// pose had over the loop's fades out on top of the loop (UVBAnimInstance::HandOver): one body, one stride.
 		if (UVBAnimInstance* Instance = Cast<UVBAnimInstance>(Anim))
 		{
-			Instance->MatchLocomotionPhase(Move->Velocity.Size2D());
+			// The loop is fitted for the speed he is getting to while the hand-over fades, not for the speed of this
+			// instant: a sprint's turn that ends early leaves him at a jog's speed and back at a sprint 0.15 s later.
+			// Fitted to the jog's loop, his feet were 35 cm from the sprint loop's that then showed (2026-12-26).
+			const float Speed = Move->Velocity.Size2D();
+			const bool bDriven = !Move->GetCurrentAcceleration().IsNearlyZero();
+			Instance->MatchLocomotionPhase(bDriven ? FMath::Clamp(Move->GetWantedGroundSpeed(), Speed - LoopMatchReach, Speed + LoopMatchReach) : Speed);
 			Instance->HandOver(BlendOut);
 			BlendOut = 0.f;
 		}
@@ -525,6 +616,7 @@ void UVBLocomotionClipsComponent::Forget()
 	Clip = EVBLocomotionClip::None;
 	Recording = nullptr;
 	Montage.Reset();
+	WarpGoal = 1.f;
 	bRising = false;
 }
 
@@ -554,10 +646,40 @@ void UVBLocomotionClipsComponent::FollowRoot(float DeltaTime, bool bLocksActions
 	// The step as his body has it (ahead, to his right), then as the world has it from the way he faces.
 	const FVector2D Local = (Recording->PlaceAt(Next) - Recording->PlaceAt(Now)).GetRotated(-ClipYaw);
 	const float Facing = Hero->GetActorRotation().Yaw;
-	const FVector Step = FRotator(0.f, Facing + 0.5f * Turn, 0.f).RotateVector(FVector(Local.X, Local.Y, 0.f));
+	FVector Step = FRotator(0.f, Facing + 0.5f * Turn, 0.f).RotateVector(FVector(Local.X, Local.Y, 0.f));
 	if (FMath::Abs(Turn) > 0.001f)
 	{
 		Hero->SetActorRotation(FRotator(0.f, Facing + Turn, 0.f));
+	}
+	// The run-on the old way is shortened (see GetStrideWarp): only steps that still go that way, never the way back.
+	{
+		const float Along = static_cast<float>(FVector::DotProduct(Step, WarpAxis));
+		const float Size = static_cast<float>(Step.Size2D());
+		AlongShareNow = Size > 1.e-3f ? FMath::Max(Along, 0.f) / Size : 0.f;
+		WarpNow = FVBLocomotionClip::AdvanceWarp(WarpNow, WarpGoal, AlongShareNow, WarpEase, DeltaTime);
+		bWarpAdvanced = true;
+		if (Along > 0.f && WarpNow < 0.999f)
+		{
+			Step -= (1.f - WarpNow) * Along * WarpAxis;
+		}
+	}
+	// Where the recording's turn is stretched or cut to the stick (YawScale), the difference is turned about the foot
+	// he stands on, as a man does who turns further or less far over a planted foot: his body swings around it.
+	// Turned about the capsule's own axis, the standing foot was dragged around it instead (a stick 135 degrees off
+	// played by the half turn's recording: 7 to 10 cm, the hold strained and let go; measured 2026-12-26).
+	const float Extra = Turn - (Recording->YawAt(Next) - ClipYaw);
+	if (FMath::Abs(Extra) > 0.001f)
+	{
+		FVector Stands;
+		UVBAnimInstance* Instance = Cast<UVBAnimInstance>(Anim);
+		if (Instance && Instance->GetStandingPoint(Stands))
+		{
+			const FVector Arm = (Hero->GetActorLocation() - Stands) * FVector(1., 1., 0.);
+			if (Arm.SizeSquared() < FMath::Square(PivotReach))
+			{
+				Step += FRotator(0.f, Extra, 0.f).RotateVector(Arm) - Arm;
+			}
+		}
 	}
 	const float StepSpeed = Step.Size2D() / DeltaTime;
 	Move->SetGroundCarry(StepSpeed > 1.f ? Step : Hero->GetActorForwardVector(), StepSpeed > 1.f ? StepSpeed : 0.f, bLocksActions);
@@ -610,6 +732,15 @@ void UVBLocomotionClipsComponent::PreMove(float DeltaTime)
 	const FVector Accel = Move->GetCurrentAcceleration();
 	const bool bInput = !Accel.IsNearlyZero();
 	const FVector Wish = bInput ? Accel.GetSafeNormal2D() : FVector::ZeroVector;
+	// The stride's shortening goes out by itself in every frame in which no recording's step carried it on.
+	ON_SCOPE_EXIT
+	{
+		if (!bWarpAdvanced)
+		{
+			WarpNow = FVBLocomotionClip::AdvanceWarp(WarpNow, 1.f, 0.f, WarpEase, DeltaTime);
+		}
+	};
+	bWarpAdvanced = false;
 	if (VBLocomotionCVars::Clips == 0)
 	{
 		StopFollowing();
@@ -633,7 +764,7 @@ void UVBLocomotionClipsComponent::PreMove(float DeltaTime)
 			}
 			else if (bInput)
 			{
-				bBegan = TryTurn(Speed, Velocity, Wish) || TryStart(Wish);
+				bBegan = TryTurn(DeltaTime, Speed, Velocity, Wish) || TryStart(Wish);
 			}
 			if (bBegan && Clip != EVBLocomotionClip::None)
 			{
@@ -724,6 +855,7 @@ void UVBLocomotionClipsComponent::PreMoveClip(float DeltaTime, float Speed, bool
 	}
 
 	case EVBLocomotionClip::Turn:
+	{
 		if (!bInput)
 		{
 			Leave(0.2f, true);
@@ -739,8 +871,47 @@ void UVBLocomotionClipsComponent::PreMoveClip(float DeltaTime, float Speed, bool
 			Leave(0.25f, true);
 			return;
 		}
+		if (VBLocomotionCVars::Warp != 0)
+		{
+			// The plant and the pivot play faster than recorded: there the root hardly travels, so playing it
+			// faster costs no ground and no stride, only waiting.
+			const float RunIn = FMath::Max(Recording->SpeedAtStart(), 100.f);
+			const float Pivot = 1.f - FMath::SmoothStep(0.45f, 0.75f, Recording->SpeedAt(Now) / RunIn);
+			const float Rate = FMath::Lerp(EntryRate, FMath::Max(EntryRate, TurnPivotRate), Pivot);
+			if (!FMath::IsNearlyEqual(Rate, PlayRate, 0.002f))
+			{
+				PlayRate = Rate;
+				Anim->Montage_SetPlayRate(Montage.Get(), Rate);
+			}
+			// The stick still steers. While the recording turns, the rest of its turn is played to end where the
+			// stick points now; once it has turned, he is steered as in a start.
+			const float Facing = Hero->GetActorRotation().Yaw;
+			const float Off = TurnBetween(Facing, Wish.Rotation().Yaw);
+			const float Left = Recording->TotalYaw() - Recording->YawAt(Now);
+			if (FMath::Abs(Left) > 8.f)
+			{
+				// Straight back is as much one way round as the other: counted the way the recording turns.
+				float Asked = Off;
+				if (Asked * Left < 0.f && FMath::Abs(Off) > 150.f)
+				{
+					Asked += Left > 0.f ? 360.f : -360.f;
+				}
+				YawScale = FMath::Clamp(Asked / Left, 0.4f, 1.6f);
+			}
+			else
+			{
+				YawScale = 1.f;
+				const float Steer = FMath::Clamp(Off, -TurnSteerRate * DeltaTime, TurnSteerRate * DeltaTime);
+				if (FMath::Abs(Steer) > 0.01f)
+				{
+					Hero->SetActorRotation(FRotator(0.f, Facing + Steer, 0.f));
+				}
+			}
+			WishAtStart = Wish;
+		}
 		FollowRoot(DeltaTime, false);
 		return;
+	}
 
 	case EVBLocomotionClip::Roll:
 		if (Now >= EndTime)
@@ -794,7 +965,12 @@ bool UVBLocomotionClipsComponent::TryStop(float DeltaTime, float Speed, const FV
 	EntryAt = Entry;
 	FollowUntil = Stop->StopTime();
 	EndTime = FollowUntil + (bFromSprint ? SprintStopSettle : RunStopSettle);
-	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: let go at %.0f cm/s; the clip takes him %.0f cm more (the game's own braking: %.0f cm) and plays on until %.2f s"), Speed, Stop->TotalTravel() - Stop->TravelAt(Entry), Braking, EndTime);
+	// He stops within his speed times StopRunOnSeconds, counted from the moment the stick was let go (one frame ago).
+	WarpAxis = Velocity.GetSafeNormal2D();
+	const float Allowed = FMath::Max(Speed * StopRunOnSeconds - Speed * DeltaTime, 10.f);
+	WarpGoal = ShareForRunOn(*Stop, Entry, FollowUntil, 1.f, Allowed, Rate);
+	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: let go at %.0f cm/s; the clip takes him %.0f cm more (the game's own braking: %.0f cm), played at %.0f %% of that, and plays on until %.2f s"),
+		Speed, Stop->TotalTravel() - Stop->TravelAt(Entry), Braking, 100.f * WarpGoal, EndTime);
 	return true;
 }
 
@@ -855,7 +1031,26 @@ bool UVBLocomotionClipsComponent::TryStart(const FVector& Wish)
 	return true;
 }
 
-bool UVBLocomotionClipsComponent::TryTurn(float Speed, const FVector& Velocity, const FVector& Wish)
+float UVBLocomotionClipsComponent::ShareForRunOn(const FVBLocomotionClip& In, float Entry, float Until, float YawShare, float AllowedCm, float Rate) const
+{
+	if (VBLocomotionCVars::Warp == 0 || In.RunOnFrom(Entry, Until, YawShare) <= AllowedCm)
+	{
+		return 1.f;
+	}
+	float Low = WarpMinShare, High = 1.f;
+	if (In.RunOnFrom(Entry, Until, YawShare, Low, WarpEase, Rate) >= AllowedCm)
+	{
+		return Low;    // as short as steps may get: he runs on a little further than asked
+	}
+	for (int32 i = 0; i < 12; ++i)
+	{
+		const float Mid = 0.5f * (Low + High);
+		(In.RunOnFrom(Entry, Until, YawShare, Mid, WarpEase, Rate) > AllowedCm ? High : Low) = Mid;
+	}
+	return Low;
+}
+
+bool UVBLocomotionClipsComponent::TryTurn(float DeltaTime, float Speed, const FVector& Velocity, const FVector& Wish)
 {
 	if (Speed < TurnMinSpeed)
 	{
@@ -884,7 +1079,7 @@ bool UVBLocomotionClipsComponent::TryTurn(float Speed, const FVector& Velocity, 
 		return false;
 	}
 	const float Rate = FMath::Clamp(Speed / FMath::Max(Turn->SpeedAtStart(), 100.f), 1.f, TurnMaxRate);
-	Play(EVBLocomotionClip::Turn, *Turn, Entry, 0.12f, 0.25f, Rate);
+	Play(EVBLocomotionClip::Turn, *Turn, Entry, TurnBlendIn, 0.25f, Rate);
 	if (Clip != EVBLocomotionClip::Turn)
 	{
 		return false;
@@ -893,10 +1088,18 @@ bool UVBLocomotionClipsComponent::TryTurn(float Speed, const FVector& Velocity, 
 	const float Asked = Total + TurnBetween(Total, Angle);
 	YawScale = FMath::Clamp(Asked / Total, 0.6f, 1.45f);
 	WishAtStart = Wish;
-	EndTime = FMath::Min(Turn->SteadyTime(TurnExitSpeedShare), Turn->Length - 0.2f);
+	EntryRate = Rate;
+	const bool bQuick = VBLocomotionCVars::Warp != 0;
+	EndTime = FMath::Min(Turn->SteadyTime(bQuick ? TurnExitSpeedShare : 0.8f, bQuick ? TurnExitYawSlack : 3.f), Turn->Length - 0.2f);
 	// From the way he runs, not from wherever the game has begun to turn him.
 	Hero->SetActorRotation(FRotator(0.f, Heading, 0.f));
-	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: the stick is %.0f deg off the way he runs; the turn goes %.0f deg and moves him until %.2f s"), Angle, Total * YawScale, EndTime);
+	// He runs on the old way for his speed times TurnRunOnSeconds at most, counted from the stick's change (one frame ago).
+	WarpAxis = Velocity.GetSafeNormal2D();
+	const float Allowed = FMath::Max(Speed * TurnRunOnSeconds - Speed * DeltaTime, 10.f);
+	const float Own = Turn->RunOnFrom(Entry, EndTime, YawScale);
+	WarpGoal = ShareForRunOn(*Turn, Entry, EndTime, YawScale, Allowed, Rate);
+	UE_LOG(LogVaultborn, Log, TEXT("Locomotion: the stick is %.0f deg off the way he runs; the turn goes %.0f deg and moves him until %.2f s; its run-on of %.0f cm is played at %.0f %%"),
+		Angle, Total * YawScale, EndTime, Own, 100.f * WarpGoal);
 	return true;
 }
 
@@ -905,6 +1108,11 @@ bool UVBLocomotionClipsComponent::TryTurn(float Speed, const FVector& Velocity, 
 void UVBLocomotionClipsComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	if (VBLocomotionCVars::Dump != 0 && !bDumped)
+	{
+		bDumped = true;
+		DumpClips();
+	}
 
 	Anim = Hero && Hero->GetMesh() ? Hero->GetMesh()->GetAnimInstance() : nullptr;
 	if (!Anim || !Move)

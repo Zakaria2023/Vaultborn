@@ -101,6 +101,13 @@ struct FVBAnimInstanceProxy : public FAnimInstanceProxy
 		FVector ShownInMesh = FVector::ZeroVector;  // the same in the mesh's space, and at the evaluation before that
 		FVector ShownInMeshBefore = FVector::ZeroVector;
 		float SpeedSeen = 0.f, RiseSeen = 0.f, HeightSeen = 0.f, HeelSeen = 0.f;   // what the last evaluation read off the clip (for tests)
+		// The stride's shortening (see LayFeet): how far it moves this foot (the world's ways, level), where the foot's
+		// shortened reach alone would have it, and the clip's ball of the foot from the mesh's origin turned as the
+		// world is, the last two at the last evaluation.
+		FVector Stride = FVector::ZeroVector;
+		FVector StrideGoal = FVector::ZeroVector;
+		FVector ClipBefore = FVector::ZeroVector;
+		bool bHasClipBefore = false;
 		float Ground = 0.f;                         // cm, eased: the ground under this foot above (+) the ground under his middle
 		FVector Normal = FVector::UpVector;         // eased: which way that ground faces
 	};
@@ -121,6 +128,17 @@ struct FVBAnimInstanceProxy : public FAnimInstanceProxy
 
 	/** Set by the game thread each frame: how fast the recording that plays moves each foot over its own ground (cm/s; 0 without one). */
 	float RecordingFootSpeed[2] = { 0.f, 0.f };
+
+	/** Set by the game thread each frame: a recording that moves him keeps this foot standing on its own ground (false: nobody knows). */
+	bool bRecordingFootStands[2] = { false, false };
+
+	/**
+	 * Set by the game thread each frame: the stride's shortening (UVBLocomotionClipsComponent::GetStrideWarp). The
+	 * feet cover ground along StrideAxis (a way of the world, level) at StrideShare of the recording's (1 = as recorded).
+	 */
+	FVector StrideAxis = FVector::ForwardVector;
+	float StrideShare = 1.f;
+	FVector StrideWayBefore = FVector::ForwardVector;   // StrideAxis at the last evaluation, level
 
 	/** The hips' give, eased, in the mesh's space: down to the lower foot, and toward a held foot the leg cannot reach. */
 	FVector PelvisShift = FVector::ZeroVector;
@@ -214,6 +232,12 @@ public:
 
 	/** In words: one foot's hold as the last pose had it (0 left, 1 right). For tests. */
 	FString DescribeFoot(int32 Index);
+
+	/**
+	 * Where he stands: the place in the world of the foot that is held to the ground (both held: between them).
+	 * False while no foot is held. A turn that is stretched or cut turns him about this point.
+	 */
+	bool GetStandingPoint(FVector& OutPoint);
 
 	/** 0..1: how far the feet are held to the ground right now (0 in the air, in parkour, a dodge and a roll). */
 	float GetFootLockWeight() const { return FootLockWeight; }

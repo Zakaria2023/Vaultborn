@@ -4,6 +4,25 @@ Newest entries at the top. Each entry: what was done, what was decided, what was
 
 ---
 
+## 2026-12-26: Stage 01, Chapter 01 begins; turns and stops answer faster
+
+Since 2026-12-25 the day-to-day record is kept in the progress files of the briefs
+(`Docs/VisualOverhaul/PROGRESS.md` for the overhaul and the two locomotion passes,
+`Docs/Stage01/Chapter01/PROGRESS.md` for the campaign's first chapter) and in their reports. This entry points there.
+
+**Done today**
+- The seventh brief (Stage 01, Chapter 01 "The Return") and its update on parkour, saved word for word in `Docs/Source/`.
+- Milestone 1: the stage as it stands, 12 views in the low-memory picture mode and the same 12 at full quality, an
+  audit against the brief, route and wall run measured with the new movement (`Docs/Stage01/Chapter01/Reports/M1_baseline_and_audit.md`).
+- The brief's section 13: sprint quarter turn 184 to 195 cm of run-on (was 382 to 416), sprint turn back 0.67 to 0.73 s
+  (was 1.08 to 1.13), sprint braking 100 cm (was 144 to 158). Decision D-038. Report:
+  `Docs/Stage01/Chapter01/Reports/S13_turns_and_stops.md`.
+
+**Verified**: mode 16, 20 of 20 cases within their limits at 60 and 30 steps a second; modes 1, 2, 5, 11, 12, 14, 15 passed.
+**Not verified**: how the turns feel at full speed (stills only).
+
+---
+
 ## 2026-12-25 (about 01:30): the open coat is in the game (visual correction, step 2); first push to GitHub
 
 The user: "Continue", and later "Push to the github".
