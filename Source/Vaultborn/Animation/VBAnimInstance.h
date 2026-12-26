@@ -351,6 +351,17 @@ private:
 	FAnimNode_AssetPlayerBase* LocomotionPlayer = nullptr;
 	bool bLookedForLocomotionPlayer = false;
 
+	/**
+	 * The foot rig of the template blueprint (its Control Rig node, CR_Mannequin_FootIK): it looks for ground under
+	 * the feet and sets feet and hips down onto it. The blueprint lets it look whenever he is not falling, and that
+	 * is also true of every parkour state. Hanging from an edge with a floor not far below, it pulled his whole body
+	 * down to stand on that floor, hands and all (measured 2026-12-27: 13 to 17 cm, the hands slid down the wall).
+	 * So its strength is taken away for as long as a parkour state lasts. These point at the strength of each such
+	 * node, which lies inside this very object.
+	 */
+	TArray<float*> GroundRigStrengths;
+	float GroundRigStrength = 1.f;
+
 	/** A loop of the blend space and where the balls of its feet are (left, right; mesh space), at 64 moments of the loop. */
 	struct FLoopFeet
 	{

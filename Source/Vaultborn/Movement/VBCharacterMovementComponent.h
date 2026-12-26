@@ -138,7 +138,8 @@ public:
 
 	/** While hanging, how far the capsule centre is below the ledge top. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Traversal")
-	float HangDrop = 96.f;   // matches the Game Animation Sample hang pose (feet 192 cm below the top)
+	float HangDrop = 96.f;   // matches the Game Animation Sample hang pose (feet 192 cm below the top). Measured on Kael
+	                         // 2026-12-27: his wrists are then 1 to 5 cm above the top, the palms on it
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Vaultborn|Traversal")
 	float ShimmySpeed = 180.f;
@@ -281,6 +282,9 @@ public:
 	}
 
 	const FVBLedge& GetCurrentLedge() const { return CurrentLedge; }
+
+	/** Where the clip of the move he is in stands (seconds into the recording), or -1 when none plays. For measuring. */
+	float GetTraversalClipTime() const;
 
 	// ---------------------------------------------------------------- State for animation
 

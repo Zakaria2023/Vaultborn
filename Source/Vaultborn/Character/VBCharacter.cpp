@@ -1711,8 +1711,10 @@ void AVBCharacter::AutoRouteLogState()
 				Now, FMath::Abs(MeshRoll), Feet[0], Feet[1], Hips, Head, GetActorLocation().Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
 		}
 	}
-	// And on every frame of a hang: how far each hand is from the edge it holds (out from the wall, and up).
-	if (Move->IsHanging())
+	// And on every frame of a hang, of the catch before it and of the climb after it: how far each wrist is from the
+	// edge (out from the wall, and up), where the clip stands and how far the body's middle is below the edge.
+	const EVBTraversalAction Action = Move->GetTraversalAction();
+	if (Move->IsHanging() || Action == EVBTraversalAction::GrabLedge || Action == EVBTraversalAction::ClimbUp)
 	{
 		const FVBLedge& Ledge = Move->GetCurrentLedge();
 		float Worst = 0.f;
@@ -1725,9 +1727,17 @@ void AVBCharacter::AutoRouteLogState()
 			Worst = FMath::Max(Worst, FMath::Sqrt(Out * Out + Up * Up));
 			Text += FString::Printf(TEXT(" %s %.0f out, %.0f up;"), Bone, Out, Up);
 		}
-		++AutoRouteHangFrames;
-		AutoRouteHangWorst = FMath::Max(AutoRouteHangWorst, Worst);
-		UE_LOG(LogVaultborn, Display, TEXT("RouteHang: %.3f s: cm from the edge:%s"), Now, *Text);
+		if (Move->IsHanging())
+		{
+			++AutoRouteHangFrames;
+			AutoRouteHangWorst = FMath::Max(AutoRouteHangWorst, Worst);
+		}
+		const float Middle = GetActorLocation().Z;
+		UE_LOG(LogVaultborn, Display, TEXT("RouteHang: %.3f s (%s, clip at %.2f s): wrists, cm from the edge:%s body's middle %.0f cm below it; above his middle: mesh %.0f, hips %.0f, head %.0f, shoulders %.0f / %.0f"),
+			Now, Move->IsHanging() ? TEXT("hang") : Action == EVBTraversalAction::ClimbUp ? TEXT("climb up") : TEXT("catch"),
+			Move->GetTraversalClipTime(), *Text, Ledge.TopPoint.Z - Middle,
+			GetMesh()->GetComponentLocation().Z - Middle, GetMesh()->GetBoneLocation(TEXT("pelvis")).Z - Middle, GetMesh()->GetBoneLocation(TEXT("head")).Z - Middle,
+			GetMesh()->GetBoneLocation(TEXT("upperarm_l")).Z - Middle, GetMesh()->GetBoneLocation(TEXT("upperarm_r")).Z - Middle);
 	}
 
 	if (State == AutoRouteState)
@@ -1746,7 +1756,7 @@ void AVBCharacter::AutoRouteLogState()
 	}
 	if (AutoRouteState == TEXT("hang") && AutoRouteHangFrames > 0)
 	{
-		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: hang: %d frames, %.2f s; the hand furthest from the edge was %.0f cm from it"), AutoRouteHangFrames, Now - AutoRouteStateTime, AutoRouteHangWorst);
+		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: hang: %d frames, %.2f s; the wrist furthest from the edge was %.0f cm from it"), AutoRouteHangFrames, Now - AutoRouteStateTime, AutoRouteHangWorst);
 		AutoRouteHangFrames = 0;
 		AutoRouteHangWorst = 0.f;
 	}
@@ -1846,14 +1856,22 @@ void AVBCharacter::TickAutoRoute(float DeltaSeconds)
 		return;
 	}
 
-	// Pictures: the strips that have begun, and the series of the whole run.
-	for (int32 i = 0; i < AutoRouteStrips.Num(); ++i)
+	// Pictures: either the series of the whole run (every so-many-th frame), or the strips that have begun. Not both:
+	// the engine takes one picture a frame, and the series holds every strip's frames anyway (the log says where
+	// each one begins in it).
+	if (VBCharacterCVars::RouteSeries > 0)
 	{
-		AutoRunStrip(*AutoRouteStrips[i].Name, true, i, AutoRouteStrips[i].Every, AutoRouteStrips[i].Count);
+		if ((AutoRouteSeriesFrame++ % VBCharacterCVars::RouteSeries) == 0)
+		{
+			AutoRunShoot(FString::Printf(TEXT("VBAuto_Route%c_%04d"), Letter, AutoRouteSeriesFrame / VBCharacterCVars::RouteSeries + 1));
+		}
 	}
-	if (VBCharacterCVars::RouteSeries > 0 && (AutoRouteSeriesFrame++ % VBCharacterCVars::RouteSeries) == 0)
+	else
 	{
-		AutoRunShoot(FString::Printf(TEXT("VBAuto_Route%c_%04d"), Letter, AutoRouteSeriesFrame / VBCharacterCVars::RouteSeries + 1));
+		for (int32 i = 0; i < AutoRouteStrips.Num(); ++i)
+		{
+			AutoRunStrip(*AutoRouteStrips[i].Name, true, i, AutoRouteStrips[i].Every, AutoRouteStrips[i].Count);
+		}
 	}
 
 	AutoRouteLogState();
@@ -1908,7 +1926,12 @@ void AVBCharacter::TickAutoRoute(float DeltaSeconds)
 		}
 		UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: point %d at %.2f s, at X %.0f Y %.0f Z %.0f, speed %.0f: %s"),
 			Point->Order, Now - AutoRouteBegan, Here.X, Here.Y, Here.Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), Move->Velocity.Size2D(), *Point->Note);
-		if (!Point->Strip.IsEmpty() && AutoRouteStrips.Num() < UE_ARRAY_COUNT(AutoRunStripFrame))
+		if (!Point->Strip.IsEmpty() && VBCharacterCVars::RouteSeries > 0)
+		{
+			UE_LOG(LogVaultborn, Display, TEXT("AutoRun: route: part %s begins at picture %d of the series (%.2f s)"),
+				*Point->Strip, AutoRouteSeriesFrame / VBCharacterCVars::RouteSeries + 1, Now - AutoRouteBegan);
+		}
+		else if (!Point->Strip.IsEmpty() && AutoRouteStrips.Num() < UE_ARRAY_COUNT(AutoRunStripFrame))
 		{
 			AutoRouteStrips.Add({ Point->Strip + FString::Chr(Letter), FMath::Max(Point->StripEvery, 1), FMath::Max(Point->StripCount, 1) });
 		}

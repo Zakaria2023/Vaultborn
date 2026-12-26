@@ -776,6 +776,13 @@ void UVBCharacterMovementComponent::StopTraversalClip(float BlendOut)
 	}
 }
 
+float UVBCharacterMovementComponent::GetTraversalClipTime() const
+{
+	UAnimMontage* Montage = ActiveTraversalMontage.Get();
+	const UAnimInstance* AnimInstance = CharacterOwner && CharacterOwner->GetMesh() ? CharacterOwner->GetMesh()->GetAnimInstance() : nullptr;
+	return Montage && AnimInstance && AnimInstance->Montage_IsActive(Montage) ? AnimInstance->Montage_GetPosition(Montage) : -1.f;
+}
+
 void UVBCharacterMovementComponent::HoldHangPose()
 {
 	UAnimMontage* Montage = ActiveTraversalMontage.Get();

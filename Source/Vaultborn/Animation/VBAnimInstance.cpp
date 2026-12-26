@@ -170,6 +170,10 @@ static TAutoConsoleVariable<int32> CVarVBFootLock(
 	TEXT("vb.Locomotion.FootLock"), 1,
 	TEXT("1: a foot that stands on the ground is held where it stands and the legs reach for the ground under them (slopes, steps). 0: the feet are the clips' own."));
 
+static TAutoConsoleVariable<int32> CVarVBGroundRigInParkour(
+	TEXT("vb.Anim.GroundRigInParkour"), 0,
+	TEXT("0: the template blueprint's foot rig rests while he vaults, climbs, hangs or runs on a wall. 1: it works there too, as it did until 2026-12-27 (for comparison: it pulls a hanging body down onto a floor close below)."));
+
 namespace
 {
 	// The foot lock's measures. Heights are the ball of the foot over the height it stands at, which the lock
@@ -685,7 +689,24 @@ void UVBAnimInstance::NativeInitializeAnimation()
 				++Slots;
 			}
 		}
-		UE_LOG(LogVaultborn, Log, TEXT("Animation: %s has %d anim nodes; %d slot nodes keep what is under them running"), *GetClass()->GetName(), Class->GetAnimNodeProperties().Num(), Slots);
+		// The template's foot rig, found by its name so that this module need not depend on the Control Rig plugin.
+		GroundRigStrengths.Reset();
+		for (const FStructProperty* Property : Class->GetAnimNodeProperties())
+		{
+			bool bRig = false;
+			for (const UStruct* Each = Property ? Property->Struct.Get() : nullptr; Each && !bRig; Each = Each->GetSuperStruct())
+			{
+				bRig = Each->GetFName() == TEXT("AnimNode_ControlRig");
+			}
+			const FFloatProperty* Strength = bRig ? CastField<FFloatProperty>(Property->Struct->FindPropertyByName(TEXT("Alpha"))) : nullptr;
+			if (Strength)
+			{
+				GroundRigStrengths.Add(Strength->ContainerPtrToValuePtr<float>(Property->ContainerPtrToValuePtr<void>(this)));
+			}
+		}
+		GroundRigStrength = 1.f;
+		UE_LOG(LogVaultborn, Log, TEXT("Animation: %s has %d anim nodes; %d slot nodes keep what is under them running; %d foot rig node(s) rest during parkour"),
+			*GetClass()->GetName(), Class->GetAnimNodeProperties().Num(), Slots, GroundRigStrengths.Num());
 	}
 }
 
@@ -910,6 +931,18 @@ void UVBAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	else
 	{
 		BodyState = EVBAnimBodyState::Ground;
+	}
+
+	// The template's foot rig rests in every parkour state: there the clips alone place the body (see GroundRigStrengths).
+	{
+		const bool bParkour = BodyState == EVBAnimBodyState::Traversal || BodyState == EVBAnimBodyState::Hang
+			|| BodyState == EVBAnimBodyState::WallRun || BodyState == EVBAnimBodyState::WallClimb;
+		const bool bRests = bParkour && CVarVBGroundRigInParkour.GetValueOnGameThread() == 0;
+		GroundRigStrength = FMath::FInterpConstantTo(GroundRigStrength, bRests ? 0.f : 1.f, DeltaSeconds, 1.f / 0.1f);
+		for (float* Strength : GroundRigStrengths)
+		{
+			*Strength = GroundRigStrength;
+		}
 	}
 
 	// The weapon hand: closed around the grip while the weapon is drawn.
